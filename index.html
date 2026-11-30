@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GeoEspacio 3D — Estudio & Cuaderno Espacial</title>
+    <!-- Descripción y color de barra en móviles -->
+  <meta name="description" content="Explora sólidos 3D interactivos, fórmulas matemáticas en KaTeX, ejercicios paramétricos y cuaderno de dibujo espacial." />
+  <meta name="theme-color" content="#0c1017" />
+
+  <!-- Modo App al añadir a la pantalla de inicio (Android / iOS) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GeoEspacio 3D" />
+
+  <!-- Favicon SVG inline (cubo 3D en gradiente azul) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L48 23V41L32 50L16 41V23Z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M16 23L32 32L48 23M32 32V50' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Vista previa al compartir enlace (WhatsApp, Telegram, Discord) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="GeoEspacio 3D — Estudio & Cuaderno Espacial" />
+  <meta property="og:description" content="Visor 3D interactivo, pizarra de dibujo vectorial, ejercicios y formulario KaTeX para dominar la geometría del espacio." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="GeoEspacio 3D — Estudio & Cuaderno Espacial" />
+  <meta name="twitter:description" content="Visor 3D interactivo, pizarra vectorial, ejercicios y formulario KaTeX." />
+
+
+  <!-- Tailwind CSS (Modo oscuro por clase) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX (Estilos y motor matemático) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .touch-none-strict {
+      touch-action: none;
+    }
+
+    /* Superficies glass reutilizables */
+    .glass-pill {
+      background-color: rgba(255, 255, 255, 0.90);
+      border-color: rgba(226, 232, 240, 0.90);
+      color: #1e293b;
+      box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    }
+    .dark .glass-pill {
+      background-color: rgba(15, 23, 42, 0.85);
+      border-color: rgba(51, 65, 85, 0.70);
+      color: #f1f5f9;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.30), 0 4px 6px -4px rgba(0, 0, 0, 0.20);
+    }
+
+    .popover-card {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: #e2e8f0;
+      color: #1e293b;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.14);
+    }
+    .dark .popover-card {
+      background-color: rgba(15, 23, 42, 0.95);
+      border-color: rgba(51, 65, 85, 0.80);
+      color: #f1f5f9;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .toolbar-glass {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-color: #e2e8f0;
+      color: #334155;
+      box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.06);
+    }
+    .dark .toolbar-glass {
+      background-color: rgba(15, 23, 42, 0.90);
+      border-color: rgba(51, 65, 85, 0.80);
+      color: #e2e8f0;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35);
+    }
+
+    .sub-surface {
+      background-color: rgba(241, 245, 249, 0.85);
+    }
+    .dark .sub-surface {
+      background-color: rgba(30, 41, 59, 0.72);
+    }
+
+    /* Scrollbars discretos */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.55);
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      accent-color: #0ea5e9;
+      cursor: pointer;
+    }
+
+    /* Transición suave para etiquetas proyectadas en 3D */
+    .size-label-badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border-width: 1px;
+      border-style: solid;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      will-change: transform;
+      pointer-events: none;
+      background-color: rgba(255, 255, 255, 0.92);
+    }
+    .dark .size-label-badge {
+      background-color: rgba(15, 23, 42, 0.86);
+    }
+
+    /* Ocultar flechas en inputs numéricos si se desea limpieza */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="flex flex-col w-screen h-screen overflow-hidden font-sans transition-colors duration-200 bg-[#eef1f5] text-slate-900 dark:bg-[#0c1017] dark:text-slate-100">
+
+  <!-- ==================== CABECERA PRINCIPAL ==================== -->
+  <header class="flex items-center justify-between gap-2 px-3 sm:px-4 h-12 border-b shrink-0 z-30 backdrop-blur-md bg-white/95 border-slate-200/80 text-slate-800 dark:bg-[#10151f]/95 dark:border-slate-800/80 dark:text-slate-100">
+        <!-- Marca -->
+    <button type="button" id="btn-brand-home" class="flex items-center gap-2 min-w-0 cursor-pointer">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-sm shrink-0">
+        <i data-lucide="box" class="w-3.5 h-3.5 text-white"></i>
+      </div>
+      <span class="font-semibold text-sm tracking-tight hidden lg:inline">GeoEspacio 3D</span>
+    </button>
+
+    <!-- Navegación de 5 pestañas -->
+    <nav class="relative grid grid-cols-5 p-1 rounded-xl w-72 sm:w-[440px] bg-slate-100 border border-slate-200/70 dark:bg-slate-900 dark:border-slate-800">
+      <div id="nav-indicator"
+           class="absolute top-1 bottom-1 left-1 rounded-lg transition-transform duration-200 shadow-sm bg-white dark:bg-slate-800"
+           style="width: calc((100% - 8px) / 5); transform: translateX(0%);"></div>
+
+      <button type="button" data-tab="home" class="nav-tab-btn relative z-10 flex items-center justify-center gap-1 py-1 rounded-lg text-xs font-semibold text-sky-600 dark:text-sky-400"><i data-lucide="home" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Inicio</span></button>
+      <button type="button" data-tab="notebook"
+              class="nav-tab-btn relative z-10 flex items-center justify-center gap-1 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Cuaderno</span>
+      </button>
+
+      <button type="button" data-tab="viewer"
+              class="nav-tab-btn relative z-10 flex items-center justify-center gap-1 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <i data-lucide="box" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Visor 3D</span>
+      </button>
+      <button type="button" data-tab="exercises"
+              class="nav-tab-btn relative z-10 flex items-center justify-center gap-1 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Ejercicios</span>
+      </button>
+      <button type="button" data-tab="formulas"
+              class="nav-tab-btn relative z-10 flex items-center justify-center gap-1 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Fórmulas</span>
+      </button>
+    </nav>
+
+    <!-- Selector de modo Lápiz / Mover 3D y Tema -->
+    <div class="flex items-center gap-1.5">
+      <div class="flex items-center p-0.5 rounded-xl border text-[11px] font-semibold bg-slate-100 border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+        <button type="button" id="btn-mode-pen" title="Modo Lápiz"
+                class="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500 text-white shadow-sm transition">
+          <i data-lucide="pen-tool" class="w-3 h-3"></i>
+          <span class="hidden md:inline">Lápiz</span>
+        </button>
+        <button type="button" id="btn-mode-3d" title="Modo Mover 3D"
+                class="flex items-center gap-1 px-2 py-1 rounded-lg opacity-65 transition">
+          <i data-lucide="move" class="w-3 h-3"></i>
+          <span class="hidden md:inline">Mover 3D</span>
+        </button>
+      </div>
+
+      <button type="button" id="btn-toggle-theme" title="Cambiar tema"
+              class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-amber-300 transition">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="relative flex-1 w-full h-full overflow-hidden">
+
+    <!-- ===== VISTA 0: INICIO ===== -->
+    <div id="view-home" class="w-full h-full overflow-y-auto"></div>
+
+    <!-- ===== VISTA 1 y 2: CUADERNO DIVIDIDO + VISOR 3D ===== -->
+    <div id="view-workspace" class="w-full h-full overflow-hidden">
+
+      <div id="split-container" class="flex flex-col md:flex-row w-full h-full overflow-hidden">
+
+        <!-- PANEL IZQUIERDO / SUPERIOR: VISOR 3D -->
+        <section id="pane-3d" class="relative overflow-hidden shrink-0 h-[42%] md:h-full" style="flex-basis: 46%;">
+          <div id="viewer-3d-panel" class="relative w-full h-full overflow-hidden">
+
+            <!-- Lienzo interactivo Three.js -->
+            <div id="viewer-3d-stage" class="relative w-full h-full no-select touch-none-strict overflow-hidden">
+              <div id="three-container" class="w-full h-full cursor-default"></div>
+
+              <!-- Marcador magnético dinámico -->
+              <div id="snap-marker" style="opacity: 0;" class="pointer-events-none absolute top-0 left-0 z-20 will-change-transform">
+                <div class="w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-amber-400 bg-amber-400/25 shadow"></div>
+                <span id="snap-label" class="absolute left-3 -top-5 px-1.5 py-0.5 rounded text-[10px] font-bold text-white whitespace-nowrap shadow bg-amber-500">Vértice</span>
+              </div>
+
+              <!-- Capa flotante del Visor de Tamaños -->
+              <div id="size-labels-layer" class="hidden pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+              <!-- Estado de carga Three.js -->
+              <div id="three-loading" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="px-3.5 py-2 rounded-full bg-slate-900/80 text-slate-200 text-xs flex items-center gap-2">
+                  <i data-lucide="box" class="w-3.5 h-3.5 animate-spin text-sky-400"></i>
+                  <span>Iniciando 3D...</span>
+                </div>
+              </div>
+
+              <!-- Error Three.js -->
+              <div id="three-error" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-2 opacity-80">
+                <i data-lucide="alert-circle" class="w-7 h-7 text-rose-500"></i>
+                <p id="three-error-msg" class="text-sm">No se pudo cargar Three.js. Revisa tu conexión.</p>
+              </div>
+            </div>
+
+            <!-- CONTROLES SUPERIOR-IZQUIERDA 3D -->
+            <div class="absolute top-3 left-3 z-20 flex flex-col items-start gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <!-- Selector de Sólido -->
+                <button type="button" id="btn-menu-catalog"
+                        class="glass-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
+                  <i data-lucide="box" class="w-3.5 h-3.5 text-sky-500"></i>
+                  <span id="current-solid-name" class="max-w-[130px] truncate">Hexaedro (Cubo)</span>
+                  <i data-lucide="chevron-down" id="chevron-catalog" class="w-3.5 h-3.5 opacity-60 transition-transform"></i>
+                </button>
+
+                <!-- Botón Visor de Tamaños -->
+                <button type="button" id="btn-toggle-sizes"
+                        class="glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
+                  <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
+                  <span>Visor de Tamaños</span>
+                </button>
+
+                <!-- Botón Modo Interior (Rayos X) -->
+                <button type="button" id="btn-toggle-interior"
+                        class="glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
+                  <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+                  <span>Modo Interior (Rayos X)</span>
+                </button>
+
+                <!-- Insignia de elemento resaltado -->
+                <div id="highlight-badge"
+                     class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-500 text-[11px] font-semibold backdrop-blur-md">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span id="highlight-badge-text">Altura (h)</span>
+                  <button type="button" id="btn-clear-highlight" class="p-0.5 rounded-full hover:bg-amber-500/20">
+                    <i data-lucide="x" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Popover Catálogo de Sólidos -->
+              <div id="popover-catalog" class="hidden popover-card w-72 sm:w-80 p-3 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider opacity-50 mb-1.5">Platónicos</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-solid="tetrahedron" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Tetraedro</button>
+                    <button type="button" data-solid="cube" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-sky-500 text-white">Cubo</button>
+                    <button type="button" data-solid="octahedron" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Octaedro</button>
+                    <button type="button" data-solid="dodecahedron" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Dodecaedro</button>
+                    <button type="button" data-solid="icosahedron" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Icosaedro</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider opacity-50 mb-1.5">Clásicos y Troncos</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-solid="prism" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Prisma</button>
+                    <button type="button" data-solid="pyramid" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Pirámide</button>
+                    <button type="button" data-solid="cylinder" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Cilindro</button>
+                    <button type="button" data-solid="cone" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Cono</button>
+                    <button type="button" data-solid="sphere" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Esfera</button>
+                    <button type="button" data-solid="spherical_cap" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Casquete</button>
+                    <button type="button" data-solid="pyramid_frustum" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Tr. Pirámide</button>
+                    <button type="button" data-solid="cone_frustum" class="solid-btn px-2 py-1.5 rounded-xl font-medium truncate bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700">Tr. Cono</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTROLES SUPERIOR-DERECHA 3D -->
+            <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-2">
+              <div class="glass-pill flex items-center gap-1 p-1 rounded-full border backdrop-blur-md">
+                <button type="button" id="btn-menu-builder" title="Constructor Geométrico"
+                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-menu-dims" title="Dimensiones"
+                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="sliders" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-menu-view" title="Vistas 3D"
+                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="compass" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-menu-inscribed" title="Figuras Inscritas"
+                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Popover Constructor Geométrico -->
+              <div id="popover-builder" class="hidden popover-card w-72 max-h-[70vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">Constructor 3D (Imán)</span>
+                  <button type="button" id="btn-builder-exit" class="hidden text-[11px] text-rose-500 font-semibold hover:underline">Salir</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-builder-tool="point" class="builder-tool-btn px-2.5 py-2 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Punto (1)</button>
+                  <button type="button" data-builder-tool="segment" class="builder-tool-btn px-2.5 py-2 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Línea (2)</button>
+                  <button type="button" data-builder-tool="polygon" class="builder-tool-btn px-2.5 py-2 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Área (3+)</button>
+                  <button type="button" data-builder-tool="volume" class="builder-tool-btn px-2.5 py-2 rounded-xl font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Volumen (1)</button>
+                </div>
+
+                <!-- Subpanel de forma y tamaño para herramienta Volumen -->
+                <div id="builder-vol-panel" class="hidden sub-surface p-2.5 rounded-xl space-y-2">
+                  <div class="grid grid-cols-3 gap-1">
+                    <button type="button" data-vol-shape="cube" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-sky-500 text-white">Cubo</button>
+                    <button type="button" data-vol-shape="sphere" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Esfera</button>
+                    <button type="button" data-vol-shape="cylinder" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Cilindro</button>
+                    <button type="button" data-vol-shape="cone" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Cono</button>
+                    <button type="button" data-vol-shape="pyramid" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Pirámide</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 opacity-75 truncate">Tamaño</span>
+                    <input id="slider-builder-vol-size" type="range" min="0.3" max="4" step="0.1" value="1.2" class="flex-1" />
+                    <span id="val-builder-vol-size" class="w-10 text-right font-mono font-medium">1.2</span>
+                  </div>
+                </div>
+
+                <p class="text-[10px] opacity-65">Desliza para imantar a Vértices, 1/4, 1/2, 3/4, Centro cara o Centro. Activa Modo Interior para construir adentro.</p>
+
+                <!-- Lista de elementos construidos -->
+                <div id="builder-elements-section" class="hidden space-y-1.5 pt-2 border-t border-slate-500/15">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="opacity-65">Elementos (<span id="builder-elements-count">0</span>)</span>
+                    <button type="button" id="btn-clear-geo" class="text-rose-500 hover:underline font-medium">Limpiar</button>
+                  </div>
+                  <div id="builder-elements-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+                </div>
+              </div>
+
+              <!-- Popover Dimensiones -->
+              <div id="popover-dims" class="hidden popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">Dimensiones</span>
+                  <button type="button" id="btn-reset-dims" class="text-[11px] text-sky-500 hover:underline">Restablecer</button>
+                </div>
+                <div id="dims-sliders-container" class="space-y-2"></div>
+              </div>
+
+              <!-- Popover Vistas y Renderizado -->
+              <div id="popover-view" class="hidden popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div class="grid grid-cols-5 gap-1">
+                  <button type="button" data-cam-view="iso" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Iso</button>
+                  <button type="button" data-cam-view="front" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Front</button>
+                  <button type="button" data-cam-view="top" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Sup</button>
+                  <button type="button" data-cam-view="side" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Lat</button>
+                  <button type="button" data-cam-view="reset" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">↺</button>
+                </div>
+                <div class="sub-surface grid grid-cols-3 gap-1 p-1 rounded-xl">
+                  <button type="button" data-render-mode="xray" class="render-mode-btn py-1 rounded-lg font-medium bg-sky-500 text-white">Rayos X</button>
+                  <button type="button" data-render-mode="solid" class="render-mode-btn py-1 rounded-lg font-medium opacity-70">Sólido</button>
+                  <button type="button" data-render-mode="wireframe" class="render-mode-btn py-1 rounded-lg font-medium opacity-70">Alambre</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="label-outer-opacity" class="w-16 opacity-75 truncate">Opacidad</span>
+                  <input id="slider-outer-opacity" type="range" min="0.05" max="1" step="0.02" value="0.28" class="flex-1" />
+                  <span id="val-outer-opacity" class="w-10 text-right font-mono font-medium">0.3</span>
+                </div>
+                <div id="row-inner-opacity" class="hidden items-center gap-2">
+                  <span class="w-16 opacity-75 truncate">Opac. int.</span>
+                  <input id="slider-inner-opacity" type="range" min="0.1" max="1" step="0.02" value="0.55" class="flex-1" />
+                  <span id="val-inner-opacity" class="w-10 text-right font-mono font-medium">0.6</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-500/15">
+                  <button type="button" id="btn-toggle-grid" class="px-2.5 py-1 rounded-lg font-medium bg-sky-500/15 text-sky-500">Grilla</button>
+                  <button type="button" id="btn-toggle-axes" class="px-2.5 py-1 rounded-lg font-medium bg-sky-500/15 text-sky-500">Ejes XYZ</button>
+                </div>
+              </div>
+
+              <!-- Popover Figuras Inscritas -->
+              <div id="popover-inscribed" class="hidden popover-card w-72 max-h-[68vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold">Figuras Inscritas</span>
+                  <button type="button" id="btn-toggle-inscribed" class="sub-surface px-2.5 py-1 rounded-full text-[11px] font-semibold">Activar</button>
+                </div>
+                <div id="inscribed-presets-list" class="space-y-1"></div>
+                <div id="inscribed-sliders" class="hidden sub-surface p-2.5 rounded-xl space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 opacity-75 truncate">Escala</span>
+                    <input id="slider-inner-scale" type="range" min="0.45" max="1.2" step="0.02" value="1" class="flex-1" />
+                    <span id="val-inner-scale" class="w-10 text-right font-mono font-medium">1.0×</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 opacity-75 truncate">Eje Y</span>
+                    <input id="slider-inner-offset" type="range" min="-1.2" max="1.2" step="0.05" value="0" class="flex-1" />
+                    <span id="val-inner-offset" class="w-10 text-right font-mono font-medium">0.0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BARRA CONTEXTUAL INFERIOR-DERECHA (IMÁN + PROPORCIÓN) -->
+            <div id="builder-context-bar"
+                 class="hidden popover-card absolute bottom-3 right-3 z-20 flex-col gap-1.5 px-3 py-2 rounded-2xl border backdrop-blur-md text-xs max-w-[92vw]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <i data-lucide="crosshair" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+                  <span id="builder-status-text" class="font-medium truncate">Desliza y toca un punto imantado</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" id="btn-finish-polygon" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white font-semibold">Cerrar</button>
+                  <button type="button" id="btn-builder-bar-close" class="p-0.5 rounded-full hover:bg-slate-500/20">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Fila de adaptación proporcional -->
+              <div id="builder-prop-row" class="hidden flex-wrap items-center gap-1 pt-1 border-t border-slate-500/15 text-[11px]">
+                <span id="builder-ref-label" class="opacity-70 font-mono mr-0.5">a=3.0×</span>
+                <button type="button" data-prop-chip="0.25" data-prop-label="1/4" class="px-1.5 py-0.5 rounded-lg font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-500">1/4</button>
+                <button type="button" data-prop-chip="0.5" data-prop-label="1/2" class="px-1.5 py-0.5 rounded-lg font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-500">1/2</button>
+                <button type="button" data-prop-chip="0.75" data-prop-label="3/4" class="px-1.5 py-0.5 rounded-lg font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-500">3/4</button>
+                <button type="button" data-prop-chip="1" data-prop-label="1" class="px-1.5 py-0.5 rounded-lg font-mono font-semibold bg-slate-100 hover:bg-sky-500 hover:text-white dark:bg-slate-800 dark:hover:bg-sky-500">1</button>
+                <input id="builder-prop-input" type="text" value="1/2" placeholder="ej. 2/3"
+                       class="w-12 px-1.5 py-0.5 rounded-lg border font-mono text-[11px] bg-white border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
+                <button type="button" id="btn-apply-prop" class="px-2 py-0.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-semibold">Aplicar</button>
+              </div>
+            </div>
+
+            <!-- CONTROLES INFERIOR-IZQUIERDA: MÉTRICAS Y LÍNEAS NOTABLES -->
+            <div class="absolute bottom-3 left-3 z-20 flex flex-col items-start gap-2">
+              <div id="popover-metrics" class="hidden popover-card w-64 sm:w-72 p-3.5 rounded-2xl border backdrop-blur-xl space-y-2.5 text-xs">
+                <div id="metrics-popover-content"></div>
+              </div>
+
+              <button type="button" id="btn-menu-metrics"
+                      class="glass-pill flex items-center gap-3 px-3.5 py-1.5 rounded-full border backdrop-blur-md text-xs active:scale-95 transition">
+                <span id="metrics-pill-content" class="flex items-center gap-3">
+                  <span class="font-mono"><span class="opacity-60">A<sub>L</sub></span> 36.00</span>
+                  <span class="font-mono"><span class="opacity-60">A<sub>T</sub></span> 54.00</span>
+                  <span class="font-mono"><span class="text-sky-500 font-semibold">V</span> 27.00</span>
+                </span>
+                <i data-lucide="chevron-down" id="chevron-metrics" class="w-3.5 h-3.5 opacity-50 transition-transform"></i>
+              </button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- DIVISOR ARRASTRABLE (ESCRITORIO / TABLET HORIZONTAL) -->
+        <div id="split-divider"
+             class="hidden md:flex w-2 shrink-0 cursor-col-resize items-center justify-center z-10 touch-none-strict bg-slate-200/80 hover:bg-sky-200 border-x border-slate-300/60 dark:bg-slate-900 dark:hover:bg-sky-500/30 dark:border-slate-800/80">
+          <i data-lucide="grip-vertical" class="w-3 h-3 opacity-40"></i>
+        </div>
+
+        <!-- PANEL DERECHO / INFERIOR: PIZARRA CUADERNO -->
+        <section id="pane-notebook" class="flex-1 min-w-0 h-[58%] md:h-full overflow-hidden">
+          <div class="relative flex flex-col w-full h-full overflow-hidden no-select bg-[#eef1f5] dark:bg-[#0c1017]">
+
+            <!-- Barra superior de ejercicio activo en cuaderno -->
+            <div id="notebook-ex-bar"
+                 class="hidden px-3 py-1.5 border-b text-xs flex-wrap items-center justify-between gap-2 bg-sky-50/90 border-sky-200 dark:bg-slate-900/90 dark:border-slate-800">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="notebook-ex-num" class="px-1.5 py-0.5 rounded bg-sky-500 text-white font-bold text-[10px]">#1</span>
+                <span id="notebook-ex-prompt" class="font-medium truncate"></span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input id="notebook-ex-input" type="number" step="any" placeholder="u³"
+                       class="w-20 px-2 py-0.5 rounded-lg border font-mono text-xs bg-white border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
+                <button type="button" id="btn-nb-check-ex" class="px-2 py-0.5 rounded-lg bg-sky-500 text-white font-semibold">Validar</button>
+                <span id="notebook-ex-status" class="hidden font-mono font-bold"></span>
+                <button type="button" id="btn-nb-next-ex" title="Nuevo ejercicio" class="p-1 rounded hover:bg-slate-500/15">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btn-nb-close-ex" title="Ocultar barra" class="p-1 rounded hover:bg-slate-500/15">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de herramientas flotante de la pizarra -->
+            <div id="nb-toolbar-wrap" class="relative z-20 flex flex-col items-center pt-2 px-3 shrink-0">
+              <div class="toolbar-glass flex items-center gap-1 px-2 py-1.5 rounded-2xl border backdrop-blur-xl">
+                <button type="button" id="btn-tool-pen" title="Lápiz"
+                        class="relative p-2 rounded-xl active:scale-95 bg-sky-500 text-white transition">
+                  <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                  <span id="pen-color-indicator" class="absolute bottom-1 right-1 w-2 h-2 rounded-full ring-1 ring-white/80" style="background-color: #1e293b;"></span>
+                </button>
+                <button type="button" id="btn-tool-highlighter" title="Resaltador"
+                        class="p-2 rounded-xl active:scale-95 hover:bg-slate-500/10 transition">
+                  <i data-lucide="highlighter" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-tool-eraser" title="Borrador"
+                        class="p-2 rounded-xl active:scale-95 hover:bg-slate-500/10 transition">
+                  <i data-lucide="eraser" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-tool-shapes" title="Formas 2D"
+                        class="p-2 rounded-xl active:scale-95 hover:bg-slate-500/10 transition">
+                  <i data-lucide="minus" id="shape-icon-line" class="w-4 h-4 -rotate-45"></i>
+                  <i data-lucide="square" id="shape-icon-rect" class="w-4 h-4 hidden"></i>
+                  <i data-lucide="triangle" id="shape-icon-triangle" class="w-4 h-4 hidden"></i>
+                  <i data-lucide="circle" id="shape-icon-circle" class="w-4 h-4 hidden"></i>
+                </button>
+
+                <div class="w-px h-5 bg-slate-500/20 mx-0.5"></div>
+
+                <button type="button" id="btn-undo" title="Deshacer (Ctrl+Z)" disabled class="p-2 rounded-xl hover:bg-slate-500/10 disabled:opacity-30 transition">
+                  <i data-lucide="undo-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-redo" title="Rehacer (Ctrl+Y)" disabled class="p-2 rounded-xl hover:bg-slate-500/10 disabled:opacity-30 transition">
+                  <i data-lucide="redo-2" class="w-4 h-4"></i>
+                </button>
+
+                <div class="w-px h-5 bg-slate-500/20 mx-0.5"></div>
+
+                <button type="button" id="btn-capture-3d" title="Capturar calco limpio 3D"
+                        class="p-2 rounded-xl hover:bg-slate-500/10 text-sky-500 transition">
+                  <i data-lucide="camera" id="icon-capture-cam" class="w-4 h-4"></i>
+                  <i data-lucide="check" id="icon-capture-ok" class="w-4 h-4 hidden"></i>
+                </button>
+                <button type="button" id="btn-clear-board" title="Limpiar pizarra"
+                        class="p-2 rounded-xl hover:bg-rose-500/10 text-rose-500 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-popover-sheet" title="Hoja"
+                        class="p-2 rounded-xl hover:bg-slate-500/10 transition">
+                  <i data-lucide="settings-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="btn-expand-notebook" title="Expandir cuaderno"
+                        class="p-2 rounded-xl hover:bg-slate-500/10 transition">
+                  <i data-lucide="maximize-2" id="icon-expand-max" class="w-4 h-4"></i>
+                  <i data-lucide="minimize-2" id="icon-expand-min" class="w-4 h-4 hidden"></i>
+                </button>
+              </div>
+
+              <!-- Popover Lápiz / Resaltador -->
+              <div id="popover-nb-brush" class="hidden popover-card mt-2 w-72 p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div id="nb-color-swatches" class="flex items-center justify-between gap-1.5">
+                  <button type="button" data-note-color="ink" class="note-swatch w-7 h-7 rounded-full scale-110 ring-2 ring-sky-500 ring-offset-2 ring-offset-slate-900" style="background-color: #1e293b;"></button>
+                  <button type="button" data-note-color="blue" class="note-swatch w-7 h-7 rounded-full opacity-80" style="background-color: #2563eb;"></button>
+                  <button type="button" data-note-color="red" class="note-swatch w-7 h-7 rounded-full opacity-80" style="background-color: #e11d48;"></button>
+                  <button type="button" data-note-color="green" class="note-swatch w-7 h-7 rounded-full opacity-80" style="background-color: #059669;"></button>
+                  <button type="button" data-note-color="amber" class="note-swatch w-7 h-7 rounded-full opacity-80" style="background-color: #d97706;"></button>
+                  <button type="button" data-note-color="purple" class="note-swatch w-7 h-7 rounded-full opacity-80" style="background-color: #7c3aed;"></button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 opacity-75 truncate">Grosor</span>
+                  <input id="slider-brush-size" type="range" min="1" max="7" step="0.2" value="2.6" class="flex-1" />
+                  <span id="val-brush-size" class="w-10 text-right font-mono font-medium">2.6</span>
+                </div>
+                <div class="pt-2 border-t border-slate-500/15 space-y-1">
+                  <div class="flex justify-between">
+                    <span>Estabilizador</span>
+                    <span id="val-stabilizer-label" class="text-sky-500 font-semibold">Caligráfico · 45%</span>
+                  </div>
+                  <input id="slider-stabilizer" type="range" min="0" max="100" step="5" value="45" class="w-full" />
+                </div>
+              </div>
+
+              <!-- Popover Borrador -->
+              <div id="popover-nb-eraser" class="hidden popover-card mt-2 p-2 rounded-2xl border backdrop-blur-xl gap-1.5 text-xs">
+                <button type="button" data-eraser-mode="stroke_eraser" class="eraser-mode-btn px-3 py-1.5 rounded-xl font-medium bg-rose-500 text-white">Por trazo</button>
+                <button type="button" data-eraser-mode="area_eraser" class="eraser-mode-btn px-3 py-1.5 rounded-xl font-medium hover:bg-slate-500/10">Por área</button>
+              </div>
+
+              <!-- Popover Formas 2D -->
+              <div id="popover-nb-shapes" class="hidden popover-card mt-2 p-2 rounded-2xl border backdrop-blur-xl gap-1 text-xs">
+                <button type="button" data-shape-mode="line" class="shape-mode-btn px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-medium bg-indigo-500 text-white">
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i><span>Línea</span>
+                </button>
+                <button type="button" data-shape-mode="rect" class="shape-mode-btn px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-medium hover:bg-slate-500/10">
+                  <i data-lucide="square" class="w-3.5 h-3.5"></i><span>Rect</span>
+                </button>
+                <button type="button" data-shape-mode="triangle" class="shape-mode-btn px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-medium hover:bg-slate-500/10">
+                  <i data-lucide="triangle" class="w-3.5 h-3.5"></i><span>Tri</span>
+                </button>
+                <button type="button" data-shape-mode="circle" class="shape-mode-btn px-2.5 py-1.5 rounded-xl flex items-center gap-1 font-medium hover:bg-slate-500/10">
+                  <i data-lucide="circle" class="w-3.5 h-3.5"></i><span>Círc</span>
+                </button>
+              </div>
+
+              <!-- Popover Configuración de Hoja -->
+              <div id="popover-nb-sheet" class="hidden popover-card mt-2 w-72 p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="hand" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    <span class="font-medium">Solo lápiz</span>
+                  </div>
+                  <button type="button" id="btn-toggle-pen-only" class="w-10 h-5 rounded-full p-0.5 bg-emerald-500 transition-colors">
+                    <div id="pen-only-knob" class="w-4 h-4 rounded-full bg-white transition-transform translate-x-5"></div>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-sheet-format="a4" class="sheet-format-btn py-1.5 rounded-xl text-[11px] font-medium bg-sky-500 text-white">A4</button>
+                  <button type="button" data-sheet-format="notebook" class="sheet-format-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">Libreta (B5)</button>
+                  <button type="button" data-sheet-format="a4_land" class="sheet-format-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">A4 Horizontal</button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1">
+                  <button type="button" data-sheet-template="grid" class="sheet-template-btn py-1.5 rounded-xl text-[11px] font-medium bg-sky-500 text-white">Cuadr.</button>
+                  <button type="button" data-sheet-template="dots" class="sheet-template-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">Puntos</button>
+                  <button type="button" data-sheet-template="ruled" class="sheet-template-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">Rayado</button>
+                  <button type="button" data-sheet-template="plain" class="sheet-template-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">Liso</button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1">
+                  <button type="button" data-sheet-zoom="fit" class="sheet-zoom-btn py-1.5 rounded-xl text-[11px] font-medium bg-sky-500 text-white">Ajustar</button>
+                  <button type="button" data-sheet-zoom="0.75" class="sheet-zoom-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">75%</button>
+                  <button type="button" data-sheet-zoom="1" class="sheet-zoom-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">100%</button>
+                  <button type="button" data-sheet-zoom="1.25" class="sheet-zoom-btn py-1.5 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-slate-800">125%</button>
+                </div>
+
+                <!-- Controles del Calco 3D -->
+                <div id="nb-snapshot-controls" class="hidden pt-2 border-t border-slate-500/15 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="opacity-75">Calco 3D</span>
+                    <div class="flex gap-1">
+                      <button type="button" id="btn-toggle-snap-vis" class="p-1 rounded hover:bg-slate-500/15">
+                        <i data-lucide="eye" id="icon-snap-eye" class="w-3.5 h-3.5 text-sky-500"></i>
+                        <i data-lucide="eye-off" id="icon-snap-eye-off" class="w-3.5 h-3.5 opacity-50 hidden"></i>
+                      </button>
+                      <button type="button" id="btn-remove-snap" class="p-1 rounded text-rose-500 hover:bg-rose-500/15">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <input id="slider-snap-opacity" type="range" min="0.15" max="1" step="0.05" value="0.85" class="w-full" />
+                </div>
+
+                <button type="button" id="btn-clear-board-pop"
+                        class="w-full py-1.5 rounded-xl text-rose-500 hover:bg-rose-500/10 font-medium flex items-center justify-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Limpiar pizarra</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Escritorio de la hoja (Doble Canvas) -->
+            <div id="nb-desk" class="flex-1 overflow-auto flex justify-center items-start px-4 pt-3 pb-16">
+              <div id="nb-sheet-wrap"
+                   class="relative rounded-xl overflow-hidden shrink-0 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200 dark:shadow-2xl dark:shadow-black/60 dark:ring-slate-700/60"
+                   style="width: 600px; height: 848px;">
+                <canvas id="canvas-base" class="block w-full h-full pointer-events-none"></canvas>
+                <canvas id="canvas-live" class="absolute inset-0 block w-full h-full cursor-crosshair touch-none-strict no-select"></canvas>
+              </div>
+            </div>
+
+            <!-- Paginación flotante inferior -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
+              <div class="toolbar-glass flex items-center gap-1 px-2 py-1 rounded-full border backdrop-blur-xl text-xs">
+                <button type="button" id="btn-prev-page" disabled class="p-1 rounded-full disabled:opacity-30">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+                <span id="page-counter" class="px-2 font-mono text-[11px] font-semibold">1 / 1</span>
+                <button type="button" id="btn-next-page" disabled class="p-1 rounded-full disabled:opacity-30">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+                <div class="w-px h-3.5 bg-slate-500/20 mx-0.5"></div>
+                <button type="button" id="btn-add-page" class="flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-sky-500/15 text-sky-500 font-semibold">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Página</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ===== VISTA 3: BANCO DE EJERCICIOS PARAMÉTRICOS ===== -->
+    <div id="view-exercises" class="hidden w-full h-full overflow-y-auto bg-[#f4f6f9] dark:bg-[#0c1017]">
+      <div class="max-w-5xl mx-auto p-4 space-y-4">
+        <!-- Tarjeta del ejercicio activo -->
+        <div class="rounded-2xl border p-4 space-y-3 bg-white border-slate-200 dark:bg-slate-900/80 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="ex-badge" class="px-2 py-0.5 rounded-full bg-sky-500 text-white text-xs font-bold">Ejercicio #1</span>
+              <h2 id="ex-title" class="font-bold text-sm sm:text-base">Volumen del Cubo</h2>
+            </div>
+            <span class="text-xs font-mono opacity-75">
+              Aciertos: <b id="ex-score-ok" class="text-emerald-500">0</b>/<span id="ex-score-total">0</span>
+            </span>
+          </div>
+
+          <p id="ex-prompt" class="text-sm"></p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="ex-input" type="number" step="any" placeholder="Respuesta (u³)"
+                   class="w-44 px-3 py-1.5 rounded-xl border font-mono text-sm bg-slate-50 border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
+            <button type="button" id="btn-ex-check" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold">Validar</button>
+            <button type="button" id="btn-ex-regen" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Nuevos datos</span>
+            </button>
+            <button type="button" id="btn-ex-solve-nb" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              <span>Resolver en Cuaderno + 3D</span>
+            </button>
+          </div>
+
+          <!-- Retroalimentación con fórmula KaTeX -->
+          <div id="ex-feedback" class="hidden p-3 rounded-xl text-xs flex-wrap items-center justify-between gap-2">
+            <span id="ex-feedback-text" class="font-semibold"></span>
+            <span id="ex-feedback-formula" class="inline-block align-middle"></span>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de los 15 ejercicios -->
+        <div id="exercises-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- ===== VISTA 4: FORMULARIO KATEX ===== -->
+    <div id="view-formulas" class="hidden w-full h-full overflow-y-auto bg-[#f4f6f9] dark:bg-[#0c1017]">
+      <div class="max-w-5xl mx-auto p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl border bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+            <button type="button" data-formula-cat="Todos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-white">Todos</button>
+            <button type="button" data-formula-cat="Platónicos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Platónicos</button>
+            <button type="button" data-formula-cat="Clásicos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Clásicos</button>
+            <button type="button" data-formula-cat="Teoremas" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Teoremas</button>
+          </div>
+          <span class="text-xs opacity-60">Toca una fórmula para verla en 3D</span>
+        </div>
+
+        <div id="formulas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== NÚCLEO COORDINADOR (BUS DE EVENTOS Y LAYOUT) ==================== -->
+  <script>
+    window.GeoApp = (function () {
+    const TABS = ['home', 'notebook', 'viewer', 'exercises', 'formulas'];
+      const listeners = {};
+
+      const state = {
+        activeTab: 'home',
+        darkMode: true,
+
+        notebookExpanded: false,
+        splitRatio: 46,
+        interactionMode: 'pen', // 'pen' | '3d'
+      };
+
+      const on = (evt, fn) => {
+        if (!listeners[evt]) listeners[evt] = [];
+        listeners[evt].push(fn);
+      };
+
+      const emit = (evt, payload) => {
+        (listeners[evt] || []).forEach((fn) => {
+          try { fn(payload); } catch (err) { console.error('[GeoApp]', evt, err); }
+        });
+      };
+
+      const fmt = (val, d = 2) =>
+        val === null || val === undefined || !Number.isFinite(val) ? '—' : Number(val).toFixed(d);
+
+      const renderTex = (el, tex, display = false) => {
+        if (!el) return;
+        if (window.katex && tex) {
+          try {
+            el.innerHTML = window.katex.renderToString(tex, {
+              displayMode: display,
+              throwOnError: false,
+              strict: false,
+            });
+            return;
+          } catch {}
+        }
+        el.innerHTML = `<span class="font-mono text-sm">${tex || ''}</span>`;
+      };
+
+      const refreshIcons = () => {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      };
+
+            function updateLayout() {
+        const viewHome = document.getElementById('view-home');
+        const viewWorkspace = document.getElementById('view-workspace');
+        const viewExercises = document.getElementById('view-exercises');
+        const viewFormulas = document.getElementById('view-formulas');
+        const pane3d = document.getElementById('pane-3d');
+        const splitDivider = document.getElementById('split-divider');
+        const paneNotebook = document.getElementById('pane-notebook');
+        const iconMax = document.getElementById('icon-expand-max');
+        const iconMin = document.getElementById('icon-expand-min');
+
+        const isWorkspace = state.activeTab === 'notebook' || state.activeTab === 'viewer';
+        if (viewHome) viewHome.classList.toggle('hidden', state.activeTab !== 'home');
+        viewWorkspace.classList.toggle('hidden', !isWorkspace);
+        viewExercises.classList.toggle('hidden', state.activeTab !== 'exercises');
+        viewFormulas.classList.toggle('hidden', state.activeTab !== 'formulas');
+
+
+        if (state.activeTab === 'viewer') {
+          pane3d.classList.remove('hidden', 'h-[42%]');
+          pane3d.classList.add('h-full');
+          pane3d.style.flexBasis = '100%';
+          splitDivider.classList.add('!hidden');
+          paneNotebook.classList.add('hidden');
+        } else if (state.activeTab === 'notebook') {
+          paneNotebook.classList.remove('hidden');
+          if (state.notebookExpanded) {
+            pane3d.classList.add('hidden');
+            splitDivider.classList.add('!hidden');
+            paneNotebook.classList.remove('h-[58%]');
+            paneNotebook.classList.add('h-full');
+          } else {
+            pane3d.classList.remove('hidden', 'h-full');
+            pane3d.classList.add('h-[42%]');
+            pane3d.style.flexBasis = `${state.splitRatio}%`;
+            splitDivider.classList.remove('!hidden');
+            paneNotebook.classList.remove('h-full');
+            paneNotebook.classList.add('h-[58%]');
+          }
+        }
+
+        if (iconMax && iconMin) {
+          iconMax.classList.toggle('hidden', state.notebookExpanded);
+          iconMin.classList.toggle('hidden', !state.notebookExpanded);
+        }
+
+        const idx = TABS.indexOf(state.activeTab);
+        const indicator = document.getElementById('nav-indicator');
+        if (indicator && idx >= 0) indicator.style.transform = `translateX(${idx * 100}%)`;
+
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('text-sky-600', active);
+          btn.classList.toggle('dark:text-sky-400', active);
+          btn.classList.toggle('text-slate-500', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+
+        emit('layoutChange', { ...state });
+      }
+
+      function setTab(tabId) {
+        if (!TABS.includes(tabId)) return;
+        state.activeTab = tabId;
+        if (tabId === 'viewer') setInteractionMode('3d');
+        updateLayout();
+      }
+
+      function setDarkMode(flag) {
+        state.darkMode = Boolean(flag);
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        emit('themeChange', state.darkMode);
+      }
+
+      function setInteractionMode(mode) {
+        if (mode !== 'pen' && mode !== '3d') return;
+        state.interactionMode = mode;
+        const btnPen = document.getElementById('btn-mode-pen');
+        const btn3d = document.getElementById('btn-mode-3d');
+        if (btnPen && btn3d) {
+          btnPen.className = `flex items-center gap-1 px-2 py-1 rounded-lg transition ${
+            mode === 'pen' ? 'bg-sky-500 text-white shadow-sm' : 'opacity-65'
+          }`;
+          btn3d.className = `flex items-center gap-1 px-2 py-1 rounded-lg transition ${
+            mode === '3d' ? 'bg-amber-500 text-white shadow-sm' : 'opacity-65'
+          }`;
+        }
+        emit('interactionModeChange', mode);
+      }
+
+      function setNotebookExpanded(flag) {
+        state.notebookExpanded = Boolean(flag);
+        updateLayout();
+      }
+
+        function initShell() {
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        refreshIcons();
+
+        // Marca clicable hacia Inicio
+        document.getElementById('btn-brand-home')?.addEventListener('click', () => setTab('home'));
+
+        // Navegación por pestañas
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setTab(btn.dataset.tab));
+        });
+
+
+        // Toggle Modo Lápiz / Mover 3D
+        document.getElementById('btn-mode-pen')?.addEventListener('click', () => setInteractionMode('pen'));
+        document.getElementById('btn-mode-3d')?.addEventListener('click', () => setInteractionMode('3d'));
+
+        // Toggle Tema Oscuro / Claro
+        document.getElementById('btn-toggle-theme')?.addEventListener('click', () => setDarkMode(!state.darkMode));
+
+        // Expandir / contraer cuaderno
+        document.getElementById('btn-expand-notebook')?.addEventListener('click', () => setNotebookExpanded(!state.notebookExpanded));
+
+        // Divisor arrastrable del modo dividido
+        const divider = document.getElementById('split-divider');
+        const splitContainer = document.getElementById('split-container');
+        let draggingSplit = false;
+
+        if (divider && splitContainer) {
+          divider.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            draggingSplit = true;
+            try { divider.setPointerCapture(e.pointerId); } catch {}
+          });
+          divider.addEventListener('pointermove', (e) => {
+            if (!draggingSplit) return;
+            const rect = splitContainer.getBoundingClientRect();
+            if (rect.width > 0) {
+              state.splitRatio = Math.max(28, Math.min(68, ((e.clientX - rect.left) / rect.width) * 100));
+              const pane3d = document.getElementById('pane-3d');
+              if (pane3d && state.activeTab === 'notebook' && !state.notebookExpanded) {
+                pane3d.style.flexBasis = `${state.splitRatio}%`;
+              }
+            }
+          });
+          const endSplit = () => { draggingSplit = false; };
+          divider.addEventListener('pointerup', endSplit);
+          divider.addEventListener('pointercancel', endSplit);
+        }
+
+        updateLayout();
+      }
+
+      return {
+        state,
+        on,
+        emit,
+        fmt,
+        renderTex,
+        refreshIcons,
+        setTab,
+        setDarkMode,
+        setInteractionMode,
+        setNotebookExpanded,
+        initShell,
+        inicio: null,
+        motor3d: null,
+        pizarra: null,
+        ejercicios: null,
+      };
+    })();
+
+  </script>
+
+  <!-- ==================== MÓDULOS DE LA APLICACIÓN ==================== -->
+  <script src="ejercicios.js"></script>
+  <script src="motor3d.js"></script>
+  <script src="pizarra.js"></script>
+  <script src="inicio.js" onerror="window.__geoInicioErr = true;"></script>
+
+  
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const safe = (name, fn) => {
+        try { if (typeof fn === 'function') fn(); }
+        catch (e) { console.error('[GeoApp:' + name + ']', e); }
+      };
+      
+      const startInicio = () => {
+        if (window.GeoApp.inicio && typeof window.GeoApp.inicio.init === 'function') {
+          safe('inicio', () => window.GeoApp.inicio.init());
+          safe('icons', () => window.GeoApp.refreshIcons());
+          return true;
+        }
+        return false;
+      };
+      
+      safe('initShell', () => window.GeoApp.initShell());
+      const okInicio = startInicio();
+      safe('ejercicios', () => window.GeoApp.ejercicios?.init?.());
+      safe('motor3d', () => window.GeoApp.motor3d?.init?.());
+      safe('pizarra', () => window.GeoApp.pizarra?.init?.());
+      safe('icons', () => window.GeoApp.refreshIcons());
+      
+      if (!okInicio || window.__geoInicioErr) {
+        const rutas = ['./inicio.js', './Inicio/inicio.js', './Inicio/Inicio.js'];
+        const probar = (i) => {
+          if (i >= rutas.length) {
+            const box = document.getElementById('view-home');
+            if (box && !box.innerHTML.trim()) {
+              box.innerHTML =
+                '<div style="padding:24px;font-family:monospace;color:#f87171;line-height:1.6;">' +
+                'No se encontró el archivo de Inicio.<br>' +
+                'Verifica que exista en <b>inicio/inicio.js</b> o <b>inicio.js</b>.' +
+                '</div>';
+            }
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = rutas[i];
+          s.onload = () => { if (!startInicio()) probar(i + 1); };
+          s.onerror = () => probar(i + 1);
+          document.body.appendChild(s);
+        };
+        probar(0);
+      }
+    });
+  </script>
+  </body>
+  
+  </html>
