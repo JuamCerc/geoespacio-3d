@@ -11794,7 +11794,80 @@
     return analyzeFormula(cfg);
   }
 
+  function resolveFolder0102Key(cfg) {
+    const norm = (s) =>
+      String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const id = String((cfg && cfg.id) || '').trim().toLowerCase();
+    const titleLow = norm((cfg && cfg.title) || st.formulaTitle || '');
+    const gk = String((cfg && cfg.graphKey) || '').trim().toLowerCase();
+    const catLow = norm((cfg && cfg.cat) || '');
+
+    const idMap = {
+      'ejercicios-01': 'seg_01_adicion',
+      'ejercicios-02': 'seg_02_sustraccion',
+      'ejercicios-03': 'seg_03_punto_medio',
+      'ejercicios-04': 'seg_04_puntos_medios',
+      'ejercicios-05': 'seg_05_division_interna',
+      'ejercicios-06': 'seg_06_proporcionales',
+      'ejercicios-07': 'seg_07_cuaterna',
+      'ejercicios-08': 'seg_08_descartes',
+      'ejercicios-09': 'seg_09_newton',
+      'teoria_plana_1-01': 'ang_01_clasificacion',
+      'teoria_plana_1-02': 'ang_02_opuestos',
+      'teoria_plana_1-03': 'ang_03_recta_punto',
+      'teoria_plana_1-04': 'ang_04_lados_paralelos',
+      'teoria_plana_1-05': 'ang_05_bisectrices_sup',
+      'ejercicios-10': 'ang_10_complementarios',
+      'ejercicios-11': 'ang_11_suplementarios',
+      'ejercicios-12': 'ang_12_bisectriz',
+      'ejercicios-13': 'ang_13_conjugados',
+      'ejercicios-14': 'ang_14_alternos',
+      'ejercicios-15': 'ang_15_serrucho_simple',
+      'ejercicios-16': 'ang_16_sup_comp_reiterado',
+      'ejercicios-17': 'ang_17_serrucho_gen',
+      'ejercicios-18': 'ang_18_escalera',
+    };
+    if (id && idMap[id]) return idMap[id];
+
+    if (gk === 'segmentos' || catLow.includes('segmentos')) {
+      if (/adicion/.test(titleLow)) return 'seg_01_adicion';
+      if (/sustraccion/.test(titleLow)) return 'seg_02_sustraccion';
+      if (/puntos medios/.test(titleLow)) return 'seg_04_puntos_medios';
+      if (/punto medio/.test(titleLow)) return 'seg_03_punto_medio';
+      if (/razon dada|division interna/.test(titleLow)) return 'seg_05_division_interna';
+      if (/consecutivos proporcionales/.test(titleLow)) return 'seg_06_proporcionales';
+      if (/cuaterna armonica/.test(titleLow)) return 'seg_07_cuaterna';
+      if (/descartes/.test(titleLow)) return 'seg_08_descartes';
+      if (/newton/.test(titleLow)) return 'seg_09_newton';
+    }
+
+    if (gk === 'angulos' || catLow.includes('angulos y paralelas')) {
+      if (/clasificacion/.test(titleLow)) return 'ang_01_clasificacion';
+      if (/opuestos por el vertice/.test(titleLow)) return 'ang_02_opuestos';
+      if (/alrededor de un punto|sobre una recta/.test(titleLow)) return 'ang_03_recta_punto';
+      if (/lados paralelos|perpendiculares/.test(titleLow)) return 'ang_04_lados_paralelos';
+      if (/bisectrices de dos angulos adyacentes/.test(titleLow)) return 'ang_05_bisectrices_sup';
+      if (/reiterado/.test(titleLow)) return 'ang_16_sup_comp_reiterado';
+      if (/complementarios/.test(titleLow)) return 'ang_10_complementarios';
+      if (/suplementarios/.test(titleLow)) return 'ang_11_suplementarios';
+      if (/bisectriz de un angulo/.test(titleLow)) return 'ang_12_bisectriz';
+      if (/conjugados internos/.test(titleLow)) return 'ang_13_conjugados';
+      if (/alternos internos/.test(titleLow)) return 'ang_14_alternos';
+      if (/serrucho simple/.test(titleLow)) return 'ang_15_serrucho_simple';
+      if (/serrucho generalizada/.test(titleLow)) return 'ang_17_serrucho_gen';
+      if (/escalera/.test(titleLow)) return 'ang_18_escalera';
+    }
+    return null;
+  }
+
   function inferFormulaSceneMode(cfg, intentArg = null) {
+    const f0102Key = resolveFolder0102Key(cfg);
+    if (f0102Key) {
+      return f0102Key.startsWith('seg_') ? 'seg_basico' : 'ang_simple';
+    }
     if (!cfg || typeof cfg !== 'object') return null;
     if (cfg.sceneMode === 'base') return null;
     if (cfg.sceneMode && ALL_FORMULA_MODES.has(cfg.sceneMode)) return cfg.sceneMode;
@@ -13179,6 +13252,611 @@
     };
 
 
+
+    /* ---------- 00. CARPETAS 01 Y 02: SEGMENTOS, ÁNGULOS Y PARALELAS (23 ESCENAS DEDICADAS) ---------- */
+    const renderFolder0102 = (cfgObj) => {
+      const fKey = resolveFolder0102Key(cfgObj);
+      if (!fKey) return false;
+
+      const addBookArrowHead = (tip, dir, size = 0.16, col = COL.blueEdge) => {
+        const len = Math.hypot(dir[0], dir[1]) || 1;
+        const ux = dir[0] / len, uy = dir[1] / len;
+        const nx = -uy, ny = ux;
+        const bx = tip[0] - ux * size, by = tip[1] - uy * size;
+        const z = tip[2] ?? 0.01;
+        addStraightLoop3D(
+          [
+            [bx + nx * size * 0.45, by + ny * size * 0.45, z],
+            [tip[0], tip[1], z],
+            [bx - nx * size * 0.45, by - ny * size * 0.45, z],
+          ],
+          { color: col, radius: 0.017, closed: false }
+        );
+      };
+
+      const addBookRay = (start, end, col = COL.blueEdge, radius = 0.028) => {
+        addStraightLoop3D([start, end], { color: col, radius, closed: false });
+        addBookArrowHead(end, [end[0] - start[0], end[1] - start[1]], 0.16, col);
+      };
+
+      const addBookLine = (p1, p2, col = COL.blueEdge, radius = 0.026) => {
+        addStraightLoop3D([p1, p2], { color: col, radius, closed: false });
+        addBookArrowHead(p1, [p1[0] - p2[0], p1[1] - p2[1]], 0.15, col);
+        addBookArrowHead(p2, [p2[0] - p1[0], p2[1] - p1[1]], 0.15, col);
+      };
+
+      const addBookPoint = (pt, name, colHex = COL.amber, colCss = CSS.amber, offset = [0, -0.32, 0.04]) => {
+        addDot(pt, colHex, 0.072);
+        addSmartLabel([pt[0] + offset[0], pt[1] + offset[1], pt[2] + (offset[2] ?? 0.04)], {
+          sym: name,
+          num: null,
+          role: 'point',
+          color: colCss,
+        });
+      };
+
+      const addBookBracket = (p1, p2, offY, symText, numVal, unit = '', colHex = COL.blueEdge, colCss = CSS.blue) => {
+        const yB = p1[1] + offY;
+        const q1 = [p1[0], yB, 0.01];
+        const q2 = [p2[0], yB, 0.01];
+        const tickDir = offY >= 0 ? -0.14 : 0.14;
+        addStraightLoop3D(
+          [
+            [p1[0], yB + tickDir, 0.01],
+            q1,
+            q2,
+            [p2[0], yB + tickDir, 0.01],
+          ],
+          { color: colHex, radius: 0.015, closed: false }
+        );
+        addSmartLabel([(p1[0] + p2[0]) * 0.5, yB + (offY >= 0 ? 0.24 : -0.26), 0.04], {
+          sym: symText,
+          num: numVal,
+          unit,
+          role: 'measure',
+          color: colCss,
+        });
+      };
+
+      const addBookRightAngle = (V, dir1, dir2, sz = 0.24, col = COL.emerald) => {
+        const l1 = Math.hypot(dir1[0], dir1[1]) || 1;
+        const l2 = Math.hypot(dir2[0], dir2[1]) || 1;
+        const u1 = [dir1[0] / l1, dir1[1] / l1];
+        const u2 = [dir2[0] / l2, dir2[1] / l2];
+        const pA = [V[0] + u1[0] * sz, V[1] + u1[1] * sz, 0.014];
+        const pB = [pA[0] + u2[0] * sz, pA[1] + u2[1] * sz, 0.014];
+        const pC = [V[0] + u2[0] * sz, V[1] + u2[1] * sz, 0.014];
+        addStraightLoop3D([pA, pB, pC], { color: col, radius: 0.018, closed: false });
+        const sqMesh = new THREE.Mesh(
+          buildIndexedGeometry(THREE, [V, pA, pB, pC], [[0, 1, 2], [0, 2, 3]]),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        );
+        sqMesh.renderOrder = 2;
+        sqMesh.userData.hideOnCleanCapture = true;
+        g.add(sqMesh);
+      };
+
+      const addBookArc = (V, startDeg, sweepDeg, opts = {}) => {
+        const rArc = opts.radius || 0.75;
+        const col = opts.color || COL.amber;
+        const colCss = opts.colorCss || CSS.amber;
+        const startRad = (startDeg * PI) / 180;
+        const sweepRad = (sweepDeg * PI) / 180;
+        const steps = Math.max(18, Math.round(Math.abs(sweepDeg) / 4));
+
+        if ((opts.fillOpacity ?? 0.16) > 0.01) {
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rArc, steps, startRad, sweepRad),
+            new THREE.MeshBasicMaterial({
+              color: col,
+              transparent: true,
+              opacity: opts.fillOpacity ?? 0.16,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          fill.position.set(V[0], V[1], 0.004);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+
+        const buildArcPts = (rad) => {
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const a = startRad + (sweepRad * i) / steps;
+            pts.push([V[0] + rad * Math.cos(a), V[1] + rad * Math.sin(a), 0.014]);
+          }
+          return pts;
+        };
+
+        addSmoothCurve3D(buildArcPts(rArc), { color: col, radius: 0.018, closed: false, smooth: true });
+        if (opts.doubleArc) {
+          addSmoothCurve3D(buildArcPts(rArc + 0.075), { color: col, radius: 0.016, closed: false, smooth: true });
+        }
+
+        if (opts.tick) {
+          const midA = startRad + sweepRad * 0.5;
+          const rT = opts.doubleArc ? rArc + 0.038 : rArc;
+          const cx = V[0] + rT * Math.cos(midA), cy = V[1] + rT * Math.sin(midA);
+          const ux = Math.cos(midA), uy = Math.sin(midA);
+          addStraightLoop3D(
+            [[cx - ux * 0.09, cy - uy * 0.09, 0.016], [cx + ux * 0.09, cy + uy * 0.09, 0.016]],
+            { color: col, radius: 0.016, closed: false }
+          );
+        }
+
+        if (opts.sym !== undefined && opts.sym !== null) {
+          const midA = startRad + sweepRad * 0.5;
+          const lblR = rArc + (opts.doubleArc ? 0.36 : 0.30) + (opts.labelOffset || 0);
+          addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
+            sym: opts.sym,
+            num: opts.num !== undefined ? opts.num : Math.abs(sweepDeg),
+            unit: opts.unit !== undefined ? opts.unit : '°',
+            role: 'angle',
+            color: colCss,
+          });
+        }
+      };
+
+      /* ===== CARPETA 01: SEGMENTOS ===== */
+      if (fKey.startsWith('seg_')) {
+        const y0 = 1.25;
+        if (fKey === 'seg_01_adicion' || fKey === 'seg_02_sustraccion') {
+          const ab = clamp(p.a || 3.0, 1.2, 4.5);
+          const bc = clamp(p.a2 || 2.0, 1.0, 4.0);
+          const ac = ab + bc;
+          const xA = -ac / 2, xB = xA + ab, xC = xA + ac;
+          const A = [xA, y0, 0], B = [xB, y0, 0], C = [xC, y0, 0];
+          addBookLine([xA - 0.85, y0, 0], [xC + 0.85, y0, 0], COL.muted, 0.018);
+          addStraightLoop3D([A, B], { color: COL.blueEdge, radius: 0.036, closed: false });
+          addStraightLoop3D([B, C], { color: fKey === 'seg_02_sustraccion' ? COL.rose : COL.cyan, radius: 0.038, closed: false });
+          addBookPoint(A, 'A', COL.amber, CSS.amber);
+          addBookPoint(B, 'B', COL.amber, CSS.amber);
+          addBookPoint(C, 'C', COL.amber, CSS.amber);
+          addBookBracket(A, B, 0.50, 'AB', ab, '', COL.blueEdge, CSS.blue);
+          addBookBracket(B, C, 0.50, 'BC', bc, '', fKey === 'seg_02_sustraccion' ? COL.rose : COL.cyan, fKey === 'seg_02_sustraccion' ? CSS.rose : CSS.cyan);
+          addBookBracket(A, C, -0.82, 'AC', ac, '', COL.amber, CSS.amber);
+          addSmartLabel([0, y0 + 1.26, 0.04], {
+            sym: fKey === 'seg_01_adicion' ? 'AB + BC = AC' : 'BC = AC - AB',
+            num: fKey === 'seg_01_adicion' ? `${fmtExact(ab)} + ${fmtExact(bc)} = ${fmtExact(ac)}` : `${fmtExact(ac)} - ${fmtExact(ab)} = ${fmtExact(bc)}`,
+            role: 'measure',
+            color: CSS.emerald,
+          });
+          return true;
+        }
+
+        if (fKey === 'seg_03_punto_medio') {
+          const ab = clamp(p.a || 4.4, 2.0, 6.4);
+          const half = ab / 2;
+          const A = [-half, y0, 0], M = [0, y0, 0], B = [half, y0, 0];
+          addBookLine([A[0] - 0.85, y0, 0], [B[0] + 0.85, y0, 0], COL.muted, 0.018);
+          addStraightLoop3D([A, M], { color: COL.blueEdge, radius: 0.036, closed: false });
+          addStraightLoop3D([M, B], { color: COL.cyan, radius: 0.036, closed: false });
+          addTick(A, M, 1, COL.emerald, 0.22);
+          addTick(M, B, 1, COL.emerald, 0.22);
+          addBookPoint(A, 'A', COL.amber, CSS.amber);
+          addBookPoint(M, 'M', COL.emerald, CSS.emerald);
+          addBookPoint(B, 'B', COL.amber, CSS.amber);
+          addBookBracket(A, M, 0.52, 'AM', half, '', COL.blueEdge, CSS.blue);
+          addBookBracket(M, B, 0.52, 'MB', half, '', COL.cyan, CSS.cyan);
+          addBookBracket(A, B, -0.82, 'AB', ab, '', COL.amber, CSS.amber);
+          return true;
+        }
+
+        if (fKey === 'seg_04_puntos_medios') {
+          const ab = clamp(p.a || 3.2, 1.6, 4.4);
+          const bc = clamp(p.a2 || 2.4, 1.4, 4.0);
+          const ac = ab + bc;
+          const A = [-ac / 2, y0, 0], B = [-ac / 2 + ab, y0, 0], C = [ac / 2, y0, 0];
+          const M = [(A[0] + B[0]) * 0.5, y0, 0], N = [(B[0] + C[0]) * 0.5, y0, 0];
+          addBookLine([A[0] - 0.85, y0, 0], [C[0] + 0.85, y0, 0], COL.muted, 0.018);
+          addStraightLoop3D([A, B], { color: COL.blueEdge, radius: 0.034, closed: false });
+          addStraightLoop3D([B, C], { color: COL.cyan, radius: 0.034, closed: false });
+          addStraightLoop3D([M, N], { color: COL.rose, radius: 0.044, closed: false });
+          addTick(A, M, 1, COL.emerald, 0.22);
+          addTick(M, B, 1, COL.emerald, 0.22);
+          addTick(B, N, 2, COL.cyan, 0.22);
+          addTick(N, C, 2, COL.cyan, 0.22);
+          addBookPoint(A, 'A', COL.amber, CSS.amber);
+          addBookPoint(M, 'M', COL.emerald, CSS.emerald);
+          addBookPoint(B, 'B', COL.amber, CSS.amber);
+          addBookPoint(N, 'N', COL.rose, CSS.rose);
+          addBookPoint(C, 'C', COL.amber, CSS.amber);
+          addBookBracket(M, N, 0.56, 'MN = AC/2', ac / 2, '', COL.rose, CSS.rose);
+          addBookBracket(A, C, -0.82, 'AC', ac, '', COL.amber, CSS.amber);
+          return true;
+        }
+
+        if (fKey === 'seg_05_division_interna') {
+          const m = clamp(p.a || 3.0, 1.0, 4.5);
+          const n = clamp(p.a2 || 2.0, 1.0, 4.0);
+          const ab = m + n;
+          const A = [-ab / 2, y0, 0], P = [-ab / 2 + m, y0, 0], B = [ab / 2, y0, 0];
+          addBookLine([A[0] - 0.85, y0, 0], [B[0] + 0.85, y0, 0], COL.muted, 0.018);
+          addStraightLoop3D([A, P], { color: COL.blueEdge, radius: 0.038, closed: false });
+          addStraightLoop3D([P, B], { color: COL.cyan, radius: 0.038, closed: false });
+          addBookPoint(A, 'A', COL.amber, CSS.amber);
+          addBookPoint(P, 'P', COL.rose, CSS.rose);
+          addBookPoint(B, 'B', COL.amber, CSS.amber);
+          addBookBracket(A, P, 0.52, 'AP (mk)', m, '', COL.blueEdge, CSS.blue);
+          addBookBracket(P, B, 0.52, 'PB (nk)', n, '', COL.cyan, CSS.cyan);
+          addBookBracket(A, B, -0.82, 'AB', ab, '', COL.amber, CSS.amber);
+          addSmartLabel([0, y0 + 1.26, 0.04], {
+            sym: 'AP / PB = m / n',
+            num: `${fmtExact(m)} / ${fmtExact(n)} = ${fmtExact(m / n)}`,
+            role: 'measure',
+            color: CSS.emerald,
+          });
+          return true;
+        }
+
+        if (fKey === 'seg_06_proporcionales') {
+          const s1 = 2.0, s2 = 1.5, s3 = 2.5, tot = s1 + s2 + s3;
+          const A = [-tot / 2, y0, 0], B = [A[0] + s1, y0, 0], C = [B[0] + s2, y0, 0], D = [C[0] + s3, y0, 0];
+          addBookLine([A[0] - 0.8, y0, 0], [D[0] + 0.8, y0, 0], COL.muted, 0.018);
+          addStraightLoop3D([A, B], { color: COL.blueEdge, radius: 0.036, closed: false });
+          addStraightLoop3D([B, C], { color: COL.cyan, radius: 0.036, closed: false });
+          addStraightLoop3D([C, D], { color: COL.violet, radius: 0.036, closed: false });
+          addBookPoint(A, 'A', COL.amber, CSS.amber);
+          addBookPoint(B, 'B', COL.amber, CSS.amber);
+          addBookPoint(C, 'C', COL.amber, CSS.amber);
+          addBookPoint(D, 'D', COL.amber, CSS.amber);
+          addBookBracket(A, B, 0.52, 'ak', s1, '', COL.blueEdge, CSS.blue);
+          addBookBracket(B, C, 0.52, 'bk', s2, '', COL.cyan, CSS.cyan);
+          addBookBracket(C, D, 0.52, 'ck', s3, '', COL.violet, CSS.violet);
+          addBookBracket(A, D, -0.82, 'AD', tot, '', COL.amber, CSS.amber);
+          return true;
+        }
+
+        // Exact harmonic quadruple for Cuaterna (07), Descartes (08) y Newton (09): AB = 2, BC = 1, CD = 3 => AD = 6, AC = 3
+        const ab = 2.0, bc = 1.0, cd = 3.0, ac = ab + bc, ad = ac + cd;
+        const xA = -ad / 2, xB = xA + ab, xC = xB + bc, xD = xC + cd;
+        const A = [xA, y0, 0], B = [xB, y0, 0], C = [xC, y0, 0], D = [xD, y0, 0];
+        addBookLine([xA - 0.75, y0, 0], [xD + 0.75, y0, 0], COL.muted, 0.018);
+        addStraightLoop3D([A, B], { color: COL.blueEdge, radius: 0.036, closed: false });
+        addStraightLoop3D([B, C], { color: COL.cyan, radius: 0.036, closed: false });
+        addStraightLoop3D([C, D], { color: COL.violet, radius: 0.036, closed: false });
+        addBookPoint(A, 'A', COL.amber, CSS.amber);
+        addBookPoint(B, 'B', COL.amber, CSS.amber);
+        addBookPoint(C, 'C', COL.amber, CSS.amber);
+        addBookPoint(D, 'D', COL.amber, CSS.amber);
+
+        if (fKey === 'seg_07_cuaterna') {
+          addBookBracket(A, B, 0.50, 'AB', ab, '', COL.blueEdge, CSS.blue);
+          addBookBracket(B, C, 0.50, 'BC', bc, '', COL.cyan, CSS.cyan);
+          addBookBracket(C, D, 0.50, 'CD', cd, '', COL.violet, CSS.violet);
+          addBookBracket(A, D, -0.82, 'AD', ad, '', COL.amber, CSS.amber);
+          addSmartLabel([0, y0 + 1.28, 0.04], {
+            sym: 'AB/BC = AD/CD',
+            num: '2/1 = 6/3 = 2',
+            role: 'measure',
+            color: CSS.emerald,
+          });
+          return true;
+        }
+
+        if (fKey === 'seg_08_descartes') {
+          addBookBracket(A, B, 0.50, 'AB', ab, '', COL.blueEdge, CSS.blue);
+          addBookBracket(A, C, 1.12, 'AC', ac, '', COL.cyan, CSS.cyan);
+          addBookBracket(A, D, -0.82, 'AD', ad, '', COL.amber, CSS.amber);
+          addSmartLabel([0, y0 + 1.88, 0.04], {
+            sym: '1/AB + 1/AD = 2/AC',
+            num: '1/2 + 1/6 = 2/3',
+            role: 'measure',
+            color: CSS.emerald,
+          });
+          return true;
+        }
+
+        // seg_09_newton: O punto medio de AC -> OA = OC = 1.5, OB = 0.5, OD = 4.5 (OC² = 2.25 = OB·OD)
+        const O = [xA + ac * 0.5, y0, 0];
+        const ob = xB - O[0], oc = xC - O[0], od = xD - O[0];
+        addBookPoint(O, 'O', COL.emerald, CSS.emerald);
+        addTick(A, O, 1, COL.emerald, 0.20);
+        addTick(O, C, 1, COL.emerald, 0.20);
+        addBookBracket(O, B, 0.50, 'OB', ob, '', COL.blueEdge, CSS.blue);
+        addBookBracket(O, C, 1.12, 'OC', oc, '', COL.cyan, CSS.cyan);
+        addBookBracket(O, D, -0.82, 'OD', od, '', COL.rose, CSS.rose);
+        addSmartLabel([0, y0 + 1.88, 0.04], {
+          sym: 'OC² = OB · OD',
+          num: '1.5² = 0.5 × 4.5 = 2.25',
+          role: 'measure',
+          color: CSS.emerald,
+        });
+        return true;
+      }
+
+      /* ===== CARPETA 02: ÁNGULOS Y PARALELAS ===== */
+      if (fKey === 'ang_01_clasificacion') {
+        const r = 1.85, yB = 0.35;
+        const cases = [
+          { O: [-3.3, yB, 0], deg: 45, sym: 'α', col: COL.amber, css: CSS.amber, desc: 'Agudo (< 90°)' },
+          { O: [-0.2, yB, 0], deg: 90, sym: '90°', col: COL.emerald, css: CSS.emerald, desc: 'Recto (= 90°)' },
+          { O: [3.2, yB, 0], deg: 130, sym: 'β', col: COL.rose, css: CSS.rose, desc: 'Obtuso (> 90°)' },
+        ];
+        cases.forEach((c) => {
+          const rad = (c.deg * PI) / 180;
+          const A = [c.O[0] + r, c.O[1], 0];
+          const B = [c.O[0] + r * Math.cos(rad), c.O[1] + r * Math.sin(rad), 0];
+          addBookRay(c.O, A, COL.blueEdge, 0.028);
+          addBookRay(c.O, B, c.col, 0.028);
+          addDot(c.O, c.col, 0.068);
+          if (c.deg === 90) {
+            addBookRightAngle(c.O, [1, 0], [0, 1], 0.32, COL.emerald);
+            addSmartLabel([c.O[0] + 0.58, c.O[1] + 0.58, 0.04], { sym: '90°', num: 90, unit: '°', role: 'angle', color: CSS.emerald });
+          } else {
+            addBookArc(c.O, 0, c.deg, { radius: 0.65, color: c.col, colorCss: c.css, sym: c.sym, num: c.deg, doubleArc: c.deg > 90 });
+          }
+          addSmartLabel([c.O[0] + 0.4, c.O[1] - 0.36, 0.04], { sym: c.desc, num: null, role: 'point', color: c.css });
+        });
+        return true;
+      }
+
+      if (fKey === 'ang_02_opuestos') {
+        const r = 3.0, deg = clamp(p.angle > 20 && p.angle < 80 ? p.angle : 52, 22, 78);
+        const rad = (deg * PI) / 180;
+        const O = [0, 1.85, 0];
+        const L1a = [-r, O[1], 0], L1b = [r, O[1], 0];
+        const L2a = [-r * Math.cos(rad), O[1] - r * Math.sin(rad), 0];
+        const L2b = [r * Math.cos(rad), O[1] + r * Math.sin(rad), 0];
+        addBookLine(L1a, L1b, COL.blueEdge, 0.028);
+        addBookLine(L2a, L2b, COL.amber, 0.028);
+        addBookPoint(O, 'O', COL.amber, CSS.amber, [0.22, -0.26, 0.04]);
+        addBookArc(O, 0, deg, { radius: 0.85, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg, doubleArc: true });
+        addBookArc(O, 180, deg, { radius: 0.85, color: COL.amber, colorCss: CSS.amber, sym: 'β', num: deg, doubleArc: true });
+        addBookArc(O, deg, 180 - deg, { radius: 1.12, color: COL.cyan, colorCss: CSS.cyan, sym: 'θ', num: 180 - deg });
+        addSmartLabel([0, O[1] + r * Math.sin(rad) + 0.36, 0.04], {
+          sym: 'α = β  |  α + θ = 180°',
+          num: `${fmtExact(deg)}° = ${fmtExact(deg)}°  |  ${fmtExact(deg)}° + ${fmtExact(180 - deg)}° = 180°`,
+          role: 'angle',
+          color: CSS.emerald,
+        });
+        return true;
+      }
+
+      if (fKey === 'ang_03_recta_punto') {
+        const O1 = [-2.6, 0.35, 0], r1 = 2.15;
+        const d1 = 45, d2 = 65, d3 = 70;
+        const rA1 = (d1 * PI) / 180, rA2 = ((d1 + d2) * PI) / 180;
+        addBookLine([O1[0] - r1, O1[1], 0], [O1[0] + r1, O1[1], 0], COL.blueEdge, 0.028);
+        addBookRay(O1, [O1[0] + r1 * Math.cos(rA1), O1[1] + r1 * Math.sin(rA1), 0], COL.amber, 0.026);
+        addBookRay(O1, [O1[0] + r1 * Math.cos(rA2), O1[1] + r1 * Math.sin(rA2), 0], COL.cyan, 0.026);
+        addDot(O1, COL.amber, 0.07);
+        addBookArc(O1, 0, d1, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: d1 });
+        addBookArc(O1, d1, d2, { radius: 0.88, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: d2, doubleArc: true });
+        addBookArc(O1, d1 + d2, d3, { radius: 0.72, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: d3 });
+        addSmartLabel([O1[0], O1[1] + r1 + 0.36, 0.04], { sym: 'α + β + θ = 180°', num: '45° + 65° + 70° = 180°', role: 'angle', color: CSS.emerald });
+
+        const O2 = [2.6, 1.75, 0], r2 = 1.75;
+        const angs = [0, 75, 170, 270];
+        const sweeps = [75, 95, 100, 90];
+        const cols = [COL.amber, COL.cyan, COL.emerald, COL.rose];
+        const cssC = [CSS.amber, CSS.cyan, CSS.emerald, CSS.rose];
+        const lbls = ['ω₁', 'ω₂', 'ω₃', 'ω₄'];
+        addDot(O2, COL.amber, 0.075);
+        for (let i = 0; i < 4; i++) {
+          const ar = (angs[i] * PI) / 180;
+          addBookRay(O2, [O2[0] + r2 * Math.cos(ar), O2[1] + r2 * Math.sin(ar), 0], cols[i], 0.026);
+          addBookArc(O2, angs[i], sweeps[i], { radius: 0.68, color: cols[i], colorCss: cssC[i], sym: lbls[i], num: sweeps[i], doubleArc: i % 2 === 1 });
+        }
+        addSmartLabel([O2[0], O2[1] + r2 + 0.38, 0.04], { sym: '∑ ωᵢ = 360°', num: '75° + 95° + 100° + 90° = 360°', role: 'angle', color: CSS.amber });
+        return true;
+      }
+
+      if (fKey === 'ang_04_lados_paralelos') {
+        const deg = 55, rad = (deg * PI) / 180, r = 2.05;
+        // Par 1: mismo sentido (α = β)
+        const O1 = [-3.2, 0.4, 0], O2 = [-1.8, 1.15, 0];
+        const A1 = [O1[0] + r, O1[1], 0], B1 = [O1[0] + r * Math.cos(rad), O1[1] + r * Math.sin(rad), 0];
+        const A2 = [O2[0] + r, O2[1], 0], B2 = [O2[0] + r * Math.cos(rad), O2[1] + r * Math.sin(rad), 0];
+        addBookRay(O1, A1, COL.blueEdge, 0.026); addBookRay(O1, B1, COL.amber, 0.026);
+        addBookRay(O2, A2, COL.blueEdge, 0.026); addBookRay(O2, B2, COL.amber, 0.026);
+        drawParallelMark(O1, A1, 1, COL.emerald, 0.14, 0.62); drawParallelMark(O2, A2, 1, COL.emerald, 0.14, 0.62);
+        drawParallelMark(O1, B1, 2, COL.cyan, 0.14, 0.62); drawParallelMark(O2, B2, 2, COL.cyan, 0.14, 0.62);
+        addBookArc(O1, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg, doubleArc: true });
+        addBookArc(O2, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'β', num: deg, doubleArc: true });
+        addSmartLabel([-1.8, -0.05, 0.04], { sym: 'α = β (mismo sentido)', num: '55° = 55°', role: 'angle', color: CSS.emerald });
+
+        // Par 2: sentido opuesto (α + β = 180°)
+        const P1 = [1.4, 0.4, 0], P2 = [3.6, 2.3, 0];
+        const C1 = [P1[0] + r, P1[1], 0], D1 = [P1[0] + r * Math.cos(rad), P1[1] + r * Math.sin(rad), 0];
+        const C2 = [P2[0] - r, P2[1], 0], D2 = [P2[0] + r * Math.cos(rad), P2[1] + r * Math.sin(rad), 0];
+        addBookRay(P1, C1, COL.blueEdge, 0.026); addBookRay(P1, D1, COL.amber, 0.026);
+        addBookRay(P2, C2, COL.blueEdge, 0.026); addBookRay(P2, D2, COL.amber, 0.026);
+        drawParallelMark(P1, C1, 1, COL.emerald, 0.14, 0.62); drawParallelMark(C2, P2, 1, COL.emerald, 0.14, 0.38);
+        addBookArc(P1, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+        addBookArc(P2, deg, 180 - deg, { radius: 0.72, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: 180 - deg, doubleArc: true });
+        addSmartLabel([2.5, -0.05, 0.04], { sym: 'α + β = 180° (opuesto)', num: '55° + 125° = 180°', role: 'angle', color: CSS.cyan });
+        return true;
+      }
+
+      if (fKey === 'ang_05_bisectrices_sup') {
+        const r = 3.1, deg = clamp(p.angle > 24 && p.angle < 150 ? p.angle : 64, 24, 150);
+        const rad = (deg * PI) / 180, rM = rad * 0.5, rN = (rad + PI) * 0.5;
+        const O = [0, 0.3, 0], A = [r, 0.3, 0], C = [-r, 0.3, 0];
+        const B = [r * Math.cos(rad), 0.3 + r * Math.sin(rad), 0];
+        const M = [r * Math.cos(rM), 0.3 + r * Math.sin(rM), 0];
+        const N = [r * Math.cos(rN), 0.3 + r * Math.sin(rN), 0];
+        addBookLine(C, A, COL.blueEdge, 0.028);
+        addBookRay(O, B, COL.muted, 0.024);
+        addBookRay(O, M, COL.amber, 0.03);
+        addBookRay(O, N, COL.cyan, 0.03);
+        addBookPoint(O, 'O', COL.amber, CSS.amber);
+        addBookPoint(M, 'M', COL.amber, CSS.amber, [0.2, 0.2, 0.04]);
+        addBookPoint(N, 'N', COL.cyan, CSS.cyan, [-0.24, 0.2, 0.04]);
+        addBookRightAngle(O, [Math.cos(rM), Math.sin(rM)], [Math.cos(rN), Math.sin(rN)], 0.32, COL.emerald);
+        addBookArc(O, 0, deg / 2, { radius: 0.95, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg / 2, doubleArc: true });
+        addBookArc(O, deg / 2, deg / 2, { radius: 1.15, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg / 2, doubleArc: true });
+        addBookArc(O, deg, (180 - deg) / 2, { radius: 0.95, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: (180 - deg) / 2 });
+        addBookArc(O, deg + (180 - deg) / 2, (180 - deg) / 2, { radius: 1.15, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: (180 - deg) / 2 });
+        addSmartLabel([0, 0.3 + r + 0.36, 0.04], { sym: 'm∠MON = α + β = 90°', num: `${fmtExact(deg / 2)}° + ${fmtExact((180 - deg) / 2)}° = 90°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_10_complementarios') {
+        const r = 3.1, deg = clamp(p.angle > 8 && p.angle < 82 ? p.angle : 35, 8, 82);
+        const rad = (deg * PI) / 180;
+        const O = [-0.8, 0.3, 0], A = [O[0] + r, O[1], 0], C = [O[0], O[1] + r, 0];
+        const B = [O[0] + r * Math.cos(rad), O[1] + r * Math.sin(rad), 0];
+        addBookRay(O, A, COL.blueEdge, 0.03);
+        addBookRay(O, C, COL.blueEdge, 0.03);
+        addBookRay(O, B, COL.amber, 0.03);
+        addBookPoint(O, 'O', COL.amber, CSS.amber, [-0.26, -0.26, 0.04]);
+        addBookPoint(A, 'A', COL.blueEdge, CSS.blue, [0.24, -0.1, 0.04]);
+        addBookPoint(B, 'B', COL.amber, CSS.amber, [0.22, 0.2, 0.04]);
+        addBookPoint(C, 'C', COL.blueEdge, CSS.blue, [-0.26, 0.16, 0.04]);
+        addBookRightAngle(O, [1, 0], [0, 1], 0.36, COL.emerald);
+        addBookArc(O, 0, deg, { radius: 1.05, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+        addBookArc(O, deg, 90 - deg, { radius: 1.35, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: 90 - deg, doubleArc: true });
+        addSmartLabel([O[0] + r * 0.65, O[1] + r + 0.22, 0.04], { sym: 'α + β = 90°', num: `${fmtExact(deg)}° + ${fmtExact(90 - deg)}° = 90°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_11_suplementarios') {
+        const r = 3.1, deg = clamp(p.angle > 10 && p.angle < 170 ? p.angle : 55, 10, 170);
+        const rad = (deg * PI) / 180;
+        const O = [0, 0.35, 0], A = [-r, 0.35, 0], C = [r, 0.35, 0], B = [r * Math.cos(rad), 0.35 + r * Math.sin(rad), 0];
+        addBookLine(A, C, COL.blueEdge, 0.03);
+        addBookRay(O, B, COL.amber, 0.03);
+        addBookPoint(O, 'O', COL.amber, CSS.amber);
+        addBookPoint(B, 'B', COL.amber, CSS.amber, [0.22, 0.22, 0.04]);
+        addBookArc(O, 0, deg, { radius: 1.0, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+        addBookArc(O, deg, 180 - deg, { radius: 1.28, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: 180 - deg, doubleArc: true });
+        addSmartLabel([0, 0.35 + r + 0.24, 0.04], { sym: 'α + β = 180°', num: `${fmtExact(deg)}° + ${fmtExact(180 - deg)}° = 180°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_12_bisectriz') {
+        const r = 3.2, deg = clamp(p.angle > 14 && p.angle < 160 ? p.angle : 68, 14, 160);
+        const rad = (deg * PI) / 180, halfDeg = deg * 0.5, halfRad = rad * 0.5;
+        const O = [-0.6, 0.35, 0], A = [O[0] + r, O[1], 0], B = [O[0] + r * Math.cos(rad), O[1] + r * Math.sin(rad), 0];
+        const M = [O[0] + r * 1.06 * Math.cos(halfRad), O[1] + r * 1.06 * Math.sin(halfRad), 0];
+        addBookRay(O, A, COL.blueEdge, 0.03);
+        addBookRay(O, B, COL.blueEdge, 0.03);
+        addBookRay(O, M, COL.rose, 0.032);
+        addBookPoint(O, 'O', COL.amber, CSS.amber, [-0.26, -0.24, 0.04]);
+        addBookPoint(A, 'A', COL.blueEdge, CSS.blue, [0.24, -0.1, 0.04]);
+        addBookPoint(B, 'B', COL.blueEdge, CSS.blue, [0.2, 0.22, 0.04]);
+        addBookPoint(M, 'M (Bisectriz)', COL.rose, CSS.rose, [0.28, 0.16, 0.04]);
+        addBookArc(O, 0, halfDeg, { radius: 1.05, color: COL.amber, colorCss: CSS.amber, sym: 'θ/2', num: halfDeg, tick: true });
+        addBookArc(O, halfDeg, halfDeg, { radius: 1.30, color: COL.cyan, colorCss: CSS.cyan, sym: 'θ/2', num: halfDeg, tick: true });
+        addSmartLabel([O[0] + 1.4, O[1] + r * Math.sin(rad) + 0.35, 0.04], { sym: 'm∠AOM = m∠MOB = θ/2', num: `${fmtExact(halfDeg)}° = ${fmtExact(halfDeg)}°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_13_conjugados' || fKey === 'ang_14_alternos') {
+        const y1 = 0.45, y2 = 3.05, deg = clamp(p.angle > 25 && p.angle < 80 ? p.angle : 58, 25, 80);
+        const cot = 1 / Math.tan((deg * PI) / 180);
+        const P2 = [-cot * 1.3, y1, 0], P1 = [cot * 1.3, y2, 0];
+        addBookLine([-3.4, y2, 0], [3.4, y2, 0], COL.blueEdge, 0.028);
+        addBookLine([-3.4, y1, 0], [3.4, y1, 0], COL.blueEdge, 0.028);
+        drawParallelMark([-3.4, y2, 0], [3.4, y2, 0], 1, COL.emerald, 0.17, 0.86);
+        drawParallelMark([-3.4, y1, 0], [3.4, y1, 0], 1, COL.emerald, 0.17, 0.86);
+        addBookLine([P2[0] - cot * 0.85, y1 - 0.85, 0], [P1[0] + cot * 0.85, y2 + 0.85, 0], COL.amber, 0.03);
+        addDot(P1, COL.amber, 0.075); addDot(P2, COL.amber, 0.075);
+        addSmartLabel([-3.75, y2, 0.04], { sym: 'L₁', num: null, role: 'point', color: CSS.blue });
+        addSmartLabel([-3.75, y1, 0.04], { sym: 'L₂', num: null, role: 'point', color: CSS.blue });
+        addSmartLabel([3.78, (y1 + y2) * 0.5, 0.04], { sym: 'L₁ ∥ L₂', num: null, role: 'point', color: CSS.emerald });
+
+        if (fKey === 'ang_13_conjugados') {
+          addBookArc(P2, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+          addBookArc(P1, 180 + deg, 180 - deg, { radius: 0.72, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: 180 - deg, doubleArc: true });
+          addSmartLabel([0, y2 + 0.92, 0.04], { sym: 'α + β = 180°', num: `${fmtExact(deg)}° + ${fmtExact(180 - deg)}° = 180°`, role: 'angle', color: CSS.emerald });
+        } else {
+          addBookArc(P2, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg, doubleArc: true });
+          addBookArc(P1, 180, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'β', num: deg, doubleArc: true });
+          addBookArc(P1, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg, doubleArc: true });
+          addSmartLabel([0, y2 + 0.92, 0.04], { sym: 'α = β', num: `${fmtExact(deg)}° = ${fmtExact(deg)}°`, role: 'angle', color: CSS.emerald });
+        }
+        return true;
+      }
+
+      if (fKey === 'ang_15_serrucho_simple') {
+        const y1 = 0.4, y2 = 3.1, deg1 = 38, deg2 = 32;
+        const P = [0.6, (y1 + y2) * 0.5, 0];
+        const Ptop = [P[0] - (y2 - P[1]) / Math.tan((deg1 * PI) / 180), y2, 0];
+        const Pbot = [P[0] - (P[1] - y1) / Math.tan((deg2 * PI) / 180), y1, 0];
+        addBookLine([-3.4, y2, 0], [3.4, y2, 0], COL.blueEdge, 0.028);
+        addBookLine([-3.4, y1, 0], [3.4, y1, 0], COL.blueEdge, 0.028);
+        drawParallelMark([-3.4, y2, 0], [3.4, y2, 0], 1, COL.emerald, 0.17, 0.86);
+        drawParallelMark([-3.4, y1, 0], [3.4, y1, 0], 1, COL.emerald, 0.17, 0.86);
+        addStraightLoop3D([Ptop, P, Pbot], { color: COL.amber, radius: 0.032, closed: false });
+        [Ptop, P, Pbot].forEach((pt) => addDot(pt, COL.amber, 0.075));
+        addBookArc(Ptop, -deg1, deg1, { radius: 0.65, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg1 });
+        addBookArc(Pbot, 0, deg2, { radius: 0.65, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: deg2, doubleArc: true });
+        addBookArc(P, 180 - deg1, deg1 + deg2, { radius: 0.68, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: deg1 + deg2 });
+        addSmartLabel([0, y2 + 0.55, 0.04], { sym: 'x = α + β', num: `${deg1 + deg2}° = ${deg1}° + ${deg2}°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_16_sup_comp_reiterado') {
+        const deg = 35, rad = (deg * PI) / 180, r = 2.1;
+        const O1 = [-2.9, 0.35, 0], O2 = [1.8, 0.35, 0];
+        addBookRay(O1, [O1[0] + r, O1[1], 0], COL.blueEdge, 0.028);
+        addBookRay(O1, [O1[0], O1[1] + r, 0], COL.blueEdge, 0.028);
+        addBookRay(O1, [O1[0] + r * Math.cos(rad), O1[1] + r * Math.sin(rad), 0], COL.amber, 0.028);
+        addBookRightAngle(O1, [1, 0], [0, 1], 0.28, COL.emerald);
+        addBookArc(O1, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+        addBookArc(O1, deg, 90 - deg, { radius: 0.96, color: COL.cyan, colorCss: CSS.cyan, sym: 'C(α)', num: 90 - deg, doubleArc: true });
+
+        addBookLine([O2[0] - r, O2[1], 0], [O2[0] + r, O2[1], 0], COL.blueEdge, 0.028);
+        addBookRay(O2, [O2[0] + r * Math.cos(rad), O2[1] + r * Math.sin(rad), 0], COL.amber, 0.028);
+        addBookArc(O2, 0, deg, { radius: 0.72, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: deg });
+        addBookArc(O2, deg, 180 - deg, { radius: 0.96, color: COL.rose, colorCss: CSS.rose, sym: 'S(α)', num: 180 - deg, doubleArc: true });
+        addSmartLabel([0, 2.85, 0.04], { sym: 'S(α) - C(α) = 90°', num: '145° - 55° = 90°', role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'ang_17_serrucho_gen') {
+        const y1 = 0.35, y2 = 3.55, dy = (y2 - y1) / 4;
+        const a1 = 34, a2 = 30, a3 = 28, a4 = 36;
+        const P0 = [-1.0, y2, 0];
+        const P1 = [P0[0] + dy / Math.tan((a1 * PI) / 180), y2 - dy, 0];
+        const P2 = [P1[0] - dy / Math.tan((a2 * PI) / 180), y2 - 2 * dy, 0];
+        const P3 = [P2[0] + dy / Math.tan((a3 * PI) / 180), y2 - 3 * dy, 0];
+        const P4 = [P3[0] - dy / Math.tan((a4 * PI) / 180), y1, 0];
+        addBookLine([-3.4, y2, 0], [3.4, y2, 0], COL.blueEdge, 0.028);
+        addBookLine([-3.4, y1, 0], [3.4, y1, 0], COL.blueEdge, 0.028);
+        drawParallelMark([-3.4, y2, 0], [3.4, y2, 0], 1, COL.emerald, 0.17, 0.86);
+        drawParallelMark([-3.4, y1, 0], [3.4, y1, 0], 1, COL.emerald, 0.17, 0.86);
+        addStraightLoop3D([P0, P1, P2, P3, P4], { color: COL.amber, radius: 0.032, closed: false });
+        [P0, P1, P2, P3, P4].forEach((pt) => addDot(pt, COL.amber, 0.072));
+        addBookArc(P0, -a1, a1, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: a1 });
+        addBookArc(P2, -a3, a2 + a3, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'β', num: a2 + a3 });
+        addBookArc(P4, 0, a4, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: a4 });
+        addBookArc(P1, 180 - a1, a1 + a2, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: a1 + a2, doubleArc: true });
+        addBookArc(P3, 180 - a3, a3 + a4, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'y', num: a3 + a4, doubleArc: true });
+        addSmartLabel([0, y2 + 0.55, 0.04], {
+          sym: 'α + β + θ = x + y',
+          num: `${a1}+${a2 + a3}+${a4} = ${a1 + a2}+${a3 + a4} = 128°`,
+          role: 'angle',
+          color: CSS.emerald,
+        });
+        return true;
+      }
+
+      // ang_18_escalera
+      const y1 = 0.35, y2 = 3.25, yMid = (y1 + y2) * 0.5;
+      const d1 = 44, d2 = 68, d3 = 68;
+      const r1 = (d1 * PI) / 180, r2 = ((d1 + d2) * PI) / 180;
+      const P0 = [-1.45, y1, 0];
+      const P1 = [P0[0] + (yMid - y1) / Math.tan(r1), yMid, 0];
+      const P2 = [P1[0] + (y2 - yMid) / Math.tan(r2), y2, 0];
+      const P1ext = [P1[0] + Math.cos(r1) * 1.1, P1[1] + Math.sin(r1) * 1.1, 0];
+      addBookLine([-3.4, y2, 0], [3.4, y2, 0], COL.blueEdge, 0.028);
+      addBookLine([-3.4, y1, 0], [3.4, y1, 0], COL.blueEdge, 0.028);
+      drawParallelMark([-3.4, y2, 0], [3.4, y2, 0], 1, COL.emerald, 0.17, 0.86);
+      drawParallelMark([-3.4, y1, 0], [3.4, y1, 0], 1, COL.emerald, 0.17, 0.86);
+      addStraightLoop3D([P0, P1, P2], { color: COL.amber, radius: 0.032, closed: false });
+      addSeg(P1, P1ext, COL.muted, 0.018, true);
+      [P0, P1, P2].forEach((pt) => addDot(pt, COL.amber, 0.072));
+      addBookArc(P0, 0, d1, { radius: 0.55, color: COL.amber, colorCss: CSS.amber, sym: 'α₁', num: d1 });
+      addBookArc(P1, d1, d2, { radius: 0.55, color: COL.cyan, colorCss: CSS.cyan, sym: 'α₂', num: d2, doubleArc: true });
+      addBookArc(P2, d1 + d2, d3, { radius: 0.55, color: COL.rose, colorCss: CSS.rose, sym: 'α₃', num: d3 });
+      addSmartLabel([0, y2 + 0.55, 0.04], { sym: 'α₁ + α₂ + α₃ = 180°', num: '44° + 68° + 68° = 180°', role: 'angle', color: CSS.emerald });
+      return true;
+    };
 
     /* ---------- 0. BLOQUE 3: CARPETAS 7 Y 8 (PROPORCIONALIDAD, SEMEJANZA Y RELACIONES MÉTRICAS) ---------- */
     const renderMetricasAreas78 = (gk) => {
@@ -17131,10 +17809,11 @@
       return false;
     };
 
-    const handledEJ = renderEjerciciosBase(titleLow, cfg.graphKey);
+    const handledF0102 = renderFolder0102(cfg);
+    const handledEJ = handledF0102 ? false : renderEjerciciosBase(titleLow, cfg.graphKey);
 
     /* ---------- 1. SEGMENTOS Y PROPORCIONALIDAD ---------- */
-    if (handledMA || handledES || handledTP3A || handledEJ) {
+    if (handledMA || handledES || handledTP3A || handledEJ || handledF0102) {
       // Escena dedicada renderizada
     } else if (mode === 'seg_basico') {
       const y0 = 1.2;
