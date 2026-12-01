@@ -3799,7 +3799,7 @@
     solidAnchors = collectedAnchors;
     solidsGroup.visible = !formulaSceneHidesBase && !st.hideBaseSolid;
     if (formulaExtrasGroup) formulaExtrasGroup.visible = !st.hideBaseSolid;
-    if (st.moveVertexMode) rebuildVertexHandles();
+    rebuildVertexHandles();
 
     const maxExtent = Math.max(
       st.params.a || 0,
@@ -4081,7 +4081,7 @@
     }
 
     snapPoints = existingPts;
-    if (st.moveVertexMode || st.selectedGeoVolId) rebuildVertexHandles();
+    rebuildVertexHandles();
   }
 
 
@@ -8676,7 +8676,10 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         closeSizeEditor();
+        if (vertexDrag) endVertexDrag();
         clearFormulaScene();
+        st.selectedGeoVolId = null;
+        hideSnapPreview();
         st.hideBaseSolid = false;
         st.params = { ...DEFAULT_PARAMS, ...(SOLID_DEFAULT_OVERRIDES[item.id] || {}) };
         st.inscribedMode = false;
@@ -15479,6 +15482,9 @@
     closeSizeEditor();
     if (vertexDrag) endVertexDrag();
     clearFormulaScene();
+    st.selectedGeoVolId = null;
+    hideSnapPreview();
+    rebuildVertexHandles();
 
     const cfg = payload && typeof payload === 'object' ? payload : {};
     const rawKey = cfg.graphKey || cfg.solidType || cfg.type || null;
@@ -15716,22 +15722,31 @@
             !Number.isFinite(item.pos[2])
           ) {
             if (item && item.el && item._vis !== false) {
-              item.el.style.opacity = '0';
+              item.el.style.display = 'none';
               item._vis = false;
             }
             continue;
           }
 
           projVec.set(item.pos[0], item.pos[1], item.pos[2]).project(camera);
-          if (projVec.z > 1 || !Number.isFinite(projVec.x) || !Number.isFinite(projVec.y)) {
+          if (
+            !Number.isFinite(projVec.x) ||
+            !Number.isFinite(projVec.y) ||
+            !Number.isFinite(projVec.z) ||
+            projVec.z > 1 ||
+            projVec.z < -1 ||
+            Math.abs(projVec.x) > 1 ||
+            Math.abs(projVec.y) > 1
+          ) {
             if (item._vis !== false) {
-              item.el.style.opacity = '0';
+              item.el.style.display = 'none';
               item._vis = false;
             }
             continue;
           }
 
           if (item._vis !== true) {
+            item.el.style.display = '';
             item.el.style.opacity = '1';
             item._vis = true;
           }
@@ -15740,15 +15755,9 @@
           const rawY = (-projVec.y * 0.5 + 0.5) * h;
           const bw = item.bw || (item.bw = item.el.offsetWidth || 48);
           const bh = item.bh || (item.bh = item.el.offsetHeight || 22);
-          const minX = bw * 0.5 + 6;
-          const maxX = Math.max(minX, w - bw * 0.5 - 6);
-          const minY = bh * 0.5 + 6;
-          const maxY = Math.max(minY, h - bh * 0.5 - 6);
-          const clampX = (x) => Math.max(minX, Math.min(maxX, x));
-          const clampY = (y) => Math.max(minY, Math.min(maxY, y));
 
-          let bestX = clampX(rawX);
-          let bestY = clampY(rawY);
+          let bestX = rawX;
+          let bestY = rawY;
 
           if (placed.length > 0) {
             const stepY = bh + 6;
@@ -15768,8 +15777,8 @@
             ];
             let bestOverlap = Infinity;
             for (let c = 0; c < candidates.length; c++) {
-              const cx = clampX(rawX + candidates[c][0]);
-              const cy = clampY(rawY + candidates[c][1]);
+              const cx = rawX + candidates[c][0];
+              const cy = rawY + candidates[c][1];
               let overlapArea = 0;
               for (let p = 0; p < placed.length; p++) {
                 const pb = placed[p];
