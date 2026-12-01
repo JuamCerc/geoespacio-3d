@@ -6994,7 +6994,9 @@
     // Desplazamiento estricto sobre el plano perpendicular a la cámara que pasa por el toque inicial
     const planeHit = new THREE.Vector3();
     if (!rc.ray.intersectPlane(vertexDrag.dragPlane, planeHit)) return;
+    if (!Number.isFinite(planeHit.x) || !Number.isFinite(planeHit.y) || !Number.isFinite(planeHit.z)) return;
     const moved = planeHit.add(vertexDrag.grabOffset);
+    if (!Number.isFinite(moved.x) || !Number.isFinite(moved.y) || !Number.isFinite(moved.z)) return;
     if (moved.length() > 22) moved.setLength(22);
 
     const h = vertexDrag.handle;
@@ -11015,34 +11017,50 @@
 
 
     const prev = orbit.pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    const rawDx = e.clientX - prev.x;
+    const rawDy = e.clientY - prev.y;
+    if (!Number.isFinite(rawDx) || !Number.isFinite(rawDy)) return;
+    const dx = Math.max(-80, Math.min(80, rawDx));
+    const dy = Math.max(-80, Math.min(80, rawDy));
     orbit.pointers.set(e.pointerId, { ...prev, x: e.clientX, y: e.clientY });
+
+    const panOrbitTarget = (pdx, pdy, factor) => {
+      if (!camera || !THREE) return;
+      const sc = orbit.desiredSpherical.radius * factor;
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      const nx = orbit.desiredTarget.x - right.x * pdx * sc + up.x * pdy * sc;
+      const ny = orbit.desiredTarget.y - right.y * pdx * sc + up.y * pdy * sc;
+      const nz = orbit.desiredTarget.z - right.z * pdx * sc + up.z * pdy * sc;
+      if (Number.isFinite(nx) && Number.isFinite(ny) && Number.isFinite(nz)) {
+        orbit.desiredTarget.x = Math.max(-40, Math.min(40, nx));
+        orbit.desiredTarget.y = Math.max(-40, Math.min(40, ny));
+        orbit.desiredTarget.z = Math.max(-40, Math.min(40, nz));
+      }
+    };
 
     if (orbit.pointers.size === 1) {
       if (orbit.mode === 'rotate') {
         orbit.desiredSpherical.theta -= dx * 0.008;
         orbit.desiredSpherical.phi = Math.max(0.05, Math.min(Math.PI - 0.05, orbit.desiredSpherical.phi - dy * 0.008));
       } else {
-        const sc = orbit.desiredSpherical.radius * 0.0016;
-        orbit.desiredTarget.x -= Math.cos(orbit.desiredSpherical.theta) * dx * sc;
-        orbit.desiredTarget.z += Math.sin(orbit.desiredSpherical.theta) * dx * sc;
-        orbit.desiredTarget.y += dy * sc;
+        panOrbitTarget(dx, dy, 0.0016);
       }
     } else if (orbit.pointers.size === 2) {
       const pts = Array.from(orbit.pointers.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-            if (orbit.lastDist && dist > 1) {
-        orbit.desiredSpherical.radius = Math.max(2.4, Math.min(maxOrbitRadius, orbit.desiredSpherical.radius * (orbit.lastDist / dist)));
+      if (orbit.lastDist && dist > 1) {
+        const nextRadius = orbit.desiredSpherical.radius * (orbit.lastDist / dist);
+        if (Number.isFinite(nextRadius)) {
+          orbit.desiredSpherical.radius = Math.max(2.4, Math.min(maxOrbitRadius, nextRadius));
+        }
       }
 
       if (orbit.lastMid) {
-        const sc = orbit.desiredSpherical.radius * 0.0014;
-        orbit.desiredTarget.x -= Math.cos(orbit.desiredSpherical.theta) * (mid.x - orbit.lastMid.x) * sc;
-        orbit.desiredTarget.z += Math.sin(orbit.desiredSpherical.theta) * (mid.x - orbit.lastMid.x) * sc;
-        orbit.desiredTarget.y += (mid.y - orbit.lastMid.y) * sc;
+        const mdx = Math.max(-80, Math.min(80, mid.x - orbit.lastMid.x));
+        const mdy = Math.max(-80, Math.min(80, mid.y - orbit.lastMid.y));
+        panOrbitTarget(mdx, mdy, 0.0014);
       }
       orbit.lastDist = dist;
       orbit.lastMid = mid;
@@ -15499,6 +15517,13 @@
       requestAnimationFrame(animate);
       if (controls.enabled && !vertexDrag) {
         const damp = 0.14;
+        if (!Number.isFinite(orbit.desiredSpherical.radius)) orbit.desiredSpherical.radius = 8.6;
+        if (!Number.isFinite(orbit.desiredSpherical.theta)) orbit.desiredSpherical.theta = Math.PI / 4;
+        if (!Number.isFinite(orbit.desiredSpherical.phi)) orbit.desiredSpherical.phi = Math.PI / 3;
+        if (!Number.isFinite(orbit.desiredTarget.x)) orbit.desiredTarget.x = 0;
+        if (!Number.isFinite(orbit.desiredTarget.y)) orbit.desiredTarget.y = 1.5;
+        if (!Number.isFinite(orbit.desiredTarget.z)) orbit.desiredTarget.z = 0;
+
         orbit.spherical.radius += (orbit.desiredSpherical.radius - orbit.spherical.radius) * damp;
         orbit.spherical.theta += (orbit.desiredSpherical.theta - orbit.spherical.theta) * damp;
         orbit.spherical.phi += (orbit.desiredSpherical.phi - orbit.spherical.phi) * damp;
@@ -16006,6 +16031,7 @@
       dom.stage.addEventListener('pointercancel', (e) => releaseStagePointer(e, false));
       dom.stage.addEventListener('pointerleave', (e) => {
         if (vertexDrag) return;
+        if (e.currentTarget && e.currentTarget.hasPointerCapture && e.currentTarget.hasPointerCapture(e.pointerId)) return;
         releaseStagePointer(e, false);
         hideSnapPreview();
       });
