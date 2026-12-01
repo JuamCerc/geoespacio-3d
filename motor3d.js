@@ -16822,8 +16822,19 @@
 
     const projVec = new THREE.Vector3();
     const camDirVec = new THREE.Vector3();
+    let animFrameId = 0;
+
+    const shouldRender3D = () => {
+      const tab = GeoApp.state?.activeTab;
+      if (tab === 'home' || tab === 'exercises' || tab === 'formulas') return false;
+      if (tab === 'notebook' && GeoApp.state?.notebookExpanded) return false;
+      return !document.hidden;
+    };
+
     const animate = () => {
-      requestAnimationFrame(animate);
+      animFrameId = 0;
+      if (!shouldRender3D()) return;
+      animFrameId = requestAnimationFrame(animate);
       if (controls.enabled && !vertexDrag) {
         const damp = 0.14;
         if (!Number.isFinite(orbit.desiredSpherical.radius)) orbit.desiredSpherical.radius = 8.6;
@@ -16924,7 +16935,21 @@
         }
       }
     };
-    animate();
+
+    const syncRenderLoop = () => {
+      if (shouldRender3D()) {
+        if (!animFrameId) {
+          animFrameId = requestAnimationFrame(animate);
+        }
+      } else if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = 0;
+      }
+    };
+
+    GeoApp.on?.('layoutChange', syncRenderLoop);
+    document.addEventListener('visibilitychange', syncRenderLoop);
+    syncRenderLoop();
   }
 
   function init() {

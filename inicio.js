@@ -269,20 +269,21 @@
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
       }
 
       .geo-home-root {
         --gh-bg: #060a14;
         --gh-bg-2: #0c1324;
-        --gh-glass: rgba(15, 23, 42, 0.56);
-        --gh-glass-strong: rgba(15, 23, 42, 0.76);
-        --gh-glass-hover: rgba(24, 36, 62, 0.7);
+        --gh-glass: linear-gradient(155deg, rgba(20, 31, 54, 0.84) 0%, rgba(12, 19, 36, 0.78) 100%);
+        --gh-glass-strong: rgba(15, 23, 42, 0.86);
+        --gh-glass-hover: linear-gradient(155deg, rgba(28, 43, 74, 0.88) 0%, rgba(16, 26, 48, 0.82) 100%);
         --gh-chip-bg: rgba(148, 163, 184, 0.12);
         --gh-chip-hover: rgba(56, 189, 248, 0.2);
-        --gh-border: rgba(148, 163, 184, 0.18);
+        --gh-border: rgba(255, 255, 255, 0.12);
         --gh-grid-dot: rgba(148, 163, 184, 0.14);
-        --gh-specular: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-        --gh-shadow: 0 20px 48px -20px rgba(2, 6, 23, 0.78), 0 6px 16px -6px rgba(2, 6, 23, 0.48);
+        --gh-specular: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        --gh-shadow: 0 10px 24px -12px rgba(2, 6, 23, 0.56);
         --gh-text: #f1f5f9;
         --gh-text-muted: #94a3b8;
         --gh-text-soft: #cbd5e1;
@@ -291,9 +292,6 @@
         --gh-accent-violet: #8b5cf6;
         --gh-gap: 12px;
         --gh-radius: 20px;
-        --gh-orb-1: radial-gradient(circle, rgba(34, 211, 238, 0.28) 0%, rgba(34, 211, 238, 0.09) 42%, transparent 72%);
-        --gh-orb-2: radial-gradient(circle, rgba(59, 130, 246, 0.26) 0%, rgba(59, 130, 246, 0.09) 45%, transparent 74%);
-        --gh-orb-3: radial-gradient(circle, rgba(139, 92, 246, 0.27) 0%, rgba(139, 92, 246, 0.09) 44%, transparent 74%);
         --gh-spotlight: rgba(56, 189, 248, 0.14);
 
         position: relative;
@@ -303,27 +301,24 @@
         background: linear-gradient(145deg, var(--gh-bg) 0%, var(--gh-bg-2) 100%);
         color: var(--gh-text);
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        transition: background 0.35s ease, color 0.25s ease;
+        transition: background 0.3s ease, color 0.2s ease;
       }
 
       .geo-home-root.geo-home-light {
         --gh-bg: #eef5ff;
         --gh-bg-2: #e2ecfc;
-        --gh-glass: rgba(255, 255, 255, 0.68);
-        --gh-glass-strong: rgba(255, 255, 255, 0.84);
-        --gh-glass-hover: rgba(255, 255, 255, 0.88);
+        --gh-glass: linear-gradient(155deg, rgba(255, 255, 255, 0.90) 0%, rgba(244, 248, 255, 0.82) 100%);
+        --gh-glass-strong: rgba(255, 255, 255, 0.92);
+        --gh-glass-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 246, 255, 0.90) 100%);
         --gh-chip-bg: rgba(15, 23, 42, 0.06);
         --gh-chip-hover: rgba(37, 99, 235, 0.14);
-        --gh-border: rgba(15, 23, 42, 0.11);
+        --gh-border: rgba(15, 23, 42, 0.10);
         --gh-grid-dot: rgba(37, 99, 235, 0.14);
-        --gh-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-        --gh-shadow: 0 18px 40px -18px rgba(30, 58, 138, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+        --gh-specular: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        --gh-shadow: 0 10px 24px -12px rgba(30, 58, 138, 0.16);
         --gh-text: #0f172a;
         --gh-text-muted: #475569;
         --gh-text-soft: #334155;
-        --gh-orb-1: radial-gradient(circle, rgba(6, 182, 212, 0.26) 0%, rgba(6, 182, 212, 0.08) 44%, transparent 72%);
-        --gh-orb-2: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 74%);
-        --gh-orb-3: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0.07) 44%, transparent 74%);
         --gh-spotlight: rgba(37, 99, 235, 0.1);
       }
 
@@ -383,19 +378,17 @@
       .gh-stagger-3 { animation-delay: 0.08s; }
       .gh-stagger-4 { animation-delay: 0.12s; }
 
-      /* Ventana modular Liquid Glass ligera */
+      /* Ventana modular Liquid Glass acelerada por GPU */
       .gh-tile {
         position: relative;
         border-radius: var(--gh-radius);
         background: var(--gh-glass);
-        backdrop-filter: blur(12px) saturate(140%);
-        -webkit-backdrop-filter: blur(12px) saturate(140%);
         border: 1px solid var(--gh-border);
-        box-shadow: var(--gh-shadow);
+        box-shadow: var(--gh-specular), var(--gh-shadow);
         contain: layout style paint;
         transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                    background-color 0.18s ease,
-                    border-color 0.18s ease;
+                    border-color 0.18s ease,
+                    opacity 0.18s ease;
         overflow: hidden;
       }
 
@@ -688,7 +681,6 @@
         color: #22d3ee;
         opacity: 0.92;
         transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-        will-change: transform, opacity;
       }
 
       .geo-home-light .gh-holo-svg {
@@ -781,6 +773,8 @@
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: var(--gh-gap);
+        content-visibility: auto;
+        contain-intrinsic-size: auto 220px;
       }
 
       .gh-mod-tile {
@@ -899,6 +893,8 @@
         grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
         gap: var(--gh-gap);
         align-items: stretch;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 260px;
       }
 
       /* Panel Guía Interactiva */
