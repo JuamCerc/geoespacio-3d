@@ -89,6 +89,93 @@
     }
 
     /* Superficies glass reutilizables */
+    :root {
+      --hud-pill-height: 34px;
+      --hud-radius: 9999px;
+      --hud-border: rgba(255, 255, 255, 0.58);
+      --hud-bg: rgba(255, 255, 255, 0.74);
+      --hud-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --hud-color: #0f172a;
+    }
+    .dark {
+      --hud-border: rgba(148, 163, 184, 0.24);
+      --hud-bg: rgba(15, 23, 42, 0.68);
+      --hud-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      --hud-color: #f1f5f9;
+    }
+
+    #viewer-3d-panel {
+      container-type: inline-size;
+      container-name: viewer3d;
+    }
+
+    #viewer-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    #viewer-hud-top > * {
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      height: var(--hud-pill-height);
+      min-height: var(--hud-pill-height);
+      border-radius: var(--hud-radius);
+      border: 1px solid var(--hud-border);
+      background: var(--hud-bg);
+      color: var(--hud-color);
+      box-shadow: var(--hud-shadow);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+    }
+    .hud-pill-active-emerald {
+      background: rgba(16, 185, 129, 0.90) !important;
+      border-color: rgba(110, 231, 183, 0.72) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    .hud-pill-active-amber {
+      background: rgba(245, 158, 11, 0.90) !important;
+      border-color: rgba(252, 211, 77, 0.72) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    .hud-pill-active-sky {
+      background: rgba(14, 165, 233, 0.90) !important;
+      border-color: rgba(125, 211, 252, 0.72) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px -4px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    }
+    .hud-popover {
+      position: absolute;
+      top: var(--hud-top-offset, 50px);
+      z-index: 30;
+      max-width: calc(100cqw - 20px);
+    }
+    @container viewer3d (max-width: 440px) {
+      #viewer-hud-top {
+        gap: 5px;
+      }
+      #current-solid-name {
+        max-width: 96px;
+      }
+    }
+
     .glass-pill {
       background-color: rgba(255, 255, 255, 0.90);
       border-color: rgba(226, 232, 240, 0.90);
@@ -317,44 +404,63 @@
               </div>
             </div>
 
-            <!-- CONTROLES SUPERIOR-IZQUIERDA 3D -->
-            <div class="absolute top-3 left-3 z-20 flex flex-col items-start gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <!-- Selector de Sólido -->
-                <button type="button" id="btn-menu-catalog"
-                        class="glass-pill flex items-center gap-1.5 px-3 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
-                  <i data-lucide="box" class="w-3.5 h-3.5 text-sky-500"></i>
-                  <span id="current-solid-name" class="max-w-[130px] truncate">Hexaedro (Cubo)</span>
-                  <i data-lucide="chevron-down" id="chevron-catalog" class="w-3.5 h-3.5 opacity-60 transition-transform"></i>
-                </button>
+            <!-- HUD SUPERIOR UNIFICADO 3D -->
+            <div id="viewer-hud-top">
+              <!-- Selector de Sólido -->
+              <button type="button" id="btn-menu-catalog"
+                      class="hud-pill px-3 gap-1.5 transition active:scale-95">
+                <i data-lucide="box" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>
+                <span id="current-solid-name" class="max-w-[118px] truncate">Hexaedro (Cubo)</span>
+                <i data-lucide="chevron-down" id="chevron-catalog" class="w-3.5 h-3.5 opacity-60 transition-transform shrink-0"></i>
+              </button>
 
-                <!-- Botón Visor de Tamaños -->
-                <button type="button" id="btn-toggle-sizes"
-                        class="glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
-                  <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
-                  <span>Visor de Tamaños</span>
-                </button>
+              <!-- Botón Visor de Tamaños -->
+              <button type="button" id="btn-toggle-sizes"
+                      class="hud-pill px-2.5 gap-1.5 transition active:scale-95" title="Visor de Tamaños">
+                <i data-lucide="ruler" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Tamaños</span>
+              </button>
 
-                <!-- Botón Modo Interior (Rayos X) -->
-                <button type="button" id="btn-toggle-interior"
-                        class="glass-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95">
-                  <i data-lucide="scan" class="w-3.5 h-3.5"></i>
-                  <span>Modo Interior (Rayos X)</span>
-                </button>
+              <!-- Botón Modo Interior (Rayos X) -->
+              <button type="button" id="btn-toggle-interior"
+                      class="hud-pill px-2.5 gap-1.5 transition active:scale-95" title="Modo Interior (Rayos X)">
+                <i data-lucide="scan" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Rayos X</span>
+              </button>
 
-                <!-- Insignia de elemento resaltado -->
-                <div id="highlight-badge"
-                     class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-500 text-[11px] font-semibold backdrop-blur-md">
-                  <i data-lucide="sparkles" class="w-3 h-3"></i>
-                  <span id="highlight-badge-text">Altura (h)</span>
-                  <button type="button" id="btn-clear-highlight" class="p-0.5 rounded-full hover:bg-amber-500/20">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                  </button>
-                </div>
+              <!-- Píldora integrada de herramientas 3D (Figuras, Dimensiones, Vistas, Inscritas) -->
+              <div id="hud-tools-pill" class="hud-pill px-1 gap-0.5">
+                <button type="button" id="btn-menu-builder" title="Constructor Geométrico"
+                        class="menu3d-btn w-7 h-7 flex items-center justify-center rounded-full transition active:scale-95 hover:bg-slate-500/15 text-slate-600 dark:text-slate-300">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btn-menu-dims" title="Dimensiones"
+                        class="menu3d-btn w-7 h-7 flex items-center justify-center rounded-full transition active:scale-95 hover:bg-slate-500/15 text-slate-600 dark:text-slate-300">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btn-menu-view" title="Vistas 3D"
+                        class="menu3d-btn w-7 h-7 flex items-center justify-center rounded-full transition active:scale-95 hover:bg-slate-500/15 text-slate-600 dark:text-slate-300">
+                  <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btn-menu-inscribed" title="Figuras Inscritas"
+                        class="menu3d-btn w-7 h-7 flex items-center justify-center rounded-full transition active:scale-95 hover:bg-slate-500/15 text-slate-600 dark:text-slate-300">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
 
-              <!-- Popover Catálogo de Sólidos -->
-              <div id="popover-catalog" class="hidden popover-card w-72 sm:w-80 p-3 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+              <!-- Insignia de elemento resaltado -->
+              <div id="highlight-badge"
+                   class="hud-pill hidden items-center gap-1 px-2.5 bg-amber-500/15 border-amber-500/40 text-amber-500 text-[11px]">
+                <i data-lucide="sparkles" class="w-3 h-3 shrink-0"></i>
+                <span id="highlight-badge-text">Altura (h)</span>
+                <button type="button" id="btn-clear-highlight" class="p-0.5 rounded-full hover:bg-amber-500/20">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Popover Catálogo de Sólidos -->
+            <div id="popover-catalog" style="left: 10px;" class="hidden hud-popover popover-card w-72 sm:w-80 p-3 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
                 <div>
                   <div class="text-[10px] font-bold uppercase tracking-wider opacity-50 mb-1.5">Platónicos</div>
                   <div class="grid grid-cols-3 gap-1.5">
@@ -379,31 +485,8 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <!-- CONTROLES SUPERIOR-DERECHA 3D -->
-            <div class="absolute top-3 right-3 z-20 flex flex-col items-end gap-2">
-              <div class="glass-pill flex items-center gap-1 p-1 rounded-full border backdrop-blur-md">
-                <button type="button" id="btn-menu-builder" title="Constructor Geométrico"
-                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
-                  <i data-lucide="plus" class="w-4 h-4"></i>
-                </button>
-                <button type="button" id="btn-menu-dims" title="Dimensiones"
-                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
-                  <i data-lucide="sliders" class="w-4 h-4"></i>
-                </button>
-                <button type="button" id="btn-menu-view" title="Vistas 3D"
-                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
-                  <i data-lucide="compass" class="w-4 h-4"></i>
-                </button>
-                <button type="button" id="btn-menu-inscribed" title="Figuras Inscritas"
-                        class="menu3d-btn p-2 rounded-full transition active:scale-95 hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300">
-                  <i data-lucide="layers" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <!-- Popover Constructor Geométrico -->
-              <div id="popover-builder" class="hidden popover-card w-72 sm:w-80 max-h-[72vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+            <!-- Popover Constructor Geométrico -->
+            <div id="popover-builder" style="right: 10px;" class="hidden hud-popover popover-card w-72 sm:w-80 max-h-[72vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-semibold">Constructor 3D (Imán)</span>
                   <button type="button" id="btn-builder-exit" class="hidden text-[11px] text-rose-500 font-semibold hover:underline">Salir</button>
@@ -482,7 +565,7 @@
               </div>
 
               <!-- Popover Dimensiones -->
-              <div id="popover-dims" class="hidden popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-2.5 text-xs">
+              <div id="popover-dims" style="right: 10px;" class="hidden hud-popover popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-2.5 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-semibold">Dimensiones</span>
                   <button type="button" id="btn-reset-dims" class="text-[11px] text-sky-500 hover:underline">Restablecer</button>
@@ -491,7 +574,7 @@
               </div>
 
               <!-- Popover Vistas y Renderizado -->
-              <div id="popover-view" class="hidden popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+              <div id="popover-view" style="right: 10px;" class="hidden hud-popover popover-card w-64 p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
                 <div class="grid grid-cols-5 gap-1">
                   <button type="button" data-cam-view="iso" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Iso</button>
                   <button type="button" data-cam-view="front" class="py-1.5 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Front</button>
@@ -521,7 +604,7 @@
               </div>
 
               <!-- Popover Figuras Inscritas -->
-              <div id="popover-inscribed" class="hidden popover-card w-72 max-h-[68vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+              <div id="popover-inscribed" style="right: 10px;" class="hidden hud-popover popover-card w-72 max-h-[68vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-semibold">Figuras Inscritas</span>
                   <button type="button" id="btn-toggle-inscribed" class="sub-surface px-2.5 py-1 rounded-full text-[11px] font-semibold">Activar</button>
@@ -540,7 +623,6 @@
                   </div>
                 </div>
               </div>
-            </div>
 
             <!-- BARRA CONTEXTUAL INFERIOR-DERECHA (IMÁN + PROPORCIÓN) -->
             <div id="builder-context-bar"

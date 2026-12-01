@@ -7622,14 +7622,15 @@
   }
 
   function ensureMoveVertexControls() {
-    // 1. Pill compacto junto a "Interior" sin tocar index.html
+    // 1. Pill compacto junto a "Rayos X" en el HUD superior
     if (!dom.btnToggleMoveVertex && dom.btnToggleInterior && dom.btnToggleInterior.parentElement) {
       const btn = document.createElement('button');
       btn.id = 'btn-toggle-move-vertex';
       btn.type = 'button';
       btn.title = 'Mover vértices en 3D';
+      btn.className = 'hud-pill px-2.5 gap-1.5 transition active:scale-95';
       btn.innerHTML =
-        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Mover</span>';
+        '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Mover</span>';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         st.moveVertexMode = !st.moveVertexMode;
@@ -7748,11 +7749,12 @@
 
   function positionSizesFilterPopover() {
     const pop = dom.popSizesFilter;
-    const anchor = dom.btnToggleSizes;
+    const anchor = dom.sizesSplitGroup || dom.btnToggleSizes;
     if (!pop || !anchor || !dom.panel) return;
     const pRect = dom.panel.getBoundingClientRect();
     const aRect = anchor.getBoundingClientRect();
-    const popW = pop.offsetWidth || 252;
+    const popW = Math.min(256, Math.max(200, pRect.width - 16));
+    pop.style.width = `${popW}px`;
     const maxLeft = Math.max(8, pRect.width - popW - 8);
     const relLeft = aRect.left - pRect.left;
     const left = Math.max(8, Math.min(maxLeft, relLeft));
@@ -7816,9 +7818,10 @@
 
     const group = document.createElement('div');
     group.id = 'sizes-split-group';
-    group.className = 'inline-flex items-center';
+    group.className = 'hud-pill overflow-hidden p-0';
     dom.btnToggleSizes.parentElement.insertBefore(group, dom.btnToggleSizes);
     group.appendChild(dom.btnToggleSizes);
+    dom.sizesSplitGroup = group;
 
     const arrowBtn = document.createElement('button');
     arrowBtn.id = 'btn-menu-sizes-filter';
@@ -8292,7 +8295,7 @@
     pill.id = 'formula-context-banner';
     Object.assign(pill.style, {
       position: 'absolute',
-      top: '50px',
+      top: 'var(--hud-top-offset, 50px)',
       left: '50%',
       transform: 'translateX(-50%)',
       zIndex: '42',
@@ -11051,40 +11054,39 @@
     if (dom.chevronCatalog) dom.chevronCatalog.classList.toggle('rotate-180', st.openMenu === 'catalog');
     if (dom.chevronMetrics) dom.chevronMetrics.classList.toggle('rotate-180', st.openMenu === 'metrics');
 
-    // Botones superiores izquierda
-    if (dom.btnToggleSizes) {
-      dom.btnToggleSizes.className = `flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95 ${
-        st.showSizes ? 'bg-emerald-500 border-emerald-400 text-white shadow-sm' : 'glass-pill'
+    // Botones del HUD superior unificado
+    if (dom.sizesSplitGroup) {
+      dom.sizesSplitGroup.className = `hud-pill overflow-hidden p-0 ${
+        st.showSizes ? 'hud-pill-active-emerald' : ''
       }`;
-      if (dom.btnMenuSizesFilter) {
-        dom.btnToggleSizes.style.borderTopRightRadius = '0';
-        dom.btnToggleSizes.style.borderBottomRightRadius = '0';
-        dom.btnToggleSizes.style.paddingRight = '8px';
-      }
+    }
+    if (dom.btnToggleSizes) {
+      dom.btnToggleSizes.className = dom.sizesSplitGroup
+        ? 'h-full flex items-center gap-1.5 pl-2.5 pr-1.5 bg-transparent border-0 text-xs font-semibold transition active:scale-95'
+        : `hud-pill px-2.5 gap-1.5 transition active:scale-95 ${
+            st.showSizes ? 'hud-pill-active-emerald' : ''
+          }`;
+      dom.btnToggleSizes.style.borderRadius = '';
+      dom.btnToggleSizes.style.paddingRight = '';
     }
     if (dom.btnMenuSizesFilter) {
       const isSizesOpen = st.openMenu === 'sizes';
-      dom.btnMenuSizesFilter.className = `flex items-center justify-center px-2 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95 ${
-        isSizesOpen
-          ? 'bg-sky-500 border-sky-400 text-white shadow-sm'
-          : st.showSizes
-          ? 'bg-emerald-600/90 border-emerald-400 text-white shadow-sm'
-          : 'glass-pill'
+      dom.btnMenuSizesFilter.className = `h-full flex items-center justify-center pl-1.5 pr-2.5 bg-transparent border-0 text-xs font-semibold transition active:scale-95 ${
+        isSizesOpen ? 'bg-black/15 dark:bg-white/15' : 'hover:bg-black/5 dark:hover:bg-white/10'
       }`;
-      dom.btnMenuSizesFilter.style.borderTopLeftRadius = '0';
-      dom.btnMenuSizesFilter.style.borderBottomLeftRadius = '0';
-      dom.btnMenuSizesFilter.style.marginLeft = '-1px';
+      dom.btnMenuSizesFilter.style.borderRadius = '';
+      dom.btnMenuSizesFilter.style.marginLeft = '';
     }
     updateSizesFilterUI();
 
-        if (dom.btnToggleInterior) {
-      dom.btnToggleInterior.className = `flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95 ${
-        st.interiorMode ? 'bg-amber-500 border-amber-400 text-white shadow-sm' : 'glass-pill'
+    if (dom.btnToggleInterior) {
+      dom.btnToggleInterior.className = `hud-pill px-2.5 gap-1.5 transition active:scale-95 ${
+        st.interiorMode ? 'hud-pill-active-amber' : ''
       }`;
     }
-        if (dom.btnToggleMoveVertex) {
-      dom.btnToggleMoveVertex.className = `flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold transition active:scale-95 ${
-        st.moveVertexMode ? 'bg-sky-500 border-sky-400 text-white shadow-sm' : 'glass-pill'
+    if (dom.btnToggleMoveVertex) {
+      dom.btnToggleMoveVertex.className = `hud-pill px-2.5 gap-1.5 transition active:scale-95 ${
+        st.moveVertexMode ? 'hud-pill-active-sky' : ''
       }`;
     }
     updateMoveVertexBar();
@@ -17291,187 +17293,20 @@
 
    function enableDraggable3DTools() {
     const panel = dom.panel;
-    const pill = dom.btnMenuBuilder?.closest('.glass-pill');
-    const wrap = pill?.closest('.absolute') || dom.btnMenuBuilder?.closest('.absolute');
-    if (!panel || !pill || !wrap || pill.dataset.dragReady) return;
-    pill.dataset.dragReady = '1';
+    const hudTop = document.getElementById('viewer-hud-top');
+    if (!panel || !hudTop || hudTop.dataset.hudResizeReady) return;
+    hudTop.dataset.hudResizeReady = '1';
 
-    pill.style.touchAction = 'none';
-    pill.style.userSelect = 'none';
-    pill.style.webkitUserSelect = 'none';
-    pill.querySelectorAll('button').forEach((b) => {
-      b.style.touchAction = 'none';
-    });
-
-    const grip = document.createElement('span');
-    grip.textContent = '⋮⋮';
-    grip.title = 'Arrastra para mover · Doble clic para restaurar';
-    grip.className = 'cursor-grab active:cursor-grabbing select-none px-1 text-xs leading-none opacity-55 hover:opacity-100';
-    grip.style.touchAction = 'none';
-    pill.prepend(grip);
-
-    const MARGIN = 8;
-    const THRESHOLD = 6;
-    let drag = null;
-    let suppressClick = false;
-    let customPos = false;
-    let prevW = 0;
-    let lastGripTap = 0;
-
-    const resetPos = (e) => {
-      if (e) e.stopPropagation();
-      customPos = false;
-      wrap.style.transform = '';
-      wrap.style.willChange = '';
-      wrap.style.transition = '';
-      wrap.style.top = '12px';
-      wrap.style.right = '12px';
-      wrap.style.left = 'auto';
-      wrap.style.alignItems = 'flex-end';
+    const syncHudOffset = () => {
+      const topPx = hudTop.offsetTop + hudTop.offsetHeight + 8;
+      panel.style.setProperty('--hud-top-offset', `${Math.max(46, topPx)}px`);
+      if (st.openMenu === 'sizes') positionSizesFilterPopover();
     };
-
-    grip.addEventListener('dblclick', resetPos);
-    pill.addEventListener('dragstart', (e) => e.preventDefault());
-
-    pill.addEventListener('click', (e) => {
-      if (!suppressClick) return;
-      e.preventDefault();
-      e.stopPropagation();
-      suppressClick = false;
-    }, true);
-
-    const onMove = (e) => {
-      if (!drag || drag.id !== e.pointerId) return;
-      const dx = e.clientX - drag.sx;
-      const dy = e.clientY - drag.sy;
-      if (!drag.moved) {
-        if (Math.hypot(dx, dy) <= THRESHOLD) return;
-        drag.moved = true;
-        customPos = true;
-        suppressClick = true;
-        wrap.style.transition = 'none';
-        wrap.style.willChange = 'transform';
-        grip.style.cursor = 'grabbing';
-        try { pill.setPointerCapture(e.pointerId); } catch {}
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      drag.curL = Math.max(drag.minL, Math.min(drag.maxL, drag.origL + dx));
-      drag.curT = Math.max(drag.minT, Math.min(drag.maxT, drag.origT + dy));
-      if (!drag.rafId) {
-        drag.rafId = requestAnimationFrame(() => {
-          if (!drag) return;
-          drag.rafId = 0;
-          const tx = drag.curL - drag.origL;
-          const ty = drag.curT - drag.origT;
-          wrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
-        });
-      }
-    };
-
-    const onEnd = (e) => {
-      if (!drag || (e && e.pointerId !== undefined && drag.id !== e.pointerId)) return;
-      if (drag.rafId) cancelAnimationFrame(drag.rafId);
-      const d = drag;
-      drag = null;
-
-      window.removeEventListener('pointermove', onMove, true);
-      window.removeEventListener('pointerup', onEnd, true);
-      window.removeEventListener('pointercancel', onEnd, true);
-      window.removeEventListener('blur', onEnd);
-      try {
-        if (e && e.pointerId !== undefined && pill.hasPointerCapture?.(e.pointerId)) {
-          pill.releasePointerCapture(e.pointerId);
-        }
-      } catch {}
-      grip.style.cursor = '';
-
-      if (d.moved) {
-        if (e) e.stopPropagation();
-        wrap.style.transform = '';
-        wrap.style.willChange = '';
-        wrap.style.right = 'auto';
-        wrap.style.left = `${d.curL.toFixed(1)}px`;
-        wrap.style.top = `${d.curT.toFixed(1)}px`;
-        wrap.style.alignItems = d.curL + d.wW / 2 < d.pCenterX ? 'flex-start' : 'flex-end';
-        prevW = d.wW;
-        setTimeout(() => { suppressClick = false; }, 50);
-      } else if (d.isGrip && e && e.pointerType !== 'mouse') {
-        const now = Date.now();
-        if (now - lastGripTap < 320) {
-          lastGripTap = 0;
-          resetPos();
-        } else {
-          lastGripTap = now;
-        }
-      }
-    };
-
-    pill.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.stopPropagation();
-      if (drag) onEnd();
-
-      const isGrip = e.target === grip || grip.contains(e.target);
-      if (isGrip) e.preventDefault();
-
-      const pRect = panel.getBoundingClientRect();
-      const hRect = (wrap.offsetParent || panel).getBoundingClientRect();
-      const wRect = wrap.getBoundingClientRect();
-      const pillRect = pill.getBoundingClientRect();
-
-      const origL = wRect.left - hRect.left;
-      const origT = wRect.top - hRect.top;
-      const minL = pRect.left - hRect.left + MARGIN;
-      const maxL = Math.max(minL, pRect.right - hRect.left - wRect.width - MARGIN);
-      const minT = pRect.top - hRect.top + MARGIN;
-      const maxT = Math.max(minT, pRect.bottom - hRect.top - pillRect.height - MARGIN);
-
-      drag = {
-        id: e.pointerId,
-        sx: e.clientX,
-        sy: e.clientY,
-        origL,
-        origT,
-        minL,
-        maxL,
-        minT,
-        maxT,
-        curL: origL,
-        curT: origT,
-        wW: wRect.width,
-        pCenterX: pRect.left - hRect.left + pRect.width / 2,
-        moved: false,
-        isGrip,
-        rafId: 0,
-      };
-
-      window.addEventListener('pointermove', onMove, true);
-      window.addEventListener('pointerup', onEnd, true);
-      window.addEventListener('pointercancel', onEnd, true);
-      window.addEventListener('blur', onEnd);
-    });
+    syncHudOffset();
 
     if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(() => {
-        if (!customPos || drag) return;
-        const pRect = panel.getBoundingClientRect();
-        const curW = wrap.offsetWidth;
-        const curH = wrap.offsetHeight;
-        if (!pRect.width || !pRect.height || !curW) return;
-        let left = parseFloat(wrap.style.left);
-        let top = parseFloat(wrap.style.top);
-        if (!Number.isFinite(left) || !Number.isFinite(top)) return;
-        if (wrap.style.alignItems === 'flex-end' && prevW && curW !== prevW) {
-          left += prevW - curW;
-        }
-        const maxL = Math.max(MARGIN, pRect.width - curW - MARGIN);
-        const maxT = Math.max(MARGIN, pRect.height - curH - MARGIN);
-        wrap.style.left = `${Math.max(MARGIN, Math.min(maxL, left)).toFixed(1)}px`;
-        wrap.style.top = `${Math.max(MARGIN, Math.min(maxT, top)).toFixed(1)}px`;
-        prevW = curW;
-      });
-      ro.observe(wrap);
+      const ro = new ResizeObserver(syncHudOffset);
+      ro.observe(hudTop);
       ro.observe(panel);
     }
   }
