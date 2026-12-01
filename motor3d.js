@@ -6416,7 +6416,44 @@
           defaultLblCol;
         const lw = item.el.offsetWidth || Math.max(24, text.length * 7.2 + 12);
         const lh = item.el.offsetHeight || 20;
-        rawLabels.push({ x: sp.x, y: sp.y, text, color, _w: lw, _h: lh });
+        rawLabels.push({
+          x: sp.x,
+          y: sp.y,
+          text,
+          color,
+          kind: item.kind || 'measure',
+          source: item.source || 'formula',
+          _w: lw,
+          _h: lh,
+        });
+      }
+    }
+
+    // Resolución simple de colisiones 2D entre etiquetas capturadas (margen 7px)
+    if (rawLabels.length > 1) {
+      const GAP = 7;
+      rawLabels.sort((a, b) => a.y - b.y);
+      const placed = [];
+      for (let i = 0; i < rawLabels.length; i++) {
+        const cur = rawLabels[i];
+        let tries = 0;
+        while (tries < 8) {
+          let hit = null;
+          for (let j = 0; j < placed.length; j++) {
+            const p = placed[j];
+            const ox = (cur._w + p._w) * 0.5 + GAP - Math.abs(cur.x - p.x);
+            const oy = (cur._h + p._h) * 0.5 + GAP - Math.abs(cur.y - p.y);
+            if (ox > 0 && oy > 0) {
+              hit = { p, oy };
+              break;
+            }
+          }
+          if (!hit) break;
+          const dir = cur.y >= hit.p.y ? 1 : -1;
+          cur.y += dir * (hit.oy + 1);
+          tries++;
+        }
+        placed.push(cur);
       }
     }
 
@@ -6491,6 +6528,8 @@
         y: r2(lb.y - oy),
         text: lb.text,
         color: lb.color,
+        kind: lb.kind,
+        source: lb.source,
       })),
     };
   }

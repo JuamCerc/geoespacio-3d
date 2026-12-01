@@ -824,7 +824,11 @@
       });
     }
     if (dom.snapBar) {
-      dom.snapBar.style.transform = `translateX(-50%) scale(${inv})`;
+      if (dom.snapOverlay && !dom.snapOverlay.classList.contains('hidden')) {
+        updateSnapOverlay();
+      } else {
+        dom.snapBar.style.transform = `translateX(-50%) scale(${inv})`;
+      }
     }
     if (dom.lassoBar) {
       dom.lassoBar.style.transform = `translateX(-50%) scale(${inv})`;
@@ -1269,7 +1273,7 @@
       if (dom.snapBarFills) {
         dom.snapBarFills.textContent = isFormula ? 'Fondo' : 'Relleno';
         dom.snapBarFills.title = isFormula ? 'Alternar caja de fondo o texto transparente' : 'Mostrar u ocultar rellenos';
-        dom.snapBarFills.className = `px-1.5 py-0.5 rounded-full transition font-semibold ${showFills ? 'bg-sky-500 text-white' : 'opacity-60 hover:bg-slate-500/15'}`;
+        dom.snapBarFills.className = `snap-bar-btn ${showFills ? 'bg-sky-500 text-white' : 'opacity-70 hover:bg-slate-500/15'}`;
       }
       if (dom.snapBarStrokeWrap) {
         const strokeEnabled = isVec || showFills;
@@ -1307,7 +1311,7 @@
       if (dom.snapBarFilterBtn) {
         const popOpen = Boolean(dom.snapFilterPop && !dom.snapFilterPop.classList.contains('hidden'));
         const isFiltered = !showLabels || !showAngles || !showMeasures || !showAreaVol || !showVertices || !showSrcFormula || !showSrcBuilder;
-        dom.snapBarFilterBtn.className = `px-1.5 py-0.5 rounded-full transition font-semibold ${popOpen || isFiltered ? 'bg-sky-500 text-white' : 'bg-slate-500/10 hover:bg-slate-500/20'}`;
+        dom.snapBarFilterBtn.className = `snap-bar-btn ${popOpen || isFiltered ? 'bg-sky-500 text-white' : 'bg-slate-500/10 hover:bg-slate-500/20'}`;
       }
       if (dom.snapFilterPresets) {
         const isAll = showLabels && showAngles && showMeasures && showAreaVol && showVertices && showSrcFormula && showSrcBuilder;
@@ -1364,15 +1368,60 @@
     dom.snapOverlay.style.height = `${(snap.h / fmtSpec.h) * 100}%`;
     if (dom.snapBar) {
       const inv = 1 / Math.max(0.5, view.scale);
-      const flipBelow = snap.y < 44;
-      dom.snapBar.style.bottom = flipBelow ? 'auto' : 'calc(100% + 6px)';
-      dom.snapBar.style.top = flipBelow ? 'calc(100% + 6px)' : 'auto';
-      dom.snapBar.style.transformOrigin = flipBelow ? 'center top' : 'center bottom';
-      dom.snapBar.style.transform = `translateX(-50%) scale(${inv})`;
-      if (dom.snapFilterPop) {
-        const openUp = snap.y > 210 && (flipBelow ? snap.y + snap.h > fmtSpec.h - 210 : snap.y > fmtSpec.h - 220);
-        dom.snapFilterPop.style.top = openUp ? 'auto' : 'calc(100% + 6px)';
-        dom.snapFilterPop.style.bottom = openUp ? 'calc(100% + 6px)' : 'auto';
+      const hostEl = (dom.desk && dom.desk.parentElement) || dom.desk;
+      const pRect = hostEl ? hostEl.getBoundingClientRect() : null;
+      const oRect = dom.snapOverlay.getBoundingClientRect();
+      const sScale = Math.max(0.1, view.scale);
+      const MARGIN = 10;
+
+      if (pRect && pRect.width > 40 && oRect.width > 0) {
+        const maxScreenW = Math.max(180, pRect.width - MARGIN * 2);
+        dom.snapBar.style.maxWidth = `${(maxScreenW / inv).toFixed(1)}px`;
+        const barW = Math.min(dom.snapBar.offsetWidth * inv || 240, maxScreenW);
+        const barH = (dom.snapBar.offsetHeight || 34) * inv;
+
+        const desiredCx = oRect.left + oRect.width * 0.5;
+        const minCx = pRect.left + MARGIN + barW * 0.5;
+        const maxCx = Math.max(minCx, pRect.right - MARGIN - barW * 0.5);
+        const clampedCx = Math.max(minCx, Math.min(maxCx, desiredCx));
+        const localLeft = (clampedCx - oRect.left) / sScale;
+
+        let topScreen = oRect.top - 8 - barH;
+        let flipBelow = false;
+        if (topScreen < pRect.top + MARGIN) {
+          topScreen = oRect.bottom + 8;
+          flipBelow = true;
+        }
+        const maxTopScreen = Math.max(pRect.top + MARGIN, pRect.bottom - MARGIN - barH);
+        const clampedTopScreen = Math.max(pRect.top + MARGIN, Math.min(maxTopScreen, topScreen));
+        const localTop = (clampedTopScreen - oRect.top) / sScale;
+
+        if (Number.isFinite(localLeft) && Number.isFinite(localTop)) {
+          dom.snapBar.style.left = `${localLeft.toFixed(1)}px`;
+          dom.snapBar.style.top = `${localTop.toFixed(1)}px`;
+          dom.snapBar.style.bottom = 'auto';
+          dom.snapBar.style.transformOrigin = 'center top';
+          dom.snapBar.style.transform = `translateX(-50%) scale(${inv})`;
+        }
+
+        if (dom.snapFilterPop) {
+          const openUp = clampedTopScreen > pRect.top + pRect.height * 0.55;
+          const popTop = openUp ? localTop - 8 : localTop + barH / sScale + 8;
+          const popLeft = Math.max(0, localLeft + (barW * 0.5) / sScale - 196 / sScale);
+          dom.snapFilterPop.style.left = `${popLeft.toFixed(1)}px`;
+          dom.snapFilterPop.style.right = 'auto';
+          dom.snapFilterPop.style.top = openUp ? 'auto' : `${popTop.toFixed(1)}px`;
+          dom.snapFilterPop.style.bottom = openUp ? `calc(100% - ${(localTop - 6).toFixed(1)}px)` : 'auto';
+          dom.snapFilterPop.style.transformOrigin = openUp ? 'right bottom' : 'right top';
+          dom.snapFilterPop.style.transform = `scale(${inv})`;
+        }
+      } else {
+        const flipBelow = snap.y < 44;
+        dom.snapBar.style.left = '50%';
+        dom.snapBar.style.bottom = flipBelow ? 'auto' : 'calc(100% + 6px)';
+        dom.snapBar.style.top = flipBelow ? 'calc(100% + 6px)' : 'auto';
+        dom.snapBar.style.transformOrigin = flipBelow ? 'center top' : 'center bottom';
+        dom.snapBar.style.transform = `translateX(-50%) scale(${inv})`;
       }
       syncSnapBarUI(snap);
     }
@@ -2287,13 +2336,19 @@
           if (txt === '') continue;
           const col = pickCol(lb, lb.fill || fallbackInk);
 
-               const rawFont = Number.isFinite(lb.fontSize) ? lb.fontSize : (Number.isFinite(lb.size) ? lb.size : 12);
+          const rawFont = Number.isFinite(lb.fontSize) ? lb.fontSize : (Number.isFinite(lb.size) ? lb.size : 12);
           const pageFont = Math.max(3, Math.min(48, rawFont * sizeRatio * labelScale));
-          const haloW = Math.max(0.6, Math.min(3.2, pageFont * 0.2));
           const lbOp = Number.isFinite(lb.opacity) ? lb.opacity : (Number.isFinite(lb.alpha) ? lb.alpha : 1);
           const opAttr = lbOp < 0.999 ? ` fill-opacity="${fmtNum(lbOp)}"` : '';
           const anchor = lb.anchor || lb.align || 'middle';
-          inner += `<text transform="translate(${fmtNum(lb.x)} ${fmtNum(lb.y)}) scale(${fmtNum(1 / sx)} ${fmtNum(1 / sy)})" x="0" y="0" fill="${col}" font-size="${fmtNum(pageFont)}" font-weight="600" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" text-anchor="${anchor}" dominant-baseline="central" paint-order="stroke" stroke="${bgHalo}" stroke-width="${fmtNum(haloW)}" stroke-linejoin="round"${opAttr}>${escapeSvgText(txt)}</text>`;
+          const pillPadX = pageFont * 0.42;
+          const pillPadY = pageFont * 0.25;
+          const pillW = Math.max(pageFont * 1.1, txt.length * pageFont * 0.58 + pillPadX * 2);
+          const pillH = pageFont + pillPadY * 2;
+          const pillX = anchor === 'start' ? -pillPadX : anchor === 'end' ? -pillW + pillPadX : -pillW * 0.5;
+          const pillY = -pillH * 0.5;
+          const legCol = /^#(?:0f172a|1e293b|334155)$/i.test(String(col).trim()) ? '#f8fafc' : col;
+          inner += `<g transform="translate(${fmtNum(lb.x)} ${fmtNum(lb.y)}) scale(${fmtNum(1 / sx)} ${fmtNum(1 / sy)})"><rect x="${fmtNum(pillX)}" y="${fmtNum(pillY)}" width="${fmtNum(pillW)}" height="${fmtNum(pillH)}" rx="${fmtNum(Math.min(6, pillH * 0.28))}" fill="rgba(15,23,42,0.64)"${opAttr}/><text x="0" y="0" fill="${legCol}" font-size="${fmtNum(pageFont)}" font-weight="600" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" text-anchor="${anchor}" dominant-baseline="central"${opAttr}>${escapeSvgText(txt)}</text></g>`;
 
         }
       }
@@ -2422,20 +2477,33 @@
           const txt = lb.text !== undefined ? String(lb.text) : (lb.label !== undefined ? String(lb.label) : '');
           if (!txt) continue;
 
-               const rawFont = Number.isFinite(lb.fontSize) ? lb.fontSize : (Number.isFinite(lb.size) ? lb.size : 12);
+          const rawFont = Number.isFinite(lb.fontSize) ? lb.fontSize : (Number.isFinite(lb.size) ? lb.size : 12);
           const pageFont = Math.max(3, Math.min(48, rawFont * sizeRatio * labelScale));
-          const haloW = Math.max(0.6, Math.min(3.2, pageFont * 0.2));
           const lbOp = Number.isFinite(lb.opacity) ? lb.opacity : (Number.isFinite(lb.alpha) ? lb.alpha : 1);
           ctx.save();
           ctx.globalAlpha = op * lbOp;
           ctx.font = `600 ${pageFont.toFixed(2)}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
           ctx.textAlign = lb.anchor === 'start' ? 'left' : lb.anchor === 'end' ? 'right' : 'center';
-          ctx.strokeStyle = bgHalo;
-          ctx.lineWidth = haloW;
-
-          ctx.strokeText(txt, tx(lb.x), ty(lb.y));
-          ctx.fillStyle = pickCol(lb, lb.fill || fallbackInk);
-          ctx.fillText(txt, tx(lb.x), ty(lb.y));
+          const cx = tx(lb.x);
+          const cy = ty(lb.y);
+          const metrics = ctx.measureText(txt);
+          const padX = pageFont * 0.42;
+          const padY = pageFont * 0.24;
+          const rw = metrics.width + padX * 2;
+          const rh = pageFont + padY * 2;
+          const rx = ctx.textAlign === 'left' ? cx - padX : ctx.textAlign === 'right' ? cx - rw + padX : cx - rw * 0.5;
+          const ry = cy - rh * 0.5;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.64)';
+          if (typeof ctx.roundRect === 'function') {
+            ctx.beginPath();
+            ctx.roundRect(rx, ry, rw, rh, Math.min(6, rh * 0.28));
+            ctx.fill();
+          } else {
+            ctx.fillRect(rx, ry, rw, rh);
+          }
+          const rawCol = pickCol(lb, lb.fill || fallbackInk);
+          ctx.fillStyle = /^#(?:0f172a|1e293b|334155)$/i.test(String(rawCol).trim()) ? '#f8fafc' : rawCol;
+          ctx.fillText(txt, cx, cy);
           ctx.restore();
         }
       }
@@ -4550,8 +4618,8 @@
         });
 
         const bar = document.createElement('div');
-        bar.className = 'toolbar-glass flex items-center gap-1.5 px-2 py-1 rounded-full border backdrop-blur-xl shadow-md text-[10px] font-medium whitespace-nowrap select-none';
-        bar.style.cssText = 'position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);transform-origin:center bottom;pointer-events:auto;touch-action:manipulation;z-index:18;';
+        bar.className = 'snap-liquid-bar';
+        bar.style.cssText = 'position:absolute;left:50%;top:0;transform:translateX(-50%);transform-origin:center top;pointer-events:auto;z-index:18;';
             bar.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           if (
@@ -4580,7 +4648,7 @@
         btnLock.type = 'button';
         btnLock.textContent = '🔓';
         btnLock.title = 'Bloquear captura para escribir encima';
-        btnLock.className = 'px-1.5 py-0.5 rounded-full hover:bg-slate-500/15 active:scale-95 transition text-xs leading-none';
+        btnLock.className = 'snap-bar-btn hover:bg-slate-500/15 active:scale-95';
             btnLock.addEventListener('click', () => {
           const snap = getSelectedSnap();
           if (!snap) return;
@@ -4598,7 +4666,7 @@
         btnRefresh.type = 'button';
         btnRefresh.textContent = '↻';
         btnRefresh.title = 'Actualizar desde el Visor 3D';
-        btnRefresh.className = 'px-1.5 py-0.5 rounded-full hover:bg-sky-500/20 text-sky-500 active:scale-95 transition text-xs font-bold leading-none';
+        btnRefresh.className = 'snap-bar-btn hover:bg-sky-500/20 text-sky-500 active:scale-95 font-bold';
         btnRefresh.addEventListener('click', () => {
           const snap = getSelectedSnap();
           if (!snap || snap.kind !== 'vector') return;
@@ -4626,10 +4694,10 @@
 
 
         const vecWrap = document.createElement('div');
-        vecWrap.className = 'flex items-center gap-1.5';
+        vecWrap.className = 'flex items-center gap-1.5 shrink-0';
 
         const lblStroke = document.createElement('label');
-        lblStroke.className = 'flex items-center gap-1';
+        lblStroke.className = 'flex items-center gap-1 shrink-0';
         lblStroke.innerHTML = '<span class="opacity-75">Línea</span>';
         const slStroke = document.createElement('input');
         slStroke.type = 'range';
@@ -4638,7 +4706,7 @@
         slStroke.step = '0.05';
         slStroke.value = '1.0';
         slStroke.title = 'Grosor de líneas (doble clic para restablecer)';
-        slStroke.style.cssText = 'width:42px;height:14px;accent-color:#0ea5e9;cursor:pointer;';
+        slStroke.className = 'snap-slider';
             slStroke.addEventListener('input', (e) => {
           const snap = getSelectedSnap();
           if (!isSvgSnapshot(snap)) return;
@@ -4656,7 +4724,7 @@
         lblStroke.appendChild(slStroke);
 
         const lblDots = document.createElement('label');
-        lblDots.className = 'flex items-center gap-1';
+        lblDots.className = 'flex items-center gap-1 shrink-0';
         lblDots.innerHTML = '<span class="opacity-75">Puntos</span>';
         const slDots = document.createElement('input');
         slDots.type = 'range';
@@ -4665,7 +4733,7 @@
         slDots.step = '0.05';
         slDots.value = '0.65';
         slDots.title = 'Tamaño de puntos (doble clic para restablecer)';
-        slDots.style.cssText = 'width:40px;height:14px;accent-color:#0ea5e9;cursor:pointer;';
+        slDots.className = 'snap-slider';
         slDots.addEventListener('input', (e) => {
           const snap = getSelectedSnap();
           if (!snap || snap.kind !== 'vector') return;
@@ -4682,7 +4750,7 @@
         lblDots.appendChild(slDots);
 
         const lblTextSize = document.createElement('label');
-        lblTextSize.className = 'flex items-center gap-1 transition-opacity';
+        lblTextSize.className = 'flex items-center gap-1 transition-opacity shrink-0';
         lblTextSize.innerHTML = '<span class="opacity-75">Texto</span>';
         const slTextSize = document.createElement('input');
         slTextSize.type = 'range';
@@ -4691,7 +4759,7 @@
         slTextSize.step = '0.05';
         slTextSize.value = '1.0';
         slTextSize.title = 'Tamaño del texto (doble clic para restablecer)';
-        slTextSize.style.cssText = 'width:42px;height:14px;accent-color:#0ea5e9;cursor:pointer;';
+        slTextSize.className = 'snap-slider';
              slTextSize.addEventListener('input', (e) => {
           const snap = getSelectedSnap();
           if (!isSvgSnapshot(snap)) return;
@@ -4860,13 +4928,14 @@
         addToggle(typeGrid, 'showLabels', 'Todas las etiquetas', 'col-span-2');
 
         filterPop.append(presetRow, srcTitle, srcRow, typeTitle, typeGrid);
-        filterWrap.append(btnFilter, filterPop);
+        filterWrap.appendChild(btnFilter);
+        overlay.appendChild(filterPop);
 
         const btnDelSnap = document.createElement('button');
         btnDelSnap.type = 'button';
         btnDelSnap.textContent = '✕';
         btnDelSnap.title = 'Eliminar solo esta captura';
-        btnDelSnap.className = 'px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white active:scale-95 transition text-xs font-bold leading-none';
+        btnDelSnap.className = 'snap-bar-btn bg-rose-500/12 text-rose-500 hover:bg-rose-500 hover:text-white active:scale-95 font-bold';
         btnDelSnap.addEventListener('click', () => {
           const snap = getSelectedSnap();
           if (!snap) return;
