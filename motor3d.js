@@ -13621,6 +13621,7 @@
           drawVarLabel(mid3(A, B, 0, -0.28, 0.18), 'a', a, CSS.blue);
           drawVarLabel(mid3(D, Mab, 0.3, 0.05, 0.18), 'a_p', a * Math.sqrt(3) * 0.5, CSS.amber);
           drawVarLabel(mid3(D, G, -0.32, 0.18, 0), 'R', a * Math.sqrt(6) / 4, CSS.rose);
+          drawVarLabel([-0.42, y0 + hVis * 0.34, 0], 'h', a * Math.sqrt(6) / 3, CSS.violet);
           drawVarLabel([0.28, y0 + hVis * 0.14, 0], 'r', a * Math.sqrt(6) / 12, CSS.emerald);
           addLbl([Mab[0] - 0.25, y0 + 0.25, Mab[2] - 0.15], 'θ', CSS.amber);
           return true;
@@ -13853,6 +13854,10 @@
           drawVarLabel([rv1 * 0.5 + 0.35, yCut + hv * k * 0.5, 0], 'g₁', g1, CSS.rose);
           drawVarLabel([rv2 * 0.8 + 0.38, y0 + hv * 0.28, 0], 'g₂', g2, CSS.blue);
           drawVarLabel([1.65, yCut + 0.35, 0], 'k', k, CSS.violet);
+          const vTot = (PI * r2 * r2 * h2) / 3;
+          drawVarLabel([-1.45, yCut + hv * k * 0.55, 0], 'V_sup', vTot * k * k * k, CSS.amber, { unit: ' u³' });
+          drawVarLabel([-1.65, y0 + hv * (1 - k) * 0.5, 0], 'V_tronco', vTot * (1 - k * k * k), CSS.blue, { unit: ' u³' });
+          drawVarLabel([0, y0 - 0.68, 0], 'V_total', vTot, CSS.emerald, { unit: ' u³' });
           return true;
         }
 
@@ -14089,6 +14094,7 @@
           addDot(G, COL.rose, 0.085);
           addLbl([G[0] + 0.18, G[1] + 0.22, 0], 'G', CSS.rose);
           drawVarLabel([Rv * 0.5, cy - 0.24, 0], 'x̄', R, CSS.amber);
+          drawVarLabel([Rv * 0.5, cy + 0.24, 0], 'R', R, CSS.amber);
           drawVarLabel([Rv + rv * 0.65, cy + rv * 0.65, 0], 'r', r, CSS.rose);
           drawVarLabel([0, cy - rv - 0.65, 0], 'A_toro', 4 * PI * PI * R * r, CSS.cyan, { unit: ' u²' });
           drawVarLabel([0, cy - rv - 1.02, 0], 'V_toro', 2 * PI * PI * R * r * r, CSS.emerald, { unit: ' u³' });
