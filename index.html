@@ -210,16 +210,31 @@
       cursor: grab;
     }
     .formula-float-shell.is-expanded {
-      width: fit-content;
-      min-width: min(240px, calc(100cqw - 48px));
-      max-width: min(460px, calc(100cqw - 48px));
+      width: fit-content !important;
+      min-width: min(260px, calc(100cqw - 24px)) !important;
+      max-width: min(92vw, 540px, calc(100cqw - 24px)) !important;
+      max-height: 46vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
       border-radius: 16px;
-      padding: 10px 14px;
+      padding: 12px 15px !important;
+      gap: 10px !important;
       border: 1px solid var(--hud-border);
       background: var(--hud-bg);
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
       cursor: grab;
+    }
+    .formula-float-shell.is-expanded::-webkit-scrollbar {
+      width: 5px;
+    }
+    .formula-float-shell.is-expanded::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .dark .formula-float-shell.is-expanded::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
     }
     .formula-float-shell.is-dragging {
       z-index: 45 !important;
@@ -465,12 +480,75 @@
       background-color: rgba(15, 23, 42, 0.86);
     }
 
+    #formula-float-card [data-ffc-header="1"] {
+      align-items: flex-start !important;
+      gap: 10px !important;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .dark #formula-float-card [data-ffc-header="1"] {
+      border-bottom-color: rgba(148, 163, 184, 0.16);
+    }
+    #formula-float-card [data-ffc-cat="1"] {
+      margin-bottom: 2px;
+    }
+    #formula-float-card [data-ffc-title="1"] {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      word-break: break-word;
+      line-height: 1.35 !important;
+    }
+    #formula-float-card [data-ffc-body="1"] {
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      max-width: 100%;
+      padding: 4px 2px 2px !important;
+      scrollbar-width: thin;
+    }
     #formula-float-card .katex-display,
     .fg-tex-box .katex-display {
-      margin: 0.15em 0;
+      margin: 0.2em 0 !important;
+      max-width: 100%;
+    }
+    #formula-float-card .katex-display > .katex {
+      white-space: normal;
     }
     #formula-float-card .katex {
-      font-size: 1.08em;
+      font-size: 1.06em;
+      line-height: 1.45;
+    }
+    #formula-float-card .mtable .mtr > .mtd,
+    .fg-tex-box .mtable .mtr > .mtd {
+      padding-top: 0.1em;
+      padding-bottom: 0.1em;
+    }
+    .fg-tex-box {
+      padding: 12px 14px !important;
+      min-height: 62px !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+    .fg-tex-box .katex {
+      font-size: 1.02em;
+      line-height: 1.45;
+    }
+    @media (max-width: 640px) {
+      .formula-float-shell.is-expanded {
+        max-width: min(92vw, calc(100cqw - 16px)) !important;
+        padding: 10px 12px !important;
+      }
+      #formula-float-card .katex {
+        font-size: 0.96em;
+      }
+      .fg-tex-box {
+        padding: 10px 10px !important;
+        min-height: 56px !important;
+      }
+      .fg-tex-box .katex {
+        font-size: 0.94em;
+      }
     }
 
     /* Ocultar flechas en inputs numéricos si se desea limpieza */
@@ -1144,17 +1222,200 @@
       const fmt = (val, d = 2) =>
         val === null || val === undefined || !Number.isFinite(val) ? '—' : Number(val).toFixed(d);
 
-      const renderTex = (el, tex, display = false) => {
+      const formatTexForDisplay = (tex, context = 'card') => {
+        if (!tex || typeof tex !== 'string') return tex || '';
+        const raw = tex.trim();
+        if (!raw) return '';
+
+        const rowGap = context === 'pill' ? '0.48em' : '0.45em';
+
+        const hasBalancedBraces = (s) => {
+          let depth = 0;
+          for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (ch === '\\') {
+              i++;
+              continue;
+            }
+            if (ch === '{') depth++;
+            else if (ch === '}') {
+              depth--;
+              if (depth < 0) return false;
+            }
+          }
+          return depth === 0;
+        };
+
+        const countEnv = (s) => {
+          const begins = (s.match(/\\begin\{[^}]+\}/g) || []).length;
+          const ends = (s.match(/\\end\{[^}]+\}/g) || []).length;
+          return begins === ends;
+        };
+
+        const safeOut = (candidate) =>
+          hasBalancedBraces(candidate) && countEnv(candidate) ? candidate : raw;
+
+        // a) Si ya usa \begin{aligned} o \begin{cases} (o gathered/array), respetar y mejorar espaciado vertical
+        if (/\\begin\{(?:aligned|cases|gathered|array)\}/.test(raw)) {
+          const spaced = raw.replace(/\\\\(?!\s*\[)/g, `\\\\[${rowGap}]`);
+          return safeOut(spaced);
+        }
+
+        // Helper para dividir por separadores solo a nivel 0 de llaves y \left...\right
+        const splitTopLevel = (str, sepRegex) => {
+          const parts = [];
+          let braceDepth = 0;
+          let parenDepth = 0;
+          let leftRightDepth = 0;
+          let start = 0;
+          for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (ch === '\\') {
+              if (str.startsWith('\\left', i)) leftRightDepth++;
+              else if (str.startsWith('\\right', i) && leftRightDepth > 0) leftRightDepth--;
+              i++;
+              continue;
+            }
+            if (ch === '{') braceDepth++;
+            else if (ch === '}' && braceDepth > 0) braceDepth--;
+            else if (ch === '(') parenDepth++;
+            else if (ch === ')' && parenDepth > 0) parenDepth--;
+
+            if (braceDepth === 0 && parenDepth === 0 && leftRightDepth === 0) {
+              const slice = str.slice(i);
+              const m = slice.match(sepRegex);
+              if (m && m.index === 0) {
+                const chunk = str.slice(start, i).trim();
+                if (chunk) parts.push(chunk);
+                i += m[0].length - 1;
+                start = i + 1;
+              }
+            }
+          }
+          const tail = str.slice(start).trim();
+          if (tail) parts.push(tail);
+          return parts;
+        };
+
+        // Extraer condición o variante final entre paréntesis precedida por \quad, \qquad o \;
+        const splitTrailingCondition = (line) => {
+          let braceDepth = 0;
+          let parenDepth = 0;
+          let leftRightDepth = 0;
+          let lastTopOpen = -1;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '\\') {
+              if (line.startsWith('\\left', i)) leftRightDepth++;
+              else if (line.startsWith('\\right', i) && leftRightDepth > 0) leftRightDepth--;
+              i++;
+              continue;
+            }
+            if (ch === '{') braceDepth++;
+            else if (ch === '}' && braceDepth > 0) braceDepth--;
+            else if (ch === '(' && braceDepth === 0 && leftRightDepth === 0) {
+              if (parenDepth === 0) lastTopOpen = i;
+              parenDepth++;
+            } else if (ch === ')' && braceDepth === 0 && leftRightDepth === 0 && parenDepth > 0) {
+              parenDepth--;
+            }
+          }
+          if (lastTopOpen > 0 && parenDepth === 0 && line.endsWith(')')) {
+            const before = line.slice(0, lastTopOpen);
+            const sepMatch = before.match(/(?:\\qquad|\\quad|\\;)\s*$/);
+            if (sepMatch) {
+              const mainPart = before.slice(0, sepMatch.index).trim();
+              const condPart = line.slice(lastTopOpen).trim();
+              if (mainPart && condPart) return [mainPart, condPart];
+            }
+          }
+          return [line];
+        };
+
+        const rawLines = splitTopLevel(raw, /^\\\\(?:\[[^\]]*\])?/);
+        const formattedLines = [];
+
+        for (const singleLine of rawLines) {
+          // Detectar prefijo tipo "\text{Cilindro equilátero: } ..." o "Triangular: ..."
+          let prefix = '';
+          let rest = singleLine;
+          const texPrefixMatch = singleLine.match(/^(\\text\{[^}]*:\s*\})\s*(.+)$/);
+          if (texPrefixMatch) {
+            prefix = texPrefixMatch[1].trim();
+            rest = texPrefixMatch[2].trim();
+          }
+
+          // Dividir múltiples ecuaciones en la misma línea (, \qquad | , \quad | \qquad | \quad seguido de relación)
+          let chunks = splitTopLevel(rest, /^(?:,\s*\\qquad|,\s*\\quad|\\qquad)/);
+          if (chunks.length === 1) {
+            const quadChunks = splitTopLevel(rest, /^\\quad/);
+            if (quadChunks.length > 1 && quadChunks.every((c) => /=|\\approx|\\le|\\ge|<|>|\\implies|\\iff/.test(c))) {
+              chunks = quadChunks;
+            }
+          }
+          if (chunks.length === 1) {
+            const semiChunks = splitTopLevel(rest, /^,\s*\\;/);
+            if (semiChunks.length >= 3 && semiChunks.every((c) => /=/.test(c))) {
+              chunks = semiChunks;
+            }
+          }
+
+          // Si el último chunk tiene una condición final entre paréntesis, separarla en sublínea
+          const expandedChunks = [];
+          chunks.forEach((ch, idx) => {
+            if (idx === chunks.length - 1) {
+              expandedChunks.push(...splitTrailingCondition(ch));
+            } else {
+              expandedChunks.push(ch);
+            }
+          });
+
+          if (prefix) {
+            if (expandedChunks.length > 1) {
+              formattedLines.push(`${prefix}\\; ${expandedChunks[0]}`);
+              for (let i = 1; i < expandedChunks.length; i++) {
+                formattedLines.push(expandedChunks[i]);
+              }
+            } else {
+              formattedLines.push(`${prefix}\\; ${expandedChunks[0]}`);
+            }
+          } else {
+            formattedLines.push(...expandedChunks);
+          }
+        }
+
+        if (formattedLines.length <= 1) {
+          return safeOut(formattedLines[0] || raw);
+        }
+
+        const joined = `\\begin{gathered}\n${formattedLines.join(` \\\\[${rowGap}]\n`)}\n\\end{gathered}`;
+        return safeOut(joined);
+      };
+
+      window.formatTexForDisplay = formatTexForDisplay;
+
+      const renderTex = (el, tex, display = false, context = null) => {
         if (!el) return;
+        const ctx = context || (el.closest && el.closest('#formula-float-card') ? 'pill' : 'card');
+        const formatted = formatTexForDisplay(tex, ctx);
         if (window.katex && tex) {
           try {
-            el.innerHTML = window.katex.renderToString(tex, {
+            el.innerHTML = window.katex.renderToString(formatted, {
               displayMode: display,
-              throwOnError: false,
+              throwOnError: true,
               strict: false,
             });
             return;
-          } catch {}
+          } catch {
+            try {
+              el.innerHTML = window.katex.renderToString(tex, {
+                displayMode: display,
+                throwOnError: false,
+                strict: false,
+              });
+              return;
+            } catch {}
+          }
         }
         el.innerHTML = `<span class="font-mono text-sm">${tex || ''}</span>`;
       };
@@ -1485,6 +1746,7 @@
         on,
         emit,
         fmt,
+        formatTexForDisplay,
         renderTex,
         refreshIcons,
         setTab,
