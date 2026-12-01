@@ -15789,6 +15789,10 @@
         addLbl([R + 0.8, cy + 0.4, 0], isDod ? 'C = 12' : 'C = 20', CSS.amber);
         addLbl([R + 0.8, cy, 0], isDod ? 'V = 20' : 'V = 12', CSS.emerald);
         addLbl([R + 0.8, cy - 0.4, 0], 'A = 30', CSS.rose);
+        if (/area total del dodecaedro/.test(tLow)) {
+          drawVarLabel([R + 0.8, cy - 0.85, 0], 'A_dod', 3 * a * a * Math.sqrt(25 + 10 * Math.sqrt(5)), CSS.blue, { unit: ' u²' });
+          drawVarLabel([R + 0.8, cy - 1.25, 0], 'A_ico', 5 * a * a * Math.sqrt(3), CSS.cyan, { unit: ' u²' });
+        }
         return true;
       }
 
@@ -15938,6 +15942,19 @@
         drawVarLabel([rv * 0.5, y0 - 0.26, 0.15], 'r', r, CSS.emerald);
         drawVarLabel([-0.26, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
         drawVarLabel(mid3(V, B, 0.28, 0.1, 0), 'g', gVal, CSS.amber);
+        if (/desarrollo/.test(tLow)) {
+          const thetaDeg = (360 * r) / Math.max(0.2, gVal);
+          const radDev = clamp(thetaDeg * (PI / 180), 0.35, PI * 1.6);
+          const dxS = 2.35, dyS = y0 + hv * 0.45, rs = 1.25;
+          const sec = new THREE.Mesh(
+            new THREE.CircleGeometry(rs, 40, -radDev * 0.5, radDev),
+            new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+          );
+          sec.position.set(dxS, dyS, 0); g.add(sec);
+          addSeg([dxS, dyS, 0], [dxS + rs * Math.cos(-radDev * 0.5), dyS + rs * Math.sin(-radDev * 0.5), 0], COL.amber, 0.028);
+          addSeg([dxS, dyS, 0], [dxS + rs * Math.cos(radDev * 0.5), dyS + rs * Math.sin(radDev * 0.5), 0], COL.amber, 0.028);
+          addAng([dxS, dyS, 0], [Math.cos(-radDev * 0.5), Math.sin(-radDev * 0.5), 0], [Math.cos(radDev * 0.5), Math.sin(radDev * 0.5), 0], thetaDeg, { symbolicText: 'θ', radius: 0.45, color: COL.rose, colorCss: CSS.rose });
+        }
         return true;
       }
       if (gkStr === 'tronco_piramide') {
