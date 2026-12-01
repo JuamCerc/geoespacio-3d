@@ -1175,19 +1175,34 @@
 
     <!-- ===== VISTA 4: FORMULARIO KATEX ===== -->
     <div id="view-formulas" class="hidden w-full h-full overflow-y-auto pb-24 bg-[#f4f6f9] dark:bg-[#0c1017]">
-
-      <div class="max-w-5xl mx-auto p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex p-1 rounded-xl border bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-            <button type="button" data-formula-cat="Todos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-white">Todos</button>
-            <button type="button" data-formula-cat="Platónicos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Platónicos</button>
-            <button type="button" data-formula-cat="Clásicos" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Clásicos</button>
-            <button type="button" data-formula-cat="Teoremas" class="formula-cat-btn px-3 py-1 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Teoremas</button>
+      <div id="formulas-v2-root" class="max-w-5xl mx-auto p-4 space-y-4">
+        <div id="fv2-toolbar" class="fg-glass rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-200/60 dark:bg-slate-950/50 border border-slate-300/40 dark:border-slate-700/50" role="group" aria-label="Filtrar por ámbito">
+            <button type="button" data-fv2-block="all" class="fg-pill px-3 py-1 rounded-lg text-xs font-semibold">Todos</button>
+            <button type="button" data-fv2-block="plana" class="fg-pill px-3 py-1 rounded-lg text-xs font-semibold">Plana</button>
+            <button type="button" data-fv2-block="espacio" class="fg-pill px-3 py-1 rounded-lg text-xs font-semibold">Espacio</button>
           </div>
-          <span class="text-xs opacity-60">Toca una fórmula para verla en 3D</span>
+
+          <div class="relative flex-1 min-w-[200px] max-w-sm">
+            <i data-lucide="search" class="w-3.5 h-3.5 opacity-55 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              type="search"
+              id="fv2-search-input"
+              placeholder="Buscar fórmula, teorema o tema..."
+              autocomplete="off"
+              class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white/70 dark:bg-slate-950/50 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition"
+            />
+          </div>
+
+          <span id="fv2-count" class="font-mono text-[11px] opacity-60 px-1 shrink-0"></span>
         </div>
 
-        <div id="formulas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div id="fv2-content" class="space-y-4"></div>
+      </div>
+
+      <!-- Contenedor legacy oculto para compatibilidad con ejercicios.js -->
+      <div class="hidden" aria-hidden="true">
+        <div id="formulas-grid"></div>
       </div>
     </div>
 

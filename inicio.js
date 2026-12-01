@@ -195,13 +195,7 @@
     const formulas = Array.isArray(app.ejercicios?.FORMULAS) ? app.ejercicios.FORMULAS : [];
     const formulaCount = formulas.length;
 
-    const categorySet = new Set();
-    formulas.forEach((f) => {
-      const cat = f?.category || f?.categoria || f?.folder || f?.carpeta || f?.group || f?.tema;
-      if (cat) categorySet.add(String(cat).trim());
-    });
-
-    const categoriesCount = categorySet.size > 0 ? categorySet.size : 16;
+    const categoriesCount = MAIN_FOLDERS.length;
 
     const toolsList = [
       app.motor3d,
@@ -1786,6 +1780,822 @@
     });
   }
 
+  /* ==================== FORMULARIO V2 (16 CARPETAS + SUB-RAMAS) ==================== */
+
+  const FV2_STORAGE_FOLDER = 'geo_fv2_folder';
+  const FV2_STORAGE_BLOCK = 'geo_fv2_block';
+  const FV2_STYLE_ID = 'geo-formulas-v2-styles';
+
+  function normalizeFv2(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  const MAIN_FOLDERS = [
+    {
+      id: 'segmentos',
+      num: '01',
+      title: 'Segmentos',
+      block: 'plana',
+      icon: 'minus',
+      cats: ['1. Segmentos'],
+      branches: ['Operaciones básicas', 'Proporción y división armónica'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/proporcion|razon|division|armonic|descartes|newton/.test(n)) {
+          return 'Proporción y división armónica';
+        }
+        return 'Operaciones básicas';
+      },
+    },
+    {
+      id: 'angulos',
+      num: '02',
+      title: 'Ángulos y Paralelas',
+      block: 'plana',
+      icon: 'drafting-compass',
+      cats: ['2. Ángulos y Paralelas'],
+      branches: ['Ángulos y bisectrices', 'Rectas paralelas y reglas'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/paralel|conjugados|alternos|serrucho|escalera/.test(n)) {
+          return 'Rectas paralelas y reglas';
+        }
+        return 'Ángulos y bisectrices';
+      },
+    },
+    {
+      id: 'triangulos',
+      num: '03',
+      title: 'Triángulos',
+      block: 'plana',
+      icon: 'triangle',
+      cats: ['3. Triángulos y Propiedades', '4b. Triángulos Rectángulos Notables'],
+      branches: ['Propiedades fundamentales', 'Triángulos notables'],
+      assignBranch(f) {
+        const cat = String(f.cat || '');
+        const n = normalizeFv2(f.name);
+        if (cat.startsWith('4b.') || /notable|30°|45°|37°|15°|16°|53°|8°|14°/.test(n)) {
+          return 'Triángulos notables';
+        }
+        return 'Propiedades fundamentales';
+      },
+    },
+    {
+      id: 'lineas_congruencia',
+      num: '04',
+      title: 'Líneas Notables y Congruencia',
+      block: 'plana',
+      icon: 'git-fork',
+      cats: ['4. Líneas Notables y Congruencia'],
+      branches: ['Líneas y puntos notables', 'Congruencia y tangencia'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (
+          f.id === 'tp3-04' ||
+          /congruencia|tangencia|base media|hipotenusa|isosceles|teorema de la bisectriz y mediatriz/.test(n)
+        ) {
+          return 'Congruencia y tangencia';
+        }
+        return 'Líneas y puntos notables';
+      },
+    },
+    {
+      id: 'poligonos',
+      num: '05',
+      title: 'Polígonos',
+      block: 'plana',
+      icon: 'hexagon',
+      cats: ['5. Polígonos', '7b. Polígonos Regulares'],
+      branches: ['Polígonos y diagonales', 'Polígonos regulares inscritos'],
+      assignBranch(f) {
+        const cat = String(f.cat || '');
+        const n = normalizeFv2(f.name);
+        if (cat.startsWith('7b.') || /inscrito|apotema|duplicacion/.test(n)) {
+          return 'Polígonos regulares inscritos';
+        }
+        return 'Polígonos y diagonales';
+      },
+    },
+    {
+      id: 'cuadrilateros',
+      num: '06',
+      title: 'Cuadriláteros',
+      block: 'plana',
+      icon: 'square',
+      cats: ['6. Cuadriláteros'],
+      branches: ['Trapecios y clasificación', 'Paralelogramos y teoremas'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/trapecio|trapezoide|suma de angulos/.test(n)) {
+          return 'Trapecios y clasificación';
+        }
+        return 'Paralelogramos y teoremas';
+      },
+    },
+    {
+      id: 'circunferencia',
+      num: '07',
+      title: 'Circunferencia',
+      block: 'plana',
+      icon: 'circle',
+      cats: ['7. Circunferencia y Ángulos'],
+      branches: ['Ángulos y arcos', 'Cuerdas, tangentes y posiciones'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/tangente|poncelet|pitot|steiner|posiciones|equidistancia|perpendicularidad/.test(n)) {
+          return 'Cuerdas, tangentes y posiciones';
+        }
+        return 'Ángulos y arcos';
+      },
+    },
+    {
+      id: 'proporcionalidad',
+      num: '08',
+      title: 'Proporcionalidad y Semejanza',
+      block: 'plana',
+      icon: 'scaling',
+      cats: ['8. Proporcionalidad y Semejanza'],
+      branches: ['Tales y bisectrices', 'Semejanza, Ceva y Menelao'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/tales|bisectriz|incentro/.test(n) && !/cuadrado inscrito/.test(n)) {
+          return 'Tales y bisectrices';
+        }
+        return 'Semejanza, Ceva y Menelao';
+      },
+    },
+    {
+      id: 'metricas',
+      num: '09',
+      title: 'Relaciones Métricas',
+      block: 'plana',
+      icon: 'ruler',
+      cats: ['9. Relaciones Métricas (Triángulo y Circunferencia)'],
+      branches: ['Triángulo rectángulo', 'Triángulo oblicuángulo', 'Circunferencia y cuadriláteros'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/cuerda|secante|tangente|ptolomeo|faure|chadu|viette|marlen/.test(n)) {
+          return 'Circunferencia y cuadriláteros';
+        }
+        if (/euclides|mediana|stewart|heron|bisectriz|circunradio/.test(n)) {
+          return 'Triángulo oblicuángulo';
+        }
+        return 'Triángulo rectángulo';
+      },
+    },
+    {
+      id: 'areas_poligonales',
+      num: '10',
+      title: 'Áreas Poligonales',
+      block: 'plana',
+      icon: 'grid-2x2',
+      cats: ['10. Áreas de Regiones Poligonales'],
+      branches: ['Regiones triangulares', 'Relaciones de áreas', 'Cuadriláteros y polígonos'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/relacion de areas|mitad de area/.test(n)) {
+          return 'Relaciones de áreas';
+        }
+        if (/cuadrado|rectangulo|trapecio|rombo|poligono|brahmagupta|paralelogramo|cuadrilatero/.test(n)) {
+          return 'Cuadriláteros y polígonos';
+        }
+        return 'Regiones triangulares';
+      },
+    },
+    {
+      id: 'areas_circulares',
+      num: '11',
+      title: 'Áreas Circulares',
+      block: 'plana',
+      icon: 'pie-chart',
+      cats: ['11. Áreas de Regiones Circulares'],
+      branches: ['Círculo y sectores', 'Coronas, fajas y lúnulas'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/corona|trapecio|lunula|faja|hoja/.test(n)) {
+          return 'Coronas, fajas y lúnulas';
+        }
+        return 'Círculo y sectores';
+      },
+    },
+    {
+      id: 'espacio_poliedros',
+      num: '12',
+      title: 'Rectas, Planos y Poliedros',
+      block: 'espacio',
+      icon: 'layers',
+      cats: ['12. Geometría del Espacio (Diedros y Poliedros)'],
+      branches: ['Planos y perpendiculares', 'Diedros, triedros y Euler'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/plano|perpendicular|proyeccion|tales|alabeadas/.test(n)) {
+          return 'Planos y perpendiculares';
+        }
+        return 'Diedros, triedros y Euler';
+      },
+    },
+    {
+      id: 'platonicos',
+      num: '13',
+      title: 'Sólidos Platónicos',
+      block: 'espacio',
+      icon: 'box',
+      cats: ['16. Sólidos Platónicos'],
+      branches: ['Cubo, tetraedro y octaedro', 'Dodecaedro, icosaedro y conjugados'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/dodecaedro|icosaedro|euler|conjugados/.test(n)) {
+          return 'Dodecaedro, icosaedro y conjugados';
+        }
+        return 'Cubo, tetraedro y octaedro';
+      },
+    },
+    {
+      id: 'prismas_cilindros',
+      num: '14',
+      title: 'Prismas y Cilindros',
+      block: 'espacio',
+      icon: 'cylinder',
+      cats: ['13. Prisma y Cilindro'],
+      branches: ['Prismas y ortoedros', 'Troncos de prisma', 'Cilindros y troncos'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/cilindro|cilindrica/.test(n)) {
+          return 'Cilindros y troncos';
+        }
+        if (/tronco/.test(n)) {
+          return 'Troncos de prisma';
+        }
+        return 'Prismas y ortoedros';
+      },
+    },
+    {
+      id: 'piramides_conos',
+      num: '15',
+      title: 'Pirámides y Conos',
+      block: 'espacio',
+      icon: 'cone',
+      cats: ['14. Pirámide y Cono (incluye Troncos)'],
+      branches: ['Pirámides y prismatoide', 'Conos y esferas asociadas', 'Semejanza y troncos'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/semejanza|tronco/.test(n)) {
+          return 'Semejanza y troncos';
+        }
+        if (/cono/.test(n)) {
+          return 'Conos y esferas asociadas';
+        }
+        return 'Pirámides y prismatoide';
+      },
+    },
+    {
+      id: 'esfera_revolucion',
+      num: '16',
+      title: 'Esfera y Revolución',
+      block: 'espacio',
+      icon: 'globe',
+      cats: ['15. Esfera y Sólidos de Revolución (Pappus-Guldin)'],
+      branches: ['Esfera y casquetes', 'Husos, cuñas y anillos', 'Pappus-Guldin y Arquímedes'],
+      assignBranch(f) {
+        const n = normalizeFv2(f.name);
+        if (/pappus|arquimedes|centroide/.test(n)) {
+          return 'Pappus-Guldin y Arquímedes';
+        }
+        if (/huso|cuna|sector|anillo/.test(n)) {
+          return 'Husos, cuñas y anillos';
+        }
+        return 'Esfera y casquetes';
+      },
+    },
+  ];
+
+  const CAT_TO_FOLDER = new Map();
+  MAIN_FOLDERS.forEach((folder) => {
+    folder.cats.forEach((cat) => CAT_TO_FOLDER.set(cat, folder));
+  });
+
+  function mapFormulaToMainFolder(f) {
+    const cat = String(f?.cat || '').trim();
+    let folder = CAT_TO_FOLDER.get(cat);
+    if (!folder) {
+      const n = normalizeFv2(`${cat} ${f?.name || ''}`);
+      if (/espacio|diedro|triedro|poliedro/.test(n)) folder = MAIN_FOLDERS[11];
+      else if (/platonico|cubo|tetraedro|octaedro|dodecaedro|icosaedro/.test(n)) folder = MAIN_FOLDERS[12];
+      else if (/prisma|cilindro/.test(n)) folder = MAIN_FOLDERS[13];
+      else if (/piramide|cono/.test(n)) folder = MAIN_FOLDERS[14];
+      else if (/esfera|pappus/.test(n)) folder = MAIN_FOLDERS[15];
+      else folder = MAIN_FOLDERS[0];
+    }
+    let branch = typeof folder.assignBranch === 'function' ? folder.assignBranch(f) : folder.branches[0];
+    if (!folder.branches.includes(branch)) {
+      branch = folder.branches[0];
+    }
+    return { folder, branch };
+  }
+
+  const fv2State = {
+    block: 'all',
+    folderId: null,
+    branch: 'Todo',
+    query: '',
+  };
+
+  let fv2Bound = false;
+  let fv2SearchTimer = null;
+  let fv2Observer = null;
+
+  function loadFv2Storage() {
+    try {
+      const savedBlock = localStorage.getItem(FV2_STORAGE_BLOCK);
+      if (savedBlock === 'all' || savedBlock === 'plana' || savedBlock === 'espacio') {
+        fv2State.block = savedBlock;
+      }
+      const savedFolder = localStorage.getItem(FV2_STORAGE_FOLDER);
+      if (savedFolder && MAIN_FOLDERS.some((f) => f.id === savedFolder)) {
+        fv2State.folderId = savedFolder;
+      } else {
+        fv2State.folderId = null;
+        if (savedFolder) localStorage.removeItem(FV2_STORAGE_FOLDER);
+      }
+    } catch (_) {
+      fv2State.block = 'all';
+      fv2State.folderId = null;
+    }
+  }
+
+  function saveFv2Storage() {
+    try {
+      localStorage.setItem(FV2_STORAGE_BLOCK, fv2State.block);
+      if (fv2State.folderId) {
+        localStorage.setItem(FV2_STORAGE_FOLDER, fv2State.folderId);
+      } else {
+        localStorage.removeItem(FV2_STORAGE_FOLDER);
+      }
+    } catch (_) {}
+  }
+
+  function injectFv2Styles() {
+    if (document.getElementById(FV2_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = FV2_STYLE_ID;
+    style.textContent = `
+      .fv2-card {
+        position: relative;
+        cursor: pointer;
+        border-left-width: 3px;
+      }
+      .fv2-card[data-level="1"] {
+        border-left-color: rgba(16, 185, 129, 0.55);
+      }
+      .fv2-card[data-level="2"] {
+        border-left-color: rgba(56, 189, 248, 0.65);
+      }
+      .fv2-card[data-level="3"] {
+        border-left-color: rgba(245, 158, 11, 0.72);
+        box-shadow: 0 0 18px -10px rgba(245, 158, 11, 0.45);
+      }
+      .fv2-branch-chip {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        transition: all 0.16s ease;
+      }
+      .fv2-branch-chip-active {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.2));
+        border-color: rgba(56, 189, 248, 0.6);
+        color: #0284c7;
+      }
+      .dark .fv2-branch-chip-active {
+        color: #7dd3fc;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function resetFv2Observer() {
+    if (fv2Observer) {
+      fv2Observer.disconnect();
+      fv2Observer = null;
+    }
+    if (typeof IntersectionObserver !== 'function') return;
+    const rootEl = document.getElementById('view-formulas');
+    const app = getApp();
+    fv2Observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const span = entry.target;
+          const rawTex = span.dataset.pendingTex;
+          if (rawTex !== undefined) {
+            delete span.dataset.pendingTex;
+            app.renderTex?.(span, rawTex, true);
+          }
+          fv2Observer?.unobserve(span);
+        });
+      },
+      { root: rootEl || null, rootMargin: '260px 0px', threshold: 0.01 }
+    );
+  }
+
+  function observeFv2Tex(texSpan, texStr) {
+    if (!texSpan) return;
+    if (fv2Observer) {
+      texSpan.dataset.pendingTex = texStr;
+      texSpan.textContent = '…';
+      fv2Observer.observe(texSpan);
+    } else {
+      getApp().renderTex?.(texSpan, texStr, true);
+    }
+  }
+
+  function openFormulaIn3D(f) {
+    const app = getApp();
+    if (app.motor3d && typeof app.motor3d.jumpToFormula === 'function') {
+      app.motor3d.jumpToFormula({
+        id: f.id,
+        graphKey: f.graphKey || 'triangulo_oblicuo',
+        sceneMode: f.sceneMode || null,
+        params: f.params || {},
+        title: f.name,
+        tex: f.tex || '',
+        cat: f.cat || '',
+        explanation: f.explanation || '',
+        proof: f.proof || '',
+        tips: f.tips || '',
+        symbolic: true,
+        preferSymbolic: true,
+      });
+    }
+  }
+
+  function createFv2FormulaCard(f, folderInfo = null) {
+    const lvl = Math.min(3, Math.max(1, Number(f.level) || 1));
+    const card = document.createElement('div');
+    card.className = 'fg-glass fg-interactive fv2-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5';
+    card.setAttribute('data-level', String(lvl));
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+
+    const top = document.createElement('div');
+    top.className = 'flex items-start justify-between gap-2';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'min-w-0 flex flex-col gap-0.5';
+
+    if (folderInfo) {
+      const tag = document.createElement('span');
+      tag.className = 'text-[10px] font-mono opacity-60 truncate';
+      tag.textContent = `${folderInfo.folder.num} · ${folderInfo.folder.title} · ${folderInfo.branch}`;
+      titleWrap.appendChild(tag);
+    }
+
+    const nameEl = document.createElement('h4');
+    nameEl.className = 'text-xs font-bold leading-snug';
+    nameEl.textContent = f.name;
+    titleWrap.appendChild(nameEl);
+
+    const btnGraph = document.createElement('button');
+    btnGraph.type = 'button';
+    btnGraph.className =
+      'fg-graph-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 inline-flex items-center gap-1 text-sky-600 dark:text-sky-300';
+    btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5"></i><span>Graficar</span>';
+    btnGraph.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFormulaIn3D(f);
+    });
+
+    top.appendChild(titleWrap);
+    top.appendChild(btnGraph);
+
+    const texBox = document.createElement('div');
+    texBox.className = 'fg-tex-box rounded-xl px-3 py-2.5 overflow-x-auto flex items-center justify-center min-h-[48px]';
+    const texSpan = document.createElement('span');
+    texSpan.className = 'text-sm inline-block align-middle';
+    observeFv2Tex(texSpan, f.tex || '');
+    texBox.appendChild(texSpan);
+
+    card.appendChild(top);
+    card.appendChild(texBox);
+
+    card.addEventListener('click', () => openFormulaIn3D(f));
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFormulaIn3D(f);
+      }
+    });
+
+    return card;
+  }
+
+  function renderFormulasV2() {
+    const root = document.getElementById('formulas-v2-root');
+    const content = document.getElementById('fv2-content');
+    const countEl = document.getElementById('fv2-count');
+    const searchInput = document.getElementById('fv2-search-input');
+    if (!root || !content) return;
+
+    injectFv2Styles();
+    resetFv2Observer();
+
+    const app = getApp();
+    const allFormulas = Array.isArray(app.ejercicios?.FORMULAS) ? app.ejercicios.FORMULAS : [];
+
+    // Sincronizar barra superior
+    root.querySelectorAll('[data-fv2-block]').forEach((btn) => {
+      const active = btn.dataset.fv2Block === fv2State.block;
+      btn.classList.toggle('fg-pill-active', active);
+      btn.classList.toggle('opacity-70', !active);
+    });
+    if (searchInput && searchInput.value !== fv2State.query) {
+      searchInput.value = fv2State.query;
+    }
+
+    const mapped = allFormulas.map((f, idx) => {
+      const { folder, branch } = mapFormulaToMainFolder(f);
+      return { f, folder, branch, idx };
+    });
+
+    const visibleFolders = MAIN_FOLDERS.filter(
+      (folder) => fv2State.block === 'all' || folder.block === fv2State.block
+    );
+
+    content.innerHTML = '';
+    const normQuery = normalizeFv2(fv2State.query.trim());
+
+    // MODO 1: Buscador en vivo -> resultados directos
+    if (normQuery) {
+      const matched = mapped
+        .filter(({ f, folder, branch }) => {
+          if (fv2State.block !== 'all' && folder.block !== fv2State.block) return false;
+          const hay = normalizeFv2(`${f.name} ${folder.title} ${branch} ${f.tex || ''}`);
+          return hay.includes(normQuery);
+        })
+        .sort((a, b) => (Number(a.f.level) || 1) - (Number(b.f.level) || 1) || a.idx - b.idx);
+
+      if (countEl) {
+        countEl.textContent = `${matched.length} ${matched.length === 1 ? 'resultado' : 'resultados'}`;
+      }
+
+      if (!matched.length) {
+        const empty = document.createElement('div');
+        empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs opacity-70';
+        empty.textContent = 'No se encontraron fórmulas para esa búsqueda.';
+        content.appendChild(empty);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        matched.forEach(({ f, folder, branch }) => {
+          grid.appendChild(createFv2FormulaCard(f, { folder, branch }));
+        });
+        content.appendChild(grid);
+      }
+
+      app.refreshIcons?.();
+      return;
+    }
+
+    // MODO 2: Cuadrícula de 16 carpetas principales
+    if (!fv2State.folderId) {
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5';
+
+      let totalCount = 0;
+
+      visibleFolders.forEach((folder) => {
+        const items = mapped.filter((m) => m.folder.id === folder.id);
+        totalCount += items.length;
+        const isSpace = folder.block === 'espacio';
+
+        const folderWrap = document.createElement('div');
+        folderWrap.className = 'fg-folder-wrap';
+
+        const tab = document.createElement('div');
+        tab.className = 'fg-folder-tab';
+        tab.innerHTML = `
+          <span class="font-mono ${isSpace ? 'text-violet-600 dark:text-violet-400' : 'text-sky-600 dark:text-sky-400'}">${escapeHtml(folder.num)}</span>
+          <span class="opacity-40">·</span>
+          <span class="uppercase text-[9px] opacity-75">${isSpace ? 'Espacio' : 'Plana'}</span>
+        `;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'fg-glass fg-interactive fg-folder-card w-full text-left p-3.5 flex flex-col gap-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                isSpace
+                  ? 'bg-violet-500/15 text-violet-500 dark:text-violet-300'
+                  : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
+              }">
+                <i data-lucide="${escapeHtml(folder.icon)}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold leading-snug">${escapeHtml(folder.title)}</div>
+                <div class="text-[11px] opacity-60 font-mono mt-0.5">${items.length} ${items.length === 1 ? 'fórmula' : 'fórmulas'}</div>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 opacity-45 shrink-0 mt-1"></i>
+          </div>
+          <div class="text-[11px] opacity-60 leading-snug pt-2 border-t border-slate-200/50 dark:border-slate-700/40">
+            ${escapeHtml(folder.branches.join(' · '))}
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          fv2State.folderId = folder.id;
+          fv2State.branch = 'Todo';
+          saveFv2Storage();
+          renderFormulasV2();
+        });
+
+        folderWrap.appendChild(tab);
+        folderWrap.appendChild(card);
+        grid.appendChild(folderWrap);
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visibleFolders.length} carpetas · ${totalCount} fórmulas`;
+      }
+
+      content.appendChild(grid);
+      app.refreshIcons?.();
+      return;
+    }
+
+    // MODO 3: Vista interior de carpeta
+    const activeFolder = MAIN_FOLDERS.find((f) => f.id === fv2State.folderId) || MAIN_FOLDERS[0];
+    if (!activeFolder.branches.includes(fv2State.branch)) {
+      fv2State.branch = 'Todo';
+    }
+
+    const navList = visibleFolders.some((f) => f.id === activeFolder.id) ? visibleFolders : MAIN_FOLDERS;
+    const pos = navList.findIndex((f) => f.id === activeFolder.id);
+    const prevFolder = pos > 0 ? navList[pos - 1] : navList[navList.length - 1];
+    const nextFolder = pos >= 0 && pos < navList.length - 1 ? navList[pos + 1] : navList[0];
+
+    const folderItems = mapped.filter((m) => m.folder.id === activeFolder.id);
+    const isSpace = activeFolder.block === 'espacio';
+
+    if (countEl) {
+      countEl.textContent = `${folderItems.length} fórmulas en carpeta`;
+    }
+
+    const header = document.createElement('div');
+    header.className = 'fg-glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5';
+    header.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="fv2-back" class="fg-pill px-2.5 py-1 rounded-xl text-xs font-semibold inline-flex items-center gap-1 bg-slate-200/60 dark:bg-slate-800/70 hover:border-sky-400/60 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Carpetas</span>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 ${
+            isSpace
+              ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
+              : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+          }">${escapeHtml(activeFolder.num)}</span>
+          <h3 class="text-sm font-extrabold leading-snug">${escapeHtml(activeFolder.title)}</h3>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="fv2-prev" title="Carpeta anterior: ${escapeHtml(prevFolder.title)}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="fv2-next" title="Carpeta siguiente: ${escapeHtml(nextFolder.title)}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    `;
+
+    header.querySelector('#fv2-back')?.addEventListener('click', () => {
+      fv2State.folderId = null;
+      fv2State.branch = 'Todo';
+      saveFv2Storage();
+      renderFormulasV2();
+    });
+    header.querySelector('#fv2-prev')?.addEventListener('click', () => {
+      fv2State.folderId = prevFolder.id;
+      fv2State.branch = 'Todo';
+      saveFv2Storage();
+      renderFormulasV2();
+    });
+    header.querySelector('#fv2-next')?.addEventListener('click', () => {
+      fv2State.folderId = nextFolder.id;
+      fv2State.branch = 'Todo';
+      saveFv2Storage();
+      renderFormulasV2();
+    });
+
+    content.appendChild(header);
+
+    // Fila compacta de chips de rama
+    const chipRow = document.createElement('div');
+    chipRow.className = 'flex flex-wrap items-center gap-1.5';
+    ['Todo', ...activeFolder.branches].forEach((br) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      const active = fv2State.branch === br;
+      chip.className = `fv2-branch-chip px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
+        active ? 'fv2-branch-chip-active' : 'bg-white/50 dark:bg-slate-900/50 opacity-75 hover:opacity-100'
+      }`;
+      chip.textContent = br;
+      chip.addEventListener('click', () => {
+        fv2State.branch = br;
+        renderFormulasV2();
+      });
+      chipRow.appendChild(chip);
+    });
+    content.appendChild(chipRow);
+
+    // Agrupar por sub-rama (o mostrar solo la seleccionada) y ordenar fácil -> difícil
+    const branchesToShow = fv2State.branch === 'Todo' ? activeFolder.branches : [fv2State.branch];
+
+    branchesToShow.forEach((branchName) => {
+      const branchItems = folderItems
+        .filter((m) => m.branch === branchName)
+        .sort((a, b) => (Number(a.f.level) || 1) - (Number(b.f.level) || 1) || a.idx - b.idx);
+
+      if (!branchItems.length) return;
+
+      const section = document.createElement('section');
+      section.className = 'flex flex-col gap-2.5';
+
+      if (fv2State.branch === 'Todo') {
+        const secHeader = document.createElement('div');
+        secHeader.className = 'flex items-center gap-2 px-1 pt-1';
+        secHeader.innerHTML = `
+          <h4 class="text-xs font-bold tracking-wide opacity-80">${escapeHtml(branchName)}</h4>
+          <span class="text-[10px] font-mono opacity-50">(${branchItems.length})</span>
+          <span class="h-px flex-1 bg-slate-300/50 dark:bg-slate-700/50"></span>
+        `;
+        section.appendChild(secHeader);
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+      branchItems.forEach(({ f }) => {
+        grid.appendChild(createFv2FormulaCard(f, null));
+      });
+      section.appendChild(grid);
+      content.appendChild(section);
+    });
+
+    app.refreshIcons?.();
+  }
+
+  function initFormulasV2() {
+    const root = document.getElementById('formulas-v2-root');
+    if (!root) return;
+
+    loadFv2Storage();
+
+    if (!fv2Bound) {
+      fv2Bound = true;
+
+      root.querySelectorAll('[data-fv2-block]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          fv2State.block = btn.dataset.fv2Block || 'all';
+          if (fv2State.folderId && fv2State.block !== 'all') {
+            const active = MAIN_FOLDERS.find((f) => f.id === fv2State.folderId);
+            if (active && active.block !== fv2State.block) {
+              fv2State.folderId = null;
+              fv2State.branch = 'Todo';
+            }
+          }
+          saveFv2Storage();
+          renderFormulasV2();
+        });
+      });
+
+      const searchInput = document.getElementById('fv2-search-input');
+      searchInput?.addEventListener('input', (e) => {
+        fv2State.query = e.target.value || '';
+        clearTimeout(fv2SearchTimer);
+        fv2SearchTimer = setTimeout(() => {
+          renderFormulasV2();
+        }, 70);
+      });
+
+      const app = getApp();
+      if (typeof app.on === 'function') {
+        app.on('tabChange', (payload) => {
+          const tabId = typeof payload === 'string' ? payload : payload?.tab;
+          if (tabId === 'formulas') renderFormulasV2();
+        });
+      }
+
+      window.addEventListener('load', () => {
+        if (getApp().state?.activeTab === 'formulas') renderFormulasV2();
+      });
+    }
+
+    renderFormulasV2();
+  }
+
   function bindGlobalListeners() {
     const app = getApp();
 
@@ -1832,6 +2642,8 @@
     syncDynamicStats();
     setTimeout(syncDynamicStats, 350);
 
+    initFormulasV2();
+
     getApp().refreshIcons?.();
   }
 
@@ -1843,7 +2655,14 @@
   }
 
   const app = getApp();
-  app.inicio = { init, render: init, mount: init };
+  app.inicio = {
+    init,
+    render: init,
+    mount: init,
+    MAIN_FOLDERS,
+    mapFormulaToMainFolder,
+    renderFormulas: renderFormulasV2,
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', safeAutoInit, { once: true });
