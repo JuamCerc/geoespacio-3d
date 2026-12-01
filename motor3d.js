@@ -14803,12 +14803,19 @@
           // 3. Triángulo
           const P1 = [-1.1, -1.55, 0], P2 = [0.6, -1.65, 0], P3 = [-0.2, -0.9, 0];
           addPlane3D([P1, P2, P3], COL.emerald, COL.emerald, 0.26, 0.028);
+          addSeg([ax, P1[1], 0], P1, COL.muted, 0.018, true);
+          addSeg([ax, P2[1], 0], P2, COL.muted, 0.018, true);
+          addSeg([ax, P3[1], 0], P3, COL.muted, 0.018, true);
+          const d1 = P1[0] - ax, d2 = P2[0] - ax, d3 = P3[0] - ax;
           const G3 = [(P1[0] + P2[0] + P3[0]) / 3, (P1[1] + P2[1] + P3[1]) / 3, 0];
           addSeg([ax, G3[1], 0], G3, COL.emerald, 0.026, true);
           addRightSq3D([ax, G3[1], 0], [ax, G3[1] + 1, 0], G3, 0.16, COL.emerald);
           addDot(G3, COL.rose, 0.075);
           addLbl([G3[0] + 0.18, G3[1] + 0.16, 0], 'G', CSS.rose);
-          drawVarLabel([(ax + G3[0]) * 0.5, G3[1] - 0.22, 0], 'x̄_△', (1.1 + 2.8 + 2.0) / 3, CSS.emerald);
+          drawVarLabel([(ax + P1[0]) * 0.5, P1[1] - 0.22, 0], 'x₁', d1, CSS.muted);
+          drawVarLabel([P2[0] + 0.28, P2[1] - 0.18, 0], 'x₂', d2, CSS.muted);
+          drawVarLabel([(ax + P3[0]) * 0.5, P3[1] + 0.18, 0], 'x₃', d3, CSS.muted);
+          drawVarLabel([(ax + G3[0]) * 0.5, G3[1] + 0.16, 0], 'x̄_△', (d1 + d2 + d3) / 3, CSS.emerald);
           return true;
         }
       }
