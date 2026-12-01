@@ -6390,6 +6390,246 @@
   /* ==================== RAYCASTING E IMÁN DE FRACCIONES ==================== */
 
 
+  function getGeoVolumeSnapData(el) {
+    const pts = [];
+    const edges = [];
+    if (!el || el.kind !== 'volume') return { pts, edges };
+    const d = getGeoVolEffectiveDims(el);
+    const [px, py, pz] = el.pos;
+    const hVol = getGeoVolumeHeight(el);
+    const addPt = (x, y, z, label, prio) => pts.push({ pos: [px + x, py + y, pz + z], label, prio });
+    const addEdge = (a, b) => {
+      const pa = [px + a[0], py + a[1], pz + a[2]];
+      const pb = [px + b[0], py + b[1], pz + b[2]];
+      edges.push([pa, pb]);
+      pts.push({ pos: [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2], label: 'Punto medio', prio: 2 });
+    };
+
+    addPt(0, 0, 0, 'Centro de cara', 3);
+    addPt(0, hVol / 2, 0, 'Centro', 3);
+    addPt(0, hVol, 0, el.shape === 'cone' || el.shape === 'pyramid' || el.shape === 'tetrahedron' || el.shape === 'octahedron' ? 'Vértice' : 'Centro de cara', el.shape === 'cone' || el.shape === 'pyramid' || el.shape === 'tetrahedron' || el.shape === 'octahedron' ? 1 : 3);
+
+    const addBoxRing = (hx, hz, y) => [
+      [-hx, y, -hz], [hx, y, -hz], [hx, y, hz], [-hx, y, hz],
+    ];
+    const addPolyRing = (sides, rad, y, rot = 0) => {
+      const ring = [];
+      for (let i = 0; i < sides; i++) {
+        const ang = (2 * Math.PI * i) / sides + rot;
+        ring.push([rad * Math.cos(ang), y, rad * Math.sin(ang)]);
+      }
+      return ring;
+    };
+
+    if (el.shape === 'cube' || el.shape === 'cuboid') {
+      const hx = d.a / 2;
+      const hz = (el.shape === 'cuboid' ? d.b : d.a) / 2;
+      const bot = addBoxRing(hx, hz, 0);
+      const top = addBoxRing(hx, hz, hVol);
+      bot.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      top.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      for (let i = 0; i < 4; i++) {
+        addEdge(bot[i], bot[(i + 1) % 4]);
+        addEdge(top[i], top[(i + 1) % 4]);
+        addEdge(bot[i], top[i]);
+      }
+    } else if (el.shape === 'prism_tri' || el.shape === 'prism_hex') {
+      const sides = el.shape === 'prism_tri' ? 3 : 6;
+      const rad = el.shape === 'prism_tri' ? d.a / Math.sqrt(3) : d.a;
+      const bot = addPolyRing(sides, rad, 0, 0);
+      const top = addPolyRing(sides, rad, d.h, 0);
+      bot.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      top.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      for (let i = 0; i < sides; i++) {
+        addEdge(bot[i], bot[(i + 1) % sides]);
+        addEdge(top[i], top[(i + 1) % sides]);
+        addEdge(bot[i], top[i]);
+      }
+    } else if (el.shape === 'pyramid' || el.shape === 'tetrahedron') {
+      const sides = el.shape === 'pyramid' ? 4 : 3;
+      const rad = el.shape === 'pyramid' ? d.a / Math.SQRT2 : d.a / Math.sqrt(3);
+      const rot = el.shape === 'pyramid' ? Math.PI / 4 : 0;
+      const bot = addPolyRing(sides, rad, 0, rot);
+      const apex = [0, d.h, 0];
+      bot.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      for (let i = 0; i < sides; i++) {
+        addEdge(bot[i], bot[(i + 1) % sides]);
+        addEdge(bot[i], apex);
+      }
+    } else if (el.shape === 'pyramid_frustum') {
+      const R1 = d.a / Math.SQRT2;
+      const R2 = d.a2 / Math.SQRT2;
+      const bot = addPolyRing(4, R1, 0, Math.PI / 4);
+      const top = addPolyRing(4, R2, d.h, Math.PI / 4);
+      bot.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      top.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      for (let i = 0; i < 4; i++) {
+        addEdge(bot[i], bot[(i + 1) % 4]);
+        addEdge(top[i], top[(i + 1) % 4]);
+        addEdge(bot[i], top[i]);
+      }
+    } else if (el.shape === 'octahedron') {
+      const R = d.a / Math.SQRT2;
+      const midY = (d.a * Math.SQRT2) / 2;
+      const mid = addPolyRing(4, R, midY, 0);
+      const bot = [0, 0, 0];
+      const top = [0, d.a * Math.SQRT2, 0];
+      addPt(bot[0], bot[1], bot[2], 'Vértice', 1);
+      mid.forEach((v) => addPt(v[0], v[1], v[2], 'Vértice', 1));
+      for (let i = 0; i < 4; i++) {
+        addEdge(mid[i], mid[(i + 1) % 4]);
+        addEdge(mid[i], top);
+        addEdge(mid[i], bot);
+      }
+    } else if (el.shape === 'cylinder' || el.shape === 'cone' || el.shape === 'cone_frustum') {
+      const r1 = d.r;
+      const r2 = el.shape === 'cone_frustum' ? d.r2 : el.shape === 'cylinder' ? d.r : 0;
+      [[r1, 0], [-r1, 0], [0, r1], [0, -r1]].forEach(([x, z]) => addPt(x, 0, z, 'Punto notable', 3));
+      if (r2 > 0) {
+        [[r2, 0], [-r2, 0], [0, r2], [0, -r2]].forEach(([x, z]) => addPt(x, d.h, z, 'Punto notable', 3));
+      }
+    } else if (el.shape === 'sphere' || el.shape === 'hemisphere') {
+      const cy = el.shape === 'sphere' ? d.r : 0;
+      [[d.r, 0], [-d.r, 0], [0, d.r], [0, -d.r]].forEach(([x, z]) => addPt(x, cy, z, 'Punto notable', 3));
+    }
+    return { pts, edges };
+  }
+
+  function getSnapTargets(excludeElIds = null) {
+    const points = [];
+    const edges = [];
+
+    if (!st.hideBaseSolid) {
+      for (const a of solidAnchors) {
+        const p = a.prio <= 0 || a.label === 'Vértice' ? 1 : a.label === '1/2' ? 2 : a.label === 'Centro' || a.label === 'Centro cara' ? 3 : 4;
+        const lbl = p === 1 ? 'Vértice' : p === 2 ? 'Punto medio' : p === 3 ? 'Centro de cara' : a.label;
+        points.push({ pos: a.pos, label: lbl, prio: p });
+      }
+    }
+
+    for (const el of st.geoElements) {
+      if (excludeElIds && excludeElIds.has(el.id)) continue;
+      if (el.kind === 'point' && Array.isArray(el.pos)) {
+        points.push({ pos: el.pos, label: 'Vértice', prio: 1 });
+      } else if (el.kind === 'segment' && el.points && el.points.length === 2) {
+        const [p1, p2] = el.points;
+        points.push({ pos: p1, label: 'Vértice', prio: 1 });
+        points.push({ pos: p2, label: 'Vértice', prio: 1 });
+        points.push({ pos: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2], label: 'Punto medio', prio: 2 });
+        edges.push([p1, p2]);
+      } else if (el.kind === 'polygon' && Array.isArray(el.points) && el.points.length >= 3) {
+        let cx = 0, cy = 0, cz = 0;
+        const n = el.points.length;
+        for (let i = 0; i < n; i++) {
+          const p1 = el.points[i];
+          const p2 = el.points[(i + 1) % n];
+          cx += p1[0]; cy += p1[1]; cz += p1[2];
+          points.push({ pos: p1, label: 'Vértice', prio: 1 });
+          points.push({ pos: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, (p1[2] + p2[2]) / 2], label: 'Punto medio', prio: 2 });
+          edges.push([p1, p2]);
+        }
+        points.push({ pos: [cx / n, cy / n, cz / n], label: 'Centro de cara', prio: 3 });
+      } else if (el.kind === 'angle' && Array.isArray(el.points)) {
+        el.points.forEach((pt) => points.push({ pos: pt, label: 'Vértice', prio: 1 }));
+      } else if (el.kind === 'volume') {
+        const vData = getGeoVolumeSnapData(el);
+        for (const vp of vData.pts) points.push(vp);
+        for (const ve of vData.edges) edges.push(ve);
+      }
+    }
+
+    for (const dp of st.draftPoints) {
+      points.push({ pos: dp, label: 'Vértice', prio: 1 });
+    }
+
+    return { points, edges };
+  }
+
+  function showSnapAtWorldPos(pos, label, snapped = true) {
+    if (!THREE || !camera || !dom.threeContainer || !pos) return;
+    if (snapMesh) {
+      snapMesh.visible = true;
+      snapMesh.position.set(pos[0], pos[1], pos[2]);
+      snapMesh.material.color.setHex(snapped ? 0xf59e0b : 0x10b981);
+    }
+    if (dom.snapMarker && dom.snapLabel) {
+      const rect = dom.threeContainer.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const proj = new THREE.Vector3(pos[0], pos[1], pos[2]).project(camera);
+        if (proj.z <= 1 && proj.z >= -1 && Number.isFinite(proj.x) && Number.isFinite(proj.y)) {
+          const sx = (proj.x * 0.5 + 0.5) * rect.width;
+          const sy = (-proj.y * 0.5 + 0.5) * rect.height;
+          dom.snapMarker.style.opacity = '1';
+          dom.snapMarker.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+          dom.snapLabel.textContent = label;
+          dom.snapLabel.style.backgroundColor = snapped ? '#f59e0b' : '#10b981';
+        }
+      }
+    }
+  }
+
+  function findBestMagneticSnap(worldPos, excludeElIds = null) {
+    if (!st.moveVertexSnap || !THREE || !camera || !worldPos) return null;
+    const wv = new THREE.Vector3(worldPos[0], worldPos[1], worldPos[2]);
+    const distCam = camera.position.distanceTo(wv);
+    const threshold = Math.max(0.25, Math.min(0.65, distCam * 0.042));
+
+    const { points, edges } = getSnapTargets(excludeElIds);
+    let best = null;
+    let bestScore = Infinity;
+
+    for (const cand of points) {
+      const d = Math.hypot(cand.pos[0] - worldPos[0], cand.pos[1] - worldPos[1], cand.pos[2] - worldPos[2]);
+      if (d <= threshold) {
+        const score = d + cand.prio * 0.045;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { pos: [...cand.pos], label: cand.label, prio: cand.prio };
+        }
+      }
+    }
+    if (best) return best;
+
+    const edgeThresh = threshold * 0.72;
+    for (const [a, b] of edges) {
+      const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+      const len2 = abx * abx + aby * aby + abz * abz;
+      if (len2 < 1e-6) continue;
+      let t = ((worldPos[0] - a[0]) * abx + (worldPos[1] - a[1]) * aby + (worldPos[2] - a[2]) * abz) / len2;
+      t = Math.max(0, Math.min(1, t));
+      let edgeLbl = 'Arista';
+      for (const frac of [0.25, 1 / 3, 2 / 3, 0.75]) {
+        if (Math.abs(t - frac) < 0.06) {
+          t = frac;
+          edgeLbl = frac === 0.25 ? '1/4 arista' : frac === 0.75 ? '3/4 arista' : frac < 0.5 ? '1/3 arista' : '2/3 arista';
+          break;
+        }
+      }
+      const px = a[0] + abx * t;
+      const py = a[1] + aby * t;
+      const pz = a[2] + abz * t;
+      const d = Math.hypot(px - worldPos[0], py - worldPos[1], pz - worldPos[2]);
+      if (d <= edgeThresh) {
+        const score = d + 4 * 0.045;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { pos: [px, py, pz], label: edgeLbl, prio: 4 };
+        }
+      }
+    }
+    if (best) return best;
+
+    if (st.showGrid && Math.abs(worldPos[1]) <= threshold * 0.85 && Math.abs(worldPos[0]) <= 12 && Math.abs(worldPos[2]) <= 12) {
+      const gx = Math.round(worldPos[0] * 2) / 2;
+      const gz = Math.round(worldPos[2] * 2) / 2;
+      const d = Math.hypot(gx - worldPos[0], worldPos[1], gz - worldPos[2]);
+      if (d <= threshold * 0.85) {
+        return { pos: [gx, 0, gz], label: 'Malla', prio: 5 };
+      }
+    }
+    return null;
+  }
+
     function hideSnapPreview() {
     if (snapMesh) snapMesh.visible = false;
     if (dom.snapMarker) dom.snapMarker.style.opacity = '0';
@@ -6451,13 +6691,13 @@
       }
     };
 
-        const ig = opts && opts.ignorePos ? opts.ignorePos : null;
-    for (const ep of snapPoints) {
-      if (ig && Math.hypot(ep[0] - ig[0], ep[1] - ig[1], ep[2] - ig[2]) < 1e-3) continue;
-      testCandidate(ep, 'Punto', 0);
-    }
-    if (!st.hideBaseSolid) {
-      for (const a of solidAnchors) testCandidate(a.pos, a.label, a.prio);
+    const ig = opts && opts.ignorePos ? opts.ignorePos : null;
+    if (st.moveVertexSnap) {
+      const { points: snapTargets } = getSnapTargets(ignoreElIds);
+      for (const stg of snapTargets) {
+        if (ig && Math.hypot(stg.pos[0] - ig[0], stg.pos[1] - ig[1], stg.pos[2] - ig[2]) < 1e-3) continue;
+        testCandidate(stg.pos, stg.label, stg.prio);
+      }
     }
     if (bestAnchor) return bestAnchor;
 
@@ -6465,8 +6705,8 @@
       const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       const out = new THREE.Vector3();
       if (raycaster.ray.intersectPlane(groundPlane, out) && Math.abs(out.x) <= 12 && Math.abs(out.z) <= 12) {
-        const gx = Math.round(out.x * 2) / 2;
-        const gz = Math.round(out.z * 2) / 2;
+        const gx = st.moveVertexSnap ? Math.round(out.x * 2) / 2 : out.x;
+        const gz = st.moveVertexSnap ? Math.round(out.z * 2) / 2 : out.z;
 
         worldPt.set(gx, 0, gz);
         proj.copy(worldPt).project(camera);
@@ -6475,8 +6715,8 @@
             pos: [gx, 0, gz],
             screenX: (proj.x * 0.5 + 0.5) * rect.width,
             screenY: (-proj.y * 0.5 + 0.5) * rect.height,
-            label: 'Grilla',
-            snapped: true,
+            label: st.moveVertexSnap ? 'Malla' : 'Plano',
+            snapped: Boolean(st.moveVertexSnap),
           };
         }
       }
@@ -6963,6 +7203,7 @@
         : null;
 
     const ignoreElIds = new Set(handle.refs ? handle.refs.map((r) => r.elId) : []);
+    if (handle.elId) ignoreElIds.add(handle.elId);
 
     vertexDrag = {
       pointerId,
@@ -7032,34 +7273,16 @@
       }
       targetPos = [p.x, p.y, p.z];
       hideSnapPreview();
-    } else if (h.type === 'geo') {
-      let snapped = false;
-      if (st.moveVertexSnap) {
-        const res = resolveSnap(clientX, clientY, {
-          ignorePos: vertexDrag.currentPos,
-          ignoreElIds: vertexDrag.ignoreElIds,
-        });
-        // Solo imantar a vértices/fracciones/centros exactos (nunca a caras propias para evitar acercarse a la cámara)
-        if (res && res.snapped) {
-          targetPos = [...res.pos];
-          snapped = true;
-          snapTag = ` · ${res.label}`;
-          if (snapMesh) {
-            snapMesh.visible = true;
-            snapMesh.position.set(res.pos[0], res.pos[1], res.pos[2]);
-            snapMesh.material.color.setHex(0xf59e0b);
-          }
-          if (dom.snapMarker && dom.snapLabel) {
-            dom.snapMarker.style.opacity = '1';
-            dom.snapMarker.style.transform = `translate3d(${res.screenX.toFixed(1)}px, ${res.screenY.toFixed(1)}px, 0)`;
-            dom.snapLabel.textContent = res.label;
-            dom.snapLabel.style.backgroundColor = '#f59e0b';
-          }
-        }
-      }
-      if (!snapped) {
+    } else if (h.type === 'geo' || h.type === 'geo-vol') {
+      const candPos = [moved.x, moved.y, moved.z];
+      const mag = st.moveVertexSnap ? findBestMagneticSnap(candPos, vertexDrag.ignoreElIds) : null;
+      if (mag) {
+        targetPos = [...mag.pos];
+        snapTag = ` · ${mag.label}`;
+        showSnapAtWorldPos(targetPos, mag.label, true);
+      } else {
         hideSnapPreview();
-        targetPos = [moved.x, moved.y, moved.z];
+        targetPos = candPos;
       }
     } else {
       hideSnapPreview();
@@ -10824,6 +11047,14 @@
           : 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300'
       }`;
     }
+    if (dom.btnBuilderSnap) {
+      dom.btnBuilderSnap.textContent = st.moveVertexSnap ? 'Imán ON' : 'Imán OFF';
+      dom.btnBuilderSnap.className = `px-2 py-1 rounded-lg text-[11px] font-semibold transition ${
+        st.moveVertexSnap
+          ? 'bg-emerald-500 text-white shadow-sm'
+          : 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300'
+      }`;
+    }
     if (dom.builderVolPanel) dom.builderVolPanel.classList.toggle('hidden', st.builderTool !== 'volume');
 
     document.querySelectorAll('.vol-shape-btn').forEach((btn) => {
@@ -11103,10 +11334,12 @@
         updateUI();
       } else if (st.selectedGeoVolId) {
         st.selectedGeoVolId = null;
+        hideSnapPreview();
         rebuildGeoGroup();
         updateUI();
       }
     }
+    if (!allowClick && !st.builderTool) hideSnapPreview();
 
     if (orbit.downOrigin && orbit.downOrigin.id === e.pointerId) orbit.downOrigin = null;
     orbit.pointers.delete(e.pointerId);
@@ -15989,15 +16222,17 @@
         }
         if (!dom.popBuilder.querySelector('#btn-builder-dashed')) {
           const toggleRow = document.createElement('div');
-          toggleRow.className = 'grid grid-cols-2 gap-1.5 mt-1.5';
+          toggleRow.className = 'grid grid-cols-3 gap-1.5 mt-1.5';
           toggleRow.innerHTML = `
             <button type="button" id="btn-builder-dashed" title="Dibujar segmentos auxiliares punteados">Punteada</button>
             <button type="button" id="btn-builder-free" title="Ocultar sólido base y construir sobre la grilla">Modo libre</button>
+            <button type="button" id="btn-builder-snap" title="Activar o desactivar imán a puntos notables">Imán ON</button>
           `;
           toolGrid.insertAdjacentElement('afterend', toggleRow);
         }
         dom.btnBuilderDashed = dom.popBuilder.querySelector('#btn-builder-dashed');
         dom.btnBuilderFree = dom.popBuilder.querySelector('#btn-builder-free');
+        dom.btnBuilderSnap = dom.popBuilder.querySelector('#btn-builder-snap');
 
         dom.btnBuilderDashed?.addEventListener('click', () => {
           st.builderDashed = !st.builderDashed;
@@ -16011,6 +16246,12 @@
           }
           rebuildSolids();
           rebuildSizeLabels();
+          updateUI();
+        });
+        dom.btnBuilderSnap?.addEventListener('click', () => {
+          st.moveVertexSnap = !st.moveVertexSnap;
+          if (!st.moveVertexSnap) hideSnapPreview();
+          updateMoveVertexBar();
           updateUI();
         });
       }
