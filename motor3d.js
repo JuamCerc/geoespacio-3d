@@ -14476,6 +14476,341 @@
           drawVarLabel([0, y0 + hv * 0.55, dv + 0.1], 'A_sec', cVal * h, CSS.amber, { unit: ' u²' });
           return true;
         }
+
+        // ==================== AMPLIACIÓN BLOQUE 4 (te-39 a te-48) ====================
+        case 'es_tetraedro_triedro_comun': {
+          const a2 = pval('a', 4), b2 = pval('b', 5), c2 = pval('c', 6);
+          const kA = 0.55, kB = 0.62, kC = 0.52;
+          const a1 = a2 * kA, b1 = b2 * kB, c1 = c2 * kC;
+          const O = [-1.15, -0.95, -0.85];
+          const A2 = [O[0] + 2.6, O[1] + 0.2, O[2] + 0.4];
+          const B2 = [O[0] + 0.6, O[1] + 2.5, O[2] + 0.3];
+          const C2 = [O[0] + 0.8, O[1] + 0.3, O[2] + 2.5];
+          const A1 = lerp3(O, A2, kA), B1 = lerp3(O, B2, kB), C1 = lerp3(O, C2, kC);
+          addPlane3D([A2, B2, C2], COL.blue, COL.blueEdge, 0.13, 0.024);
+          [A2, B2, C2].forEach((pt) => addSeg(O, pt, COL.blueEdge, 0.028));
+          addPlane3D([O, A1, B1], COL.amber, COL.rose, 0.22, 0.03);
+          addPlane3D([O, B1, C1], COL.amber, COL.rose, 0.22, 0.03);
+          addPlane3D([A1, B1, C1], COL.rose, COL.rose, 0.3, 0.034);
+          addDot(O, COL.amber, 0.09);
+          addLbl([O[0] - 0.22, O[1] - 0.18, O[2]], 'O', CSS.amber);
+          drawVarLabel(mid3(O, A1, 0, -0.25, 0.1), 'a₁', a1, CSS.rose);
+          drawVarLabel(mid3(O, B1, -0.28, 0, 0), 'b₁', b1, CSS.rose);
+          drawVarLabel(mid3(O, C1, -0.22, -0.18, 0.15), 'c₁', c1, CSS.rose);
+          drawVarLabel(mid3(A1, A2, 0.15, -0.22, 0), 'a₂', a2, CSS.blue);
+          drawVarLabel(mid3(B1, B2, -0.25, 0.1, 0), 'b₂', b2, CSS.blue);
+          drawVarLabel(mid3(C1, C2, 0.1, -0.22, 0.18), 'c₂', c2, CSS.blue);
+          addLbl([(A1[0] + B1[0] + C1[0]) / 3, (A1[1] + B1[1] + C1[1]) / 3, (A1[2] + B1[2] + C1[2]) / 3], 'V₁', CSS.rose);
+          addLbl([(A2[0] + B2[0] + C2[0]) / 3 + 0.25, (A2[1] + B2[1] + C2[1]) / 3, (A2[2] + B2[2] + C2[2]) / 3], 'V₂', CSS.blue);
+          return true;
+        }
+
+        case 'es_piramide_pie_altura': {
+          const a = pval('a', 5), h = pval('h', 4), deg = clamp(pval('angle', 60), 30, 78);
+          const y0 = -0.95, hv = 2.3, rv = 1.65;
+          const B1 = [-rv, y0, rv * 0.75], B2 = [rv, y0, rv * 0.75], B3 = [0, y0, -rv * 0.95];
+          const H = [0, y0, 0], V = [0, y0 + hv, 0];
+          const M = mid3(B1, B2);
+          addPlane3D([B1, B2, B3], COL.blue, COL.blueEdge, 0.2, 0.028);
+          addPlane3D([B1, B2, V], COL.amber, COL.blueEdge, 0.16, 0.028);
+          addPlane3D([B2, B3, V], COL.blue, COL.blueEdge, 0.14, 0.028);
+          addPlane3D([B3, B1, V], COL.blue, COL.blueEdge, 0.14, 0.028);
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(rv * 0.56, 0.02, 8, 48),
+            new THREE.MeshBasicMaterial({ color: COL.emerald })
+          );
+          ring.position.set(0, y0 + 0.01, 0);
+          ring.rotation.x = PI * 0.5;
+          g.add(ring);
+          addSeg(V, H, COL.rose, 0.034, true);
+          addSeg(H, M, COL.emerald, 0.028, true);
+          addSeg(V, M, COL.amber, 0.036);
+          addRightSq3D(H, V, M, 0.2, COL.emerald);
+          addDot(H, COL.rose, 0.085);
+          addAng(M, [H[0] - M[0], H[1] - M[1], H[2] - M[2]], [V[0] - M[0], V[1] - M[1], V[2] - M[2]], deg, { symbolicText: 'θ', radius: 0.48, color: COL.amber, colorCss: CSS.amber });
+          addLbl([0.28, y0 - 0.22, -0.2], 'H (O / I)', CSS.rose);
+          drawVarLabel([-0.26, y0 + hv * 0.55, 0], 'h', h, CSS.rose);
+          const aB = (a * a * Math.sqrt(3)) * 0.25;
+          drawVarLabel([-rv * 0.7, y0 - 0.3, 0.7], 'A_B', aB, CSS.blue, { unit: ' u²' });
+          drawVarLabel([rv * 0.7, y0 + hv * 0.45, 0.5], 'A_L', aB / Math.cos(deg * PI / 180), CSS.amber, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_prismatoide': {
+          const a = pval('a', 5), b = pval('b', 3), h = pval('h', 4);
+          const y0 = -1.0, hv = 2.4, r1 = 1.65, r2 = 1.15;
+          const B1 = [], B2 = [];
+          for (let i = 0; i < 4; i++) {
+            const aBot = (i / 4) * PI * 2 + PI / 4;
+            const aTop = (i / 4) * PI * 2;
+            B1.push([r1 * Math.cos(aBot), y0, r1 * Math.sin(aBot)]);
+            B2.push([r2 * Math.cos(aTop), y0 + hv, r2 * Math.sin(aTop)]);
+          }
+          addPlane3D(B1, COL.blue, COL.blueEdge, 0.22, 0.028);
+          addPlane3D(B2, COL.cyan, COL.cyan, 0.24, 0.028);
+          for (let i = 0; i < 4; i++) {
+            const ni = (i + 1) % 4;
+            addSeg(B1[i], B2[i], COL.blueEdge, 0.026);
+            addSeg(B1[ni], B2[i], COL.blueEdge, 0.024);
+          }
+          const Sm = [];
+          for (let i = 0; i < 4; i++) {
+            const ni = (i + 1) % 4;
+            Sm.push(mid3(B1[i], B2[i]));
+            Sm.push(mid3(B1[ni], B2[i]));
+          }
+          addPlane3D(Sm, COL.amber, COL.rose, 0.32, 0.032);
+          addSeg([0, y0, 0], [0, y0 + hv, 0], COL.rose, 0.03, true);
+          addRightSq3D([0, y0, 0], [0, y0 + hv, 0], B1[0], 0.2, COL.emerald);
+          const b1Area = a * a, b2Area = b * b, smArea = ((a + b) * 0.5) ** 2;
+          drawVarLabel([-0.26, y0 + hv * 0.28, 0], 'h', h, CSS.rose);
+          drawVarLabel([0, y0 - 0.35, r1 * 0.7], 'B₁', b1Area, CSS.blue, { unit: ' u²' });
+          drawVarLabel([0, y0 + hv + 0.3, 0], 'B₂', b2Area, CSS.cyan, { unit: ' u²' });
+          drawVarLabel([r1 * 0.95, y0 + hv * 0.5, 0], 'S_m', smArea, CSS.amber, { unit: ' u²' });
+          drawVarLabel([0, y0 - 0.72, 0], 'V', (h / 6) * (b1Area + b2Area + 4 * smArea), CSS.emerald, { unit: ' u³' });
+          return true;
+        }
+
+        case 'es_cono_oblicuo_seccion': {
+          const r = pval('r', 4), d = clamp(pval('d', 2), 0.3, r - 0.3), h = pval('h', 5);
+          const rv = 1.15, hv = 2.2, y0 = -0.95;
+          const cx1 = -1.45, V1 = [cx1 + 0.95, y0 + hv, 0], H1 = [cx1 + 0.95, y0, 0];
+          const nS = 32, base1 = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            base1.push([cx1 + rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
+          }
+          addPlane3D(base1, COL.blue, COL.blueEdge, 0.22, 0.026);
+          for (let i = 0; i < nS; i += 4) addSeg(base1[i], V1, COL.blueEdge, 0.02);
+          addSeg(V1, H1, COL.rose, 0.032, true);
+          addSeg([cx1, y0, 0], H1, COL.muted, 0.02, true);
+          addRightSq3D(H1, V1, [cx1, y0, 0], 0.18, COL.emerald);
+          const cx2 = 1.45, V2 = [cx2, y0 + hv, 0], O2 = [cx2, y0, 0];
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(0.01, rv, hv, 40, 1, false), COL.blue, COL.blueEdge, 0.14, [cx2, y0 + hv * 0.5, 0]);
+          const dv = (d / r) * rv, halfC = Math.sqrt(Math.max(0.04, rv * rv - dv * dv));
+          const P1 = [cx2 - halfC, y0, dv], P2 = [cx2 + halfC, y0, dv], M = [cx2, y0, dv];
+          addPlane3D([P1, P2, V2], COL.amber, COL.rose, 0.32, 0.034);
+          addSeg(O2, M, COL.emerald, 0.03, true);
+          addSeg(V2, M, COL.rose, 0.03);
+          addRightSq3D(M, O2, P2, 0.16, COL.emerald);
+          const cVal = 2 * Math.sqrt(Math.max(0.01, r * r - d * d)), asVal = Math.hypot(h, d);
+          addLbl([cx1, y0 - 0.3, rv * 0.8], 'A_B', CSS.blue);
+          drawVarLabel([V1[0] + 0.28, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
+          drawVarLabel(mid3(O2, M, -0.22, -0.18, 0), 'd', d, CSS.emerald);
+          drawVarLabel([cx2, y0 - 0.28, dv + 0.15], 'c', cVal, CSS.rose);
+          drawVarLabel(mid3(V2, M, 0.28, 0.1, 0.12), 'a_s', asVal, CSS.amber);
+          drawVarLabel([cx2 + 0.95, y0 + hv * 0.55, dv], 'A_sec', (cVal * asVal) * 0.5, CSS.amber, { unit: ' u²' });
+          drawVarLabel([cx1, y0 - 0.68, 0], 'V', (PI * r * r * h) / 3, CSS.violet, { unit: ' u³' });
+          return true;
+        }
+
+        case 'es_tronco_cono_esfera': {
+          let R = pval('R', 4), r = pval('r', 1.5);
+          if (R <= r) R = r + 1.2;
+          const gVal = R + r, hVal = 2 * Math.sqrt(R * r), reVal = Math.sqrt(R * r);
+          const sc = 1.75 / R;
+          const Rv = R * sc, rv = r * sc, hv = hVal * sc, rev = reVal * sc;
+          const y0 = -hv * 0.5 + 0.15;
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, Rv, hv, 48, 1, false), COL.blue, COL.blueEdge, 0.15, [0, y0 + hv * 0.5, 0]);
+          const sph = new THREE.Mesh(
+            new THREE.SphereGeometry(rev, 36, 24),
+            new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          sph.position.set(0, y0 + hv * 0.5, 0);
+          g.add(sph);
+          const O = [0, y0 + hv * 0.5, 0];
+          const tFrac = (R - r) / (R + r);
+          const xTan = Rv - (Rv - rv) * (0.5 * (1 - tFrac) + 0.5 * (r / R));
+          const Tlat = [rev * (hv * 0.5 / ((Rv + rv) * 0.5)), O[1] + rev * ((Rv - rv) / (Rv + rv)), 0];
+          addSeg([0, y0, 0], [0, y0 + hv, 0], COL.emerald, 0.026, true);
+          addSeg(O, Tlat, COL.rose, 0.034);
+          addSeg([rv, y0 + hv, 0], [Rv, y0, 0], COL.amber, 0.038);
+          addDot([0, y0, 0], COL.rose, 0.075);
+          addDot([0, y0 + hv, 0], COL.rose, 0.075);
+          addDot(Tlat, COL.rose, 0.08);
+          addDot(O, COL.amber, 0.075);
+          drawVarLabel([Rv * 0.5, y0 - 0.28, 0.15], 'R', R, CSS.blue);
+          drawVarLabel([rv * 0.5, y0 + hv + 0.26, 0.15], 'r', r, CSS.cyan);
+          drawVarLabel(mid3([rv, y0 + hv, 0], [Rv, y0, 0], 0.32, 0.1, 0), 'g', gVal, CSS.amber);
+          drawVarLabel([-0.26, y0 + hv * 0.5, 0], 'h', hVal, CSS.emerald);
+          drawVarLabel(mid3(O, Tlat, 0.12, 0.2, 0), 'r_e', reVal, CSS.rose);
+          return true;
+        }
+
+        case 'es_cono_esferas_ins_circ': {
+          const r = pval('r', 3), h = pval('h', 4);
+          const gVal = Math.hypot(r, h);
+          const reVal = (r * h) / (r + gVal), ReVal = (gVal * gVal) / (2 * h);
+          const sc = 2.4 / Math.max(h, 2 * ReVal, 1e-3);
+          const rv = r * sc, hv = h * sc, rev = reVal * sc, Rev = ReVal * sc;
+          const y0 = -hv * 0.45;
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(0.01, rv, hv, 40, 1, false), COL.blue, COL.blueEdge, 0.16, [0, y0 + hv * 0.5, 0]);
+          const sphIn = new THREE.Mesh(
+            new THREE.SphereGeometry(rev, 32, 20),
+            new THREE.MeshBasicMaterial({ color: COL.emerald, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          sphIn.position.set(0, y0 + rev, 0);
+          g.add(sphIn);
+          const cyOut = y0 + hv - Rev;
+          const sphOut = new THREE.Mesh(
+            new THREE.SphereGeometry(Rev, 36, 24),
+            new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false })
+          );
+          sphOut.position.set(0, cyOut, 0);
+          g.add(sphOut);
+          const eq = new THREE.Mesh(new THREE.TorusGeometry(Rev, 0.018, 8, 48), new THREE.MeshBasicMaterial({ color: COL.cyan }));
+          eq.position.set(0, cyOut, 0);
+          eq.rotation.x = PI * 0.5;
+          g.add(eq);
+          addSeg([0, y0, 0], [0, y0 + hv, 0], COL.rose, 0.026, true);
+          addSeg([0, y0 + rev, 0], [rev, y0 + rev, 0], COL.emerald, 0.032);
+          addSeg([0, cyOut, 0], [-Rev, cyOut, 0], COL.cyan, 0.03);
+          drawVarLabel([rv * 0.5, y0 - 0.25, 0.15], 'r', r, CSS.blue);
+          drawVarLabel([-0.24, y0 + hv * 0.65, 0], 'h', h, CSS.rose);
+          drawVarLabel([rv * 0.55 + 0.25, y0 + hv * 0.48, 0], 'g', gVal, CSS.amber);
+          drawVarLabel([rev * 0.55, y0 + rev + 0.18, 0], 'r_e', reVal, CSS.emerald);
+          drawVarLabel([-Rev * 0.55, cyOut + 0.2, 0], 'R_e', ReVal, CSS.cyan);
+          return true;
+        }
+
+        case 'es_esfera_circulo_menor': {
+          const R = pval('R', 5), d = clamp(pval('d', 3), 0.3, R - 0.3);
+          const rVal = Math.sqrt(Math.max(0.01, R * R - d * d));
+          const Rv = 1.95, dv = (d / R) * Rv, rv = (rVal / R) * Rv, cy = 0.2;
+          const sph = new THREE.Mesh(
+            new THREE.SphereGeometry(Rv, 40, 28),
+            new THREE.MeshBasicMaterial({ color: COL.blue, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })
+          );
+          sph.position.set(0, cy, 0);
+          g.add(sph);
+          const disc = new THREE.Mesh(
+            new THREE.CircleGeometry(rv, 48),
+            new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          disc.position.set(0, cy + dv, 0);
+          disc.rotation.x = PI * 0.5;
+          g.add(disc);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(rv, 0.028, 10, 48), new THREE.MeshBasicMaterial({ color: COL.rose }));
+          rim.position.set(0, cy + dv, 0);
+          rim.rotation.x = PI * 0.5;
+          g.add(rim);
+          const O = [0, cy, 0], M = [0, cy + dv, 0], P = [rv, cy + dv, 0];
+          addSeg(O, M, COL.emerald, 0.034);
+          addSeg(M, P, COL.rose, 0.034);
+          addSeg(O, P, COL.cyan, 0.036);
+          addRightSq3D(M, O, P, 0.18, COL.emerald);
+          addDot(O, COL.amber, 0.08);
+          addDot(M, COL.emerald, 0.075);
+          addDot(P, COL.rose, 0.075);
+          addLbl([O[0] - 0.22, O[1] - 0.18, 0], 'O', CSS.amber);
+          drawVarLabel([-0.24, cy + dv * 0.5, 0], 'd', d, CSS.emerald);
+          drawVarLabel([rv * 0.5, cy + dv + 0.22, 0], 'r', rVal, CSS.rose);
+          drawVarLabel(mid3(O, P, 0.26, -0.15, 0), 'R', R, CSS.cyan);
+          drawVarLabel([0, cy - Rv - 0.42, 0], 'A_menor', PI * rVal * rVal, CSS.amber, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_cascaron_esferico': {
+          let R = pval('R', 5), r = pval('r', 3);
+          if (R <= r) R = r + 1.5;
+          const Rv = 1.95, rv = clamp((r / R) * Rv, 0.55, Rv - 0.35), cy = 0.2;
+          const outer = new THREE.Mesh(
+            new THREE.SphereGeometry(Rv, 40, 28, 0, PI * 1.5, 0, PI),
+            new THREE.MeshBasicMaterial({ color: COL.blue, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          outer.position.set(0, cy, 0);
+          g.add(outer);
+          const inner = new THREE.Mesh(
+            new THREE.SphereGeometry(rv, 32, 22, 0, PI * 1.5, 0, PI),
+            new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          inner.position.set(0, cy, 0);
+          g.add(inner);
+          [0, PI * 1.5].forEach((aRot) => {
+            const wall = new THREE.Mesh(
+              new THREE.RingGeometry(rv, Rv, 40, 1, -PI * 0.5, PI),
+              new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+            );
+            wall.position.set(0, cy, 0);
+            wall.rotation.y = -aRot + PI * 0.5;
+            g.add(wall);
+          });
+          const O = [0, cy, 0];
+          addSeg(O, [0, cy, Rv], COL.blueEdge, 0.032);
+          addSeg(O, [rv, cy, 0], COL.amber, 0.032);
+          addDot(O, COL.rose, 0.08);
+          drawVarLabel([0, cy + 0.22, Rv * 0.65], 'R', R, CSS.blue);
+          drawVarLabel([rv * 0.55, cy + 0.22, 0], 'r', r, CSS.amber);
+          drawVarLabel([0, cy - Rv - 0.35, 0], 'V', (4 / 3) * PI * (R ** 3 - r ** 3), CSS.cyan, { unit: ' u³' });
+          drawVarLabel([0, cy - Rv - 0.72, 0], 'A_ext', 4 * PI * R * R, CSS.blue, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_arquimedes_cono_esfera_cilindro': {
+          const R = pval('R', 3);
+          const Rv = 1.45, hv = 2 * Rv, cy = 0.15;
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(Rv, Rv, hv, 48, 1, false), COL.blue, COL.blueEdge, 0.12, [0, cy, 0]);
+          const sph = new THREE.Mesh(
+            new THREE.SphereGeometry(Rv, 36, 24),
+            new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          sph.position.set(0, cy, 0);
+          g.add(sph);
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(0.01, Rv, hv, 40, 1, false), COL.rose, COL.rose, 0.28, [0, cy, 0]);
+          addSeg([0, cy - Rv, 0], [Rv, cy - Rv, 0], COL.blueEdge, 0.03);
+          addSeg([Rv, cy - Rv, 0], [Rv, cy + Rv, 0], COL.emerald, 0.028);
+          const vCono = (2 / 3) * PI * R ** 3, vEsf = (4 / 3) * PI * R ** 3, vCil = 2 * PI * R ** 3;
+          drawVarLabel([Rv * 0.5, cy - Rv - 0.26, 0.15], 'R', R, CSS.blue);
+          drawVarLabel([Rv + 0.32, cy, 0], '2R', 2 * R, CSS.emerald);
+          drawVarLabel([-1.85, cy + 0.7, 0], 'V_cono', vCono, CSS.rose, { unit: ' u³' });
+          drawVarLabel([-1.85, cy, 0], 'V_esfera', vEsf, CSS.amber, { unit: ' u³' });
+          drawVarLabel([-1.85, cy - 0.7, 0], 'V_cil', vCil, CSS.blue, { unit: ' u³' });
+          drawVarLabel([1.95, cy + 0.35, 0], 'A_esfera', 4 * PI * R * R, CSS.amber, { unit: ' u²' });
+          drawVarLabel([1.95, cy - 0.35, 0], 'A_L,cil', 4 * PI * R * R, CSS.blue, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_centroides_notables_pappus': {
+          const R = pval('R', 4);
+          const ax = -2.2, Rv = 0.85;
+          addSeg([ax, -1.8, 0], [ax, 2.2, 0], COL.muted, 0.03, true);
+          // 1. Semicircunferencia (arco)
+          const cy1 = 1.25, x1c = -0.7;
+          addCircle2D(x1c, cy1, Rv, COL.amber, COL.amber, 0, 0.034, -PI * 0.5, PI);
+          const G1 = [x1c + (2 * Rv) / PI, cy1, 0];
+          addSeg([ax, cy1, 0], G1, COL.amber, 0.026, true);
+          addRightSq3D([ax, cy1, 0], [ax, cy1 + 1, 0], G1, 0.16, COL.emerald);
+          addDot(G1, COL.rose, 0.075);
+          addLbl([G1[0] + 0.18, G1[1] + 0.18, 0], 'G', CSS.rose);
+          drawVarLabel([(ax + x1c) * 0.5, cy1 - 0.22, 0], 'x̄_arco', (2 * R) / PI, CSS.amber);
+          // 2. Semicírculo (área)
+          const cy2 = -0.15, x2c = 0.65;
+          const semiM = new THREE.Mesh(
+            new THREE.CircleGeometry(Rv, 40, -PI * 0.5, PI),
+            new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          semiM.position.set(x2c, cy2, 0);
+          g.add(semiM);
+          addCircle2D(x2c, cy2, Rv, COL.cyan, COL.cyan, 0, 0.03, -PI * 0.5, PI);
+          addSeg([x2c, cy2 - Rv, 0], [x2c, cy2 + Rv, 0], COL.cyan, 0.028);
+          const G2 = [x2c + (4 * Rv) / (3 * PI), cy2, 0];
+          addSeg([ax, cy2, 0], G2, COL.cyan, 0.026, true);
+          addRightSq3D([ax, cy2, 0], [ax, cy2 + 1, 0], G2, 0.16, COL.emerald);
+          addDot(G2, COL.rose, 0.075);
+          addLbl([G2[0] + 0.18, G2[1] + 0.18, 0], 'G', CSS.rose);
+          drawVarLabel([(ax + x2c) * 0.5, cy2 - 0.22, 0], 'x̄_semi', (4 * R) / (3 * PI), CSS.cyan);
+          drawVarLabel([x2c + Rv * 0.5, cy2 + Rv * 0.75, 0], 'R', R, CSS.cyan);
+          // 3. Triángulo
+          const P1 = [-1.1, -1.55, 0], P2 = [0.6, -1.65, 0], P3 = [-0.2, -0.9, 0];
+          addPlane3D([P1, P2, P3], COL.emerald, COL.emerald, 0.26, 0.028);
+          const G3 = [(P1[0] + P2[0] + P3[0]) / 3, (P1[1] + P2[1] + P3[1]) / 3, 0];
+          addSeg([ax, G3[1], 0], G3, COL.emerald, 0.026, true);
+          addRightSq3D([ax, G3[1], 0], [ax, G3[1] + 1, 0], G3, 0.16, COL.emerald);
+          addDot(G3, COL.rose, 0.075);
+          addLbl([G3[0] + 0.18, G3[1] + 0.16, 0], 'G', CSS.rose);
+          drawVarLabel([(ax + G3[0]) * 0.5, G3[1] - 0.22, 0], 'x̄_△', (1.1 + 2.8 + 2.0) / 3, CSS.emerald);
+          return true;
+        }
       }
       return false;
     };
