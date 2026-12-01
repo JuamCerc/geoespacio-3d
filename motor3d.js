@@ -12222,8 +12222,597 @@
 
 
 
+    /* ---------- 0. BLOQUE 3: CARPETAS 7 Y 8 (PROPORCIONALIDAD, SEMEJANZA Y RELACIONES MÉTRICAS) ---------- */
+    const renderMetricasAreas78 = (gk) => {
+      if (!gk || !gk.startsWith('ma_')) return false;
+      const pval = (k, fb) => {
+        const pv = p && p[k];
+        if (Number.isFinite(pv) && pv > 0) return pv;
+        const rv = raw && raw[k];
+        if (Number.isFinite(rv) && rv > 0) return rv;
+        return fb;
+      };
+      const u2 = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1];
+        const L = Math.hypot(dx, dy);
+        return L > 1e-6 ? [dx / L, dy / L] : [1, 0];
+      };
+      const lerp2 = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, 0];
+      const midOff = (A, B, off, side = 1) => {
+        const u = u2(A, B);
+        const mx = (A[0] + B[0]) * 0.5, my = (A[1] + B[1]) * 0.5;
+        return [mx - u[1] * off * side, my + u[0] * off * side, 0.04];
+      };
+      const angDeg2 = (V, P, Q) => {
+        const u = u2(V, P), v = u2(V, Q);
+        const dot = clamp(u[0] * v[0] + u[1] * v[1], -1, 1);
+        return Math.acos(dot) * (180 / PI);
+      };
+      const addRightSq = (V, P, Q, sz = 0.24, col = COL.emerald) => {
+        const u = u2(V, P), v = u2(V, Q);
+        const p1 = [V[0] + u[0] * sz, V[1] + u[1] * sz, 0.014];
+        const p2 = [p1[0] + v[0] * sz, p1[1] + v[1] * sz, 0.014];
+        const p3 = [V[0] + v[0] * sz, V[1] + v[1] * sz, 0.014];
+        addSeg(p1, p2, col, 0.02);
+        addSeg(p2, p3, col, 0.02);
+      };
+      const solveTri2D = (aIn, bIn, cIn, maxSpan = 4.8) => {
+        let a = Math.max(0.5, aIn), b = Math.max(0.5, bIn), c = Math.max(0.5, cIn);
+        if (a + b <= c * 1.05) c = (a + b) * 0.92;
+        if (a + c <= b * 1.05) b = (a + c) * 0.92;
+        if (b + c <= a * 1.05) a = (b + c) * 0.92;
+        const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.98, 0.98);
+        const sinA = Math.sqrt(Math.max(1e-4, 1 - cosA * cosA));
+        const rawW = Math.max(c, b * cosA, 0) - Math.min(0, b * cosA);
+        const rawH = b * sinA;
+        const sc = maxSpan / Math.max(rawW, rawH, 1e-3);
+        const xMin = Math.min(0, b * cosA) * sc;
+        const xMax = Math.max(c, b * cosA) * sc;
+        const cx = (xMin + xMax) * 0.5;
+        const cy = (rawH * sc) * 0.42;
+        const A = [-cx, -cy, 0];
+        const C = [c * sc - cx, -cy, 0];
+        const B = [b * cosA * sc - cx, b * sinA * sc - cy, 0];
+        return { A, B, C, a, b, c, sc };
+      };
+
+      switch (gk) {
+        case 'ma_thales': {
+          const a = pval('a', 4), b = pval('b', 6), c = pval('c', 5);
+          const d = Number.isFinite(p.d) && p.d > 0 ? p.d : (c * b) / Math.max(0.2, a);
+          const r = clamp(a / Math.max(0.2, a + b), 0.22, 0.78);
+          const y1 = 2.0, y3 = -1.2, y2 = y1 + (y3 - y1) * r;
+          [y1, y2, y3].forEach((y, idx) => {
+            const pL = [-3.0, y, 0], pR = [3.0, y, 0];
+            addSeg(pL, pR, COL.emerald, 0.028);
+            drawParallelMark(pL, pR, 1, COL.emerald, 0.16, 0.12);
+            drawParallelMark(pL, pR, 1, COL.emerald, 0.16, 0.88);
+            addLbl([-3.32, y, 0.04], ['L₁', 'L₂', 'L₃'][idx], CSS.emerald);
+          });
+          const xL1 = -1.9, xL2 = -0.8, xR1 = 1.0, xR2 = 2.25;
+          const P1 = [xL1, y1, 0], P2 = [xL1 + (xL2 - xL1) * r, y2, 0], P3 = [xL2, y3, 0];
+          const Q1 = [xR1, y1, 0], Q2 = [xR1 + (xR2 - xR1) * r, y2, 0], Q3 = [xR2, y3, 0];
+          addSeg(P1, P2, COL.blueEdge, 0.036);
+          addSeg(P2, P3, COL.cyan, 0.036);
+          addSeg(Q1, Q2, COL.amber, 0.036);
+          addSeg(Q2, Q3, COL.rose, 0.036);
+          [P1, P2, P3, Q1, Q2, Q3].forEach((pt) => addDot(pt, COL.amber, 0.078));
+          drawVarLabel(midOff(P1, P2, 0.36, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(P2, P3, 0.36, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(Q1, Q2, 0.36, -1), 'c', c, CSS.amber);
+          drawVarLabel(midOff(Q2, Q3, 0.36, -1), 'd', d, CSS.rose);
+          return true;
+        }
+
+        case 'ma_bisectriz_interior': {
+          const a = pval('a', 6), b = pval('b', 8), c = pval('c', 7);
+          const { A, B, C, a: bb, b: aa, c: cc } = solveTri2D(b, a, c);
+          const tD = aa / Math.max(0.2, aa + bb);
+          const D = lerp2(A, C, tD);
+          const mVal = cc * tD, nVal = cc * (1 - tD);
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.16, 0.034);
+          addSeg(B, D, COL.rose, 0.04);
+          addDot(D, COL.rose, 0.082);
+          const halfDeg = angDeg2(B, A, C) * 0.5;
+          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [D[0] - B[0], D[1] - B[1], 0], halfDeg, { symbolicText: 'α', radius: 0.55, color: COL.amber, colorCss: CSS.amber });
+          addAng(B, [D[0] - B[0], D[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], halfDeg, { symbolicText: 'α', radius: 0.68, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', aa, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', bb, CSS.cyan);
+          drawVarLabel(midOff(A, D, 0.32, -1), 'm', mVal, CSS.emerald);
+          drawVarLabel(midOff(D, C, 0.32, -1), 'n', nVal, CSS.rose);
+          return true;
+        }
+
+        case 'ma_bisectriz_exterior': {
+          let a = pval('a', 8), b = pval('b', 5), c = pval('c', 6);
+          if (Math.abs(a - b) < 0.8) a = b + 2.2;
+          if (a < b) { const tmp = a; a = b; b = tmp; }
+          const { A, B, C, a: bb, b: aa, c: cc } = solveTri2D(b, a, c, 3.3);
+          const mVal = (aa * cc) / Math.max(0.2, aa - bb);
+          const nVal = (bb * cc) / Math.max(0.2, aa - bb);
+          const ratioCE = nVal / Math.max(0.2, cc);
+          const uAC = u2(A, C);
+          const lenAC = Math.hypot(C[0] - A[0], C[1] - A[1]);
+          const E = [C[0] + uAC[0] * lenAC * Math.min(ratioCE, 1.35), C[1], 0];
+          const uAB = u2(A, B);
+          const Bext = [B[0] + uAB[0] * 1.15, B[1] + uAB[1] * 1.15, 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.16, 0.034);
+          addSeg(C, E, COL.muted, 0.022, true);
+          addSeg(B, Bext, COL.muted, 0.022, true);
+          addSeg(B, E, COL.rose, 0.04);
+          addDot(E, COL.rose, 0.082);
+          const extDeg = angDeg2(B, Bext, C) * 0.5;
+          addAng(B, [Bext[0] - B[0], Bext[1] - B[1], 0], [E[0] - B[0], E[1] - B[1], 0], extDeg, { symbolicText: 'θ', radius: 0.48, color: COL.amber, colorCss: CSS.amber });
+          addAng(B, [E[0] - B[0], E[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], extDeg, { symbolicText: 'θ', radius: 0.6, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', aa, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.3, -1), 'b', bb, CSS.cyan);
+          addQuote(C, E, -0.45, lblVal('n', nVal), COL.emerald, CSS.emerald);
+          addQuote(A, E, -0.95, lblVal('m', mVal), COL.amber, CSS.amber);
+          return true;
+        }
+
+        case 'ma_teorema_incentro': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 6), pval('b', 7), pval('c', 5));
+          const per = a + b + c;
+          const I = [
+            (a * A[0] + b * B[0] + c * C[0]) / per,
+            (a * A[1] + b * B[1] + c * C[1]) / per,
+            0,
+          ];
+          const tD = a / Math.max(0.2, a + b);
+          const D = lerp2(A, C, tD);
+          const s = per * 0.5;
+          const rIn = Math.sqrt(Math.max(1e-4, ((s - a) * (s - b) * (s - c)) / s)) * (Math.hypot(C[0] - A[0], C[1] - A[1]) / c);
+          addCircle2D(I[0], I[1], rIn, COL.emerald, COL.emerald, 0.09, 0.022);
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.034);
+          addSeg(B, I, COL.rose, 0.042);
+          addSeg(I, D, COL.amber, 0.042);
+          addSeg(A, I, COL.muted, 0.02, true);
+          addDot(I, COL.rose, 0.088);
+          addDot(D, COL.amber, 0.075);
+          const halfB = angDeg2(B, A, C) * 0.5;
+          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [D[0] - B[0], D[1] - B[1], 0], halfB, { symbolicText: 'α', radius: 0.48, color: COL.amber, colorCss: CSS.amber });
+          addAng(B, [D[0] - B[0], D[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], halfB, { symbolicText: 'α', radius: 0.6, color: COL.amber, colorCss: CSS.amber });
+          const xRatio = (a + b) / Math.max(0.2, c);
+          const lenBD = Math.sqrt(Math.max(0.01, a * b - (c * a / (a + b)) * (c * b / (a + b))));
+          const xVal = (lenBD * xRatio) / (1 + xRatio), yVal = lenBD / (1 + xRatio);
+          addLbl([I[0] - 0.28, I[1] + 0.18, 0.04], 'I', CSS.rose);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(A, C, 0.36, -1), 'c', c, CSS.emerald);
+          drawVarLabel(midOff(B, I, 0.28, 1), 'x', xVal, CSS.rose);
+          drawVarLabel(midOff(I, D, 0.28, 1), 'y', yVal, CSS.amber);
+          return true;
+        }
+
+        case 'ma_menelao': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 6), pval('b', 7), pval('c', 5), 3.6);
+          const D = lerp2(B, A, 0.42);
+          const E = lerp2(B, C, 0.65);
+          const denom = (D[0] - E[0]) * (A[1] - C[1]) - (D[1] - E[1]) * (A[0] - C[0]);
+          let F = [C[0] + 1.5, C[1], 0];
+          if (Math.abs(denom) > 1e-4) {
+            const t = ((D[0] - A[0]) * (A[1] - C[1]) - (D[1] - A[1]) * (A[0] - C[0])) / denom;
+            F = [D[0] + t * (E[0] - D[0]), D[1] + t * (E[1] - D[1]), 0];
+          }
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(C, F, COL.muted, 0.022, true);
+          const uDF = u2(D, F);
+          addSeg([D[0] - uDF[0] * 0.5, D[1] - uDF[1] * 0.5, 0], [F[0] + uDF[0] * 0.4, F[1] + uDF[1] * 0.4, 0], COL.rose, 0.038);
+          [D, E, F].forEach((pt) => addDot(pt, COL.rose, 0.082));
+          const aV = b * 0.42, bV = b * 0.58, cV = a * 0.65, dV = a * 0.35;
+          const eV = (bV * dV * c) / Math.max(0.1, aV * cV - bV * dV);
+          const fV = c + eV;
+          drawVarLabel(midOff(B, D, 0.32, 1), 'a', aV, CSS.blue);
+          drawVarLabel(midOff(D, A, 0.32, 1), 'b', bV, CSS.cyan);
+          drawVarLabel(midOff(B, E, 0.32, 1), 'c', cV, CSS.emerald);
+          drawVarLabel(midOff(E, C, 0.32, 1), 'd', dV, CSS.amber);
+          addQuote(C, F, -0.42, lblVal('e', eV), COL.rose, CSS.rose);
+          addQuote(A, F, -0.92, lblVal('f', fV), COL.violet, CSS.violet);
+          return true;
+        }
+
+        case 'ma_ceva': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 6), pval('b', 7), pval('c', 5));
+          const D = lerp2(B, C, 0.42);
+          const E = lerp2(C, A, 0.52);
+          const denom = (A[0] - D[0]) * (B[1] - E[1]) - (A[1] - D[1]) * (B[0] - E[0]);
+          const tA = Math.abs(denom) > 1e-4 ? ((A[0] - B[0]) * (B[1] - E[1]) - (A[1] - B[1]) * (B[0] - E[0])) / denom : 0.5;
+          const P = lerp2(A, D, clamp(tA, 0.2, 0.8));
+          const denomCF = (C[0] - P[0]) * (A[1] - B[1]) - (C[1] - P[1]) * (A[0] - B[0]);
+          const tC = Math.abs(denomCF) > 1e-4 ? ((C[0] - A[0]) * (A[1] - B[1]) - (C[1] - A[1]) * (A[0] - B[0])) / denomCF : 1.5;
+          const F = [C[0] + tC * (P[0] - C[0]), C[1] + tC * (P[1] - C[1]), 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(A, D, COL.amber, 0.03);
+          addSeg(B, E, COL.emerald, 0.03);
+          addSeg(C, F, COL.rose, 0.03);
+          addDot(P, COL.rose, 0.09);
+          [D, E, F].forEach((pt) => addDot(pt, COL.amber, 0.07));
+          addLbl([P[0] + 0.18, P[1] + 0.22, 0.04], 'P', CSS.rose);
+          const aV = b * 0.5, bV = b * 0.5, cV = a * 0.42, dV = a * 0.58, eV = c * 0.52, fV = c * 0.48;
+          drawVarLabel(midOff(A, F, 0.3, 1), 'a', aV, CSS.blue);
+          drawVarLabel(midOff(F, B, 0.3, 1), 'b', bV, CSS.cyan);
+          drawVarLabel(midOff(B, D, 0.3, 1), 'c', cV, CSS.emerald);
+          drawVarLabel(midOff(D, C, 0.3, 1), 'd', dV, CSS.amber);
+          drawVarLabel(midOff(C, E, 0.32, 1), 'e', eV, CSS.rose);
+          drawVarLabel(midOff(E, A, 0.32, 1), 'f', fV, CSS.violet);
+          return true;
+        }
+
+        case 'ma_criterios_semejanza': {
+          const a = pval('a', 6), b = pval('b', 4.5), c = pval('c', 5.5), k = clamp(pval('k', 1.5), 1.15, 2.2);
+          const t1 = solveTri2D(a, b, c, 2.2);
+          const shift1 = -1.75;
+          const A = [t1.A[0] + shift1, t1.A[1] - 0.1, 0];
+          const B = [t1.B[0] + shift1, t1.B[1] - 0.1, 0];
+          const C = [t1.C[0] + shift1, t1.C[1] - 0.1, 0];
+          const sc2 = Math.min(k, 1.55);
+          const shift2 = 1.65;
+          const A2 = [t1.A[0] * sc2 + shift2, t1.A[1] * sc2 - 0.1, 0];
+          const B2 = [t1.B[0] * sc2 + shift2, t1.B[1] * sc2 - 0.1, 0];
+          const C2 = [t1.C[0] * sc2 + shift2, t1.C[1] * sc2 - 0.1, 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.18, 0.032);
+          addPoly([A2, B2, C2], COL.cyan, COL.cyan, 0.16, 0.032);
+          const dA = angDeg2(A, C, B), dB = angDeg2(B, A, C), dC = angDeg2(C, B, A);
+          addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], dA, { symbolicText: 'α', radius: 0.42, color: COL.amber, colorCss: CSS.amber });
+          addAng(C, [B[0] - C[0], B[1] - C[1], 0], [A[0] - C[0], A[1] - C[1], 0], dC, { symbolicText: 'β', radius: 0.42, color: COL.emerald, colorCss: CSS.emerald });
+          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], dB, { symbolicText: 'θ', radius: 0.42, color: COL.rose, colorCss: CSS.rose });
+          addAng(A2, [C2[0] - A2[0], C2[1] - A2[1], 0], [B2[0] - A2[0], B2[1] - A2[1], 0], dA, { symbolicText: "α'", radius: 0.52, color: COL.amber, colorCss: CSS.amber });
+          addAng(C2, [B2[0] - C2[0], B2[1] - C2[1], 0], [A2[0] - C2[0], A2[1] - C2[1], 0], dC, { symbolicText: "β'", radius: 0.52, color: COL.emerald, colorCss: CSS.emerald });
+          addAng(B2, [A2[0] - B2[0], A2[1] - B2[1], 0], [C2[0] - B2[0], C2[1] - B2[1], 0], dB, { symbolicText: "θ'", radius: 0.52, color: COL.rose, colorCss: CSS.rose });
+          drawVarLabel(midOff(B, C, 0.28, 1), 'a', t1.a, CSS.blue);
+          drawVarLabel(midOff(A, B, 0.28, 1), 'b', t1.b, CSS.blue);
+          drawVarLabel(midOff(A, C, 0.3, -1), 'c', t1.c, CSS.blue);
+          drawVarLabel(midOff(B2, C2, 0.32, 1), "a'", t1.a * k, CSS.cyan);
+          drawVarLabel(midOff(A2, B2, 0.32, 1), "b'", t1.b * k, CSS.cyan);
+          drawVarLabel(midOff(A2, C2, 0.34, -1), "c'", t1.c * k, CSS.cyan);
+          addLbl([0, 2.2, 0.04], sym ? 'k' : `k=${fmtExact(k)}`, CSS.violet);
+          return true;
+        }
+
+        case 'ma_antiparalelas': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 7), pval('b', 6), pval('c', 8));
+          const Btop = [0, 1.9, 0], Aleft = [-2.4, -1.2, 0], Cright = [2.4, -1.2, 0];
+          const D = lerp2(Btop, Aleft, 0.45);
+          const E = Cright;
+          addPoly([Btop, Aleft, Cright], COL.blue, COL.blueEdge, 0.14, 0.034);
+          addSeg(D, E, COL.rose, 0.04);
+          addDot(D, COL.rose, 0.082);
+          const dAng = angDeg2(D, Btop, E);
+          const cAng = angDeg2(Cright, Btop, Aleft);
+          addAng(D, [Btop[0] - D[0], Btop[1] - D[1], 0], [E[0] - D[0], E[1] - D[1], 0], dAng, { symbolicText: 'θ', radius: 0.45, color: COL.amber, colorCss: CSS.amber });
+          addAng(Cright, [Btop[0] - Cright[0], Btop[1] - Cright[1], 0], [Aleft[0] - Cright[0], Aleft[1] - Cright[1], 0], cAng, { symbolicText: 'θ', radius: 0.5, color: COL.amber, colorCss: CSS.amber });
+          addLbl([Btop[0], Btop[1] + 0.28, 0.04], 'A', CSS.blue);
+          addLbl([Aleft[0] - 0.28, Aleft[1] - 0.18, 0.04], 'B', CSS.blue);
+          addLbl([Cright[0] + 0.28, Cright[1] - 0.18, 0.04], 'C', CSS.blue);
+          addLbl([D[0] - 0.3, D[1] + 0.08, 0.04], 'D', CSS.rose);
+          addLbl([E[0] + 0.28, E[1] + 0.2, 0.04], 'E', CSS.rose);
+          const mVal = c * 0.45, nVal = c, xVal = Math.sqrt(mVal * nVal);
+          drawVarLabel(midOff(Btop, D, 0.34, -1), 'm', mVal, CSS.emerald);
+          drawVarLabel(midOff(Btop, Cright, 0.34, 1), 'x', xVal, CSS.rose);
+          drawVarLabel(midOff(Btop, Aleft, 0.68, -1), 'n', nVal, CSS.cyan);
+          return true;
+        }
+
+        case 'ma_cateto':
+        case 'ma_altura_rect':
+        case 'ma_producto_catetos':
+        case 'ma_inversas_cuadrados': {
+          const a = pval('a', 6), b = pval('b', 8);
+          const c = Math.hypot(a, b);
+          const m = (a * a) / Math.max(0.2, c), n = (b * b) / Math.max(0.2, c);
+          const h = (a * b) / Math.max(0.2, c);
+          const sc = 5.0 / Math.max(c, 1e-3);
+          const A = [-c * sc * 0.5, -1.0, 0], C = [c * sc * 0.5, -1.0, 0];
+          const H = [-c * sc * 0.5 + m * sc, -1.0, 0];
+          const B = [H[0], -1.0 + h * sc, 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.032);
+          addRightSq(B, A, C, 0.24, COL.emerald);
+          addRightSq(H, B, C, 0.22, COL.emerald);
+          const isH = gk === 'ma_altura_rect';
+          const isInv = gk === 'ma_inversas_cuadrados';
+          const isProd = gk === 'ma_producto_catetos';
+          addSeg(B, H, isH || isInv || isProd ? COL.rose : COL.muted, isH ? 0.045 : 0.03, !isH && !isInv && !isProd);
+          if (gk === 'ma_cateto' || isH) {
+            addSeg(A, H, COL.amber, 0.044);
+            addSeg(H, C, COL.cyan, 0.044);
+            addDot(H, COL.rose, 0.08);
+            drawVarLabel(midOff(A, H, 0.32, -1), 'm', m, CSS.amber);
+            drawVarLabel(midOff(H, C, 0.32, -1), 'n', n, CSS.cyan);
+          }
+          if (gk === 'ma_cateto' || isProd || isInv) {
+            addSeg(A, B, COL.blueEdge, 0.042);
+            addSeg(B, C, COL.emerald, 0.042);
+            drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+            drawVarLabel(midOff(B, C, 0.34, 1), 'b', b, CSS.emerald);
+          }
+          if (isH || isProd || isInv) {
+            drawVarLabel(midOff(B, H, 0.3, 1), 'h', h, CSS.rose);
+          }
+          if (gk === 'ma_cateto' || isProd) {
+            addQuote(A, C, -0.78, lblVal('c', c), COL.muted, CSS.violet);
+          }
+          return true;
+        }
+
+        case 'ma_pitagoras': {
+          const a = pval('a', 6), b = pval('b', 8);
+          const c = Math.hypot(a, b);
+          const sc = 4.2 / Math.max(a, b, 1e-3);
+          const C = [-b * sc * 0.5, -1.2, 0];
+          const A = [-b * sc * 0.5, -1.2 + a * sc, 0];
+          const B = [b * sc * 0.5, -1.2, 0];
+          addPoly([C, A, B], COL.blue, COL.blueEdge, 0.18, 0.036);
+          addRightSq(C, A, B, 0.26, COL.emerald);
+          addSeg(C, A, COL.amber, 0.04);
+          addSeg(C, B, COL.cyan, 0.04);
+          addSeg(A, B, COL.rose, 0.044);
+          drawVarLabel(midOff(C, A, 0.36, 1), 'a', a, CSS.amber);
+          drawVarLabel(midOff(C, B, 0.34, -1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(A, B, 0.36, 1), 'c', c, CSS.rose);
+          return true;
+        }
+
+        case 'ma_euclides_acutangulo': {
+          let a = pval('a', 5), b = pval('b', 6), c = pval('c', 7);
+          if (a * a >= b * b + c * c) a = Math.sqrt(Math.max(1, b * b + c * c - 2 * c * 1.5));
+          const { A, B, C, a: aa, b: bb, c: cc, sc } = solveTri2D(a, b, c);
+          const m = clamp((bb * bb + cc * cc - aa * aa) / (2 * cc), 0.2, cc - 0.2);
+          const H = [A[0] + m * sc, A[1], 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(B, H, COL.muted, 0.024, true);
+          addSeg(A, H, COL.amber, 0.044);
+          addDot(H, COL.amber, 0.075);
+          addRightSq(H, B, C, 0.22, COL.emerald);
+          const degA = angDeg2(A, C, B);
+          addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], degA, { symbolicText: 'α', radius: 0.52, color: COL.rose, colorCss: CSS.rose });
+          drawVarLabel(midOff(B, C, 0.34, 1), 'a', aa, CSS.blue);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'b', bb, CSS.cyan);
+          drawVarLabel(midOff(A, H, 0.3, -1), 'm', m, CSS.amber);
+          addQuote(A, C, -0.78, lblVal('c', cc), COL.muted, CSS.emerald);
+          return true;
+        }
+
+        case 'ma_euclides_obtusangulo': {
+          let a = pval('a', 8), b = pval('b', 5), c = pval('c', 4);
+          if (a * a <= b * b + c * c) a = Math.sqrt(b * b + c * c + 2 * c * 1.6);
+          const { A, B, C, a: aa, b: bb, c: cc, sc } = solveTri2D(a, b, c, 4.6);
+          const m = Math.max(0.25, (aa * aa - bb * bb - cc * cc) / (2 * cc));
+          const H = [B[0], A[1], 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(H, A, COL.amber, 0.034, true);
+          addSeg(B, H, COL.muted, 0.024, true);
+          addDot(H, COL.amber, 0.075);
+          addRightSq(H, B, A, 0.22, COL.emerald);
+          const degA = angDeg2(A, C, B);
+          addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], degA, { symbolicText: 'α', radius: 0.45, color: COL.rose, colorCss: CSS.rose });
+          drawVarLabel(midOff(B, C, 0.34, 1), 'a', aa, CSS.rose);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'b', bb, CSS.cyan);
+          drawVarLabel(midOff(H, A, 0.32, -1), 'm', m, CSS.amber);
+          drawVarLabel(midOff(A, C, 0.32, -1), 'c', cc, CSS.emerald);
+          return true;
+        }
+
+        case 'ma_heron_altura': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 5), pval('b', 6), pval('c', 7));
+          const s = (a + b + c) * 0.5;
+          const hc = (2 / c) * Math.sqrt(Math.max(1e-4, s * (s - a) * (s - b) * (s - c)));
+          const H = [B[0], A[1], 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(B, H, COL.rose, 0.04);
+          addDot(H, COL.rose, 0.075);
+          addRightSq(H, B, C, 0.22, COL.emerald);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(A, C, 0.34, -1), 'c', c, CSS.emerald);
+          drawVarLabel(midOff(B, H, 0.34, 1), 'h_c', hc, CSS.rose);
+          return true;
+        }
+
+        case 'ma_teorema_mediana': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 5), pval('b', 7), pval('c', 6));
+          const M = lerp2(A, C, 0.5);
+          const mc = Math.sqrt(Math.max(0.05, (a * a + b * b - c * c * 0.5) * 0.5));
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(B, M, COL.rose, 0.04);
+          addDot(M, COL.rose, 0.08);
+          drawEqualTick(A, M, 1, COL.emerald, 0.2);
+          drawEqualTick(M, C, 1, COL.emerald, 0.2);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(B, M, 0.3, 1), 'm_c', mc, CSS.rose);
+          addQuote(A, C, -0.58, lblVal('c', c), COL.muted, CSS.emerald);
+          return true;
+        }
+
+        case 'ma_stewart': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('a', 6), pval('b', 7), pval('c', 5));
+          const t = 0.4;
+          const D = lerp2(A, C, t);
+          const m = c * t, n = c * (1 - t);
+          const xVal = Math.sqrt(Math.max(0.05, (b * b * n + a * a * m - c * m * n) / c));
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(B, D, COL.rose, 0.04);
+          addDot(D, COL.rose, 0.08);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(B, D, 0.28, 1), 'x', xVal, CSS.rose);
+          drawVarLabel(midOff(A, D, 0.3, -1), 'm', m, CSS.amber);
+          drawVarLabel(midOff(D, C, 0.3, -1), 'n', n, CSS.emerald);
+          addQuote(A, C, -0.78, lblVal('c', c), COL.muted, CSS.violet);
+          return true;
+        }
+
+        case 'ma_calculo_bisectriz_int': {
+          const { A, B, C, a, b, c } = solveTri2D(pval('b', 8), pval('a', 6), pval('c', 7));
+          const tD = b / Math.max(0.2, b + a);
+          const D = lerp2(A, C, tD);
+          const m = c * tD, n = c * (1 - tD);
+          const xVal = Math.sqrt(Math.max(0.05, b * a - m * n));
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(B, D, COL.rose, 0.042);
+          addDot(D, COL.rose, 0.08);
+          const halfB = angDeg2(B, A, C) * 0.5;
+          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [D[0] - B[0], D[1] - B[1], 0], halfB, { symbolicText: 'α', radius: 0.48, color: COL.amber, colorCss: CSS.amber });
+          addAng(B, [D[0] - B[0], D[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], halfB, { symbolicText: 'α', radius: 0.6, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', b, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', a, CSS.cyan);
+          drawVarLabel(midOff(B, D, 0.28, 1), 'x', xVal, CSS.rose);
+          drawVarLabel(midOff(A, D, 0.3, -1), 'm', m, CSS.amber);
+          drawVarLabel(midOff(D, C, 0.3, -1), 'n', n, CSS.emerald);
+          return true;
+        }
+
+        case 'ma_calculo_bisectriz_ext': {
+          let a = pval('a', 6), b = pval('b', 4), c = pval('c', 5);
+          if (Math.abs(a - b) < 0.7) a = b + 1.8;
+          if (a < b) { const tmp = a; a = b; b = tmp; }
+          const { A, B, C } = solveTri2D(b, a, c, 3.3);
+          const mVal = (a * c) / Math.max(0.2, a - b);
+          const nVal = (b * c) / Math.max(0.2, a - b);
+          const xeVal = Math.sqrt(Math.max(0.05, mVal * nVal - a * b));
+          const uAC = u2(A, C);
+          const lenAC = Math.hypot(C[0] - A[0], C[1] - A[1]);
+          const E = [C[0] + uAC[0] * lenAC * Math.min(nVal / Math.max(0.2, c), 1.3), C[1], 0];
+          const uAB = u2(A, B);
+          const Bext = [B[0] + uAB[0] * 1.1, B[1] + uAB[1] * 1.1, 0];
+          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
+          addSeg(C, E, COL.muted, 0.022, true);
+          addSeg(B, Bext, COL.muted, 0.022, true);
+          addSeg(B, E, COL.rose, 0.042);
+          addDot(E, COL.rose, 0.082);
+          const extDeg = angDeg2(B, Bext, C) * 0.5;
+          addAng(B, [Bext[0] - B[0], Bext[1] - B[1], 0], [E[0] - B[0], E[1] - B[1], 0], extDeg, { symbolicText: 'θ', radius: 0.45, color: COL.amber, colorCss: CSS.amber });
+          addAng(B, [E[0] - B[0], E[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], extDeg, { symbolicText: 'θ', radius: 0.57, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.3, -1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(B, E, 0.34, 1), 'x_e', xeVal, CSS.rose);
+          addQuote(C, E, -0.45, lblVal('n', nVal), COL.emerald, CSS.emerald);
+          addQuote(A, E, -0.95, lblVal('m', mVal), COL.amber, CSS.amber);
+          return true;
+        }
+
+        case 'ma_cuerdas': {
+          const R = 2.15;
+          const a = pval('a', 3), b = pval('b', 6), c = pval('c', 4.5);
+          const d = (a * b) / Math.max(0.2, c);
+          addCircle2D(0, 0.4, R, COL.blue, COL.blueEdge, 0.1, 0.032);
+          const cy = 0.4;
+          const A = [Math.cos(2.6) * R, cy + Math.sin(2.6) * R, 0];
+          const B = [Math.cos(-0.45) * R, cy + Math.sin(-0.45) * R, 0];
+          const C = [Math.cos(0.95) * R, cy + Math.sin(0.95) * R, 0];
+          const D = [Math.cos(-2.15) * R, cy + Math.sin(-2.15) * R, 0];
+          const denom = (A[0] - B[0]) * (C[1] - D[1]) - (A[1] - B[1]) * (C[0] - D[0]);
+          const tP = Math.abs(denom) > 1e-4 ? ((A[0] - C[0]) * (C[1] - D[1]) - (A[1] - C[1]) * (C[0] - D[0])) / denom : 0.45;
+          const P = lerp2(A, B, clamp(tP, 0.2, 0.8));
+          addSeg(A, P, COL.amber, 0.038);
+          addSeg(P, B, COL.cyan, 0.038);
+          addSeg(C, P, COL.emerald, 0.038);
+          addSeg(P, D, COL.rose, 0.038);
+          [A, B, C, D].forEach((pt) => addDot(pt, COL.blueEdge, 0.072));
+          addDot(P, COL.rose, 0.09);
+          drawVarLabel(midOff(A, P, 0.3, 1), 'a', a, CSS.amber);
+          drawVarLabel(midOff(P, B, 0.3, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(C, P, 0.3, -1), 'c', c, CSS.emerald);
+          drawVarLabel(midOff(P, D, 0.3, -1), 'd', d, CSS.rose);
+          return true;
+        }
+
+        case 'ma_secantes': {
+          const R = 1.65, cx = 1.0, cy = 0.4;
+          const a = pval('a', 9), b = pval('b', 4), c = pval('c', 8);
+          const d = (a * b) / Math.max(0.2, c);
+          addCircle2D(cx, cy, R, COL.blue, COL.blueEdge, 0.1, 0.032);
+          const P = [-2.5, cy, 0];
+          const rayHits = (angRad) => {
+            const dx = Math.cos(angRad), dy = Math.sin(angRad);
+            const fx = P[0] - cx, fy = P[1] - cy;
+            const B2 = 2 * (fx * dx + fy * dy);
+            const C2 = fx * fx + fy * fy - R * R;
+            const disc = Math.max(0.01, B2 * B2 - 4 * C2);
+            const t1 = (-B2 - Math.sqrt(disc)) * 0.5, t2 = (-B2 + Math.sqrt(disc)) * 0.5;
+            return [[P[0] + dx * t1, P[1] + dy * t1, 0], [P[0] + dx * t2, P[1] + dy * t2, 0]];
+          };
+          const [A1, B1] = rayHits(0.26);
+          const [A2, B2] = rayHits(-0.28);
+          addSeg(P, B1, COL.amber, 0.036);
+          addSeg(P, B2, COL.cyan, 0.036);
+          [P, A1, B1, A2, B2].forEach((pt) => addDot(pt, COL.rose, 0.078));
+          drawVarLabel(midOff(P, A1, 0.28, 1), 'b', b, CSS.amber);
+          drawVarLabel(midOff(P, B1, 0.62, 1), 'a', a, CSS.rose);
+          drawVarLabel(midOff(P, A2, 0.28, -1), 'd', d, CSS.cyan);
+          drawVarLabel(midOff(P, B2, 0.62, -1), 'c', c, CSS.emerald);
+          return true;
+        }
+
+        case 'ma_tangente': {
+          const R = 1.65, cx = 1.0, cy = 0.2;
+          const a = pval('a', 9), b = pval('b', 4);
+          const tVal = Math.sqrt(Math.max(0.1, a * b));
+          addCircle2D(cx, cy, R, COL.blue, COL.blueEdge, 0.1, 0.032);
+          const P = [-2.4, cy - 0.55, 0];
+          const dx = cx - P[0], dy = cy - P[1];
+          const distPO = Math.hypot(dx, dy);
+          const alpha = Math.acos(clamp(R / distPO, -0.99, 0.99));
+          const baseAng = Math.atan2(P[1] - cy, P[0] - cx);
+          const T = [cx + R * Math.cos(baseAng - alpha), cy + R * Math.sin(baseAng - alpha), 0];
+          const O = [cx, cy, 0];
+          const secAng = Math.atan2(dy, dx) - 0.15;
+          const ux = Math.cos(secAng), uy = Math.sin(secAng);
+          const fx = P[0] - cx, fy = P[1] - cy;
+          const B2 = 2 * (fx * ux + fy * uy), C2 = fx * fx + fy * fy - R * R;
+          const disc = Math.max(0.01, B2 * B2 - 4 * C2);
+          const s1 = (-B2 - Math.sqrt(disc)) * 0.5, s2 = (-B2 + Math.sqrt(disc)) * 0.5;
+          const A1 = [P[0] + ux * s1, P[1] + uy * s1, 0];
+          const B1 = [P[0] + ux * s2, P[1] + uy * s2, 0];
+          addSeg(P, T, COL.rose, 0.042);
+          addSeg(O, T, COL.muted, 0.024, true);
+          addRightSq(T, O, P, 0.22, COL.emerald);
+          addSeg(P, B1, COL.cyan, 0.036);
+          [P, T, A1, B1].forEach((pt) => addDot(pt, COL.amber, 0.08));
+          addDot(O, COL.emerald, 0.07);
+          addLbl([O[0] + 0.18, O[1] - 0.2, 0.04], 'O', CSS.emerald);
+          addLbl([T[0] - 0.05, T[1] + 0.28, 0.04], 'T', CSS.rose);
+          drawVarLabel(midOff(P, T, 0.34, 1), 't', tVal, CSS.rose);
+          drawVarLabel(midOff(P, A1, 0.3, -1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(P, B1, 0.65, -1), 'a', a, CSS.amber);
+          return true;
+        }
+
+        case 'ma_ptolomeo':
+        case 'ma_viette': {
+          const a = pval('a', 4), b = pval('b', 5), c = pval('c', 6), d = pval('d', 5);
+          const R = 2.05, cy = 0.35;
+          addCircle2D(0, cy, R, COL.blue, COL.blueEdge, 0.09, 0.028);
+          const A = [Math.cos(2.35) * R, cy + Math.sin(2.35) * R, 0];
+          const B = [Math.cos(0.75) * R, cy + Math.sin(0.75) * R, 0];
+          const C = [Math.cos(-0.62) * R, cy + Math.sin(-0.62) * R, 0];
+          const D = [Math.cos(-2.22) * R, cy + Math.sin(-2.22) * R, 0];
+          addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.14, 0.034);
+          addSeg(A, C, COL.rose, 0.038);
+          addSeg(B, D, COL.amber, 0.038);
+          const xyProd = a * c + b * d;
+          const xyRatio = (a * d + b * c) / Math.max(0.2, a * b + c * d);
+          const xVal = Math.sqrt(Math.max(0.1, xyProd * xyRatio));
+          const yVal = xyProd / Math.max(0.1, xVal);
+          drawVarLabel(midOff(A, B, 0.34, 1), 'a', a, CSS.blue);
+          drawVarLabel(midOff(B, C, 0.34, 1), 'b', b, CSS.cyan);
+          drawVarLabel(midOff(C, D, 0.34, 1), 'c', c, CSS.emerald);
+          drawVarLabel(midOff(D, A, 0.34, 1), 'd', d, CSS.violet);
+          drawVarLabel(lerp2(A, C, 0.34).map((v, i) => (i === 1 ? v + 0.2 : v)), 'x', xVal, CSS.rose);
+          drawVarLabel(lerp2(B, D, 0.66).map((v, i) => (i === 1 ? v + 0.2 : v)), 'y', yVal, CSS.amber);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const handledMA = renderMetricasAreas78(String(cfg.graphKey || ''));
+
     /* ---------- 1. SEGMENTOS Y PROPORCIONALIDAD ---------- */
-    if (mode === 'seg_basico') {
+    if (handledMA) {
+      // Escena dedicada Bloque 3 (Carpetas 7 y 8) renderizada
+    } else if (mode === 'seg_basico') {
       const y0 = 1.2;
       const isNewton = /newton/.test(titleLow);
       const isArmonica = /armonica|descartes/.test(titleLow);
