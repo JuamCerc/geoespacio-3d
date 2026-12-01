@@ -31,7 +31,7 @@
       title: 'Triangulación desde un vértice de un polígono',
       graphKey: 'poligono',
       sceneMode: 'poligono_triangulacion',
-      params: { n: 6, a: 4 },
+      params: { n: 5, a: 4 },
       tex: 'T = n - 2, \\qquad d_1 = n - 3',
       explanation: 'Al trazar todas las diagonales posibles desde un solo vértice de un polígono convexo de n lados, la figura queda partida exactamente en (n − 2) triángulos. Donde n = número de lados, d₁ = diagonales desde un vértice, T = número de triángulos.',
       proof: 'De los n vértices del polígono, el vértice elegido y sus 2 vecinos no forman diagonal, quedando (n − 3) diagonales que trazan (n − 2) triángulos contiguos sin cruzarse.',

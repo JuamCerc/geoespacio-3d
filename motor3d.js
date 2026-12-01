@@ -13840,7 +13840,7 @@
       addAng(pts2[3], [pts2[2][0] - pts2[3][0], pts2[2][1] - pts2[3][1], 0], [pts2[4][0] - pts2[3][0], pts2[4][1] - pts2[3][1], 0], 240, { symbolicText: 'iₖ > 180°', radius: 0.45, color: COL.rose, colorCss: CSS.rose });
       addLbl([ox2, oy2 + R + 0.42, 0.04], 'No convexo / Cóncavo', CSS.rose);
     } else if (mode === 'poligono_triangulacion') {
-      const n = clamp(Math.round(p.n || 6), 4, 10);
+      const n = clamp(Math.round(p.n || 5), 4, 10);
       const R = 2.4, oy = 2.2;
       const pts = Array.from({ length: n }, (_, i) => {
         const a = -PI / 2 - PI / n + (2 * PI * i) / n;
@@ -13848,15 +13848,16 @@
       });
       addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
       for (let i = 2; i < n - 1; i++) {
-        addSeg(pts[0], pts[i], COL.amber, 0.03, true);
+        addSeg(pts[0], pts[i], COL.amber, 0.032, true);
       }
       for (let i = 1; i < n - 1; i++) {
         const cx = (pts[0][0] + pts[i][0] + pts[i + 1][0]) / 3;
         const cy = (pts[0][1] + pts[i][1] + pts[i + 1][1]) / 3;
         addLbl([cx, cy, 0.04], `T${i}`, CSS.emerald);
       }
-      addDot(pts[0], COL.amber, 0.085);
-      addLbl([0, oy + R + 0.38, 0.04], `d₁ = ${n - 3} diagonales  |  T = ${n - 2} triángulos`, CSS.amber);
+      addDot(pts[0], COL.amber, 0.09);
+      addLbl([pts[0][0] - 0.25, pts[0][1] - 0.25, 0.04], 'A', CSS.amber);
+      addLbl([0, oy + R + 0.4, 0.04], `Ejemplo: n = ${n} → d₁ = ${n - 3}, T = ${n - 2}`, CSS.amber);
     } else if (mode === 'trapezoide_asimetrico') {
       const A = [-2.6, 0, 0], B = [2.4, 0.4, 0], C = [1.5, 3.0, 0], D = [-1.6, 2.3, 0];
       addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
@@ -13947,36 +13948,217 @@
         addLbl([0, hT * 0.5 + 0.28, 0.04], lblVal('m', (B + b) / 2), CSS.rose);
       }
     } else if (mode === 'poligono_diag') {
+      const isSumaInt = /suma de angulos internos/.test(titleLow);
+      const isSumaExt = /suma de angulos externos/.test(titleLow);
+      const isAngInt = /angulo interior/.test(titleLow);
+      const isAngExtCent = /angulo exterior y central/.test(titleLow);
+      const isDiagK = /diagonales desde k vertices/.test(titleLow);
+      const isDiagMediasK = /diagonales medias desde k/.test(titleLow);
+      const isDiagVert = /diagonales desde un vertice/.test(titleLow);
 
-      const n = clamp(Math.round(p.n || 6), 3, 12);
-      const a = clamp(p.a || 2.2, 1.0, 4.0);
-      const Rb = a / (2 * Math.sin(PI / n));
-      const ap = a / (2 * Math.tan(PI / n));
-      const O = [0, ap, 0];
+      const defaultN = isSumaExt ? 4 : isAngInt || isAngExtCent || isDiagK ? 6 : 5;
+      const n = clamp(Math.round(p.n || defaultN), 3, 10);
+      const R = 2.45;
+      const oy = 2.5;
       const startA = -PI / 2 - PI / n;
-      const pts = Array.from({ length: n }, (_, i) => {
-        const ang = startA + (2 * PI * i) / n;
-        return [Rb * Math.cos(ang), ap + Rb * Math.sin(ang), 0];
-      });
-      addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
-      const M = [0, 0, 0];
-      addSeg(O, M, COL.emerald, 0.03, true);
-      addSeg(O, pts[0], COL.amber, 0.026, true);
-      addSeg(O, pts[1], COL.amber, 0.026, true);
-      for (let i = 2; i < n - 1; i++) {
-        addSeg(pts[0], pts[i], COL.violet, 0.022, true);
+      const regPts = (count) =>
+        Array.from({ length: count }, (_, i) => {
+          const ang = startA + (2 * PI * i) / count;
+          return [R * Math.cos(ang), oy + R * Math.sin(ang), 0];
+        });
+
+      if (isSumaInt) {
+        const pts = regPts(n);
+        addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
+        for (let i = 2; i < n - 1; i++) {
+          addSeg(pts[0], pts[i], COL.amber, 0.032, true);
+        }
+        for (let i = 1; i < n - 1; i++) {
+          const cx = (pts[0][0] + pts[i][0] + pts[i + 1][0]) / 3;
+          const cy = (pts[0][1] + pts[i][1] + pts[i + 1][1]) / 3;
+          addLbl([cx, cy, 0.04], `T${i}`, CSS.emerald);
+        }
+        addDot(pts[0], COL.amber, 0.09);
+        addLbl([pts[0][0] - 0.25, pts[0][1] - 0.24, 0.04], 'A', CSS.amber);
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n} → Sᵢ = ${180 * (n - 2)}°`, CSS.amber);
+      } else if (isSumaExt) {
+        const pts =
+          n === 4
+            ? [
+                [-2.2, 0.4, 0],
+                [2.1, 0.2, 0],
+                [1.6, 3.2, 0],
+                [-1.4, 3.6, 0],
+              ]
+            : regPts(n);
+        addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
+        const extCols = [
+          [COL.amber, CSS.amber],
+          [COL.cyan, CSS.cyan],
+          [COL.emerald, CSS.emerald],
+          [COL.rose, CSS.rose],
+          [COL.violet, CSS.violet],
+        ];
+        for (let i = 0; i < n; i++) {
+          const prev = pts[(i - 1 + n) % n];
+          const curr = pts[i];
+          const next = pts[(i + 1) % n];
+          const dx = curr[0] - prev[0], dy = curr[1] - prev[1];
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len, uy = dy / len;
+          const ext = [curr[0] + ux * 1.25, curr[1] + uy * 1.25, 0];
+          addSeg(curr, ext, COL.muted, 0.024, true);
+          addDot(curr, COL.amber, 0.075);
+          const [cHex, cCss] = extCols[i % extCols.length];
+          const nx = next[0] - curr[0], ny = next[1] - curr[1];
+          const nLen = Math.hypot(nx, ny) || 1;
+          const dot = Math.max(-1, Math.min(1, (ux * nx + uy * ny) / nLen));
+          const extDeg = (Math.acos(dot) * 180) / PI;
+          addAng(curr, [ux, uy, 0], [nx / nLen, ny / nLen, 0], extDeg, {
+            symbolicText: `e${i + 1}`,
+            radius: 0.48,
+            color: cHex,
+            colorCss: cCss,
+            forceArc: true,
+          });
+        }
+        addLbl([0, oy + R + 0.55, 0.04], `Ejemplo: n = ${n} → Sₑ = 360°`, CSS.emerald);
+      } else if (isAngInt) {
+        const pts = regPts(n);
+        addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
+        const intDeg = ((n - 2) * 180) / n;
+        const vIdx = 1;
+        const prev = pts[(vIdx - 1 + n) % n];
+        const curr = pts[vIdx];
+        const next = pts[(vIdx + 1) % n];
+        addDot(curr, COL.cyan, 0.085);
+        addAng(
+          curr,
+          [prev[0] - curr[0], prev[1] - curr[1], 0],
+          [next[0] - curr[0], next[1] - curr[1], 0],
+          intDeg,
+          {
+            symbolicText: 'αᵢ',
+            radius: 0.58,
+            color: COL.cyan,
+            colorCss: CSS.cyan,
+            forceArc: true,
+          }
+        );
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n} → αᵢ = ${fmtExact(intDeg)}°`, CSS.cyan);
+      } else if (isAngExtCent) {
+        const pts = regPts(n);
+        const O = [0, oy, 0];
+        addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.036);
+        addSeg(O, pts[0], COL.amber, 0.028, true);
+        addSeg(O, pts[1], COL.amber, 0.028, true);
+        addDot(O, COL.amber, 0.08);
+        addLbl([O[0] - 0.24, O[1] + 0.16, 0.04], 'O', CSS.amber);
+        const centDeg = 360 / n;
+        addAng(
+          O,
+          [pts[0][0] - O[0], pts[0][1] - O[1], 0],
+          [pts[1][0] - O[0], pts[1][1] - O[1], 0],
+          centDeg,
+          {
+            symbolicText: 'αc',
+            radius: 0.72,
+            color: COL.amber,
+            colorCss: CSS.amber,
+            forceArc: true,
+          }
+        );
+        const d01x = pts[1][0] - pts[0][0], d01y = pts[1][1] - pts[0][1];
+        const l01 = Math.hypot(d01x, d01y) || 1;
+        const ux = d01x / l01, uy = d01y / l01;
+        const ext = [pts[1][0] + ux * 1.45, pts[1][1] + uy * 1.45, 0];
+        addSeg(pts[1], ext, COL.rose, 0.028, true);
+        addAng(
+          pts[1],
+          [ux, uy, 0],
+          [pts[2][0] - pts[1][0], pts[2][1] - pts[1][1], 0],
+          centDeg,
+          {
+            symbolicText: 'αₑ',
+            radius: 0.56,
+            color: COL.rose,
+            colorCss: CSS.rose,
+            forceArc: true,
+          }
+        );
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n} → αₑ = αc = ${fmtExact(centDeg)}°`, CSS.emerald);
+      } else if (isDiagK) {
+        const pts = regPts(n);
+        const k = 2;
+        addPoly(pts, COL.blue, COL.blueEdge, 0.15, 0.036);
+        const drawn = new Set();
+        const kCols = [COL.amber, COL.cyan];
+        for (let s = 0; s < k; s++) {
+          for (let j = 0; j < n; j++) {
+            const diff = Math.abs(s - j);
+            if (diff <= 1 || diff >= n - 1) continue;
+            const key = s < j ? `${s}-${j}` : `${j}-${s}`;
+            if (drawn.has(key)) continue;
+            drawn.add(key);
+            addSeg(pts[s], pts[j], kCols[s], 0.032, true);
+          }
+        }
+        addDot(pts[0], COL.amber, 0.095);
+        addDot(pts[1], COL.cyan, 0.095);
+        addLbl([pts[0][0] - 0.28, pts[0][1] - 0.26, 0.04], 'V₁', CSS.amber);
+        addLbl([pts[1][0] + 0.28, pts[1][1] - 0.26, 0.04], 'V₂', CSS.cyan);
+        const dkVal = k * n - ((k + 1) * (k + 2)) / 2;
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n}, k = ${k} → D₂ = ${dkVal}`, CSS.amber);
+      } else if (isDiagMediasK) {
+        const pts = regPts(n);
+        const k = 2;
+        addPoly(pts, COL.blue, COL.blueEdge, 0.15, 0.036);
+        const mids = pts.map((pt, i) => {
+          const nxt = pts[(i + 1) % n];
+          return [(pt[0] + nxt[0]) / 2, (pt[1] + nxt[1]) / 2, 0];
+        });
+        const drawn = new Set();
+        const kCols = [COL.amber, COL.cyan];
+        for (let s = 0; s < k; s++) {
+          for (let j = 0; j < n; j++) {
+            if (s === j) continue;
+            const key = s < j ? `${s}-${j}` : `${j}-${s}`;
+            if (drawn.has(key)) continue;
+            drawn.add(key);
+            addSeg(mids[s], mids[j], kCols[s], 0.03, true);
+          }
+        }
+        mids.forEach((m, i) => {
+          addDot(m, i === 0 ? COL.amber : i === 1 ? COL.cyan : COL.emerald, i < k ? 0.09 : 0.068);
+        });
+        addLbl([mids[0][0], mids[0][1] - 0.3, 0.04], 'M₁', CSS.amber);
+        addLbl([mids[1][0] + 0.3, mids[1][1] - 0.1, 0.04], 'M₂', CSS.cyan);
+        const dmkVal = k * n - (k * (k + 1)) / 2;
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n}, k = ${k} → Dₘ₂ = ${dmkVal}`, CSS.amber);
+      } else if (isDiagVert) {
+        const pts = regPts(n);
+        addPoly(pts, COL.blue, COL.blueEdge, 0.15, 0.036);
+        for (let i = 2; i < n - 1; i++) {
+          addSeg(pts[0], pts[i], COL.amber, 0.034, true);
+        }
+        addDot(pts[0], COL.amber, 0.095);
+        addLbl([pts[0][0] - 0.25, pts[0][1] - 0.24, 0.04], 'A', CSS.amber);
+        const d1 = n - 3;
+        const dm = (n * (n - 1)) / 2;
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n} → d₁ = ${d1}  |  Dₘ = ${dm}`, CSS.amber);
+      } else {
+        const pts = regPts(n);
+        addPoly(pts, COL.blue, COL.blueEdge, 0.15, 0.036);
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            addSeg(pts[i], pts[j], COL.violet, 0.028, true);
+          }
+        }
+        pts.forEach((pt) => addDot(pt, COL.amber, 0.072));
+        const dTot = (n * (n - 3)) / 2;
+        addLbl([0, oy + R + 0.42, 0.04], `Ejemplo: n = ${n} → D = ${dTot}`, CSS.violet);
       }
-      addDot(O, COL.amber, 0.075); addDot(M, COL.emerald, 0.068);
-      addAng(M, [1, 0, 0], [0, 1, 0], 90, { radius: Math.min(a, ap) * 0.22 });
-      addAng(O, [pts[0][0] - O[0], pts[0][1] - O[1], 0], [pts[1][0] - O[0], pts[1][1] - O[1], 0], 360 / n, {
-        symbolicText: angSym(1, 'α_c'), radius: ap * 0.34, color: COL.amber, colorCss: CSS.amber,
-      });
-      addAng(pts[1], [pts[0][0] - pts[1][0], pts[0][1] - pts[1][1], 0], [pts[2][0] - pts[1][0], pts[2][1] - pts[1][1], 0], ((n - 2) * 180) / n, {
-        editableKey: 'poly_int', label: angSym(0, 'θ'), symbolicText: angSym(0, 'θ'), minDeg: 60, maxDeg: 150, radius: Math.min(a, ap) * 0.28, color: COL.cyan, colorCss: CSS.cyan,
-      });
-      addLbl([0.36, ap * 0.48, 0.04], lblVal('ap', ap), CSS.emerald);
-      addLbl([0, ap + Rb + 0.34, 0.04], sym ? 'n lados · D' : `n=${n} · D=${(n * (n - 3)) / 2}`, CSS.violet);
-      if (sym) addLbl([(pts[0][0] + pts[1][0]) / 2, -0.32, 0.04], 'a', CSS.blue);
 
     /* ---------- 6. GEOMETRÍA DEL ESPACIO (3D SIMPLES Y COMPUESTAS) ---------- */
     } else if (mode === 'diedro_triedro') {
@@ -15158,7 +15340,7 @@
 
       addLbl(
         [0, -0.42, 0.04],
-        sym ? 'S = 180°(n - 4)' : `n=${n} · S = 180°(${n}-4) = ${fmtExact(sumDeg)}°`,
+        `Ejemplo: n = ${n} → S = 180°(${n} - 4) = ${fmtExact(sumDeg)}°`,
         CSS.emerald
       );
 

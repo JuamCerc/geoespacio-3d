@@ -2054,7 +2054,7 @@
     // 5. Polígonos
     {
       cat: '5. Polígonos', level: 1, kind: 'Fórmula',
-      name: 'Suma de ángulos internos', graphKey: 'poligono', params: { n: 6, a: 4 },
+      name: 'Suma de ángulos internos', graphKey: 'poligono', params: { n: 5, a: 4 },
       tex: 'S_i = 180^\\circ(n - 2)',
       explanation: 'Permite calcular cuánto suman todos los ángulos interiores de cualquier polígono convexo (o simple) según su cantidad de lados. Donde Sᵢ = suma de ángulos internos y n = número de lados del polígono.',
       proof: '1) Elige un vértice cualquiera del polígono de n lados. 2) Traza las (n − 3) diagonales posibles desde ese vértice. 3) El polígono queda dividido en (n − 2) triángulos sin traslape, y como cada triángulo suma 180°, el total es 180°(n − 2).',
@@ -2062,7 +2062,7 @@
     },
     {
       cat: '5. Polígonos', level: 1, kind: 'Propiedad',
-      name: 'Suma de ángulos externos (convexo)', graphKey: 'poligono', params: { n: 5, a: 4 },
+      name: 'Suma de ángulos externos (convexo)', graphKey: 'poligono', params: { n: 4, a: 4 },
       tex: 'S_e = 360^\\circ',
       explanation: 'En todo polígono convexo, si tomas exactamente un ángulo exterior en cada vértice, su suma siempre vale 360° sin importar cuántos lados tenga. Donde Sₑ = suma de ángulos externos.',
       proof: '1) En cada uno de los n vértices, el ángulo interior iₖ y su exterior eₖ forman par lineal: iₖ + eₖ = 180°. 2) Sumando en los n vértices: Sᵢ + Sₑ = 180°n. 3) Sustituyendo Sᵢ = 180°(n − 2) resulta Sₑ = 180°n − 180°n + 360° = 360°.',
@@ -2070,7 +2070,7 @@
     },
     {
       cat: '5. Polígonos', level: 1, kind: 'Fórmula',
-      name: 'Número total de diagonales', graphKey: 'poligono', params: { n: 6, a: 4 },
+      name: 'Número total de diagonales', graphKey: 'poligono', params: { n: 5, a: 4 },
       tex: 'D = \\frac{n(n - 3)}{2}',
       explanation: 'Calcula el total de segmentos que unen pares de vértices no consecutivos en un polígono de n lados. Donde D = número total de diagonales y n = número de lados.',
       proof: '1) Desde cada uno de los n vértices salen (n − 3) diagonales (se excluyen el propio vértice y sus 2 vecinos). 2) Al multiplicar n(n − 3), cada diagonal queda contada dos veces (ida y vuelta). 3) Dividiendo entre 2 se obtiene n(n − 3)/2.',
@@ -2086,7 +2086,7 @@
     },
     {
       cat: '5. Polígonos', level: 2, kind: 'Fórmula',
-      name: 'Ángulo exterior y central (regular)', graphKey: 'poligono', params: { n: 8, a: 3 },
+      name: 'Ángulo exterior y central (regular)', graphKey: 'poligono', params: { n: 6, a: 3 },
       tex: 'e = c = \\frac{360^\\circ}{n}',
       explanation: 'En un polígono equiángulo, cada ángulo exterior vale 360°/n; si además es regular, su ángulo central mide exactamente lo mismo que el exterior. Donde e = ángulo exterior, c = ángulo central y n = número de lados.',
       proof: '1) Como Sₑ = 360° y en un polígono equiángulo los n ángulos externos son iguales, cada uno mide e = 360°/n. 2) En un polígono regular, los n radios al centro forman n triángulos isósceles congruentes cuyo ángulo en el centro suma 360°, luego c = 360°/n.',
@@ -2094,7 +2094,7 @@
     },
     {
       cat: '5. Polígonos', level: 2, kind: 'Fórmula',
-      name: 'Diagonales desde un vértice y medias totales', graphKey: 'poligono', params: { n: 6, a: 4 },
+      name: 'Diagonales desde un vértice y medias totales', graphKey: 'poligono', params: { n: 5, a: 4 },
       tex: 'd_1 = n - 3, \\qquad D_m = \\frac{n(n - 1)}{2}',
       explanation: 'd₁ cuenta las diagonales que parten de un solo vértice, y Dₘ cuenta las diagonales medias totales (segmentos que unen los puntos medios de dos lados cualesquiera). Donde n = número de lados.',
       proof: '1) Un vértice no forma diagonal ni consigo mismo ni con sus 2 vértices adyacentes, por eso d₁ = n − 3. 2) Hay n puntos medios de lados y cada par distinto define una diagonal media, lo que da C(n, 2) = n(n − 1)/2.',
@@ -2102,7 +2102,7 @@
     },
     {
       cat: '5. Polígonos', level: 3, kind: 'Fórmula',
-      name: 'Diagonales desde k vértices consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 },
+      name: 'Diagonales desde k vértices consecutivos', graphKey: 'poligono', params: { n: 6, a: 3 },
       tex: 'D_k = k \\cdot n - \\frac{(k + 1)(k + 2)}{2}',
       explanation: 'Calcula cuántas diagonales distintas se pueden trazar eligiendo únicamente k vértices consecutivos del polígono, sin contar dos veces las que los unen entre sí. Donde Dₖ = diagonales desde k vértices consecutivos, n = lados y k = vértices elegidos (k < n).',
       proof: '1) El 1.er vértice aporta (n − 3) diagonales; el 2.º aporta (n − 3); el 3.º aporta (n − 4) porque ya se contó la que va al 1.º, y así sucesivamente. 2) Sumando: k·n − [3 + 3 + 4 + ... + (k + 1)] = k·n − (k + 1)(k + 2)/2.',
@@ -2110,7 +2110,7 @@
     },
     {
       cat: '5. Polígonos', level: 3, kind: 'Fórmula',
-      name: 'Diagonales medias desde k puntos consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 },
+      name: 'Diagonales medias desde k puntos consecutivos', graphKey: 'poligono', params: { n: 5, a: 4 },
       tex: 'D_{mk} = k \\cdot n - \\frac{k(k + 1)}{2}',
       explanation: 'Cuenta el número de diagonales medias distintas que parten desde k puntos medios de lados consecutivos. Donde Dₘₖ = diagonales medias desde k puntos consecutivos, n = número de lados y k = cantidad de puntos medios.',
       proof: '1) Desde el 1.er punto medio salen (n − 1) diagonales medias; desde el 2.º salen (n − 2) nuevas; desde el k-ésimo salen (n − k) nuevas. 2) Sumando los k términos: k·n − (1 + 2 + ... + k) = k·n − k(k + 1)/2.',
