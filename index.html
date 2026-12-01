@@ -217,7 +217,7 @@
     .nb-ex-shell {
       position: absolute;
       z-index: 26;
-      transition: border-radius 0.2s ease, padding 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.18s ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
       border: 1px solid var(--hud-border);
@@ -231,7 +231,7 @@
       width: fit-content;
       min-width: 0;
       max-width: calc(100% - 24px);
-      border-radius: var(--hud-radius);
+      border-radius: 17px;
       padding: 0 11px;
       cursor: grab;
       touch-action: none;

@@ -2812,6 +2812,9 @@
 
     const prob = st.activeEx;
     const expanded = Boolean(st.nbExExpanded);
+    const prevExpanded = bar.dataset.nbExPrevExp;
+    const toggledState = prevExpanded !== undefined && prevExpanded !== String(expanded);
+    bar.dataset.nbExPrevExp = String(expanded);
 
     bar.classList.toggle('is-minimized', !expanded);
     bar.classList.toggle('is-expanded', expanded);
@@ -2821,10 +2824,30 @@
     if (nbExCardPos) {
       if (typeof bar._clampNbExPos === 'function') bar._clampNbExPos();
     } else {
+      const tb = host ? host.querySelector('#nb-toolbar-wrap') : null;
+      const tbBottom = tb && tb.dataset.dock === 'top' ? tb.offsetTop + tb.offsetHeight + 10 : 58;
       bar.style.left = '12px';
-      bar.style.bottom = '14px';
-      bar.style.top = 'auto';
+      bar.style.top = `${Math.max(12, tbBottom)}px`;
+      bar.style.bottom = 'auto';
       bar.style.right = 'auto';
+    }
+
+    if (toggledState) {
+      const hW = host ? host.clientWidth || 1 : 1;
+      const hH = host ? host.clientHeight || 1 : 1;
+      const curL = parseFloat(bar.style.left) || 12;
+      const curT = parseFloat(bar.style.top) || 58;
+      const ox = curL > hW * 0.5 ? 'right' : 'left';
+      const oy = curT > hH * 0.5 ? 'bottom' : 'top';
+      bar.style.transformOrigin = `${ox} ${oy}`;
+      bar.style.transition = 'none';
+      bar.style.transform = expanded ? 'scale(0.92)' : 'scale(1.06)';
+      bar.style.opacity = '0.82';
+      requestAnimationFrame(() => {
+        bar.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+        bar.style.transform = 'scale(1)';
+        bar.style.opacity = '1';
+      });
     }
 
     if (dom.nbExNum) dom.nbExNum.textContent = `#${prob.id}`;
