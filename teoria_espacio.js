@@ -10,7 +10,7 @@
     // ==================== 10. RECTAS, PLANOS Y ÁNGULOS EN EL ESPACIO ====================
     {
       id: 'te-01',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 1,
       kind: 'Postulado',
       name: 'Determinación de un plano en el espacio',
@@ -25,7 +25,7 @@
     },
     {
       id: 'te-02',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 1,
       kind: 'Teorema',
       name: 'Recta perpendicular a un plano (criterio y distancia)',
@@ -40,7 +40,7 @@
     },
     {
       id: 'te-03',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 2,
       kind: 'Propiedad',
       name: 'Ángulo diedro y plano bisector',
@@ -55,7 +55,7 @@
     },
     {
       id: 'te-04',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 3,
       kind: 'Teorema',
       name: 'Ángulo triedro: suma máxima, orden y triedro polar',
@@ -72,7 +72,7 @@
     // ==================== 11. POLIEDROS Y SÓLIDOS PLATÓNICOS ====================
     {
       id: 'te-05',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 2,
       kind: 'Teorema',
       name: 'Condición de Euler para los 5 sólidos platónicos',
@@ -87,7 +87,7 @@
     },
     {
       id: 'te-06',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 2,
       kind: 'Propiedad',
       name: 'Tetraedro regular: diedro y posición del baricentro',
@@ -102,7 +102,7 @@
     },
     {
       id: 'te-07',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 3,
       kind: 'Fórmula',
       name: 'Dodecaedro regular: volumen y radios',
@@ -117,7 +117,7 @@
     },
     {
       id: 'te-08',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 3,
       kind: 'Fórmula',
       name: 'Icosaedro regular: volumen y radios',
@@ -132,7 +132,7 @@
     },
     {
       id: 'te-09',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 2,
       kind: 'Propiedad',
       name: 'Poliedros conjugados (duales) y razón de aristas',
@@ -149,7 +149,7 @@
     // ==================== 12. PRISMAS Y CILINDROS ====================
     {
       id: 'te-10',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 1,
       kind: 'Propiedad',
       name: 'Desarrollo lateral del prisma recto',
@@ -164,7 +164,7 @@
     },
     {
       id: 'te-11',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Teorema',
       name: 'Sección recta y ángulo de inclinación en prisma oblicuo',
@@ -179,7 +179,7 @@
     },
     {
       id: 'te-12',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 3,
       kind: 'Fórmula',
       name: 'Tronco de prisma triangular oblicuo',
@@ -194,7 +194,7 @@
     },
     {
       id: 'te-13',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 1,
       kind: 'Propiedad',
       name: 'Cilindro equilátero y sección axial',
@@ -209,7 +209,7 @@
     },
     {
       id: 'te-14',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 3,
       kind: 'Fórmula',
       name: 'Tronco de cilindro oblicuo y área total del tronco',
@@ -226,7 +226,7 @@
     // ==================== 13. PIRÁMIDES Y CONOS ====================
     {
       id: 'te-15',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Propiedad',
       name: 'Pirámide regular: relación entre altura, apotema y arista lateral',
@@ -241,7 +241,7 @@
     },
     {
       id: 'te-16',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Teorema',
       name: 'Semejanza de pirámides y conos: razón de tronco',
@@ -256,7 +256,7 @@
     },
     {
       id: 'te-17',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Fórmula',
       name: 'Tronco de pirámide regular: área total y apotema',
@@ -271,7 +271,7 @@
     },
     {
       id: 'te-18',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Fórmula',
       name: 'Tronco de cono: generatriz y ángulo de desarrollo',
@@ -286,7 +286,7 @@
     },
     {
       id: 'te-19',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 1,
       kind: 'Propiedad',
       name: 'Cono equilátero: volumen y desarrollo semicircular',
@@ -303,7 +303,7 @@
     // ==================== 14. ESFERA Y TEOREMA DE PAPPUS-GULDIN ====================
     {
       id: 'te-20',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 2,
       kind: 'Fórmula',
       name: 'Casquete esférico: volumen y relación con la cuerda',
@@ -318,7 +318,7 @@
     },
     {
       id: 'te-21',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 3,
       kind: 'Teorema',
       name: 'Anillo esférico',
@@ -333,7 +333,7 @@
     },
     {
       id: 'te-22',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 2,
       kind: 'Fórmula',
       name: 'Área total de la cuña esférica y círculo máximo',
@@ -348,7 +348,7 @@
     },
     {
       id: 'te-23',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 3,
       kind: 'Fórmula',
       name: 'Pappus-Guldin: centroide compuesto y toro de revolución',
@@ -365,7 +365,7 @@
     // ==================== AMPLIACIÓN BLOQUE 4 (te-24 a te-48) ====================
     {
       id: 'te-24',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de Tales en el espacio',
@@ -380,7 +380,7 @@
     },
     {
       id: 'te-25',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 3,
       kind: 'Propiedad',
       name: 'Rectas alabeadas: distancia mínima y ángulo',
@@ -395,7 +395,7 @@
     },
     {
       id: 'te-26',
-      cat: '10. Rectas, Planos y Ángulos en el Espacio',
+      cat: '12. Geometría del Espacio (Diedros y Poliedros)',
       level: 3,
       kind: 'Teorema',
       name: 'Triedro trirrectángulo (Pitágoras 3D)',
@@ -410,7 +410,7 @@
     },
     {
       id: 'te-27',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 2,
       kind: 'Propiedad',
       name: 'Secciones notables del cubo (triángulo y hexágono)',
@@ -425,7 +425,7 @@
     },
     {
       id: 'te-28',
-      cat: '11. Poliedros y Sólidos Platónicos',
+      cat: '16. Sólidos Platónicos',
       level: 3,
       kind: 'Propiedad',
       name: 'Octaedro regular: ángulo diedro y distancia entre caras opuestas',
@@ -440,7 +440,7 @@
     },
     {
       id: 'te-29',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 1,
       kind: 'Fórmula',
       name: 'Prismas regulares: triangular, cuadrangular y hexagonal',
@@ -455,7 +455,7 @@
     },
     {
       id: 'te-30',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Propiedad',
       name: 'Identidades del ortoedro',
@@ -470,7 +470,7 @@
     },
     {
       id: 'te-31',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Fórmula',
       name: 'Tronco de prisma cuadrangular (base paralelográmica)',
@@ -485,7 +485,7 @@
     },
     {
       id: 'te-32',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Propiedad',
       name: 'Tronco de prisma triangular con 1 y 2 aristas nulas',
@@ -500,7 +500,7 @@
     },
     {
       id: 'te-33',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Fórmula',
       name: 'Paralelepípedo oblicuo y romboedro',
@@ -515,7 +515,7 @@
     },
     {
       id: 'te-34',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Fórmula',
       name: 'Desarrollo lateral del cilindro y trayectoria mínima',
@@ -530,7 +530,7 @@
     },
     {
       id: 'te-35',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 3,
       kind: 'Fórmula',
       name: 'Cuña (uña) cilíndrica',
@@ -545,7 +545,7 @@
     },
     {
       id: 'te-36',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Fórmula',
       name: 'Tronco de cilindro recto con generatriz mínima nula',
@@ -560,7 +560,7 @@
     },
     {
       id: 'te-37',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 1,
       kind: 'Fórmula',
       name: 'Cilindro hueco (tubo cilíndrico)',
@@ -575,7 +575,7 @@
     },
     {
       id: 'te-38',
-      cat: '12. Prismas y Cilindros',
+      cat: '13. Prisma y Cilindro',
       level: 2,
       kind: 'Propiedad',
       name: 'Sección por plano paralelo al eje del cilindro',
@@ -590,7 +590,7 @@
     },
     {
       id: 'te-39',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 3,
       kind: 'Teorema',
       name: 'Relación de volúmenes en tetraedros con ángulo triedro común',
@@ -605,7 +605,7 @@
     },
     {
       id: 'te-40',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Propiedad',
       name: 'Pie de la altura en pirámides especiales',
@@ -620,7 +620,7 @@
     },
     {
       id: 'te-41',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 3,
       kind: 'Fórmula',
       name: 'Fórmula general del prismatoide',
@@ -635,7 +635,7 @@
     },
     {
       id: 'te-42',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 2,
       kind: 'Fórmula',
       name: 'Cono oblicuo y sección plana por el vértice',
@@ -650,7 +650,7 @@
     },
     {
       id: 'te-43',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 3,
       kind: 'Propiedad',
       name: 'Tronco de cono circunscrito a una esfera',
@@ -665,7 +665,7 @@
     },
     {
       id: 'te-44',
-      cat: '13. Pirámides y Conos',
+      cat: '14. Pirámide y Cono (incluye Troncos)',
       level: 3,
       kind: 'Fórmula',
       name: 'Esfera inscrita y circunscrita en un cono recto',
@@ -680,7 +680,7 @@
     },
     {
       id: 'te-45',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 1,
       kind: 'Propiedad',
       name: 'Círculo menor en la esfera',
@@ -695,7 +695,7 @@
     },
     {
       id: 'te-46',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 1,
       kind: 'Fórmula',
       name: 'Cascarón esférico (esfera hueca)',
@@ -710,7 +710,7 @@
     },
     {
       id: 'te-47',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de Arquímedes (Cono : Esfera : Cilindro)',
@@ -725,7 +725,7 @@
     },
     {
       id: 'te-48',
-      cat: '14. Esfera y Teorema de Pappus-Guldin',
+      cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)',
       level: 3,
       kind: 'Fórmula',
       name: 'Centroides notables para Pappus-Guldin',

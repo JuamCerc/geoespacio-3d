@@ -9,7 +9,7 @@
     // ==================== 7. PROPORCIONALIDAD Y SEMEJANZA ====================
     {
       id: 'tma-01',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de Tales',
@@ -24,7 +24,7 @@
     },
     {
       id: 'tma-02',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de la bisectriz interior',
@@ -39,7 +39,7 @@
     },
     {
       id: 'tma-03',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de la bisectriz exterior',
@@ -54,7 +54,7 @@
     },
     {
       id: 'tma-04',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema del incentro',
@@ -69,7 +69,7 @@
     },
     {
       id: 'tma-05',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 3,
       kind: 'Teorema',
       name: 'Teorema de Menelao',
@@ -84,7 +84,7 @@
     },
     {
       id: 'tma-06',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 3,
       kind: 'Teorema',
       name: 'Teorema de Ceva',
@@ -99,7 +99,7 @@
     },
     {
       id: 'tma-07',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 1,
       kind: 'Criterio',
       name: 'Criterios de semejanza de triángulos (AA, LAL, LLL)',
@@ -114,7 +114,7 @@
     },
     {
       id: 'tma-08',
-      cat: '7. Proporcionalidad y Semejanza',
+      cat: '8. Proporcionalidad y Semejanza',
       level: 2,
       kind: 'Propiedad',
       name: 'Antiparalelas en el triángulo',
@@ -131,7 +131,7 @@
     // ==================== 8. RELACIONES MÉTRICAS ====================
     {
       id: 'tma-09',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema del cateto (triángulo rectángulo)',
@@ -146,7 +146,7 @@
     },
     {
       id: 'tma-10',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de la altura (triángulo rectángulo)',
@@ -161,7 +161,7 @@
     },
     {
       id: 'tma-11',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de Pitágoras',
@@ -176,7 +176,7 @@
     },
     {
       id: 'tma-12',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Propiedad',
       name: 'Producto de catetos en triángulo rectángulo',
@@ -191,7 +191,7 @@
     },
     {
       id: 'tma-13',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Propiedad',
       name: 'Teorema de las inversas de cuadrados',
@@ -206,7 +206,7 @@
     },
     {
       id: 'tma-14',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de Euclides (caso acutángulo)',
@@ -221,7 +221,7 @@
     },
     {
       id: 'tma-15',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de Euclides (caso obtusángulo)',
@@ -236,7 +236,7 @@
     },
     {
       id: 'tma-16',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de Herón (cálculo de la altura)',
@@ -251,7 +251,7 @@
     },
     {
       id: 'tma-17',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Teorema',
       name: 'Teorema de la Mediana',
@@ -266,7 +266,7 @@
     },
     {
       id: 'tma-18',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 3,
       kind: 'Teorema',
       name: 'Teorema de Stewart',
@@ -281,7 +281,7 @@
     },
     {
       id: 'tma-19',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 2,
       kind: 'Fórmula',
       name: 'Cálculo de la bisectriz interior',
@@ -296,7 +296,7 @@
     },
     {
       id: 'tma-20',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 3,
       kind: 'Fórmula',
       name: 'Cálculo de la bisectriz exterior',
@@ -311,7 +311,7 @@
     },
     {
       id: 'tma-21',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de las cuerdas',
@@ -326,7 +326,7 @@
     },
     {
       id: 'tma-22',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de las secantes',
@@ -341,7 +341,7 @@
     },
     {
       id: 'tma-23',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 1,
       kind: 'Teorema',
       name: 'Teorema de la tangente',
@@ -356,7 +356,7 @@
     },
     {
       id: 'tma-24',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 3,
       kind: 'Teorema',
       name: 'Teorema de Ptolomeo',
@@ -371,7 +371,7 @@
     },
     {
       id: 'tma-25',
-      cat: '8. Relaciones Métricas',
+      cat: '9. Relaciones Métricas (Triángulo y Circunferencia)',
       level: 3,
       kind: 'Teorema',
       name: 'Teorema de Viette',
@@ -388,7 +388,7 @@
     // ==================== 9. ÁREAS DE REGIONES PLANAS ====================
     {
       id: 'tma-26',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del triángulo (base y altura)',
@@ -403,7 +403,7 @@
     },
     {
       id: 'tma-27',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Fórmula trigonométrica del área del triángulo',
@@ -418,7 +418,7 @@
     },
     {
       id: 'tma-28',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Fórmula de Herón (área del triángulo)',
@@ -433,7 +433,7 @@
     },
     {
       id: 'tma-29',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 2,
       kind: 'Fórmula',
       name: 'Área del triángulo en función del inradio',
@@ -448,7 +448,7 @@
     },
     {
       id: 'tma-30',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 2,
       kind: 'Fórmula',
       name: 'Área del triángulo en función del circunradio',
@@ -463,7 +463,7 @@
     },
     {
       id: 'tma-31',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 3,
       kind: 'Fórmula',
       name: 'Área del triángulo en función del exradio',
@@ -478,7 +478,7 @@
     },
     {
       id: 'tma-32',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Propiedad',
       name: 'Relación de áreas por ceviana',
@@ -493,7 +493,7 @@
     },
     {
       id: 'tma-33',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Propiedad',
       name: 'Relación de áreas por mediana',
@@ -508,7 +508,7 @@
     },
     {
       id: 'tma-34',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 2,
       kind: 'Propiedad',
       name: 'Relación de áreas por baricentro',
@@ -523,7 +523,7 @@
     },
     {
       id: 'tma-35',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 2,
       kind: 'Propiedad',
       name: 'Relación de áreas en triángulos semejantes',
@@ -538,7 +538,7 @@
     },
     {
       id: 'tma-36',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del paralelogramo',
@@ -553,7 +553,7 @@
     },
     {
       id: 'tma-37',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del trapecio',
@@ -568,7 +568,7 @@
     },
     {
       id: 'tma-38',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del rombo',
@@ -583,7 +583,7 @@
     },
     {
       id: 'tma-39',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 2,
       kind: 'Fórmula',
       name: 'Área de un cuadrilátero cualquiera con diagonales',
@@ -598,7 +598,7 @@
     },
     {
       id: 'tma-40',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '10. Áreas de Regiones Poligonales',
       level: 3,
       kind: 'Teorema',
       name: 'Fórmula de Brahmagupta',
@@ -613,7 +613,7 @@
     },
     {
       id: 'tma-41',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del círculo',
@@ -628,7 +628,7 @@
     },
     {
       id: 'tma-42',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 1,
       kind: 'Fórmula',
       name: 'Área del sector circular',
@@ -643,7 +643,7 @@
     },
     {
       id: 'tma-43',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 2,
       kind: 'Fórmula',
       name: 'Área del segmento circular',
@@ -658,7 +658,7 @@
     },
     {
       id: 'tma-44',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 1,
       kind: 'Fórmula',
       name: 'Área de la corona circular',
@@ -673,7 +673,7 @@
     },
     {
       id: 'tma-45',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 2,
       kind: 'Fórmula',
       name: 'Área del trapecio circular',
@@ -688,7 +688,7 @@
     },
     {
       id: 'tma-46',
-      cat: '9. Áreas de Regiones Planas',
+      cat: '11. Áreas de Regiones Circulares',
       level: 3,
       kind: 'Teorema',
       name: 'Lúnulas de Hipócrates',
