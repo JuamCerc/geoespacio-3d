@@ -8,27 +8,29 @@
   window.GEO_EXTRA_FORMULAS.push(
     // ==================== 5. POLÍGONOS ====================
     {
+      id: 'tp2-01',
       cat: '5. Polígonos',
       level: 1,
       kind: 'Propiedad',
       name: 'Polígono convexo y no convexo (clasificación)',
       title: 'Polígono convexo y no convexo (clasificación)',
       graphKey: 'poligono',
-      sceneMode: 'poligono_diag',
-      params: { n: 6, a: 4 },
+      sceneMode: 'poligono_convexo',
+      params: { n: 5, a: 4 },
       tex: '0^\\circ < i_k < 180^\\circ \\; (\\text{convexo}) \\\\ \\exists\\, i_k > 180^\\circ \\; (\\text{no convexo / cóncavo})',
       explanation: 'Un polígono es convexo cuando todos sus ángulos interiores miden menos de 180° (cualquier recta secante lo corta como máximo en 2 puntos). Si al menos un ángulo interior supera los 180°, es no convexo o cóncavo. Donde iₖ = ángulo interior en cada vértice.',
       proof: 'Si todo ángulo interior es menor que 180°, todo segmento que une dos puntos internos queda íntegramente dentro del polígono. En cambio, un ángulo mayor a 180° produce una "abolladura" hacia adentro que deja diagonales fuera de la región.',
       tips: 'En exámenes, si dicen "polígono equiángulo" o "polígono regular", asume automáticamente que es convexo.'
     },
     {
+      id: 'tp2-02',
       cat: '5. Polígonos',
       level: 1,
       kind: 'Propiedad',
       name: 'Triangulación desde un vértice de un polígono',
       title: 'Triangulación desde un vértice de un polígono',
       graphKey: 'poligono',
-      sceneMode: 'poligono_diag',
+      sceneMode: 'poligono_triangulacion',
       params: { n: 6, a: 4 },
       tex: 'T = n - 2, \\qquad d_1 = n - 3',
       explanation: 'Al trazar todas las diagonales posibles desde un solo vértice de un polígono convexo de n lados, la figura queda partida exactamente en (n − 2) triángulos. Donde n = número de lados, d₁ = diagonales desde un vértice, T = número de triángulos.',
@@ -38,6 +40,22 @@
 
     // ==================== 6. CUADRILÁTEROS ====================
     {
+      id: 'tp2-03',
+      cat: '6. Cuadriláteros',
+      level: 1,
+      kind: 'Propiedad',
+      name: 'Trapezoide asimétrico (clasificación y ángulos)',
+      title: 'Trapezoide asimétrico (clasificación y ángulos)',
+      graphKey: 'cuadrilatero',
+      sceneMode: 'trapezoide_asimetrico',
+      params: { a: 5, b: 4, c: 6, d: 3.5 },
+      tex: 'AB \\nparallel CD, \\quad BC \\nparallel AD \\\\ \\alpha + \\beta + \\theta + \\omega = 360^\\circ',
+      explanation: 'Un trapezoide asimétrico es un cuadrilátero que no tiene ningún par de lados paralelos ni ejes de simetría, pero sus cuatro ángulos interiores siguen sumando exactamente 360°. Donde α, β, θ, ω = ángulos interiores.',
+      proof: 'Al trazar una diagonal cualquiera se divide el trapezoide en dos triángulos; cada triángulo aporta 180° en sus ángulos internos, dando un total de 180° + 180° = 360°.',
+      tips: 'Como no hay lados paralelos ni iguales garantizados, resuelve los ángulos trazando una diagonal o aplicando la suma total de 360°.'
+    },
+    {
+      id: 'tp2-04',
       cat: '6. Cuadriláteros',
       level: 2,
       kind: 'Propiedad',
@@ -52,6 +70,7 @@
       tips: 'El área de un trapezoide simétrico siempre equivale al semiproducto de sus diagonales: Área = (AC · BD)/2.'
     },
     {
+      id: 'tp2-05',
       cat: '6. Cuadriláteros',
       level: 1,
       kind: 'Propiedad',
@@ -66,6 +85,7 @@
       tips: 'Cuidado: los ángulos que suman 180° son los de un mismo lado no paralelo (arriba + abajo), NO los dos ángulos de la misma base.'
     },
     {
+      id: 'tp2-06',
       cat: '6. Cuadriláteros',
       level: 1,
       kind: 'Propiedad',
@@ -80,6 +100,7 @@
       tips: 'Todo trapecio isósceles es automáticamente inscriptible en una circunferencia porque sus ángulos opuestos suman α + β = 180°.'
     },
     {
+      id: 'tp2-07',
       cat: '6. Cuadriláteros',
       level: 1,
       kind: 'Propiedad',
@@ -94,6 +115,7 @@
       tips: 'Traza siempre la altura desde el vértice superior oblicuo: descompondrás el trapecio rectángulo en un rectángulo y un triángulo rectángulo.'
     },
     {
+      id: 'tp2-08',
       cat: '6. Cuadriláteros',
       level: 2,
       kind: 'Propiedad',
@@ -110,6 +132,7 @@
 
     // ==================== 7. CIRCUNFERENCIA Y ÁNGULOS ====================
     {
+      id: 'tp2-09',
       cat: '7. Circunferencia y Ángulos',
       level: 1,
       kind: 'Teorema',
@@ -124,6 +147,7 @@
       tips: 'Este teorema también funciona si una de las rectas es tangente y la otra es una cuerda paralela a ella: los arcos desde el punto de tangencia a los extremos son iguales.'
     },
     {
+      id: 'tp2-10',
       cat: '7. Circunferencia y Ángulos',
       level: 2,
       kind: 'Teorema',
@@ -138,6 +162,7 @@
       tips: 'Si te dan dos cuerdas iguales y la distancia de una al centro, la otra está exactamente a la misma distancia.'
     },
     {
+      id: 'tp2-11',
       cat: '7. Circunferencia y Ángulos',
       level: 2,
       kind: 'Fórmula',
@@ -152,6 +177,7 @@
       tips: 'No lo confundas con el ángulo exterior: el vértice C del ángulo exinscrito está SOBRE la circunferencia, no afuera.'
     },
     {
+      id: 'tp2-12',
       cat: '7. Circunferencia y Ángulos',
       level: 2,
       kind: 'Fórmula',
@@ -166,6 +192,7 @@
       tips: 'El caso Tangente–Tangente (x + β = 180°) es uno de los más preguntados en examen: si el ángulo exterior mide 50°, el arco menor frente a él mide 130°.'
     },
     {
+      id: 'tp2-13',
       cat: '7. Circunferencia y Ángulos',
       level: 3,
       kind: 'Teorema',
