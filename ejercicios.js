@@ -3575,7 +3575,7 @@
 
   function createFormulaCard(f, showFolderTag = false) {
     const card = document.createElement('div');
-    card.className = 'fg-glass fg-interactive rounded-2xl p-3.5 flex flex-col gap-2.5';
+    card.className = 'fg-glass fg-interactive rounded-2xl p-3.5 flex flex-col justify-between gap-2.5';
 
     const top = document.createElement('div');
     top.className = 'flex items-start justify-between gap-2';
@@ -3620,6 +3620,9 @@
           title: f.name,
           tex: f.tex || '',
           cat: f.cat || '',
+          explanation: f.explanation || '',
+          proof: f.proof || '',
+          tips: f.tips || '',
           symbolic: true,
           preferSymbolic: true,
         });
@@ -3639,41 +3642,6 @@
 
     card.appendChild(top);
     card.appendChild(texBox);
-
-    if (f.explanation) {
-      const expEl = document.createElement('p');
-      expEl.className = 'text-[11.5px] leading-relaxed opacity-85';
-      expEl.textContent = f.explanation;
-      card.appendChild(expEl);
-    }
-
-    if (f.proof) {
-      const proofDet = document.createElement('details');
-      proofDet.className = 'rounded-xl border border-slate-500/15 bg-slate-500/[0.04] dark:bg-white/[0.03] px-2.5 py-1.5 text-[11px]';
-      const proofSum = document.createElement('summary');
-      proofSum.className = 'cursor-pointer font-semibold opacity-80 hover:opacity-100 select-none';
-      proofSum.textContent = 'Demostración';
-      const proofBody = document.createElement('p');
-      proofBody.className = 'mt-1.5 leading-relaxed opacity-85';
-      proofBody.textContent = f.proof;
-      proofDet.appendChild(proofSum);
-      proofDet.appendChild(proofBody);
-      card.appendChild(proofDet);
-    }
-
-    if (f.tips) {
-      const tipBox = document.createElement('div');
-      tipBox.className = 'rounded-xl px-2.5 py-1.5 bg-amber-500/10 border border-amber-400/25 text-[11px] leading-relaxed';
-      const tipLbl = document.createElement('span');
-      tipLbl.className = 'font-semibold text-amber-700 dark:text-amber-300';
-      tipLbl.textContent = 'Tip: ';
-      const tipTxt = document.createElement('span');
-      tipTxt.className = 'opacity-90';
-      tipTxt.textContent = f.tips;
-      tipBox.appendChild(tipLbl);
-      tipBox.appendChild(tipTxt);
-      card.appendChild(tipBox);
-    }
 
     return card;
   }

@@ -3344,6 +3344,9 @@
     formulaBannerDismissed: true,
     formulaTex: null,
     formulaCat: null,
+    formulaExplanation: null,
+    formulaProof: null,
+    formulaTips: null,
     formulaCardDismissed: true,
     formulaCardMinimized: false,
     formulaSceneMode: null,
@@ -8916,6 +8919,9 @@
         st.formulaBannerDismissed = true;
         st.formulaTex = null;
         st.formulaCat = null;
+        st.formulaExplanation = null;
+        st.formulaProof = null;
+        st.formulaTips = null;
         st.formulaCardDismissed = true;
         st.formulaCardMinimized = false;
         formulaCardPos = null;
@@ -8960,6 +8966,9 @@
         st.innerOffsetY = 0;
         st.formulaTex = null;
         st.formulaCat = null;
+        st.formulaExplanation = null;
+        st.formulaProof = null;
+        st.formulaTips = null;
         st.formulaCardDismissed = true;
         formulaCardPos = null;
         rebuildSolids();
@@ -10350,7 +10359,7 @@
   function renderMetricsUI() {
     const sm = calculateSolidMetrics(st.solidType, st.params);
     const cfg = getInscribedConfig();
-    const hasInsight = !st.inscribedMode && (formulaSceneHidesBase || Boolean(st.formulaTex));
+    const hasInsight = !st.inscribedMode && (formulaSceneHidesBase || Boolean(st.formulaTex || st.formulaExplanation || st.formulaProof || st.formulaTips));
 
     if (dom.currentSolidName) {
       dom.currentSolidName.textContent = st.inscribedMode ? cfg.preset.name : (st.formulaTitle || sm.name);
@@ -10455,6 +10464,9 @@
             st.params,
             st.solidType
           );
+          const ideaText = st.formulaExplanation || insight.idea;
+          const whyText = st.formulaProof || insight.why;
+          const tipText = st.formulaTips || insight.tip;
           const fullTitle = st.formulaTitle || sm.name || 'Guía interactiva';
           const proofOpen = Boolean(st.insightOpen.proof);
           const checkOpen = Boolean(st.insightOpen.check);
@@ -10482,14 +10494,14 @@
 
                 <div class="rounded-xl p-2.5 bg-slate-500/5 dark:bg-white/[0.04] border border-slate-500/15 space-y-1">
                   <div class="text-[10.5px] font-bold uppercase tracking-wide opacity-65">¿Qué nos dice?</div>
-                  <p class="text-[12px] leading-relaxed opacity-95">${escHtml(insight.idea)}</p>
+                  <p class="text-[12px] leading-relaxed opacity-95">${escHtml(ideaText)}</p>
                 </div>
 
                 <div class="rounded-xl px-2.5 py-2 bg-amber-500/10 border border-amber-400/25 flex items-start gap-2">
                   <span class="text-sm leading-none mt-0.5 shrink-0" aria-hidden="true">💡</span>
                   <div class="text-[11.5px] leading-relaxed">
                     <span class="font-semibold text-amber-600 dark:text-amber-300">Ojo al resolver:</span>
-                    <span class="opacity-90"> ${escHtml(insight.tip)}</span>
+                    <span class="opacity-90"> ${escHtml(tipText)}</span>
                   </div>
                 </div>
 
@@ -10500,7 +10512,7 @@
                   </button>
                   ${proofOpen ? `
                     <div class="px-2.5 pb-2.5 pt-1 border-t border-slate-500/10 space-y-2">
-                      <p class="text-[11.5px] leading-relaxed opacity-90">${escHtml(insight.why)}</p>
+                      <p class="text-[11.5px] leading-relaxed opacity-90">${escHtml(whyText)}</p>
                       <div data-insight-proof-tex="1" class="overflow-x-auto px-2 py-1.5 rounded-lg bg-slate-500/10 dark:bg-slate-900/50 text-[12px]"></div>
                     </div>
                   ` : ''}
@@ -16188,6 +16200,9 @@
     st.formulaBannerDismissed = !(st.formulaTitle || rawParams);
     st.formulaTex = cfg.tex ? String(cfg.tex) : null;
     st.formulaCat = cfg.cat ? String(cfg.cat) : null;
+    st.formulaExplanation = cfg.explanation ? String(cfg.explanation).trim() : null;
+    st.formulaProof = cfg.proof ? String(cfg.proof).trim() : null;
+    st.formulaTips = cfg.tips ? String(cfg.tips).trim() : null;
     st.formulaCardDismissed = !st.formulaTex;
     st.formulaCardMinimized = false;
     if (st.formulaTex) formulaCardPos = null;
