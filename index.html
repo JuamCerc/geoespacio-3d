@@ -184,7 +184,8 @@
       background: var(--hud-bg);
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
     }
     .formula-float-shell.is-expanded {
       width: fit-content;
@@ -196,6 +197,16 @@
       background: var(--hud-bg);
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
+    }
+    .formula-float-shell.is-dragging {
+      z-index: 45 !important;
+      cursor: grabbing !important;
+      filter: brightness(1.06);
+      box-shadow: 0 14px 32px -6px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      transition: none !important;
+    }
+    .dark .formula-float-shell.is-dragging {
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(56, 189, 248, 0.25) !important;
     }
     #popover-metrics {
       max-width: calc(100cqw - 24px);
