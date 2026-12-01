@@ -12207,7 +12207,143 @@
   }
 
   /**
+   * Determina si una secuencia de puntos representa una curva suave (>= 24 puntos y giros <= 25°).
+   */
+  function isSmoothCurvedLoop(points, closed = false) {
+    const pts = _sanitizeLoopPoints(points, Boolean(closed));
+    const n = pts.length;
+    if (n < 24) return false;
+
+    const v1 = new THREE.Vector3();
+    const v2 = new THREE.Vector3();
+    const start = closed ? 0 : 1;
+    const end = closed ? n : n - 1;
+
+    for (let i = start; i < end; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      v1.subVectors(curr, prev);
+      v2.subVectors(next, curr);
+      const l1 = v1.length();
+      const l2 = v2.length();
+      if (l1 < 1e-8 || l2 < 1e-8) continue;
+      v1.divideScalar(l1);
+      v2.divideScalar(l2);
+      if (v1.dot(v2) < 0.90) return false;
+    }
+    return true;
+  }
+
+  function _findSharpCorners(pts, closed) {
+    const n = pts.length;
+    const corners = [];
+    const v1 = new THREE.Vector3();
+    const v2 = new THREE.Vector3();
+    const start = closed ? 0 : 1;
+    const end = closed ? n : n - 1;
+    for (let i = start; i < end; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      v1.subVectors(curr, prev);
+      v2.subVectors(next, curr);
+      const l1 = v1.length();
+      const l2 = v2.length();
+      if (l1 < 1e-8 || l2 < 1e-8) continue;
+      v1.divideScalar(l1);
+      v2.divideScalar(l2);
+      if (v1.dot(v2) < 0.90) corners.push(i);
+    }
+    return corners;
+  }
+
+  /**
+   * Traza aristas 100% rectas entre puntos consecutivos (sin CatmullRomCurve3).
+   */
+  function addStraightLoop3D(points, opts = {}) {
+    if (!_ensureTHREE()) return null;
+    const closed = Boolean(opts.closed);
+    const pts = _sanitizeLoopPoints(points, closed);
+    if (pts.length < 2) return null;
+
+    const pal = _getThemePalette();
+    const color = opts.color !== undefined ? opts.color : pal.blueEdge;
+    const dashed = Boolean(opts.dashed);
+
+    if (dashed) {
+      const linePts = closed ? [...pts, pts[0].clone()] : pts;
+      const geo = new THREE.BufferGeometry().setFromPoints(linePts);
+      const mat = new THREE.LineDashedMaterial({
+        color,
+        dashSize: Number.isFinite(opts.dashSize) ? opts.dashSize : 0.14,
+        gapSize: Number.isFinite(opts.gapSize) ? opts.gapSize : 0.09,
+        transparent: true,
+        opacity: Number.isFinite(opts.opacity) ? opts.opacity : 0.92,
+      });
+      const line = new THREE.Line(geo, mat);
+      if (typeof line.computeLineDistances === 'function') line.computeLineDistances();
+      line.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+      line.userData.isEdgeLine = true;
+      return _registerFormulaExtra(line, opts);
+    }
+
+    const useCyl = Boolean(
+      (opts.tube || (Number.isFinite(opts.radius) && opts.radius > 0 && opts.mode !== 'line')) &&
+      THREE.CylinderGeometry
+    );
+    if (useCyl) {
+      const radius = Math.min(0.028, Math.max(0.006, Number.isFinite(opts.radius) ? opts.radius : 0.02));
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: Number.isFinite(opts.opacity) && opts.opacity < 1,
+        opacity: Number.isFinite(opts.opacity) ? opts.opacity : 1,
+      });
+      const up = new THREE.Vector3(0, 1, 0);
+      const segCount = closed ? pts.length : pts.length - 1;
+      for (let i = 0; i < segCount; i++) {
+        const a = pts[i];
+        const b = pts[(i + 1) % pts.length];
+        const dir = new THREE.Vector3().subVectors(b, a);
+        const len = dir.length();
+        if (len < 1e-6) continue;
+        const cylGeo = new THREE.CylinderGeometry(radius, radius, len, 8, 1);
+        const cyl = new THREE.Mesh(cylGeo, mat);
+        cyl.position.addVectors(a, b).multiplyScalar(0.5);
+        cyl.quaternion.setFromUnitVectors(up, dir.divideScalar(len));
+        cyl.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+        cyl.userData.isEdgeLine = true;
+        grp.add(cyl);
+      }
+      if (pts.length > 2 && opts.jointCorners !== false && THREE.SphereGeometry) {
+        const jGeo = new THREE.SphereGeometry(radius, 8, 6);
+        for (let i = 0; i < pts.length; i++) {
+          const jMesh = new THREE.Mesh(jGeo, mat);
+          jMesh.position.copy(pts[i]);
+          jMesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+          jMesh.userData.isEdgeLine = true;
+          grp.add(jMesh);
+        }
+      }
+      return _registerFormulaExtra(grp, opts);
+    }
+
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color,
+      transparent: Number.isFinite(opts.opacity) && opts.opacity < 1,
+      opacity: Number.isFinite(opts.opacity) ? opts.opacity : 0.96,
+    });
+    const lineObj = closed ? new THREE.LineLoop(geo, mat) : new THREE.Line(geo, mat);
+    lineObj.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+    lineObj.userData.isEdgeLine = true;
+    return _registerFormulaExtra(lineObj, opts);
+  }
+
+  /**
    * Dibuja una curva 3D suave y continua (64-96 segmentos) sin esferas intermedias.
+   * Delega automáticamente a addStraightLoop3D en contornos poligonales o divide curvas híbridas.
    */
   function addSmoothCurve3D(points, opts = {}) {
     if (!_ensureTHREE()) return null;
@@ -12215,11 +12351,58 @@
     const rawPts = _sanitizeLoopPoints(points, closed);
     if (rawPts.length < 2) return null;
 
+    if (opts.straight === true || opts.polygonal === true) {
+      return addStraightLoop3D(rawPts, opts);
+    }
+
+    const corners = rawPts.length >= 24 ? _findSharpCorners(rawPts, closed) : [];
+    const isSmooth = rawPts.length >= 24 && corners.length === 0;
+
+    // Contorno poligonal (triángulos, cuadriláteros, hexágonos, segmentos cortos) -> 100% recto
+    if (rawPts.length < 24) {
+      return addStraightLoop3D(rawPts, opts);
+    }
+
+    // Curva híbrida (ej. semicircunferencia + diámetro o sector circular): dividir en tramos suaves y rectos
+    if (corners.length > 0) {
+      const grp = new THREE.Group();
+      const n = rawPts.length;
+      const spans = [];
+      if (closed) {
+        for (let k = 0; k < corners.length; k++) {
+          const sIdx = corners[k];
+          const eIdx = corners[(k + 1) % corners.length];
+          const span = [rawPts[sIdx]];
+          let cur = (sIdx + 1) % n;
+          while (cur !== eIdx) {
+            span.push(rawPts[cur]);
+            cur = (cur + 1) % n;
+          }
+          span.push(rawPts[eIdx]);
+          spans.push(span);
+        }
+      } else {
+        const breaks = [0, ...corners, n - 1];
+        for (let k = 0; k < breaks.length - 1; k++) {
+          const span = rawPts.slice(breaks[k], breaks[k + 1] + 1);
+          if (span.length >= 2) spans.push(span);
+        }
+      }
+      for (const span of spans) {
+        if (span.length >= 12) {
+          addSmoothCurve3D(span, { ...opts, closed: false, smooth: false, group: grp });
+        } else {
+          addStraightLoop3D(span, { ...opts, closed: false, group: grp });
+        }
+      }
+      return _registerFormulaExtra(grp, opts);
+    }
+
     const pal = _getThemePalette();
     const color = opts.color !== undefined ? opts.color : pal.blueEdge;
     const dashed = Boolean(opts.dashed);
     const segs = Math.max(64, Math.min(96, Math.round(Number(opts.segments) || 72)));
-    const shouldSmooth = opts.smooth !== false && rawPts.length >= 3 && rawPts.length < 64 && !opts.polygonal;
+    const shouldSmooth = isSmooth && opts.smooth !== false && rawPts.length >= 24 && rawPts.length < 64;
 
     let finalPts = rawPts;
     if (shouldSmooth && THREE.CatmullRomCurve3) {
@@ -12353,7 +12536,8 @@
       : Math.min(0.42, wallOpacity + 0.06);
 
     const group = new THREE.Group();
-    const isSmooth = opts.smoothNormals !== undefined ? Boolean(opts.smoothNormals) : n >= 16;
+    const isCurved = isSmoothCurvedLoop(bot, true);
+    const isSmooth = opts.smoothNormals !== undefined ? Boolean(opts.smoothNormals) : isCurved;
 
     // a) Malla lateral cerrada y continua
     const positions = new Float32Array(n * 2 * 3);
@@ -12453,18 +12637,24 @@
         color: edgeColor,
         closed: true,
         smooth: false,
+        straight: !isCurved,
         tube: Boolean(opts.tube),
         radius: Number.isFinite(opts.edgeRadius) ? opts.edgeRadius : 0.02,
         renderOrder: 11,
         group,
       };
-      addSmoothCurve3D(bot, curveOpts);
-      addSmoothCurve3D(top, curveOpts);
+      if (isCurved) {
+        addSmoothCurve3D(bot, curveOpts);
+        addSmoothCurve3D(top, curveOpts);
+      } else {
+        addStraightLoop3D(bot, curveOpts);
+        addStraightLoop3D(top, curveOpts);
+      }
 
-      if (n <= 16) {
+      if (n <= 16 || !isCurved) {
         for (let i = 0; i < n; i++) {
           if (bot[i].distanceToSquared(top[i]) > 1e-8) {
-            addSmoothCurve3D([bot[i], top[i]], { ...curveOpts, closed: false });
+            addStraightLoop3D([bot[i], top[i]], { ...curveOpts, closed: false });
           }
         }
       } else {
@@ -12474,7 +12664,7 @@
         for (const gi of genIndices) {
           const idx = ((gi % n) + n) % n;
           if (bot[idx].distanceToSquared(top[idx]) > 1e-8) {
-            addSmoothCurve3D([bot[idx], top[idx]], {
+            addStraightLoop3D([bot[idx], top[idx]], {
               ...curveOpts,
               closed: false,
               opacity: 0.72,
@@ -12538,16 +12728,20 @@
     }
 
     if (opts.showBorder !== false) {
-      addSmoothCurve3D(pts, {
+      const isCurvedBorder = isSmoothCurvedLoop(pts, true);
+      const borderOpts = {
         color: edgeColor,
         closed: true,
         smooth: false,
+        straight: !isCurvedBorder,
         dashed: Boolean(opts.dashed),
         tube: Boolean(opts.tube),
         radius: Number.isFinite(opts.edgeRadius) ? opts.edgeRadius : 0.022,
         renderOrder: Number.isFinite(opts.renderOrder) ? opts.renderOrder + 7 : 12,
         group,
-      });
+      };
+      if (isCurvedBorder) addSmoothCurve3D(pts, borderOpts);
+      else addStraightLoop3D(pts, borderOpts);
     }
 
     return _registerFormulaExtra(group, opts);
@@ -15059,16 +15253,16 @@
               top.push([cx + rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
             }
             addLoftedSolid3D(bot, top, { color: col, edgeColor: COL.blueEdge, opacity: 0.26 });
-            addLbl([cx, y0 + hv + 0.42, 0], `n = ${n}`, cssCol, 'vertex');
+            addLbl([cx, y0 + hv + 0.45, 0], `n = ${n}`, cssCol, 'vertex');
           });
           const ab3 = (a * a * Math.sqrt(3)) / 4;
           const al4 = 4 * a * h;
           const v6 = ((3 * a * a * Math.sqrt(3)) / 2) * h;
           addSmartLabel([-2.85, y0 - 0.28, 0.78], { sym: 'a', num: a, anchor3D: [-2.85, y0, 0.36], color: CSS.blue, role: 'measure' });
           addSmartLabel([-2.85, y0 + 0.08, 0], { sym: 'A_B', num: ab3, unit: ' u²', color: CSS.blue, role: 'areavol' });
-          addSmartLabel([0.0, y0 + hv * 0.5, 0.85], { sym: 'A_L', num: al4, unit: ' u²', anchor3D: [0.0, y0 + hv * 0.5, 0.51], color: CSS.cyan, role: 'areavol' });
-          addSmartLabel([3.78, y0 + hv * 0.5, 0], { sym: 'h', num: h, anchor3D: [2.85 + 0.72, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
-          addSmartLabel([2.85, y0 + hv * 0.3, 0.95], { sym: 'V', num: v6, unit: ' u³', anchor3D: [2.85, y0 + hv * 0.45, 0], color: CSS.emerald, role: 'areavol' });
+          addSmartLabel([0.0, y0 + hv * 0.5, 0.92], { sym: 'A_L', num: al4, unit: ' u²', anchor3D: [0.0, y0 + hv * 0.5, 0.51], color: CSS.cyan, role: 'areavol' });
+          addSmartLabel([3.92, y0 + hv * 0.5, 0], { sym: 'h', num: h, anchor3D: [2.85 + 0.72, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
+          addSmartLabel([2.85, y0 + hv * 0.22, 1.05], { sym: 'V', num: v6, unit: ' u³', anchor3D: [2.85, y0 + hv * 0.45, 0], color: CSS.emerald, role: 'areavol' });
           return true;
         }
 
@@ -22101,6 +22295,8 @@
     jumpToFormula,
     resize: resizeRenderer,
     _formulaPrimitives: {
+      isSmoothCurvedLoop,
+      addStraightLoop3D,
       addSmoothCurve3D,
       addSmoothEllipse3D,
       addLoftedSolid3D,
