@@ -2052,37 +2052,226 @@
     { cat: '4. Líneas Notables y Congruencia', level: 3, name: 'Recta de Euler', graphKey: 'triangulo_oblicuo', params: { a: 6, b: 7, c: 8 }, tex: 'HG = 2 \\cdot GO, \\quad BH = 2 \\cdot OM' },
 
     // 5. Polígonos
-    { cat: '5. Polígonos', level: 1, name: 'Suma de ángulos internos', graphKey: 'poligono', params: { n: 6, a: 4 }, tex: 'S_i = 180^\\circ(n - 2)' },
-    { cat: '5. Polígonos', level: 1, name: 'Suma de ángulos externos (convexo)', graphKey: 'poligono', params: { n: 5, a: 4 }, tex: 'S_e = 360^\\circ' },
-    { cat: '5. Polígonos', level: 1, name: 'Número total de diagonales', graphKey: 'poligono', params: { n: 6, a: 4 }, tex: 'D = \\frac{n(n - 3)}{2}' },
-    { cat: '5. Polígonos', level: 2, name: 'Ángulo interior (equiángulo y regular)', graphKey: 'poligono', params: { n: 6, a: 4 }, tex: 'i = \\frac{180^\\circ(n - 2)}{n}' },
-    { cat: '5. Polígonos', level: 2, name: 'Ángulo exterior y central (regular)', graphKey: 'poligono', params: { n: 8, a: 3 }, tex: 'e = c = \\frac{360^\\circ}{n}' },
-    { cat: '5. Polígonos', level: 2, name: 'Diagonales desde un vértice y medias totales', graphKey: 'poligono', params: { n: 6, a: 4 }, tex: 'd_1 = n - 3, \\quad D_m = \\frac{n(n - 1)}{2}' },
-    { cat: '5. Polígonos', level: 3, name: 'Diagonales desde k vértices consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 }, tex: 'D_k = k \\cdot n - \\frac{(k + 1)(k + 2)}{2}' },
-    { cat: '5. Polígonos', level: 3, name: 'Diagonales medias desde k puntos consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 }, tex: 'D_{mk} = k \\cdot n - \\frac{k(k + 1)}{2}' },
-        { cat: '5. Polígonos', level: 3, name: 'Suma de ángulos en puntas de estrella', graphKey: 'poligono', params: { n: 5, a: 4 }, tex: 'S = 180^\\circ(n - 4)' },
+    {
+      cat: '5. Polígonos', level: 1, kind: 'Fórmula',
+      name: 'Suma de ángulos internos', graphKey: 'poligono', params: { n: 6, a: 4 },
+      tex: 'S_i = 180^\\circ(n - 2)',
+      explanation: 'Permite calcular cuánto suman todos los ángulos interiores de cualquier polígono convexo (o simple) según su cantidad de lados. Donde Sᵢ = suma de ángulos internos y n = número de lados del polígono.',
+      proof: '1) Elige un vértice cualquiera del polígono de n lados. 2) Traza las (n − 3) diagonales posibles desde ese vértice. 3) El polígono queda dividido en (n − 2) triángulos sin traslape, y como cada triángulo suma 180°, el total es 180°(n − 2).',
+      tips: 'Recuerda que la fórmula depende SOLO del número de lados n, sin importar si el polígono es regular o irregular. Si te piden el número de lados a partir de Sᵢ, divide Sᵢ/180° y suma 2.'
+    },
+    {
+      cat: '5. Polígonos', level: 1, kind: 'Propiedad',
+      name: 'Suma de ángulos externos (convexo)', graphKey: 'poligono', params: { n: 5, a: 4 },
+      tex: 'S_e = 360^\\circ',
+      explanation: 'En todo polígono convexo, si tomas exactamente un ángulo exterior en cada vértice, su suma siempre vale 360° sin importar cuántos lados tenga. Donde Sₑ = suma de ángulos externos.',
+      proof: '1) En cada uno de los n vértices, el ángulo interior iₖ y su exterior eₖ forman par lineal: iₖ + eₖ = 180°. 2) Sumando en los n vértices: Sᵢ + Sₑ = 180°n. 3) Sustituyendo Sᵢ = 180°(n − 2) resulta Sₑ = 180°n − 180°n + 360° = 360°.',
+      tips: 'Error típico: creer que Sₑ cambia con n. Siempre es 360° en polígonos convexos (siempre que tomes uno por vértice).'
+    },
+    {
+      cat: '5. Polígonos', level: 1, kind: 'Fórmula',
+      name: 'Número total de diagonales', graphKey: 'poligono', params: { n: 6, a: 4 },
+      tex: 'D = \\frac{n(n - 3)}{2}',
+      explanation: 'Calcula el total de segmentos que unen pares de vértices no consecutivos en un polígono de n lados. Donde D = número total de diagonales y n = número de lados.',
+      proof: '1) Desde cada uno de los n vértices salen (n − 3) diagonales (se excluyen el propio vértice y sus 2 vecinos). 2) Al multiplicar n(n − 3), cada diagonal queda contada dos veces (ida y vuelta). 3) Dividiendo entre 2 se obtiene n(n − 3)/2.',
+      tips: 'Cuando el problema dice "si se aumenta en k lados, el número de diagonales aumenta en...", plantea D(n+k) − D(n) = dato y evita olvidar el denominador 2.'
+    },
+    {
+      cat: '5. Polígonos', level: 2, kind: 'Fórmula',
+      name: 'Ángulo interior (equiángulo y regular)', graphKey: 'poligono', params: { n: 6, a: 4 },
+      tex: 'i = \\frac{180^\\circ(n - 2)}{n}',
+      explanation: 'Da la medida exacta de cada ángulo interior cuando todos los ángulos del polígono son iguales (equiángulo o regular). Donde i = medida de un ángulo interior y n = número de lados.',
+      proof: '1) En un polígono equiángulo de n lados, los n ángulos interiores miden igual (i). 2) Su suma es n·i = Sᵢ = 180°(n − 2). 3) Despejando i se obtiene 180°(n − 2)/n.',
+      tips: 'Truco rápido de examen: muchas veces es más fácil hallar primero e = 360°/n y luego restar i = 180° − e, especialmente para despejar n.'
+    },
+    {
+      cat: '5. Polígonos', level: 2, kind: 'Fórmula',
+      name: 'Ángulo exterior y central (regular)', graphKey: 'poligono', params: { n: 8, a: 3 },
+      tex: 'e = c = \\frac{360^\\circ}{n}',
+      explanation: 'En un polígono equiángulo, cada ángulo exterior vale 360°/n; si además es regular, su ángulo central mide exactamente lo mismo que el exterior. Donde e = ángulo exterior, c = ángulo central y n = número de lados.',
+      proof: '1) Como Sₑ = 360° y en un polígono equiángulo los n ángulos externos son iguales, cada uno mide e = 360°/n. 2) En un polígono regular, los n radios al centro forman n triángulos isósceles congruentes cuyo ángulo en el centro suma 360°, luego c = 360°/n.',
+      tips: 'El ángulo central solo existe como valor único en polígonos regulares, mientras que e = 360°/n vale también para polígonos equiángulos no regulares.'
+    },
+    {
+      cat: '5. Polígonos', level: 2, kind: 'Fórmula',
+      name: 'Diagonales desde un vértice y medias totales', graphKey: 'poligono', params: { n: 6, a: 4 },
+      tex: 'd_1 = n - 3, \\qquad D_m = \\frac{n(n - 1)}{2}',
+      explanation: 'd₁ cuenta las diagonales que parten de un solo vértice, y Dₘ cuenta las diagonales medias totales (segmentos que unen los puntos medios de dos lados cualesquiera). Donde n = número de lados.',
+      proof: '1) Un vértice no forma diagonal ni consigo mismo ni con sus 2 vértices adyacentes, por eso d₁ = n − 3. 2) Hay n puntos medios de lados y cada par distinto define una diagonal media, lo que da C(n, 2) = n(n − 1)/2.',
+      tips: 'No confundas D = n(n − 3)/2 (entre vértices no vecinos) con Dₘ = n(n − 1)/2 (entre puntos medios de todos los lados, incluidos lados consecutivos).'
+    },
+    {
+      cat: '5. Polígonos', level: 3, kind: 'Fórmula',
+      name: 'Diagonales desde k vértices consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 },
+      tex: 'D_k = k \\cdot n - \\frac{(k + 1)(k + 2)}{2}',
+      explanation: 'Calcula cuántas diagonales distintas se pueden trazar eligiendo únicamente k vértices consecutivos del polígono, sin contar dos veces las que los unen entre sí. Donde Dₖ = diagonales desde k vértices consecutivos, n = lados y k = vértices elegidos (k < n).',
+      proof: '1) El 1.er vértice aporta (n − 3) diagonales; el 2.º aporta (n − 3); el 3.º aporta (n − 4) porque ya se contó la que va al 1.º, y así sucesivamente. 2) Sumando: k·n − [3 + 3 + 4 + ... + (k + 1)] = k·n − (k + 1)(k + 2)/2.',
+      tips: 'Comprueba siempre la fórmula con k = 1: D₁ = n − 3·2/2 = n − 3. Si k ≥ n − 2 ya se trazaron todas las diagonales del polígono.'
+    },
+    {
+      cat: '5. Polígonos', level: 3, kind: 'Fórmula',
+      name: 'Diagonales medias desde k puntos consecutivos', graphKey: 'poligono', params: { n: 8, a: 3 },
+      tex: 'D_{mk} = k \\cdot n - \\frac{k(k + 1)}{2}',
+      explanation: 'Cuenta el número de diagonales medias distintas que parten desde k puntos medios de lados consecutivos. Donde Dₘₖ = diagonales medias desde k puntos consecutivos, n = número de lados y k = cantidad de puntos medios.',
+      proof: '1) Desde el 1.er punto medio salen (n − 1) diagonales medias; desde el 2.º salen (n − 2) nuevas; desde el k-ésimo salen (n − k) nuevas. 2) Sumando los k términos: k·n − (1 + 2 + ... + k) = k·n − k(k + 1)/2.',
+      tips: 'Fíjate en la diferencia clave con Dₖ: en diagonales medias se resta k(k + 1)/2, mientras que en diagonales de vértices se resta (k + 1)(k + 2)/2.'
+    },
+    {
+      cat: '5. Polígonos', level: 3, kind: 'Teorema',
+      name: 'Suma de ángulos en puntas de estrella', graphKey: 'poligono', params: { n: 5, a: 4 },
+      tex: 'S = 180^\\circ(n - 4)',
+      explanation: 'Da la suma de los ángulos agudos en las puntas de un polígono estrellado simple de n puntas (formado al prolongar los lados de un polígono convexo de n lados). Donde S = suma de los ángulos en las puntas y n = número de puntas (n ≥ 5).',
+      proof: '1) En el polígono convexo central de n lados, cada triángulo exterior de una punta tiene un ángulo de punta y dos ángulos suplementarios a los internos del polígono central (es decir, dos externos). 2) Sumando en los n triángulos: S + 2·Sₑ = 180°n, y como Sₑ = 360°, queda S = 180°n − 720° = 180°(n − 4).',
+      tips: 'Para la estrella clásica de 5 puntas (pentagrama), n = 5 y la suma siempre es 180°(5 − 4) = 180°.'
+    },
 
     // 6. Cuadriláteros
-    { cat: '6. Cuadriláteros', level: 1, name: 'Suma de ángulos internos', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 }, tex: '\\alpha + \\beta + \\theta + \\omega = 360^\\circ' },
-    { cat: '6. Cuadriláteros', level: 1, name: 'Mediana o base media del trapecio', graphKey: 'trapecio', params: { B: 10, b: 4, h: 4 }, tex: 'm = \\frac{B + b}{2}' },
-    { cat: '6. Cuadriláteros', level: 1, name: 'Ángulos consecutivos en paralelogramo', graphKey: 'cuadrilatero', params: { a: 6, b: 4, c: 6, d: 4 }, tex: '\\alpha + \\beta = 180^\\circ, \\quad AB = CD, \\quad BC = AD' },
-    { cat: '6. Cuadriláteros', level: 2, name: 'Segmento entre puntos medios de diagonales', graphKey: 'trapecio', params: { B: 10, b: 4, h: 4 }, tex: 'x = \\frac{B - b}{2}' },
-    { cat: '6. Cuadriláteros', level: 2, name: 'Ángulo entre bisectrices interiores consecutivas', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 }, tex: 'x = \\frac{\\alpha + \\beta}{2}' },
-    { cat: '6. Cuadriláteros', level: 2, name: 'Ángulo entre bisectrices interiores opuestas', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 }, tex: 'x = \\frac{|\\alpha - \\beta|}{2}' },
-    { cat: '6. Cuadriláteros', level: 2, name: 'Teorema de Varignon (perímetro inscrito)', graphKey: 'cuadrilatero', params: { a: 6, b: 5, c: 7, d: 4 }, tex: '2p_{MNPQ} = AC + BD' },
-    { cat: '6. Cuadriláteros', level: 3, name: 'Condición de cuadrilátero inscriptible', graphKey: 'circunferencia', params: { r: 5 }, tex: '\\alpha + \\beta = 180^\\circ, \\quad \\theta = \\omega' },
-    { cat: '6. Cuadriláteros', level: 3, name: 'Teorema de Euler para cuadriláteros', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 }, tex: 'a^2 + b^2 + c^2 + d^2 = d_1^2 + d_2^2 + 4x^2' },
+    {
+      cat: '6. Cuadriláteros', level: 1, kind: 'Propiedad',
+      name: 'Suma de ángulos internos', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 },
+      tex: '\\alpha + \\beta + \\theta + \\omega = 360^\\circ',
+      explanation: 'En todo cuadrilátero (convexo o no convexo), la suma de sus cuatro ángulos interiores siempre es exactamente 360°. Donde α, β, θ, ω = los cuatro ángulos interiores.',
+      proof: '1) Traza una diagonal que quede dentro del cuadrilátero para dividirlo en dos triángulos. 2) La suma de los ángulos del cuadrilátero equivale a la suma de los ángulos de ambos triángulos: 180° + 180° = 360°.',
+      tips: 'Si un cuadrilátero tiene ángulos expresados en función de x, iguálalos a 360° de inmediato; en los no convexos también se cumple si tomas el ángulo interior mayor a 180°.'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 1, kind: 'Teorema',
+      name: 'Mediana o base media del trapecio', graphKey: 'trapecio', params: { B: 10, b: 4, h: 4 },
+      tex: 'm = \\frac{B + b}{2}',
+      explanation: 'El segmento que une los puntos medios de los dos lados no paralelos de un trapecio es paralelo a ambas bases y mide la semisuma de ellas. Donde m = mediana o base media, B = base mayor y b = base menor.',
+      proof: '1) Traza una diagonal AC que divide el trapecio ABCD en △ABC y △ACD. 2) En cada triángulo, el segmento que une los puntos medios es base media: mide B/2 en △ABC y b/2 en △ACD, ambos paralelos a las bases. 3) Al quedar alineados, m = B/2 + b/2 = (B + b)/2.',
+      tips: 'No confundas la mediana (semisuma (B + b)/2) con el segmento entre puntos medios de diagonales (semidiferencia (B − b)/2).'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 1, kind: 'Propiedad',
+      name: 'Ángulos consecutivos en paralelogramo', graphKey: 'cuadrilatero', params: { a: 6, b: 4, c: 6, d: 4 },
+      tex: '\\alpha + \\beta = 180^\\circ, \\quad AB = CD, \\quad BC = AD',
+      explanation: 'En todo paralelogramo los lados opuestos son paralelos e iguales, los ángulos opuestos son iguales, dos ángulos consecutivos siempre suman 180° y las diagonales se cortan en su punto medio. Donde α, β = ángulos consecutivos y AB, BC, CD, AD = lados.',
+      proof: '1) Como AB ∥ CD y BC ∥ AD, α y β son conjugados internos entre paralelas, por lo que α + β = 180°. 2) Al trazar la diagonal AC, △ABC ≅ △CDA por ALA, de donde AB = CD y BC = AD.',
+      tips: 'Si trazas una bisectriz interior en un paralelogramo, usa los ángulos alternos internos entre las bases paralelas: siempre aparece un triángulo isósceles.'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 2, kind: 'Teorema',
+      name: 'Segmento entre puntos medios de diagonales', graphKey: 'trapecio', params: { B: 10, b: 4, h: 4 },
+      tex: 'x = \\frac{B - b}{2}',
+      explanation: 'En todo trapecio, el segmento que une los puntos medios de sus dos diagonales es paralelo a las bases y mide la semidiferencia de sus longitudes. Donde x = longitud del segmento PQ entre los puntos medios de las diagonales, B = base mayor y b = base menor.',
+      proof: '1) La mediana MN mide (B + b)/2 y contiene a los puntos medios P y Q de las diagonales. 2) En △ABD y △ABC, los tramos laterales MP y QN son bases medias respecto a b, midiendo cada uno b/2. 3) Por diferencia: x = (B + b)/2 − b/2 − b/2 = (B − b)/2.',
+      tips: 'Este segmento siempre vive sobre la misma línea de la mediana del trapecio; si el trapecio se convierte en paralelogramo (B = b), entonces x = 0.'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 2, kind: 'Propiedad',
+      name: 'Ángulo entre bisectrices interiores consecutivas', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 },
+      tex: 'x = \\frac{\\alpha + \\beta}{2}',
+      explanation: 'El ángulo formado por las bisectrices interiores de dos vértices consecutivos de un cuadrilátero equivale a la semisuma de los otros dos ángulos interiores del cuadrilátero. Donde x = ángulo entre las bisectrices y α, β = los dos ángulos interiores donde NO se trazaron bisectrices.',
+      proof: '1) Si las bisectrices salen de los vértices con ángulos θ y ω, en el cuadrilátero se cumple α + β + θ + ω = 360°. 2) En el triángulo formado por ambas bisectrices: x + θ/2 + ω/2 = 180°. 3) Como (θ + ω)/2 = 180° − (α + β)/2, resulta x = (α + β)/2.',
+      tips: 'Verifica siempre qué ángulo x estás tomando: la fórmula da el ángulo formado hacia el lado que contiene a α y β (en un trapecio entre bases paralelas da 90°).'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 2, kind: 'Propiedad',
+      name: 'Ángulo entre bisectrices interiores opuestas', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 },
+      tex: 'x = \\frac{|\\alpha - \\beta|}{2}',
+      explanation: 'El ángulo agudo formado al cruzarse las bisectrices interiores de dos vértices opuestos de un cuadrilátero equivale a la semidiferencia positiva de los otros dos ángulos opuestos. Donde x = ángulo agudo entre bisectrices y α, β = ángulos en los otros dos vértices opuestos.',
+      proof: '1) Sumando ángulos en el cuadrilátero: α + β + θ + ω = 360°, luego θ/2 + ω/2 = 180° − (α + β)/2. 2) En uno de los dos cuadriláteros parciales formados por las bisectrices (por ejemplo con α), la suma es 360°: α + θ/2 + ω/2 + (180° − x) = 360° (o + x según el sentido). 3) Despejando el ángulo agudo queda x = |α − β|/2.',
+      tips: 'Si el cuadrilátero es un paralelogramo o trapecio isósceles donde α = β, entonces x = 0° (las bisectrices opuestas son paralelas).'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 2, kind: 'Teorema',
+      name: 'Teorema de Varignon (perímetro inscrito)', graphKey: 'cuadrilatero', params: { a: 6, b: 5, c: 7, d: 4 },
+      tex: '2p_{MNPQ} = AC + BD',
+      explanation: 'Al unir los puntos medios M, N, P, Q de los cuatro lados de cualquier cuadrilátero se forma siempre un paralelogramo cuyo perímetro es igual a la suma de las dos diagonales. Donde 2p_MNPQ = perímetro del paralelogramo de Varignon y AC, BD = diagonales.',
+      proof: '1) En △ABC y △ADC, MN y PQ son bases medias paralelas a AC y miden AC/2 cada una. 2) En △ABD y △BCD, MQ y NP son bases medias paralelas a BD y miden BD/2 cada una. 3) Sumando los cuatro lados: 2p = 2(AC/2) + 2(BD/2) = AC + BD.',
+      tips: 'Además del perímetro, el área del paralelogramo MNPQ es exactamente la mitad del área del cuadrilátero original ABCD.'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 3, kind: 'Teorema',
+      name: 'Condición de cuadrilátero inscriptible', graphKey: 'circunferencia', params: { r: 5 },
+      tex: '\\alpha + \\beta = 180^\\circ, \\quad \\theta = \\omega',
+      explanation: 'Un cuadrilátero es inscriptible (sus 4 vértices pasan por una misma circunferencia) si cumple cualquiera de tres condiciones: ángulos opuestos suman 180°, ángulo exterior igual al interior opuesto, o rebote igual de diagonales. Donde α, β = ángulos opuestos y θ, ω = ángulos de rebote.',
+      proof: '1) Si α + β = 180°, los arcos capaces sobre una diagonal son complementarios a 360°, haciendo coincidir el circuncentro de los 4 vértices. 2) Si θ = ω mirando un mismo lado, ambos vértices pertenecen al mismo arco capaz de ese segmento.',
+      tips: 'En problemas sin circunferencia dibujada, busca dos ángulos de 90° opuestos o mirando al mismo segmento: es la señal más rápida de cuadrilátero inscriptible.'
+    },
+    {
+      cat: '6. Cuadriláteros', level: 3, kind: 'Teorema',
+      name: 'Teorema de Euler para cuadriláteros', graphKey: 'cuadrilatero', params: { a: 5, b: 6, c: 7, d: 4 },
+      tex: 'a^2 + b^2 + c^2 + d^2 = d_1^2 + d_2^2 + 4x^2',
+      explanation: 'Relaciona los cuatro lados de cualquier cuadrilátero con sus dos diagonales y la distancia entre los puntos medios de dichas diagonales. Donde a, b, c, d = lados, d₁, d₂ = diagonales y x = segmento entre los puntos medios de las diagonales.',
+      proof: '1) Aplica el teorema de la mediana en los triángulos formados por una diagonal y los vértices opuestos para expresar las medianas hacia la diagonal. 2) Aplica nuevamente el teorema de la mediana en el triángulo formado por los puntos medios y un extremo de la otra diagonal. 3) Al sumar y simplificar se obtiene a² + b² + c² + d² = d₁² + d₂² + 4x².',
+      tips: 'En un paralelogramo las diagonales se bisecan (x = 0), convirtiéndose en la famosa ley del paralelogramo: 2(a² + b²) = d₁² + d₂².'
+    },
 
     // 7. Circunferencia y Ángulos
-    { cat: '7. Circunferencia y Ángulos', level: 1, name: 'Ángulo central e inscrito', graphKey: 'circunferencia', params: { r: 5 }, tex: '\\theta_c = m\\widehat{AB}, \\quad \\theta_i = \\frac{m\\widehat{AB}}{2}' },
-    { cat: '7. Circunferencia y Ángulos', level: 1, name: 'Ángulo semiinscrito', graphKey: 'circunferencia', params: { r: 5 }, tex: 'x = \\frac{m\\widehat{AB}}{2}' },
-    { cat: '7. Circunferencia y Ángulos', level: 1, name: 'Tangentes desde un punto exterior', graphKey: 'circunferencia', params: { r: 4 }, tex: 'PA = PB, \\quad \\alpha + m\\widehat{AB} = 180^\\circ' },
-    { cat: '7. Circunferencia y Ángulos', level: 2, name: 'Ángulo interior', graphKey: 'circunferencia', params: { r: 5 }, tex: 'x = \\frac{m\\widehat{AB} + m\\widehat{CD}}{2}' },
-    { cat: '7. Circunferencia y Ángulos', level: 2, name: 'Ángulo exterior', graphKey: 'circunferencia', params: { r: 5 }, tex: 'x = \\frac{m\\widehat{AB} - m\\widehat{CD}}{2}' },
-    { cat: '7. Circunferencia y Ángulos', level: 2, name: 'Perpendicularidad del radio a tangente y cuerda', graphKey: 'circunferencia', params: { r: 5 }, tex: 'OT \\perp L, \\quad OM \\perp AB \\Rightarrow AM = MB' },
-    { cat: '7. Circunferencia y Ángulos', level: 3, name: 'Teorema de Poncelet', graphKey: 'triangulo_rect', params: { a: 6, b: 8, c: 10 }, tex: 'a + b = c + 2r' },
-    { cat: '7. Circunferencia y Ángulos', level: 3, name: 'Teorema de Pitot', graphKey: 'cuadrilatero', params: { a: 5, b: 7, c: 6, d: 4 }, tex: 'a + c = b + d' },
-    { cat: '7. Circunferencia y Ángulos', level: 3, name: 'Teorema de Steiner', graphKey: 'cuadrilatero', params: { a: 7, b: 5, c: 4, d: 2 }, tex: 'a - c = d - b' },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 1, kind: 'Fórmula',
+      name: 'Ángulo central e inscrito', graphKey: 'circunferencia', params: { r: 5 },
+      tex: '\\theta_c = m\\widehat{AB}, \\qquad \\theta_i = \\frac{m\\widehat{AB}}{2}',
+      explanation: 'El ángulo central (vértice en el centro O) mide igual que el arco que subtiende, mientras que el ángulo inscrito (vértice sobre la circunferencia) mide exactamente la mitad de ese arco. Donde θ_c = ángulo central, θ_i = ángulo inscrito y m(AB) = medida del arco AB.',
+      proof: '1) Por definición, la medida angular del arco AB es igual al ángulo central ∠AOB. 2) Al unir el vértice inscrito P con el centro O se forman triángulos isósceles de radios iguales (OP = OA = OB); aplicando ángulo exterior en el centro resulta ∠AOB = 2·∠APB.',
+      tips: 'Todo ángulo inscrito que mira a un diámetro (arco de 180°) mide exactamente 90°: úsalo siempre que veas un diámetro en el enunciado.'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 1, kind: 'Fórmula',
+      name: 'Ángulo semiinscrito', graphKey: 'circunferencia', params: { r: 5 },
+      tex: 'x = \\frac{m\\widehat{AB}}{2}',
+      explanation: 'Es el ángulo formado por una cuerda y una recta tangente en uno de sus extremos; su medida vale la mitad del arco comprendido entre la tangente y la cuerda. Donde x = ángulo semiinscrito y m(AB) = medida del arco AB.',
+      proof: '1) En el punto de tangencia A, el radio OA es perpendicular a la tangente (90°). 2) En el triángulo isósceles OAB, el ángulo en A mide 90° − m∠AOB/2. 3) Por diferencia a 90° con la tangente, x = 90° − (90° − m(AB)/2) = m(AB)/2.',
+      tips: 'Truco clave: un ángulo semiinscrito y un ángulo inscrito que subtienden el mismo arco AB son iguales entre sí.'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 1, kind: 'Teorema',
+      name: 'Tangentes desde un punto exterior', graphKey: 'circunferencia', params: { r: 4 },
+      tex: 'PA = PB, \\qquad \\alpha + m\\widehat{AB} = 180^\\circ',
+      explanation: 'Los dos segmentos tangentes trazados desde un punto exterior P hasta los puntos de tangencia A y B miden lo mismo, y el ángulo en P más el arco menor AB suman 180°. Donde PA, PB = tangentes, α = ángulo ∠APB y m(AB) = arco menor.',
+      proof: '1) Los radios OA y OB forman 90° con las tangentes PA y PB. 2) Los triángulos rectángulos OAP y OBP comparten hipotenusa OP y tienen catetos OA = OB = R, luego son congruentes: PA = PB. 3) En el cuadrilátero OAPB (dos ángulos de 90°), α + ∠AOB = 180°, y ∠AOB = m(AB).',
+      tips: 'Además, el segmento PO biseca tanto al ángulo α en P como al ángulo central ∠AOB. Úsalo en problemas de circunferencia inscrita en un triángulo.'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 2, kind: 'Fórmula',
+      name: 'Ángulo interior', graphKey: 'circunferencia', params: { r: 5 },
+      tex: 'x = \\frac{m\\widehat{AB} + m\\widehat{CD}}{2}',
+      explanation: 'El ángulo formado por dos cuerdas que se cortan dentro de la circunferencia equivale a la semisuma de los dos arcos opuestos que interceptan sus lados. Donde x = ángulo interior y m(AB), m(CD) = arcos interceptados.',
+      proof: '1) Une B con C para formar el triángulo BPC (donde P es el cruce de las cuerdas). 2) En △BPC, x es ángulo exterior respecto a los ángulos inscritos ∠CBP (que mira a CD) y ∠BCP (que mira a AB). 3) Por tanto x = m(AB)/2 + m(CD)/2.',
+      tips: 'Asegúrate de sumar los dos arcos que quedan FRENTE a x y frente a su opuesto por el vértice, no los arcos laterales.'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 2, kind: 'Fórmula',
+      name: 'Ángulo exterior', graphKey: 'circunferencia', params: { r: 5 },
+      tex: 'x = \\frac{m\\widehat{AB} - m\\widehat{CD}}{2}',
+      explanation: 'El ángulo con vértice fuera de la circunferencia (formado por secantes o tangentes) mide la semidiferencia entre el arco mayor lejano y el arco menor cercano. Donde x = ángulo exterior, m(AB) = arco lejano y m(CD) = arco cercano.',
+      proof: '1) Une el extremo lejano B con el cercano C para formar un triángulo. 2) El ángulo inscrito que mira al arco mayor AB es ángulo exterior de ese triángulo, igual a x más el ángulo inscrito que mira al arco menor CD. 3) Despejando: x = m(AB)/2 − m(CD)/2.',
+      tips: 'Recuerda: ángulo interior SUMA arcos, ángulo exterior RESTA arcos (siempre arco grande menos arco chico sobre 2).'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 2, kind: 'Teorema',
+      name: 'Perpendicularidad del radio a tangente y cuerda', graphKey: 'circunferencia', params: { r: 5 },
+      tex: 'OT \\perp L, \\qquad OM \\perp AB \\implies AM = MB',
+      explanation: 'Todo radio trazado al punto de tangencia T es perpendicular (90°) a la recta tangente L, y todo radio o diámetro perpendicular a una cuerda AB la divide en dos partes iguales (también biseca al arco AB). Donde O = centro, T = punto de tangencia y M = punto medio de AB.',
+      proof: '1) La distancia más corta del centro O a la tangente L es el radio OT, por lo que OT ⊥ L. 2) En el triángulo isósceles OAB (OA = OB = R), la altura OM trazada desde O coincide con la mediana y la bisectriz, luego AM = MB.',
+      tips: 'En casi todo problema con una cuerda y el centro O, traza el radio perpendicular OM para formar un triángulo rectángulo con R, OM y la mitad de la cuerda (AB/2).'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 3, kind: 'Teorema',
+      name: 'Teorema de Poncelet', graphKey: 'triangulo_rect', params: { a: 6, b: 8, c: 10 },
+      tex: 'a + b = c + 2r',
+      explanation: 'En todo triángulo rectángulo, la suma de las longitudes de los catetos es igual a la hipotenusa más el doble del inradio. Donde a, b = catetos, c = hipotenusa y r = radio de la circunferencia inscrita (inradio).',
+      proof: '1) Los radios a los puntos de tangencia en los catetos forman un cuadrado de lado r en el vértice del ángulo recto (90°). 2) Los tramos restantes de los catetos miden (a − r) y (b − r), e igualan por tangentes a los dos tramos de la hipotenusa. 3) Sumando sobre la hipotenusa: (a − r) + (b − r) = c ⇒ a + b = c + 2r.',
+      tips: 'Válido ÚNICAMENTE en triángulos rectángulos. Si conoces los tres lados (por ejemplo 3-4-5 o 6-8-10), hallas el inradio al instante sin calcular áreas.'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 3, kind: 'Teorema',
+      name: 'Teorema de Pitot', graphKey: 'cuadrilatero', params: { a: 5, b: 7, c: 6, d: 4 },
+      tex: 'a + c = b + d',
+      explanation: 'En todo cuadrilátero circunscrito a una circunferencia (sus cuatro lados son tangentes a ella), la suma de las longitudes de dos lados opuestos es igual a la suma de los otros dos lados opuestos. Donde a, c = par de lados opuestos y b, d = el otro par de lados opuestos.',
+      proof: '1) Desde cada vértice, las dos tangentes hacia la circunferencia son iguales: llamemos x, y, z, w a esos cuatro pares de segmentos. 2) Entonces a + c = (x + y) + (z + w) y b + d = (y + z) + (w + x). 3) Ambas sumas contienen exactamente x + y + z + w, por lo que a + c = b + d.',
+      tips: 'Pitot aplica cuando la circunferencia está DENTRO tocando los 4 lados (circunscrito); no lo confundas con el cuadrilátero inscrito (ángulos opuestos suman 180°).'
+    },
+    {
+      cat: '7. Circunferencia y Ángulos', level: 3, kind: 'Teorema',
+      name: 'Teorema de Steiner', graphKey: 'cuadrilatero', params: { a: 7, b: 5, c: 4, d: 2 },
+      tex: 'a - c = d - b',
+      explanation: 'En todo cuadrilátero exinscrito a una circunferencia (las prolongaciones de sus cuatro lados son tangentes a la misma circunferencia exterior), la diferencia de dos lados opuestos equivale a la diferencia de los otros dos en orden invertido. Donde a, c = par de lados opuestos (a > c) y b, d = el otro par.',
+      proof: '1) Desde los vértices salen pares de tangentes iguales hacia la circunferencia exinscrita. 2) Expresando las longitudes hasta los puntos de tangencia común desde el vértice más cercano y el más lejano, los tramos externos se cancelan al restar lados opuestos. 3) Se obtiene a − c = d − b (o equivalentemente a + b = c + d).',
+      tips: 'Cuidado con el orden de la resta: si a es el lado más cercano a la circunferencia y c su opuesto, entonces a − c = d − b (lados adyacentes suman igual por pares: a + b = c + d).'
+    },
 
     // 8. Proporcionalidad y Semejanza
     { cat: '8. Proporcionalidad y Semejanza', level: 1, name: 'Teorema de Tales', graphKey: 'triangulo_oblicuo', params: { a: 6, b: 8, c: 9 }, tex: '\\frac{AB}{BC} = \\frac{DE}{EF}' },
@@ -3450,6 +3639,42 @@
 
     card.appendChild(top);
     card.appendChild(texBox);
+
+    if (f.explanation) {
+      const expEl = document.createElement('p');
+      expEl.className = 'text-[11.5px] leading-relaxed opacity-85';
+      expEl.textContent = f.explanation;
+      card.appendChild(expEl);
+    }
+
+    if (f.proof) {
+      const proofDet = document.createElement('details');
+      proofDet.className = 'rounded-xl border border-slate-500/15 bg-slate-500/[0.04] dark:bg-white/[0.03] px-2.5 py-1.5 text-[11px]';
+      const proofSum = document.createElement('summary');
+      proofSum.className = 'cursor-pointer font-semibold opacity-80 hover:opacity-100 select-none';
+      proofSum.textContent = 'Demostración';
+      const proofBody = document.createElement('p');
+      proofBody.className = 'mt-1.5 leading-relaxed opacity-85';
+      proofBody.textContent = f.proof;
+      proofDet.appendChild(proofSum);
+      proofDet.appendChild(proofBody);
+      card.appendChild(proofDet);
+    }
+
+    if (f.tips) {
+      const tipBox = document.createElement('div');
+      tipBox.className = 'rounded-xl px-2.5 py-1.5 bg-amber-500/10 border border-amber-400/25 text-[11px] leading-relaxed';
+      const tipLbl = document.createElement('span');
+      tipLbl.className = 'font-semibold text-amber-700 dark:text-amber-300';
+      tipLbl.textContent = 'Tip: ';
+      const tipTxt = document.createElement('span');
+      tipTxt.className = 'opacity-90';
+      tipTxt.textContent = f.tips;
+      tipBox.appendChild(tipLbl);
+      tipBox.appendChild(tipTxt);
+      card.appendChild(tipBox);
+    }
+
     return card;
   }
 

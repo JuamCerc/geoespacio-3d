@@ -11371,7 +11371,7 @@
     'trig_triangulo', 'ley_senos_cosenos', 'ceviana_teoremas', 'relacion_areas', 'tri_tales_inradio',
     'circ_angulos', 'circ_cuerdas', 'circ_tangente_secante', 'circ_dos_secantes', 'circ_ext_tangentes',
     'circ_cuerdas_prop', 'circ_cuerdas_eq', 'circ_exinscrito', 'circ_exterior_casos', 'circ_inscriptible_rebote',
-    'poncelet', 'pitot', 'inscriptible', 'corona_sector',
+    'poncelet', 'pitot', 'steiner', 'inscriptible', 'corona_sector',
     'trapecio_aux', 'cuad_especial', 'poligono_diag', 'estrella_poligono',
     'poligono_convexo', 'poligono_triangulacion', 'trapezoide_asimetrico',
     'trapezoide_simetrico', 'trapecio_conjugados', 'trapecio_isosceles', 'trapecio_rectangulo', 'paralelogramos_cuadro',
@@ -11738,6 +11738,7 @@
 
     if (/poncelet/.test(titleLow)) return 'poncelet';
     if (/pitot|cuadrilatero circunscrito/.test(titleLow)) return 'pitot';
+    if (/steiner/.test(titleLow)) return 'steiner';
     if (/inscriptible|ptolomeo|brahmagupta|cuadrilatero inscrito|ciclico/.test(titleLow)) return 'inscriptible';
     if (
       /corona|trapecio circular|concentrica|sector circular|segmento circular|semicirculo|cuadrante/.test(titleLow) ||
@@ -13103,6 +13104,32 @@
         addLbl([v1[0] * 1.12, O[1] + (v1[1] - O[1]) * 1.12, 0.04], ['B', 'C', 'D', 'A'][i], CSS.amber);
       });
       drawVarLabel([O[0] + 0.28, O[1] - r * 0.45, 0.04], 'r', r, CSS.emerald, { cands: ['r', 'R'] });
+    } else if (mode === 'steiner') {
+      // Cuadrilátero ABCD exinscrito a una circunferencia con centro O a la derecha
+      const r = clamp(p.r || 1.65, 1.1, 2.4);
+      const O = [2.3, 1.7, 0];
+      addCircle2D(O[0], O[1], r, COL.amber, COL.amber, 0.16, 0.032);
+      addDot(O, COL.amber, 0.072);
+      const ths = [132 * PI / 180, -135 * PI / 180, -45 * PI / 180, 48 * PI / 180];
+      const Tpts = ths.map((th) => [O[0] + r * Math.cos(th), O[1] + r * Math.sin(th), 0]);
+      const Q = [[-3.3, 2.65, 0], [-3.1, 0.75, 0], [-1.35, 1.05, 0], [-1.25, 2.35, 0]];
+      addPoly(Q, COL.blue, COL.blueEdge, 0.18, 0.036);
+      // Prolongaciones tangentes hacia el círculo O
+      addSeg(Q[0], Tpts[0], COL.rose, 0.024, true);
+      addSeg(Q[1], Tpts[1], COL.rose, 0.024, true);
+      addSeg(Q[2], Tpts[2], COL.rose, 0.024, true);
+      addSeg(Q[3], Tpts[3], COL.rose, 0.024, true);
+      Tpts.forEach((tp) => {
+        addSeg(O, tp, COL.emerald, 0.02, true);
+        addDot(tp, COL.emerald, 0.065);
+      });
+      addAng(Tpts[0], [O[0] - Tpts[0][0], O[1] - Tpts[0][1], 0], [Q[0][0] - Tpts[0][0], Q[0][1] - Tpts[0][1], 0], 90, { radius: 0.24 });
+      addLbl([(Q[0][0] + Q[1][0]) / 2 - 0.3, (Q[0][1] + Q[1][1]) / 2, 0.04], 'a', CSS.blue);
+      addLbl([(Q[1][0] + Q[2][0]) / 2, (Q[1][1] + Q[2][1]) / 2 - 0.28, 0.04], 'b', CSS.blue);
+      addLbl([(Q[2][0] + Q[3][0]) / 2 + 0.28, (Q[2][1] + Q[3][1]) / 2, 0.04], 'c', CSS.blue);
+      addLbl([(Q[3][0] + Q[0][0]) / 2, (Q[3][1] + Q[0][1]) / 2 + 0.28, 0.04], 'd', CSS.blue);
+      addLbl([O[0] + 0.22, O[1] + 0.18, 0.04], 'O', CSS.amber);
+      addLbl([O[0], O[1] + r + 0.36, 0.04], 'a − c = d − b', CSS.emerald);
     } else if (mode === 'inscriptible') {
       const R = clamp(p.r || 2.4, 1.4, 4.0);
       const O = [0, R, 0];
@@ -13685,6 +13712,9 @@
         addLbl([0, hT / 2 + 0.3, 0.04], sym ? 'x' : `x=${fmtExact((B - b) / 2)}`, CSS.rose, 'measure');
       } else {
         addSeg(M, N, COL.amber, 0.034, true);
+        drawParallelMark(D, C, 1, COL.emerald, 0.16, 0.72);
+        drawParallelMark(M, N, 1, COL.emerald, 0.16, 0.75);
+        drawParallelMark(A, Bv, 1, COL.emerald, 0.16, 0.72);
         addSeg(Pq, Qq, COL.rose, 0.042);
         addSeg(D, H, COL.emerald, 0.028, true);
         [M, N, Pq, Qq, H].forEach((pt, idx) => addDot(pt, idx >= 2 && idx <= 3 ? COL.rose : COL.emerald, 0.07));
