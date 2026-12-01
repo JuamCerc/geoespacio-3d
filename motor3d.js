@@ -3813,6 +3813,7 @@
       st.params.hCap || 0
     );
     syncCameraBounds(maxExtent * 6);
+    if (!st.formulaSceneMode) groundCurrentSceneOnGrid();
   }
 
   
@@ -11552,9 +11553,107 @@
     if (THREE && formulaExtrasGroup) {
       disposeObject3D(formulaExtrasGroup);
       formulaExtrasGroup.clear();
+      formulaExtrasGroup.position.y = 0;
+      formulaExtrasGroup.userData._lastDeltaY = 0;
       formulaExtrasGroup.visible = !st.hideBaseSolid;
     }
-    if (solidsGroup) solidsGroup.visible = !st.hideBaseSolid;
+    if (solidsGroup) {
+      solidsGroup.position.y = 0;
+      solidsGroup.userData._lastDeltaY = 0;
+      solidsGroup.visible = !st.hideBaseSolid;
+    }
+  }
+
+  function groundCurrentSceneOnGrid() {
+    if (!THREE) return { deltaY: 0, minY: 0, maxY: 0 };
+    const prevFormulaDY = (formulaExtrasGroup && formulaExtrasGroup.userData && Number.isFinite(formulaExtrasGroup.userData._lastDeltaY))
+      ? formulaExtrasGroup.userData._lastDeltaY : 0;
+    const prevSolidDY = (solidsGroup && solidsGroup.userData && Number.isFinite(solidsGroup.userData._lastDeltaY))
+      ? solidsGroup.userData._lastDeltaY : 0;
+
+    if (solidsGroup) {
+      solidsGroup.position.y = 0;
+      if (typeof solidsGroup.updateMatrixWorld === 'function') solidsGroup.updateMatrixWorld(true);
+    }
+    if (formulaExtrasGroup) {
+      formulaExtrasGroup.position.y = 0;
+      if (typeof formulaExtrasGroup.updateMatrixWorld === 'function') formulaExtrasGroup.updateMatrixWorld(true);
+    }
+
+    const box = new THREE.Box3();
+    if (solidsGroup && solidsGroup.visible && solidsGroup.children.length) {
+      box.expandByObject(solidsGroup);
+    }
+    if (formulaExtrasGroup && formulaExtrasGroup.visible && formulaExtrasGroup.children.length) {
+      box.expandByObject(formulaExtrasGroup);
+    }
+
+    let minY = !box.isEmpty() && Number.isFinite(box.min.y) ? box.min.y : 0;
+    let maxY = !box.isEmpty() && Number.isFinite(box.max.y) ? box.max.y : 0;
+
+    // Incluir etiquetas 3D locales (ajustadas por prevFormulaDY para no acumular)
+    for (const lbl of formulaExtraLabels) {
+      if (lbl && Array.isArray(lbl.pos) && Number.isFinite(lbl.pos[1])) {
+        const rawY = lbl.pos[1] - prevFormulaDY;
+        if (rawY < minY) minY = rawY;
+        if (rawY > maxY) maxY = rawY;
+      }
+    }
+
+    const deltaY = minY < 0.02 ? 0.02 - minY : 0;
+
+    if (solidsGroup) {
+      solidsGroup.position.y = deltaY;
+      solidsGroup.userData._lastDeltaY = deltaY;
+      const dSolid = deltaY - prevSolidDY;
+      if (Math.abs(dSolid) > 1e-6 && Array.isArray(solidAnchors)) {
+        for (const anc of solidAnchors) {
+          if (anc && anc.pos && Number.isFinite(anc.pos.y)) anc.pos.y += dSolid;
+        }
+      }
+    }
+
+    if (formulaExtrasGroup) {
+      formulaExtrasGroup.position.y = deltaY;
+      formulaExtrasGroup.userData._lastDeltaY = deltaY;
+      const dFormula = deltaY - prevFormulaDY;
+      if (Math.abs(dFormula) > 1e-6) {
+        for (const lbl of formulaExtraLabels) {
+          if (lbl && Array.isArray(lbl.pos) && Number.isFinite(lbl.pos[1])) lbl.pos[1] += dFormula;
+        }
+        for (const ang of formulaExtraAngles) {
+          if (ang && Array.isArray(ang.vertex) && Number.isFinite(ang.vertex[1])) ang.vertex[1] += dFormula;
+        }
+      }
+    }
+
+    // Separación mínima anti-colisión para etiquetas 3D locales
+    for (let i = 0; i < formulaExtraLabels.length; i++) {
+      const a = formulaExtraLabels[i];
+      if (!a || !Array.isArray(a.pos)) continue;
+      for (let j = i + 1; j < formulaExtraLabels.length; j++) {
+        const b = formulaExtraLabels[j];
+        if (!b || !Array.isArray(b.pos)) continue;
+        const dx = b.pos[0] - a.pos[0];
+        const dy = b.pos[1] - a.pos[1];
+        const dz = (b.pos[2] || 0) - (a.pos[2] || 0);
+        if (Math.hypot(dx, dy, dz) < 0.36) {
+          b.pos[1] += 0.24;
+          a.pos[1] = Math.max(0.05, a.pos[1] - 0.1);
+        }
+      }
+    }
+
+    const finalMinY = minY + deltaY;
+    const finalMaxY = maxY + deltaY;
+    const centerY = Number.isFinite(finalMinY) && Number.isFinite(finalMaxY) ? (finalMinY + finalMaxY) * 0.5 : 1.0;
+    if (orbit && orbit.desiredTarget && Number.isFinite(centerY)) {
+      orbit.desiredTarget.y = Math.max(0.25, centerY);
+    }
+    if (controls && controls.target && Number.isFinite(centerY)) {
+      controls.target.y = Math.max(0.25, centerY);
+    }
+    return { deltaY, minY: finalMinY, maxY: finalMaxY };
   }
 
 
@@ -11977,6 +12076,8 @@
 
     disposeObject3D(formulaExtrasGroup);
     formulaExtrasGroup.clear();
+    formulaExtrasGroup.position.y = 0;
+    formulaExtrasGroup.userData._lastDeltaY = 0;
     formulaExtraLabels = [];
     formulaExtraAngles = [];
 
@@ -13316,11 +13417,14 @@
             addSeg(A, B, COL.rose, 0.036);
             addRightSq(Q, O, B, 0.2, COL.emerald);
             addDot(O, COL.amber, 0.08);
+            addDot(Q, COL.emerald, 0.075);
+            addLbl([O[0] - 0.22, O[1] + 0.18, 0.04], 'O', CSS.amber);
+            addLbl([Q[0], Q[1] - 0.28, 0.04], 'T', CSS.emerald);
             addLbl([A[0] - 0.25, A[1] - 0.22, 0.04], 'A', CSS.rose);
             addLbl([B[0] + 0.25, B[1] - 0.22, 0.04], 'B', CSS.rose);
             drawVarLabel([Rv * 0.55, cy + 0.22, 0.04], 'R', R, CSS.blue);
             drawVarLabel([0.24, cy - rv * 0.5, 0.04], 'r', r, CSS.amber);
-            drawVarLabel([0, cy - Rv - 0.48, 0.04], 'S', PI * (R * R - r * r), CSS.emerald, { unit: ' u²' });
+            drawVarLabel([0, cy + (Rv + rv) * 0.5, 0.04], 'S', PI * (R * R - r * r), CSS.emerald, { unit: ' u²' });
             return true;
           }
 
@@ -14234,8 +14338,8 @@
 
         case 'es_prisma_regular_casos': {
           const a = pval('a', 4), h = pval('h', 6);
-          const hv = 2.2, y0 = -0.9;
-          [[-2.0, 3, COL.blue], [0.0, 4, COL.cyan], [2.0, 6, COL.emerald]].forEach(([cx, n, col]) => {
+          const hv = 2.2, y0 = 0.02;
+          [[-2.7, 3, COL.blue, CSS.blue], [0.0, 4, COL.cyan, CSS.cyan], [2.7, 6, COL.emerald, CSS.emerald]].forEach(([cx, n, col, cssCol]) => {
             const rv = 0.72;
             const bot = [], top = [];
             for (let i = 0; i < n; i++) {
@@ -14243,15 +14347,17 @@
               bot.push([cx + rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
               top.push([cx + rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
             }
-            addPlane3D(bot, col, COL.blueEdge, 0.22, 0.024);
-            addPlane3D(top, col, COL.blueEdge, 0.22, 0.024);
-            for (let i = 0; i < n; i++) addSeg(bot[i], top[i], COL.blueEdge, 0.024);
+            addPlane3D(bot, col, COL.blueEdge, 0.26, 0.024);
+            addPlane3D(top, col, COL.blueEdge, 0.24, 0.024);
+            for (let i = 0; i < n; i++) {
+              const ni = (i + 1) % n;
+              addPlane3D([bot[i], bot[ni], top[ni], top[i]], col, COL.blueEdge, 0.18, 0.022);
+            }
+            addLbl([cx, y0 + hv + 0.42, 0], `n = ${n}`, cssCol);
           });
-          drawVarLabel([-2.0, y0 - 0.35, 0.7], 'a', a, CSS.blue);
-          drawVarLabel([2.85, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
-          addLbl([-2.0, y0 + hv + 0.35, 0], 'n = 3 (A_B, A_L, V)', CSS.blue);
-          addLbl([0.0, y0 + hv + 0.35, 0], 'n = 4 (A_B, A_L, V)', CSS.cyan);
-          addLbl([2.0, y0 + hv + 0.35, 0], 'n = 6 (A_B, A_L, V)', CSS.emerald);
+          drawVarLabel([-2.7, y0 - 0.34, 0.75], 'a', a, CSS.blue);
+          drawVarLabel([0.0, y0 + 0.14, 0.75], 'A_B', a * a, CSS.cyan, { unit: ' u²' });
+          drawVarLabel([3.65, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
           return true;
         }
 
@@ -14448,11 +14554,15 @@
             ring.rotation.x = PI * 0.5;
             g.add(ring);
           });
-          drawVarLabel([Rv * 0.65, cy + hv * 0.5 + 0.24, 0.15], 'R', R, CSS.blue);
-          drawVarLabel([rv * 0.5, cy + hv * 0.5 + 0.24, -0.15], 'r', r, CSS.rose);
-          drawVarLabel([Rv + 0.32, cy, 0], 'h', h, CSS.emerald);
-          drawVarLabel([0, cy - hv * 0.5 - 0.45, 0], 'V', PI * (R * R - r * r) * h, CSS.cyan, { unit: ' u³' });
-          drawVarLabel([0, cy - hv * 0.5 - 0.82, 0], 'A_T', 2 * PI * (R + r) * (h + R - r), CSS.amber, { unit: ' u²' });
+          const yTop = cy + hv * 0.5;
+          addSeg([0, yTop, 0], [Rv, yTop, 0], COL.blueEdge, 0.032);
+          addSeg([0, yTop, 0], [-rv, yTop, 0], COL.rose, 0.032);
+          addDot([0, yTop, 0], COL.amber, 0.07);
+          drawVarLabel([Rv * 0.65, yTop + 0.28, 0], 'R', R, CSS.blue);
+          drawVarLabel([-rv * 0.55, yTop + 0.28, 0], 'r', r, CSS.rose);
+          drawVarLabel([-Rv - 0.36, cy, 0], 'h', h, CSS.emerald);
+          drawVarLabel([Rv + 1.05, cy + 0.35, 0], 'V', PI * (R * R - r * r) * h, CSS.cyan, { unit: ' u³' });
+          drawVarLabel([Rv + 1.05, cy - 0.35, 0], 'A_T', 2 * PI * (R + r) * (h + R - r), CSS.amber, { unit: ' u²' });
           return true;
         }
 
@@ -19880,6 +19990,7 @@
 
     }
 
+    groundCurrentSceneOnGrid();
     return mode;
   }
 
