@@ -157,7 +157,6 @@
     }
   };
 
-  let clockTimer = null;
   let boundThemeListener = false;
   let boundTabListener = false;
   let activeGuideTab = 'viewer';
@@ -189,12 +188,6 @@
     if (parts.length === 0) return 'JQ';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-
-  function formatTime(date) {
-    const hh = String(date.getHours()).padStart(2, '0');
-    const mm = String(date.getMinutes()).padStart(2, '0');
-    return `${hh}:${mm}`;
   }
 
   function getAppStats() {
@@ -359,92 +352,18 @@
         transform: translate3d(0, 0, 0);
       }
 
-      .gh-orb-1 {
-        width: 580px;
-        height: 580px;
-        top: -170px;
-        left: -130px;
-        background: var(--gh-orb-1);
-        animation: gh-float-a 18s ease-in-out infinite alternate;
-      }
-
-      .gh-orb-2 {
-        width: 660px;
-        height: 660px;
-        top: 12%;
-        right: -190px;
-        background: var(--gh-orb-2);
-        animation: gh-float-b 22s ease-in-out infinite alternate;
-      }
-
-      .gh-orb-3 {
-        width: 600px;
-        height: 600px;
-        bottom: -210px;
-        left: 24%;
-        background: var(--gh-orb-3);
-        animation: gh-float-c 20s ease-in-out infinite alternate;
-      }
-
-      @keyframes gh-float-a {
-        0% { transform: translate3d(0, 0, 0) scale(1); }
-        100% { transform: translate3d(44px, 30px, 0) scale(1.06); }
-      }
-
-      @keyframes gh-float-b {
-        0% { transform: translate3d(0, 0, 0) scale(1); }
-        100% { transform: translate3d(-40px, 36px, 0) scale(1.05); }
-      }
-
-      @keyframes gh-float-c {
-        0% { transform: translate3d(0, 0, 0) scale(1); }
-        100% { transform: translate3d(32px, -34px, 0) scale(1.07); }
-      }
-
-      @keyframes gh-border-flow {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-      }
-
-      @keyframes gh-pulse-dot {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.55; transform: scale(0.82); }
-      }
-
       @keyframes gh-fade-up {
-        0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+        0% { opacity: 0; transform: translate3d(0, 10px, 0); }
         100% { opacity: 1; transform: translate3d(0, 0, 0); }
       }
 
-      @keyframes gh-cube-spin {
-        0% { transform: rotateX(-22deg) rotateY(0deg); }
-        100% { transform: rotateX(-22deg) rotateY(360deg); }
-      }
-
-      @keyframes gh-cube-inner {
-        0% { transform: rotateX(35deg) rotateY(360deg) rotateZ(0deg); }
-        100% { transform: rotateX(35deg) rotateY(0deg) rotateZ(360deg); }
-      }
-
-      @keyframes gh-orbit-spin {
-        0% { transform: rotateX(72deg) rotateZ(0deg); }
-        100% { transform: rotateX(72deg) rotateZ(360deg); }
-      }
-
       @media (prefers-reduced-motion: reduce) {
-        .gh-orb,
-        .gh-tile::before,
-        .gh-avatar-ring,
-        .gh-cube,
-        .gh-cube-core,
-        .gh-orbit-ring,
         .gh-stagger {
           animation: none !important;
         }
       }
 
-      /* Contenedor principal Hyprland */
+      /* Contenedor principal */
       .gh-shell {
         position: relative;
         z-index: 1;
@@ -457,65 +376,32 @@
       }
 
       .gh-stagger {
-        animation: gh-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: gh-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-      .gh-stagger-1 { animation-delay: 0.02s; }
-      .gh-stagger-2 { animation-delay: 0.08s; }
-      .gh-stagger-3 { animation-delay: 0.14s; }
-      .gh-stagger-4 { animation-delay: 0.2s; }
+      .gh-stagger-1 { animation-delay: 0.01s; }
+      .gh-stagger-2 { animation-delay: 0.04s; }
+      .gh-stagger-3 { animation-delay: 0.08s; }
+      .gh-stagger-4 { animation-delay: 0.12s; }
 
-      /* Ventana modular Liquid Glass + col.active_border animado + Spotlight */
+      /* Ventana modular Liquid Glass ligera */
       .gh-tile {
         position: relative;
         border-radius: var(--gh-radius);
         background: var(--gh-glass);
-        backdrop-filter: blur(22px) saturate(168%);
-        -webkit-backdrop-filter: blur(22px) saturate(168%);
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
         border: 1px solid var(--gh-border);
-        box-shadow: var(--gh-specular), var(--gh-shadow);
-        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                    background-color 0.22s ease,
-                    box-shadow 0.22s ease;
-        isolation: isolate;
+        box-shadow: var(--gh-shadow);
+        contain: layout style paint;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 0.18s ease,
+                    border-color 0.18s ease;
         overflow: hidden;
       }
-
-      /* Borde activo Hyprland degradado animado */
-      .gh-tile::before {
-        content: '';
-        position: absolute;
-        inset: -1px;
-        border-radius: inherit;
-        padding: 1.5px;
-        background: linear-gradient(
-          125deg,
-          var(--gh-accent-cyan),
-          var(--gh-accent-blue),
-          var(--gh-accent-violet),
-          var(--gh-accent-cyan)
-        );
-        background-size: 240% 240%;
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.24s ease;
-        z-index: 3;
-      }
-
-
 
       .gh-tile > * {
         position: relative;
         z-index: 1;
-      }
-
-      .gh-tile:hover::before,
-      .gh-tile:focus-within::before,
-      .gh-tile.gh-tile-active::before {
-        opacity: 1;
-        animation: gh-border-flow 3.6s linear infinite;
       }
 
       .gh-tile-interactive {
@@ -525,6 +411,7 @@
 
       .gh-tile-interactive:hover {
         background: var(--gh-glass-hover);
+        border-color: rgba(56, 189, 248, 0.45);
         transform: translateY(-2px);
       }
 
@@ -619,8 +506,6 @@
         height: 7px;
         border-radius: 9999px;
         background: #22d3ee;
-        box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
-        animation: gh-pulse-dot 2.2s ease-in-out infinite;
       }
 
       .gh-clock-chip {
@@ -789,80 +674,31 @@
 
       .gh-holo-stage {
         position: relative;
-        width: 104px;
-        height: 92px;
-        perspective: 520px;
+        width: 84px;
+        height: 84px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
       }
 
-      .gh-orbit-ring {
-        position: absolute;
-        width: 92px;
-        height: 92px;
-        border-radius: 9999px;
-        border: 1px dashed rgba(34, 211, 238, 0.45);
-        animation: gh-orbit-spin 12s linear infinite;
+      .gh-holo-svg {
+        width: 74px;
+        height: 74px;
+        color: #22d3ee;
+        opacity: 0.92;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        will-change: transform, opacity;
       }
 
-      .geo-home-light .gh-orbit-ring {
-        border-color: rgba(2, 132, 199, 0.45);
+      .geo-home-light .gh-holo-svg {
+        color: #0284c7;
       }
 
-      .gh-cube {
-        position: relative;
-        width: 52px;
-        height: 52px;
-        transform-style: preserve-3d;
-        animation: gh-cube-spin 13s linear infinite;
+      .gh-holo-box:hover .gh-holo-svg {
+        transform: scale(1.06) rotate(-4deg);
+        opacity: 1;
       }
-
-      .gh-face {
-        position: absolute;
-        inset: 0;
-        border: 1.5px solid rgba(34, 211, 238, 0.72);
-        background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(139, 92, 246, 0.14));
-        box-shadow: inset 0 0 14px rgba(59, 130, 246, 0.24);
-        border-radius: 4px;
-      }
-
-      .geo-home-light .gh-face {
-        border-color: rgba(37, 99, 235, 0.65);
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(124, 58, 237, 0.14));
-      }
-
-      .gh-face-f { transform: translateZ(26px); }
-      .gh-face-b { transform: rotateY(180deg) translateZ(26px); }
-      .gh-face-r { transform: rotateY(90deg) translateZ(26px); }
-      .gh-face-l { transform: rotateY(-90deg) translateZ(26px); }
-      .gh-face-t { transform: rotateX(90deg) translateZ(26px); }
-      .gh-face-bt { transform: rotateX(-90deg) translateZ(26px); }
-
-      .gh-cube-core {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 22px;
-        height: 22px;
-        margin: -11px 0 0 -11px;
-        transform-style: preserve-3d;
-        animation: gh-cube-inner 8s linear infinite;
-      }
-
-      .gh-core-face {
-        position: absolute;
-        inset: 0;
-        border: 1px solid rgba(167, 139, 250, 0.9);
-        background: rgba(139, 92, 246, 0.28);
-        box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
-      }
-
-      .gh-cf-1 { transform: translateZ(11px); }
-      .gh-cf-2 { transform: rotateY(180deg) translateZ(11px); }
-      .gh-cf-3 { transform: rotateY(90deg) translateZ(11px); }
-      .gh-cf-4 { transform: rotateY(-90deg) translateZ(11px); }
       .gh-cf-5 { transform: rotateX(90deg) translateZ(11px); }
       .gh-cf-6 { transform: rotateX(-90deg) translateZ(11px); }
 
@@ -1225,10 +1061,8 @@
         height: 58px;
         border-radius: 18px;
         padding: 2.5px;
-        background: linear-gradient(135deg, #22d3ee, #3b82f6, #a855f7, #22d3ee);
-        background-size: 220% 220%;
-        animation: gh-border-flow 4.5s linear infinite;
-        box-shadow: 0 10px 26px -8px rgba(59, 130, 246, 0.65);
+        background: linear-gradient(135deg, #22d3ee, #3b82f6, #a855f7);
+        box-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.5);
         flex-shrink: 0;
       }
 
@@ -1475,21 +1309,6 @@
     const dark = isDarkMode();
     const stats = getAppStats();
     const initials = getInitials(AUTHOR_CONFIG.name);
-    const nowText = formatTime(new Date());
-
-    const workspacesHtml = WORKSPACES.map(
-      (ws) => `
-        <button
-          type="button"
-          class="gh-ws-btn ${ws.id === 'home' ? 'is-active' : ''}"
-          data-gh-ws="${ws.id}"
-          aria-label="Ir a ${ws.label}"
-        >
-          <span class="gh-ws-num">${ws.num}:</span>
-          <span>${ws.label}</span>
-        </button>
-      `
-    ).join('');
 
     const presetChipsHtml = VIEWER_PRESETS.map(
       (p) => `
@@ -1541,41 +1360,9 @@
       <div class="geo-home-root ${dark ? 'geo-home-dark' : 'geo-home-light'}" id="geo-home-root">
         <div class="gh-ambient" aria-hidden="true">
           <div class="gh-grid-pattern"></div>
-          <div class="gh-orb gh-orb-1"></div>
-          <div class="gh-orb gh-orb-2"></div>
-          <div class="gh-orb gh-orb-3"></div>
         </div>
 
         <div class="gh-shell">
-          <!-- MINI BARRA SUPERIOR ESTILO WAYBAR -->
-          <header class="gh-tile gh-waybar gh-stagger gh-stagger-1" aria-label="Barra de espacios de trabajo">
-            <nav class="gh-workspaces" aria-label="Módulos de GeoEspacio 3D">
-              ${workspacesHtml}
-            </nav>
-
-            <div class="gh-waybar-right">
-              <span class="gh-status-chip gh-engine-chip" title="Motores activos">
-                <span class="gh-status-dot"></span>
-                <span>Three.js · KaTeX · Vector Ink</span>
-              </span>
-
-              <span class="gh-status-chip gh-clock-chip" id="gh-live-clock" title="Hora actual">
-                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                <span data-gh-clock-val>${nowText}</span>
-              </span>
-
-              <button
-                type="button"
-                class="gh-theme-btn"
-                id="gh-theme-toggle"
-                title="${dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}"
-                aria-label="Alternar tema claro u oscuro"
-              >
-                <i data-lucide="${dark ? 'sun' : 'moon'}" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </header>
-
           <!-- BLOQUE 1: HERO / BIENVENIDA -->
           <section class="gh-tile gh-hero gh-stagger gh-stagger-2" aria-label="Bienvenida a GeoEspacio 3D">
             <div>
@@ -1609,32 +1396,21 @@
             </div>
 
             <div class="gh-hero-right">
-              <!-- Widget Holográfico 3D interactivo (CSS puro ligero) -->
+              <!-- Widget SVG vectorial ligero -->
               <div class="gh-holo-box" id="gh-holo-launch" role="button" tabindex="0" title="Abrir laboratorio 3D">
                 <div class="gh-holo-stage" aria-hidden="true">
-                  <div class="gh-orbit-ring"></div>
-                  <div class="gh-cube">
-                    <div class="gh-face gh-face-f"></div>
-                    <div class="gh-face gh-face-b"></div>
-                    <div class="gh-face gh-face-r"></div>
-                    <div class="gh-face gh-face-l"></div>
-                    <div class="gh-face gh-face-t"></div>
-                    <div class="gh-face gh-face-bt"></div>
-                    <div class="gh-cube-core">
-                      <div class="gh-core-face gh-cf-1"></div>
-                      <div class="gh-core-face gh-cf-2"></div>
-                      <div class="gh-core-face gh-cf-3"></div>
-                      <div class="gh-core-face gh-cf-4"></div>
-                      <div class="gh-core-face gh-cf-5"></div>
-                      <div class="gh-core-face gh-cf-6"></div>
-                    </div>
-                  </div>
+                  <svg class="gh-holo-svg" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <polygon points="50,10 86,30 86,70 50,90 14,70 14,30" fill="currentColor" fill-opacity="0.08" />
+                    <polyline points="14,30 50,50 86,30" />
+                    <line x1="50" y1="50" x2="50" y2="90" />
+                    <polygon points="50,28 68,38 68,60 50,70 32,60 32,38" stroke-opacity="0.6" stroke-dasharray="3 2" />
+                  </svg>
                 </div>
 
                 <div class="gh-holo-meta">
-                  <span class="gh-holo-tag">mesh :: hypercube · X/Y/Z</span>
-                  <span class="gh-holo-title">Motor Espacial en Vivo</span>
-                  <span class="gh-holo-sub">Toca para abrir el visor interactivo con Rayos X, vértices y cortes.</span>
+                  <span class="gh-holo-tag">Visor 3D · X / Y / Z</span>
+                  <span class="gh-holo-title">Motor Espacial Interactivo</span>
+                  <span class="gh-holo-sub">Toca para abrir el visor con Rayos X, Tamaños y trazos 3D.</span>
                 </div>
                 <i data-lucide="arrow-up-right" class="w-4 h-4 shrink-0" style="color: var(--gh-accent-cyan);"></i>
               </div>
@@ -1670,32 +1446,7 @@
 
           <!-- BLOQUE 2: LANZADOR TILING DE LOS 4 MÓDULOS -->
           <section class="gh-modules-grid gh-stagger gh-stagger-3" aria-label="Lanzador de módulos">
-            <!-- Módulo 1: Cuaderno & Pizarra -->
-            <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="notebook" tabindex="0" role="button">
-              <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 78 C32 22, 62 84, 88 26" />
-                <circle cx="12" cy="78" r="4" /><circle cx="88" cy="26" r="4" />
-              </svg>
-              <div>
-                <div class="gh-mod-head">
-                  <div class="gh-mod-icon gh-tone-cyan">
-                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
-                  </div>
-                  <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
-                </div>
-                <h2 class="gh-mod-title">Cuaderno &amp; Pizarra</h2>
-                <p class="gh-mod-desc">Tinta vectorial fluida junto al visor 3D dividido o a pantalla completa.</p>
-              </div>
-
-              <div class="gh-mod-chips">
-                <button type="button" class="gh-chip-btn" id="gh-chip-fullboard">
-                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
-                  <span>Pizarra completa</span>
-                </button>
-              </div>
-            </article>
-
-            <!-- Módulo 2: Visor 3D & Plana -->
+            <!-- Módulo 1: Visor 3D Interactivo -->
             <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="viewer" tabindex="0" role="button">
               <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="50,10 86,30 86,70 50,90 14,70 14,30" />
@@ -1710,8 +1461,8 @@
                   </div>
                   <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
                 </div>
-                <h2 class="gh-mod-title">Visor 3D &amp; Plana</h2>
-                <p class="gh-mod-desc">Manipula sólidos, vértices y trazos geométricos con cálculo en vivo.</p>
+                <h2 class="gh-mod-title">Visor 3D Interactivo</h2>
+                <p class="gh-mod-desc">Exploración espacial con Rayos X, Visor de Tamaños, vértices/ángulos, guías paso a paso y envío directo → Hoja hacia la pizarra.</p>
               </div>
 
               <div class="gh-mod-chips">
@@ -1719,7 +1470,54 @@
               </div>
             </article>
 
-            <!-- Módulo 3: Problemas DECO -->
+            <!-- Módulo 2: Cuaderno Vectorial (Lápiz) -->
+            <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="notebook" tabindex="0" role="button">
+              <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 78 C32 22, 62 84, 88 26" />
+                <circle cx="12" cy="78" r="4" /><circle cx="88" cy="26" r="4" />
+              </svg>
+              <div>
+                <div class="gh-mod-head">
+                  <div class="gh-mod-icon gh-tone-cyan">
+                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                  </div>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
+                </div>
+                <h2 class="gh-mod-title">Cuaderno Vectorial (Lápiz)</h2>
+                <p class="gh-mod-desc">Pizarra multipágina optimizada para stylus con captura y edición de gráficos 3D, filtros visuales y barra de pinceles acoplable a cualquier borde.</p>
+              </div>
+
+              <div class="gh-mod-chips">
+                <button type="button" class="gh-chip-btn" id="gh-chip-fullboard">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                  <span>Pizarra completa</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Módulo 3: Formulario KaTeX Conectado -->
+            <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="formulas" tabindex="0" role="button">
+              <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M74 20 H26 L54 50 L26 80 H74" />
+              </svg>
+              <div>
+                <div class="gh-mod-head">
+                  <div class="gh-mod-icon gh-tone-emerald">
+                    <i data-lucide="sigma" class="w-5 h-5"></i>
+                  </div>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
+                </div>
+                <h2 class="gh-mod-title">Formulario KaTeX Conectado</h2>
+                <p class="gh-mod-desc">Catálogo organizado por carpetas temáticas donde cada teorema incluye fórmula clara, demostración y gráfico 3D interactivo.</p>
+              </div>
+
+              <div class="gh-mod-chips">
+                <span class="gh-chip-static">${escapeHtml(stats.categories)} carpetas temáticas</span>
+                <span class="gh-chip-static">Botón Graficar</span>
+              </div>
+            </article>
+
+            <!-- Módulo 4: Ejercicios DECO y Pantalla Dividida -->
             <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="exercises" tabindex="0" role="button">
               <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="50,14 88,82 12,82" />
@@ -1732,35 +1530,13 @@
                   </div>
                   <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
                 </div>
-                <h2 class="gh-mod-title">Problemas DECO</h2>
-                <p class="gh-mod-desc">Entrena con ejercicios parametrizados listos para graficar y resolver.</p>
+                <h2 class="gh-mod-title">Ejercicios DECO y Pantalla Dividida</h2>
+                <p class="gh-mod-desc">Práctica contextualizada y modo simultáneo Visor 3D + Cuaderno adaptable a cualquier orientación.</p>
               </div>
 
               <div class="gh-mod-chips">
-                <span class="gh-chip-static">Generación combinable</span>
+                <span class="gh-chip-static">Modo dividido</span>
                 <span class="gh-chip-static">4 alternativas</span>
-              </div>
-            </article>
-
-            <!-- Módulo 4: Formulario KaTeX -->
-            <article class="gh-tile gh-tile-interactive gh-mod-tile" data-gh-open-tab="formulas" tabindex="0" role="button">
-              <svg class="gh-mod-deco" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M74 20 H26 L54 50 L26 80 H74" />
-              </svg>
-              <div>
-                <div class="gh-mod-head">
-                  <div class="gh-mod-icon gh-tone-emerald">
-                    <i data-lucide="sigma" class="w-5 h-5"></i>
-                  </div>
-                  <i data-lucide="arrow-up-right" class="w-4 h-4 gh-mod-arrow"></i>
-                </div>
-                <h2 class="gh-mod-title">Formulario KaTeX</h2>
-                <p class="gh-mod-desc">Consulta teoremas y propiedades en alta nitidez con salto al visor.</p>
-              </div>
-
-              <div class="gh-mod-chips">
-                <span class="gh-chip-static">16 carpetas ordenadas</span>
-                <span class="gh-chip-static">Botón Graficar</span>
               </div>
             </article>
           </section>
@@ -1852,23 +1628,6 @@
     if (tEl) tEl.textContent = stats.tools;
   }
 
-  function startClock() {
-    if (clockTimer) {
-      clearInterval(clockTimer);
-      clockTimer = null;
-    }
-
-    const updateClock = () => {
-      const el = document.querySelector('#gh-live-clock [data-gh-clock-val]');
-      if (el) {
-        el.textContent = formatTime(new Date());
-      }
-    };
-
-    updateClock();
-    clockTimer = setInterval(updateClock, 15000);
-  }
-
   async function copyTextSafe(text) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try {
@@ -1896,27 +1655,6 @@
 
   function bindEvents(container) {
     const app = getApp();
-
-    // Workspaces estilo Waybar
-    container.querySelectorAll('[data-gh-ws]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tabId = btn.getAttribute('data-gh-ws');
-        if (!tabId) return;
-        app.setTab?.(tabId);
-      });
-    });
-
-    // Botón rápido de tema
-    const themeBtn = container.querySelector('#gh-theme-toggle');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
-        const nextDark = !isDarkMode();
-        if (typeof app.setDarkMode === 'function') {
-          app.setDarkMode(nextDark);
-        }
-        applyTheme(nextDark);
-      });
-    }
 
     // CTA Hero: Abrir Cuaderno + 3D
     const ctaNotebook = container.querySelector('#gh-cta-notebook');
@@ -2094,7 +1832,6 @@
     container.innerHTML = buildMarkup();
     bindEvents(container);
     bindGlobalListeners();
-    startClock();
     applyTheme(isDarkMode());
 
     syncDynamicStats();
