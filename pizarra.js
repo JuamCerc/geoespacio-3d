@@ -2994,7 +2994,7 @@
         align-items: flex-start !important;
       }
       #nb-toolbar-wrap[data-dock="bottom"] {
-        bottom: 56px !important; top: auto !important;
+        bottom: 12px !important; top: auto !important;
         left: 8px !important; right: 8px !important;
         transform: none !important;
         display: flex !important;
@@ -3003,7 +3003,7 @@
       }
       #nb-toolbar-wrap[data-dock="left"] {
         left: 10px !important; right: auto !important;
-        top: 10px !important; bottom: 56px !important;
+        top: 10px !important; bottom: 12px !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -3012,7 +3012,7 @@
       }
       #nb-toolbar-wrap[data-dock="right"] {
         right: 10px !important; left: auto !important;
-        top: 10px !important; bottom: 56px !important;
+        top: 10px !important; bottom: 12px !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -3024,15 +3024,27 @@
       #nb-toolbar-wrap[data-dock="bottom"] .nb-tools-bar {
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: wrap !important;
-        justify-content: center !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
         align-items: center !important;
-        max-width: 100% !important;
-        max-height: 36vh;
-        overflow-y: auto;
-        row-gap: 3px !important;
-        column-gap: 2px !important;
+        max-width: calc(100% - 16px) !important;
+        overflow: hidden !important;
+        gap: 2px !important;
         border-radius: 9999px !important;
+      }
+      #nb-toolbar-wrap[data-dock="top"] .nb-tools-track,
+      #nb-toolbar-wrap[data-dock="bottom"] .nb-tools-track {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 2px !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        touch-action: pan-x !important;
+        -webkit-overflow-scrolling: touch;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
         scrollbar-width: none;
       }
       #nb-toolbar-wrap[data-dock="left"] .nb-tools-bar,
@@ -3042,13 +3054,33 @@
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
         align-items: center !important;
-        max-height: 100% !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
+        max-height: calc(100% - 24px) !important;
+        overflow: hidden !important;
         gap: 3px !important;
         padding: 6px 4px !important;
         border-radius: 9999px !important;
+      }
+      #nb-toolbar-wrap[data-dock="left"] .nb-tools-track,
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-track {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 3px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        touch-action: pan-y !important;
+        -webkit-overflow-scrolling: touch;
+        min-height: 0 !important;
+        flex: 1 1 auto !important;
         scrollbar-width: none;
+      }
+      #nb-toolbar-wrap .nb-tools-track > * {
+        flex-shrink: 0 !important;
+      }
+      #nb-toolbar-wrap .nb-tools-track::-webkit-scrollbar,
+      #nb-toolbar-wrap .nb-tools-bar::-webkit-scrollbar {
+        display: none;
       }
       @keyframes nbDockSpring {
         0% { transform: scale(0.9); opacity: 0.65; }
@@ -3096,10 +3128,10 @@
         display: none;
       }
 
-      #nb-toolbar-wrap[data-dock="left"] .nb-tools-bar .nb-dock-sep,
-      #nb-toolbar-wrap[data-dock="right"] .nb-tools-bar .nb-dock-sep,
-      #nb-toolbar-wrap[data-dock="left"] .nb-tools-bar > .w-px,
-      #nb-toolbar-wrap[data-dock="right"] .nb-tools-bar > .w-px {
+      #nb-toolbar-wrap[data-dock="left"] .nb-tools-track .nb-dock-sep,
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-track .nb-dock-sep,
+      #nb-toolbar-wrap[data-dock="left"] .nb-tools-track > .w-px,
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-track > .w-px {
         width: 18px !important;
         height: 1px !important;
         margin: 2px 0 !important;
@@ -3160,8 +3192,8 @@
       }
 
 
-            #nb-toolbar-wrap[data-dock="left"] .nb-tools-bar > div:not(.nb-quick-strip),
-      #nb-toolbar-wrap[data-dock="right"] .nb-tools-bar > div:not(.nb-quick-strip) {
+            #nb-toolbar-wrap[data-dock="left"] .nb-tools-track > div:not(.nb-quick-strip),
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-track > div:not(.nb-quick-strip) {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -3319,7 +3351,7 @@
 
         if (dom.exportMenu) {
           dom.exportMenu.style.top = dock === 'bottom' ? 'auto' : dock === 'top' && barH ? `${barH + 18}px` : '14px';
-          dom.exportMenu.style.bottom = dock === 'bottom' ? `${barH + 62}px` : 'auto';
+          dom.exportMenu.style.bottom = dock === 'bottom' ? `${barH + 22}px` : 'auto';
           dom.exportMenu.style.right = (!st.toolbarCollapsed && dock === 'right' && barW) ? `${barW + 18}px` : '12px';
         }
         if (dom.btnUnlockSnapFloat) {
@@ -3328,7 +3360,7 @@
         }
 
         dom.desk.style.paddingTop = dock === 'top' && barH ? `${barH + 20}px` : '';
-        dom.desk.style.paddingBottom = dock === 'bottom' && barH ? `${barH + 64}px` : '';
+        dom.desk.style.paddingBottom = dock === 'bottom' && barH ? `${barH + 24}px` : '';
         dom.desk.style.paddingLeft = dock === 'left' && barW ? `${barW + 20}px` : '';
         dom.desk.style.paddingRight = dock === 'right' && barW ? `${barW + 20}px` : '';
         const sidePad = (!st.toolbarCollapsed && (dock === 'left' || dock === 'right')) ? (barW + 16) : 0;
@@ -3440,21 +3472,6 @@
       dom.popShapes.classList.toggle('flex', showSh);
     }
     if (dom.popSheet) dom.popSheet.classList.toggle('hidden', st.openPopover !== 'sheet');
-    if (dom.btnToolbarDock) {
-      dom.btnToolbarDock.className = `p-2 rounded-xl active:scale-95 transition ${st.openPopover === 'dock' ? 'bg-sky-500 text-white' : 'hover:bg-slate-500/10'}`;
-    }
-    if (dom.popDock) {
-      dom.popDock.classList.toggle('hidden', st.openPopover !== 'dock');
-      dom.popDock.querySelectorAll('.nb-dock-pos-btn').forEach((btn) => {
-        const act = btn.dataset.dockPos === st.toolbarDock;
-        btn.className = `nb-dock-pos-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl text-[10px] font-semibold transition active:scale-95 ${act ? 'bg-sky-500 text-white' : 'bg-slate-500/10 hover:bg-slate-500/20'}`;
-      });
-    }
-    if (dom.btnToolbarCompact) {
-      dom.btnToolbarCompact.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition active:scale-95 ${st.toolbarCompact ? 'bg-sky-500 text-white' : 'bg-slate-500/10 hover:bg-slate-500/20'}`;
-      const badge = dom.btnToolbarCompact.querySelector('.nb-compact-state');
-      if (badge) badge.textContent = st.toolbarCompact ? 'ON' : 'OFF';
-    }
     if (dom.restoreColorDot) {
       dom.restoreColorDot.style.backgroundColor = resolveColor(st.colorId);
     }
@@ -3532,18 +3549,7 @@
     }
     updateUnlockFloatBtn();
 
-
-
-        const pageLabel = `${st.currentPageIdx + 1} / ${st.pages.length}`;
-    const isFirstPage = st.currentPageIdx === 0;
-    const isLastPage = st.currentPageIdx === st.pages.length - 1;
-    if (dom.pageCounter) dom.pageCounter.textContent = pageLabel;
-    if (dom.btnPrevPage) dom.btnPrevPage.disabled = isFirstPage;
-    if (dom.btnNextPage) dom.btnNextPage.disabled = isLastPage;
-    if (dom.floatPageCounter) dom.floatPageCounter.textContent = pageLabel;
-    if (dom.btnFloatPrevPage) dom.btnFloatPrevPage.disabled = isFirstPage;
-    if (dom.btnFloatNextPage) dom.btnFloatNextPage.disabled = isLastPage;
-    if (dom.btnDeletePage) dom.btnDeletePage.disabled = st.pages.length <= 1;
+    st.currentPageIdx = 0;
 
 
 
@@ -4441,11 +4447,6 @@
     dom.btnRemoveSnap = document.getElementById('btn-remove-snap');
     dom.sliderSnapOpacity = document.getElementById('slider-snap-opacity');
 
-    dom.btnPrevPage = document.getElementById('btn-prev-page');
-    dom.btnNextPage = document.getElementById('btn-next-page');
-    dom.pageCounter = document.getElementById('page-counter');
-    dom.btnAddPage = document.getElementById('btn-add-page');
-
     
 
     window.addEventListener('pointermove', onGlobalTouchMove, { capture: true });
@@ -5112,47 +5113,6 @@
         dom.resetZoomBtn = btn;
       }
 
-      if (dom.desk.parentElement && !dom.floatPageNav) {
-        const nav = document.createElement('div');
-        nav.className = 'toolbar-glass absolute bottom-3 left-3 z-20 flex items-center gap-1 px-1.5 py-1 rounded-full border backdrop-blur-xl text-[11px] font-medium select-none';
-        nav.addEventListener('pointerdown', (e) => e.stopPropagation());
-
-        const btnPrev = document.createElement('button');
-        btnPrev.type = 'button';
-        btnPrev.textContent = '<';
-        btnPrev.title = 'Hoja anterior';
-        btnPrev.setAttribute('aria-label', 'Hoja anterior');
-        btnPrev.className = 'px-2 py-0.5 rounded-full hover:bg-slate-500/10 active:scale-95 disabled:opacity-35 transition font-mono font-semibold';
-        btnPrev.addEventListener('click', () => switchToPage(st.currentPageIdx - 1));
-
-        const counter = document.createElement('span');
-        counter.className = 'px-1 font-mono font-semibold tabular-nums';
-        counter.textContent = '1 / 1';
-
-        const btnNext = document.createElement('button');
-        btnNext.type = 'button';
-        btnNext.textContent = '>';
-        btnNext.title = 'Hoja siguiente';
-        btnNext.setAttribute('aria-label', 'Hoja siguiente');
-        btnNext.className = 'px-2 py-0.5 rounded-full hover:bg-slate-500/10 active:scale-95 disabled:opacity-35 transition font-mono font-semibold';
-        btnNext.addEventListener('click', () => switchToPage(st.currentPageIdx + 1));
-
-        const btnAdd = document.createElement('button');
-        btnAdd.type = 'button';
-        btnAdd.textContent = '+ Hoja';
-        btnAdd.title = 'Nueva hoja en blanco';
-        btnAdd.className = 'ml-0.5 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 hover:bg-sky-500 hover:text-white active:scale-95 transition font-semibold';
-        btnAdd.addEventListener('click', addNewPage);
-
-        nav.append(btnPrev, counter, btnNext, btnAdd);
-        dom.desk.parentElement.appendChild(nav);
-        dom.floatPageNav = nav;
-        dom.btnFloatPrevPage = btnPrev;
-                dom.floatPageCounter = counter;
-        dom.btnFloatNextPage = btnNext;
-        dom.btnFloatAddPage = btnAdd;
-      }
-
       if (dom.desk.parentElement && !dom.shapeBadge) {
         const badge = document.createElement('div');
         badge.className = 'toolbar-glass hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full border backdrop-blur-xl text-[11px] font-semibold pointer-events-none select-none';
@@ -5624,84 +5584,46 @@
       if (!dom.btnToolbarDrag) {
         const grip = document.createElement('button');
         grip.type = 'button';
-        grip.title = 'Arrastrar barra libremente';
-        grip.setAttribute('aria-label', 'Arrastrar barra libremente');
-        grip.className = 'nb-drag-handle px-1.5 py-1.5 rounded-lg opacity-55 hover:opacity-100 hover:bg-slate-500/10 transition select-none text-sm leading-none tracking-[-2px] shrink-0';
+        grip.title = 'Arrastrar barra a cualquier borde';
+        grip.setAttribute('aria-label', 'Arrastrar barra a cualquier borde');
+        grip.className = 'nb-drag-handle px-1.5 py-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-slate-500/10 transition select-none text-sm leading-none tracking-[-2px] shrink-0';
         grip.textContent = '⋮⋮';
         dom.toolsBar.insertBefore(grip, dom.toolsBar.firstChild);
         dom.btnToolbarDrag = grip;
       }
       bindToolbarDrag(dom.btnToolbarDrag);
 
-      [dom.popBrush, dom.popEraser, dom.popShapes, dom.popSheet].forEach((pop) => {
+      if (!dom.toolsTrack) {
+        const track = document.createElement('div');
+        track.className = 'nb-tools-track';
+        const toMove = Array.from(dom.toolsBar.children).filter(
+          (el) => el !== dom.btnToolbarDrag && el !== track
+        );
+        toMove.forEach((el) => track.appendChild(el));
+        dom.toolsBar.appendChild(track);
+        dom.toolsTrack = track;
+      }
 
+      [dom.popBrush, dom.popEraser, dom.popShapes, dom.popSheet].forEach((pop) => {
         if (!pop) return;
         pop.classList.add('nb-dock-pop');
         if (pop.parentElement !== dom.toolbarWrap) dom.toolbarWrap.appendChild(pop);
       });
 
-      if (!dom.btnToolbarDock) {
+      if (!dom.btnToolbarCollapse) {
         const dockSep = document.createElement('span');
         dockSep.className = 'nb-dock-sep w-px h-4 bg-slate-500/25 mx-0.5 shrink-0';
-
-        const btnDock = document.createElement('button');
-        btnDock.type = 'button';
-        btnDock.title = 'Mover o compactar barra';
-        btnDock.setAttribute('aria-label', 'Mover o compactar barra');
-        btnDock.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M14 9l3 3-3 3"/></svg>';
-        btnDock.addEventListener('click', () => {
-          st.openPopover = st.openPopover === 'dock' ? null : 'dock';
-          updateToolbarUI();
-        });
 
         const btnHide = document.createElement('button');
         btnHide.type = 'button';
         btnHide.title = 'Ocultar barra de herramientas';
         btnHide.setAttribute('aria-label', 'Ocultar barra de herramientas');
-        btnHide.className = 'p-2 rounded-xl active:scale-95 transition hover:bg-slate-500/10';
+        btnHide.className = 'p-2 rounded-xl active:scale-95 transition hover:bg-slate-500/10 shrink-0';
         btnHide.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.18s ease;"><polyline points="18 15 12 9 6 15"/></svg>';
         btnHide.addEventListener('click', () => toggleToolbarCollapsed(true));
 
-        toolsParent.append(dockSep, btnDock, btnHide);
-        dom.btnToolbarDock = btnDock;
+        (dom.toolsTrack || toolsParent).append(dockSep, btnHide);
         dom.btnToolbarCollapse = btnHide;
-      }
-
-      if (!dom.popDock) {
-        const pop = document.createElement('div');
-        pop.className = 'nb-dock-pop toolbar-glass hidden p-2.5 rounded-2xl border backdrop-blur-xl shadow-xl text-xs w-[212px] select-none';
-        pop.addEventListener('pointerdown', (e) => e.stopPropagation());
-
-        const title = document.createElement('div');
-        title.className = 'text-[10px] font-semibold uppercase tracking-wide opacity-65 mb-1.5 px-0.5';
-        title.textContent = 'Posición de la barra';
-
-        const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-2 gap-1.5 mb-2';
-        [
-          ['top', '↑', 'Arriba'],
-          ['bottom', '↓', 'Abajo'],
-          ['left', '←', 'Izquierda'],
-          ['right', '→', 'Derecha'],
-        ].forEach(([pos, arrow, label]) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.dataset.dockPos = pos;
-          b.className = 'nb-dock-pos-btn';
-          b.innerHTML = `<span class="text-sm leading-none">${arrow}</span><span>${label}</span>`;
-          b.addEventListener('click', () => setToolbarDock(pos));
-          grid.appendChild(b);
-        });
-
-        const btnCompact = document.createElement('button');
-        btnCompact.type = 'button';
-        btnCompact.innerHTML = '<span>Barra compacta</span><span class="nb-compact-state text-[10px] font-mono opacity-80">OFF</span>';
-        btnCompact.addEventListener('click', toggleToolbarCompact);
-
-        pop.append(title, grid, btnCompact);
-        dom.toolbarWrap.appendChild(pop);
-        dom.popDock = pop;
-        dom.btnToolbarCompact = btnCompact;
       }
 
       if (!dom.btnToolbarRestore) {
@@ -5738,35 +5660,6 @@
 
     dom.btnRedo?.addEventListener('click', handleRedo);
     dom.btnCapture3d?.addEventListener('click', handleInsertSnapshot);
-    if (dom.popSheet && !dom.sheetPageActionsRow) {
-      const row = document.createElement('div');
-      row.className = 'grid grid-cols-2 gap-1.5';
-
-      const btnDupPage = document.createElement('button');
-      btnDupPage.type = 'button';
-      btnDupPage.textContent = 'Duplicar hoja';
-      btnDupPage.title = 'Clonar la hoja actual con trazos, capturas y plantilla';
-      btnDupPage.className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-sky-500/15 text-sky-500 hover:bg-sky-500 hover:text-white active:scale-95 transition';
-      btnDupPage.addEventListener('click', duplicateCurrentPage);
-
-      const btnDelPage = document.createElement('button');
-      btnDelPage.type = 'button';
-      btnDelPage.textContent = 'Eliminar hoja';
-      btnDelPage.title = 'Eliminar la hoja actual';
-      btnDelPage.className = 'py-1.5 px-2 rounded-xl text-[11px] font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white active:scale-95 disabled:opacity-35 disabled:pointer-events-none transition';
-      btnDelPage.addEventListener('click', deleteCurrentPage);
-
-      row.append(btnDupPage, btnDelPage);
-      const clearAnchor = dom.btnClearBoardPop && dom.popSheet.contains(dom.btnClearBoardPop) ? dom.btnClearBoardPop : null;
-      if (clearAnchor && clearAnchor.parentElement) {
-        clearAnchor.parentElement.insertBefore(row, clearAnchor);
-      } else {
-        dom.popSheet.appendChild(row);
-      }
-        dom.sheetPageActionsRow = row;
-      dom.btnDuplicatePage = btnDupPage;
-      dom.btnDeletePage = btnDelPage;
-    }
 
     if (dom.popSheet && !dom.sheetBackupBox) {
       const box = document.createElement('div');
@@ -5939,12 +5832,6 @@
 
 
 
-
-
-
-            dom.btnPrevPage?.addEventListener('click', () => switchToPage(st.currentPageIdx - 1));
-    dom.btnNextPage?.addEventListener('click', () => switchToPage(st.currentPageIdx + 1));
-    dom.btnAddPage?.addEventListener('click', addNewPage);
 
 
 
