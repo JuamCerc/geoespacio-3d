@@ -2839,11 +2839,35 @@
 
   function disposeObject3D(obj) {
     if (!obj) return;
+    const disposedGeos = new Set();
+    const disposedMats = new Set();
+    const disposedTexs = new Set();
+    const disposeGeo = (g) => {
+      if (g && typeof g.dispose === 'function' && !disposedGeos.has(g)) {
+        disposedGeos.add(g);
+        g.dispose();
+      }
+    };
+    const disposeMat = (m) => {
+      if (!m || disposedMats.has(m)) return;
+      disposedMats.add(m);
+      for (const texKey of [
+        'map', 'alphaMap', 'aoMap', 'bumpMap', 'emissiveMap',
+        'envMap', 'lightMap', 'metalnessMap', 'normalMap', 'roughnessMap',
+      ]) {
+        const tex = m[texKey];
+        if (tex && typeof tex.dispose === 'function' && !disposedTexs.has(tex)) {
+          disposedTexs.add(tex);
+          tex.dispose();
+        }
+      }
+      if (typeof m.dispose === 'function') m.dispose();
+    };
     obj.traverse((child) => {
-      if (child.userData && child.userData.edgesGeo) child.userData.edgesGeo.dispose();
-      if (child.geometry) child.geometry.dispose();
+      if (child.userData && child.userData.edgesGeo) disposeGeo(child.userData.edgesGeo);
+      if (child.geometry) disposeGeo(child.geometry);
       if (child.material) {
-        (Array.isArray(child.material) ? child.material : [child.material]).forEach((m) => m.dispose());
+        (Array.isArray(child.material) ? child.material : [child.material]).forEach(disposeMat);
       }
     });
   }
@@ -2903,8 +2927,10 @@
   };
 
 
+  const MIN_MAX_ORBIT_RADIUS = 120;
+  const MIN_CAMERA_FAR = 800;
   let currentXYSpec = null;
-  let maxOrbitRadius = 26;
+  let maxOrbitRadius = MIN_MAX_ORBIT_RADIUS;
   let formulaBannerEl = null;
   let formulaCardEl = null;
   let formulaCardPos = null;
@@ -2943,6 +2969,7 @@
 
     const orbit = {
     enabled: true,
+    maxDistance: MIN_MAX_ORBIT_RADIUS,
     target: { x: 0, y: 1.5, z: 0 },
     desiredTarget: { x: 0, y: 1.5, z: 0 },
     spherical: { radius: 8.6, theta: Math.PI / 4, phi: Math.PI / 3 },
@@ -2955,6 +2982,19 @@
     mode: null,
   };
   const controls = orbit;
+
+  function syncCameraBounds(targetOrbitRadius = 0, targetNear = null) {
+    maxOrbitRadius = Math.max(MIN_MAX_ORBIT_RADIUS, targetOrbitRadius);
+    orbit.maxDistance = maxOrbitRadius;
+    if (!camera) return;
+    const nextFar = Math.max(MIN_CAMERA_FAR, maxOrbitRadius * 6);
+    const nextNear = targetNear !== null ? targetNear : camera.near;
+    if ((targetNear !== null && Math.abs(camera.near - nextNear) > 0.01) || camera.far < nextFar) {
+      camera.near = nextNear;
+      camera.far = nextFar;
+      camera.updateProjectionMatrix();
+    }
+  }
 
 
   const dom = {};
@@ -3020,7 +3060,19 @@
     helpersGroup.clear();
     const dark = GeoApp.state.darkMode;
     if (st.showGrid) {
-      const grid = new THREE.GridHelper(12, 24, dark ? 0x263248 : 0xcbd5e1, dark ? 0x171f2e : 0xe2e8f0);
+      const grid = new THREE.GridHelper(
+        60,
+        60,
+        dark ? 0x334155 : 0x94a3b8,
+        dark ? 0x1e293b : 0xcbd5e1
+      );
+      const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
+      gridMats.forEach((m) => {
+        if (!m) return;
+        m.transparent = true;
+        m.opacity = dark ? 0.55 : 0.65;
+        m.depthWrite = false;
+      });
       grid.position.y = -0.003;
       helpersGroup.add(grid);
     }
@@ -3028,12 +3080,12 @@
       const mk = (v, c) =>
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), v]),
-          new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.72 })
+          new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.68 })
         );
       helpersGroup.add(
-        mk(new THREE.Vector3(4.2, 0, 0), 0xf43f5e),
-        mk(new THREE.Vector3(0, 4.2, 0), 0x10b981),
-        mk(new THREE.Vector3(0, 0, 4.2), 0x3b82f6)
+        mk(new THREE.Vector3(10, 0, 0), 0xf43f5e),
+        mk(new THREE.Vector3(0, 10, 0), 0x10b981),
+        mk(new THREE.Vector3(0, 0, 10), 0x3b82f6)
       );
     }
   }
@@ -3045,8 +3097,10 @@
     const collectedAnchors = [];
     const dark = GeoApp.state.darkMode;
 
-            const buildMeshGroup = ({ type, solidParams, baseY = 0, fillColor, edgeColor, opacity, isInner = false }) => {
+    const buildMeshGroup = ({ type, solidParams, baseY = 0, fillColor, edgeColor, opacity, isInner = false }) => {
       const { geometry, isCurved, sphereMeta, guideMeta, xySpec } = createSolidGeometry(THREE, type, solidParams);
+      let geometryAttached = false;
+      let edgesGeoAttached = false;
       const { anchors, center } = computeSolidAnchors(THREE, type, solidParams, geometry, isCurved, baseY);
       collectedAnchors.push(...anchors);
       if (!isInner) {
@@ -3080,7 +3134,7 @@
         ? 0
         : opacity;
 
-            if ((!xySpec || !xySpec.hideFill) && (st.renderMode !== 'wireframe' || st.interiorMode) && effOp > 0.01) {
+      if ((!xySpec || !xySpec.hideFill) && (st.renderMode !== 'wireframe' || st.interiorMode) && effOp > 0.01) {
         const mesh = new THREE.Mesh(
           geometry,
 
@@ -3101,6 +3155,8 @@
         );
         mesh.renderOrder = isInner ? 2 : 1;
         mesh.userData = { pickable: true, edgesGeo, hideOnCleanCapture: true };
+        geometryAttached = true;
+        if (edgesGeo) edgesGeoAttached = true;
         sub.add(mesh);
       }
 
@@ -3114,12 +3170,13 @@
             st.renderMode === 'wireframe' || st.interiorMode ? 0.92 : Math.max(0.45, effOp + 0.25)
           )
         );
-                if (st.renderMode === 'wireframe') {
+        if (st.renderMode === 'wireframe') {
           const wf = new THREE.Mesh(
             geometry,
             new THREE.MeshBasicMaterial({ color: edgeColor, wireframe: true, transparent: true, opacity: 0.25 })
           );
           wf.userData.hideOnCleanCapture = true;
+          geometryAttached = true;
           sub.add(wf);
         }
       } else if (guideMeta) {
@@ -3137,6 +3194,7 @@
             new THREE.MeshBasicMaterial({ color: edgeColor, wireframe: true, transparent: true, opacity: 0.22 })
           );
           wf.userData.hideOnCleanCapture = true;
+          geometryAttached = true;
           sub.add(wf);
         }
       } else if (edgesGeo) {
@@ -3151,6 +3209,7 @@
         );
         edgeLines.renderOrder = isInner ? 4 : 3;
         edgeLines.userData.isEdgeLine = true;
+        edgesGeoAttached = true;
         sub.add(edgeLines);
       }
 
@@ -3278,6 +3337,8 @@
       if (!st.inscribedMode && st.highlightFeature) {
         sub.add(createHighlightOverlay(THREE, type, solidParams, st.highlightFeature, geometry));
       }
+      if (!geometryAttached && geometry) geometry.dispose();
+      if (!edgesGeoAttached && edgesGeo) edgesGeo.dispose();
       solidsGroup.add(sub);
     };
 
@@ -3314,6 +3375,16 @@
     solidsGroup.visible = !formulaSceneHidesBase && !st.hideBaseSolid;
     if (formulaExtrasGroup) formulaExtrasGroup.visible = !st.hideBaseSolid;
     if (st.moveVertexMode) rebuildVertexHandles();
+
+    const maxExtent = Math.max(
+      st.params.a || 0,
+      st.params.a2 || 0,
+      st.params.c || 0,
+      (st.params.r || 0) * 2,
+      st.params.h || 0,
+      st.params.hCap || 0
+    );
+    syncCameraBounds(maxExtent * 6);
   }
 
   
@@ -7215,17 +7286,27 @@
 
   /* ==================== CÁMARA Y CONTROL DE ÓRBITA ==================== */
 
-      function triggerCamera(view) {
+  function triggerCamera(view) {
     if (vertexDrag || !controls.enabled) return;
-    const cy = Math.max(1.2, (st.params.h || st.params.a || 3) * 0.46);
+    let cy = Math.max(1.2, (st.params.h || st.params.a || 3) * 0.46);
+    let baseDist = 8.6;
+    if (THREE && solidsGroup && solidsGroup.visible) {
+      const box = new THREE.Box3().setFromObject(solidsGroup);
+      if (!box.isEmpty()) {
+        const sph = box.getBoundingSphere(new THREE.Sphere());
+        cy = sph.center.y;
+        baseDist = Math.max(8.6, sph.radius * 2.8);
+      }
+    }
+    syncCameraBounds(baseDist * 4);
     orbit.desiredTarget = { x: 0, y: cy, z: 0 };
-    if (view === 'front') orbit.desiredSpherical = { radius: 8.6, theta: 0, phi: Math.PI / 2 };
-    else if (view === 'top') orbit.desiredSpherical = { radius: 9.0, theta: 0, phi: 0.04 };
-    else if (view === 'side') orbit.desiredSpherical = { radius: 8.6, theta: Math.PI / 2, phi: Math.PI / 2 };
-    else orbit.desiredSpherical = { radius: 8.6, theta: Math.PI / 4, phi: Math.PI / 3 };
+    if (view === 'front') orbit.desiredSpherical = { radius: baseDist, theta: 0, phi: Math.PI / 2 };
+    else if (view === 'top') orbit.desiredSpherical = { radius: baseDist * 1.05, theta: 0, phi: 0.04 };
+    else if (view === 'side') orbit.desiredSpherical = { radius: baseDist, theta: Math.PI / 2, phi: Math.PI / 2 };
+    else orbit.desiredSpherical = { radius: baseDist, theta: Math.PI / 4, phi: Math.PI / 3 };
   }
 
-      function frameCameraForCurrentSolid(isXY = false) {
+  function frameCameraForCurrentSolid(isXY = false) {
     if (!THREE || !solidsGroup || vertexDrag) return;
     const isPlanar = Boolean(isXY || formulaSceneIsPlanar);
     const box = new THREE.Box3();
@@ -7265,16 +7346,8 @@
         Math.max(sphereDist * (isPlanar ? 1.18 : 1.26), Math.max(fitH, fitW) * (isPlanar ? 1.48 : 1.42))
       ) * padScale;
 
-    maxOrbitRadius = Math.max(32, radius * 3.2);
-    if (camera) {
-      const nextNear = Math.max(0.05, Math.min(0.5, radius / 300));
-      const nextFar = Math.max(200, maxOrbitRadius * 4);
-      if (Math.abs(camera.near - nextNear) > 0.01 || camera.far < nextFar) {
-        camera.near = nextNear;
-        camera.far = nextFar;
-        camera.updateProjectionMatrix();
-      }
-    }
+    const nextNear = Math.max(0.05, Math.min(0.5, radius / 300));
+    syncCameraBounds(radius * 4, nextNear);
 
     const theta = isPlanar ? 0 : Math.PI / 4;
     const phi = isPlanar ? Math.PI / 2 : Math.PI / 3;
@@ -7961,12 +8034,12 @@
       : 'Arista a₂';
 
 
-    if (needsEdge) addSlider(edgeLbl, 'a', 1, 6, 0.1);
-    if (needsEdge2) addSlider(edge2Lbl, 'a2', 0.4, 5, 0.1);
-    if (needsAxisC) addSlider('Semieje Z', 'c', 0.4, 5, 0.1);
-    if (needsRadius) addSlider(needsRadius2 ? 'Radio R' : 'Radio (r)', 'r', 0.8, 4, 0.1);
-    if (needsRadius2) addSlider(effType === 'torus' ? 'Tubo r' : 'Radio r₂', 'r2', 0.3, 3.0, 0.1);
-    if (needsHeight) addSlider('Altura (h)', 'h', 1, 6, 0.1);
+    if (needsEdge) addSlider(edgeLbl, 'a', 1, 15, 0.1);
+    if (needsEdge2) addSlider(edge2Lbl, 'a2', 0.4, 15, 0.1);
+    if (needsAxisC) addSlider('Semieje Z', 'c', 0.4, 15, 0.1);
+    if (needsRadius) addSlider(needsRadius2 ? 'Radio R' : 'Radio (r)', 'r', 0.8, 12, 0.1);
+    if (needsRadius2) addSlider(effType === 'torus' ? 'Tubo r' : 'Radio r₂', 'r2', 0.3, 10, 0.1);
+    if (needsHeight) addSlider('Altura (h)', 'h', 1, 15, 0.1);
     if (needsCapH) addSlider('Altura (h)', 'hCap', 0.3, st.params.r * 1.9, 0.1);
     if (needsAngle) addSlider('Ángulo θ', 'angle', 15, 345, 5, '°');
     if (needsTilt) addSlider('Oblicuo θ', 'tilt', 0, 38, 1, '°');
@@ -9940,7 +10013,15 @@
         active ? 'bg-sky-500 text-white' : 'bg-white dark:bg-slate-900/60'
       }`;
     });
-        if (dom.sliderBuilderVolSize) dom.sliderBuilderVolSize.value = String(st.builderVolSize);
+    if (dom.sliderBuilderVolSize) {
+      if (st.builderVolSize > parseFloat(dom.sliderBuilderVolSize.max)) {
+        dom.sliderBuilderVolSize.max = String(Math.ceil(st.builderVolSize * 1.5));
+      }
+      if (st.builderVolSize < parseFloat(dom.sliderBuilderVolSize.min)) {
+        dom.sliderBuilderVolSize.min = String(Math.max(0.05, Number((st.builderVolSize * 0.5).toFixed(2))));
+      }
+      dom.sliderBuilderVolSize.value = String(st.builderVolSize);
+    }
     if (dom.valBuilderVolSize) dom.valBuilderVolSize.textContent = fmtExact(st.builderVolSize);
     renderBuilderElementsList();
 
@@ -14538,7 +14619,7 @@
     scene = new THREE.Scene();
     const width = container.clientWidth || 600;
     const height = container.clientHeight || 500;
-    camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 200);
+    camera = new THREE.PerspectiveCamera(40, width / height, 0.05, MIN_CAMERA_FAR);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
