@@ -5705,6 +5705,7 @@
       const badge = document.createElement('div');
       badge.className = 'size-label-badge';
 
+      badge.style.display = 'none';
       badge.style.opacity = '0';
       badge.style.borderColor = item.color;
       const hasEditable = item.parts.some((p) => p.edit);
@@ -15910,6 +15911,7 @@
     rebuildSizeLabels();
 
     const projVec = new THREE.Vector3();
+    const camDirVec = new THREE.Vector3();
     const animate = () => {
       requestAnimationFrame(animate);
       if (controls.enabled && !vertexDrag) {
@@ -15943,6 +15945,7 @@
         const h = container.clientHeight || 1;
         const placed = [];
         const pad = 4;
+        camera.getWorldDirection(camDirVec);
 
         for (let i = 0; i < projectedLabelItems.length; i++) {
           const item = projectedLabelItems[i];
@@ -15955,6 +15958,18 @@
             !Number.isFinite(item.pos[2])
           ) {
             if (item && item.el && item._vis !== false) {
+              item.el.style.display = 'none';
+              item._vis = false;
+            }
+            continue;
+          }
+
+          const toPtX = item.pos[0] - camera.position.x;
+          const toPtY = item.pos[1] - camera.position.y;
+          const toPtZ = item.pos[2] - camera.position.z;
+          const dotCam = toPtX * camDirVec.x + toPtY * camDirVec.y + toPtZ * camDirVec.z;
+          if (dotCam <= 0) {
+            if (item._vis !== false) {
               item.el.style.display = 'none';
               item._vis = false;
             }
@@ -16260,6 +16275,8 @@
     const exitBuilder = () => {
       st.builderTool = null;
       st.draftPoints = [];
+      st.selectedGeoVolId = null;
+      if (vertexDrag) endVertexDrag();
       hideSnapPreview();
       rebuildGeoGroup();
       updateUI();
@@ -16273,6 +16290,7 @@
         const next = btn.dataset.builderTool;
         st.builderTool = st.builderTool === next ? null : next;
         st.draftPoints = [];
+        if (st.builderTool !== 'volume') st.selectedGeoVolId = null;
         if (st.builderTool && st.moveVertexMode) {
           st.moveVertexMode = false;
           endVertexDrag();
