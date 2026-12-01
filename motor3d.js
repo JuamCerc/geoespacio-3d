@@ -3916,30 +3916,45 @@
           rayB.userData.isEdgeLine = true;
           geoGroup.add(rayA, rayB);
 
-          let e2 = dB.clone().addScaledVector(u, -dot);
-          if (e2.lengthSq() < 1e-8) {
-            e2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, 1), u);
-            if (e2.lengthSq() < 1e-8) e2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), u);
+          const nVec = new THREE.Vector3().crossVectors(u, dB);
+          if (nVec.lengthSq() > 1e-10) {
+            nVec.normalize();
+          } else {
+            nVec.set(0, 0, 1);
+            if (Math.abs(u.dot(nVec)) > 0.99) nVec.set(0, 1, 0);
+          }
+          const e1 = u.clone();
+          let e2 = new THREE.Vector3().crossVectors(nVec, e1);
+          if (e2.lengthSq() < 1e-10) {
+            e2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), e1);
+            if (e2.lengthSq() < 1e-10) e2.set(0, 1, 0);
           }
           e2.normalize();
 
+          const angA = Math.atan2(u.dot(e2), u.dot(e1));
+          const angB = Math.atan2(dB.dot(e2), dB.dot(e1));
+          let ccwSweep = angB - angA;
+          if (ccwSweep < 0) ccwSweep += Math.PI * 2;
+          const sweepRad = ccwSweep <= Math.PI + 1e-6 ? ccwSweep : -(Math.PI * 2 - ccwSweep);
+          const actualDeg = (Math.abs(sweepRad) * 180) / Math.PI;
+
           const arcMat = new THREE.LineBasicMaterial({ color: col });
-          if (Math.abs(el.value - 90) < 0.5) {
+          if (Math.abs(actualDeg - 90) < 0.5) {
             const sq = Math.max(0.16, arcR * 0.68);
             const p1 = vV.clone().addScaledVector(u, sq);
-            const p2 = p1.clone().addScaledVector(e2, sq);
-            const p3 = vV.clone().addScaledVector(e2, sq);
+            const p2 = p1.clone().addScaledVector(dB, sq);
+            const p3 = vV.clone().addScaledVector(dB, sq);
             const sqLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1, p2, p3]), arcMat);
             sqLine.renderOrder = 12;
             sqLine.userData.isEdgeLine = true;
             geoGroup.add(sqLine);
           } else {
-            const segs = Math.max(16, Math.round((rad / (Math.PI * 2)) * 64));
+            const segs = Math.max(16, Math.round((Math.abs(sweepRad) / (Math.PI * 2)) * 64));
             const arcPts = [];
             for (let i = 0; i <= segs; i++) {
-              const t = (i / segs) * rad;
+              const t = angA + (i / segs) * sweepRad;
               arcPts.push(
-                vV.clone().addScaledVector(u, Math.cos(t) * arcR).addScaledVector(e2, Math.sin(t) * arcR)
+                vV.clone().addScaledVector(e1, Math.cos(t) * arcR).addScaledVector(e2, Math.sin(t) * arcR)
               );
             }
             const arcLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), arcMat);
@@ -4510,6 +4525,25 @@
     });
   }
 
+  const SUBSCRIPT_CHAR_MAP = {
+    '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+    '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+    a: 'ₐ', e: 'ₑ', h: 'ₕ', i: 'ᵢ', j: 'ⱼ',
+    k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', o: 'ₒ',
+    p: 'ₚ', r: 'ᵣ', s: 'ₛ', t: 'ₜ', u: 'ᵤ',
+    v: 'ᵥ', x: 'ₓ',
+  };
+
+  function formatCleanSubscripts(text) {
+    if (text === undefined || text === null) return '';
+    return String(text).replace(/_([A-Za-z0-9]+)/g, (_, sub) =>
+      sub
+        .split('')
+        .map((ch) => SUBSCRIPT_CHAR_MAP[ch] || ch)
+        .join('')
+    );
+  }
+
     function drawAngleMarker(vertex, dirA, dirB, deg, options = {}) {
     if (!THREE || !anglesGroup) return null;
     const v =
@@ -4528,43 +4562,122 @@
     u.normalize();
     dB.normalize();
 
-    const dot = Math.max(-1, Math.min(1, u.dot(dB)));
-    const degVal = Number.isFinite(deg) ? deg : (Math.acos(dot) * 180) / Math.PI;
-    if (!Number.isFinite(degVal) || degVal <= 0.2 || degVal >= 359.8) return null;
-
-    // Base ortonormal (u, e2) sobre el plano del ángulo (funciona en XY, XZ y 3D)
-    let e2 = dB.clone().addScaledVector(u, -dot);
-    if (e2.lengthSq() < 1e-8 || degVal > 179.5) {
-      const nRaw = options.normal
-        ? options.normal instanceof THREE.Vector3
+    // Determinar normal del plano de la figura
+    let nVec = null;
+    if (options.normal) {
+      const nCand =
+        options.normal instanceof THREE.Vector3
           ? options.normal.clone()
-          : new THREE.Vector3(...options.normal)
-        : new THREE.Vector3(0, 0, 1);
-      if (nRaw.lengthSq() < 1e-8) nRaw.set(0, 0, 1);
-      nRaw.normalize();
-      e2 = new THREE.Vector3().crossVectors(nRaw, u);
-      if (e2.lengthSq() < 1e-8) e2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), u);
-      if (e2.lengthSq() < 1e-8) e2.set(0, 1, 0);
-      e2.normalize();
-    } else {
-      e2.normalize();
+          : new THREE.Vector3(options.normal[0] || 0, options.normal[1] || 0, options.normal[2] || 0);
+      if (nCand.lengthSq() > 1e-10) {
+        nVec = nCand.normalize();
+        const uProj = u.clone().addScaledVector(nVec, -u.dot(nVec));
+        const bProj = dB.clone().addScaledVector(nVec, -dB.dot(nVec));
+        if (uProj.lengthSq() > 1e-10 && bProj.lengthSq() > 1e-10) {
+          u.copy(uProj.normalize());
+          dB.copy(bProj.normalize());
+        }
+      }
+    }
+    if (!nVec) {
+      const crossN = new THREE.Vector3().crossVectors(u, dB);
+      if (crossN.lengthSq() > 1e-10) {
+        nVec = crossN.normalize();
+      } else {
+        nVec = new THREE.Vector3(0, 0, 1);
+        if (Math.abs(u.dot(nVec)) > 0.99) nVec.set(0, 1, 0);
+      }
     }
 
+    // Base ortonormal (e1, e2) en el plano de la figura y ángulos exactos con atan2
+    const e1 = u.clone();
+    let e2 = new THREE.Vector3().crossVectors(nVec, e1);
+    if (e2.lengthSq() < 1e-10) e2 = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), e1);
+    if (e2.lengthSq() < 1e-10) e2.set(0, 1, 0);
+    e2.normalize();
+
+    const angA = Math.atan2(u.dot(e2), u.dot(e1));
+    const angB = Math.atan2(dB.dot(e2), dB.dot(e1));
+    let ccwSweep = angB - angA;
+    if (ccwSweep < 0) ccwSweep += Math.PI * 2;
+
+    let sweepRad;
+    if (options.directed || (options.normal && Number.isFinite(deg) && deg > 180.5)) {
+      sweepRad = ccwSweep > 1e-6 ? ccwSweep : Math.PI * 2;
+    } else if (options.reflex || (Number.isFinite(deg) && deg > 180.5)) {
+      sweepRad = ccwSweep >= Math.PI - 1e-6 ? ccwSweep : -(Math.PI * 2 - ccwSweep);
+    } else {
+      sweepRad = ccwSweep <= Math.PI + 1e-6 ? ccwSweep : -(Math.PI * 2 - ccwSweep);
+    }
+
+    const actualDeg = (Math.abs(sweepRad) * 180) / Math.PI;
+    const degVal = Number.isFinite(deg) ? deg : actualDeg;
+    if (!Number.isFinite(actualDeg) || actualDeg <= 0.2 || actualDeg >= 359.8) return null;
+
+    const symTxtRaw =
+      options.symbolicText !== undefined && options.symbolicText !== null
+        ? String(options.symbolicText).trim()
+        : options.label !== undefined && options.label !== null
+        ? String(options.label).trim()
+        : '';
+    const symTxt = formatCleanSubscripts(symTxtRaw);
+    const hasExplicitSymbolic = Boolean(symTxt) && symTxt !== '90°' && symTxt !== '90';
+    const isRight = Math.abs(actualDeg - 90) < 0.5 && Math.abs(degVal - 90) < 0.5;
+    const drawSquare = isRight && !hasExplicitSymbolic && !options.forceArc;
+    const txt = drawSquare
+      ? '90°'
+      : st.symbolicMode && symTxt
+      ? symTxt
+      : `${fmtExact(degVal)}°`;
+
     const dark = GeoApp.state.darkMode;
-    const isRight = Math.abs(degVal - 90) < 0.5;
-    const colorHex = options.color !== undefined ? options.color : isRight ? 0x10b981 : 0xf59e0b;
+    const colorHex = options.color !== undefined ? options.color : drawSquare ? 0x10b981 : 0xf59e0b;
     const colorCss =
       options.colorCss ||
-      (isRight ? (dark ? '#34d399' : '#059669') : dark ? '#fbbf24' : '#d97706');
+      (drawSquare ? (dark ? '#34d399' : '#059669') : dark ? '#fbbf24' : '#d97706');
     const baseR = Math.max(0.22, Number.isFinite(options.radius) ? options.radius : 0.45);
     if (options.zLift) v.z += options.zLift;
 
-    let labelPos;
-    if (isRight) {
-      const sq = Math.max(0.14, baseR * 0.62);
+    const midRad = angA + sweepRad * 0.5;
+    const bis = e1
+      .clone()
+      .multiplyScalar(Math.cos(midRad))
+      .addScaledVector(e2, Math.sin(midRad))
+      .normalize();
+
+    const sq = Math.max(0.14, baseR * 0.62);
+    const labelPos = drawSquare
+      ? v.clone().addScaledVector(bis, sq * 1.8 + 0.08)
+      : v.clone().addScaledVector(bis, baseR * 1.45 + 0.08);
+
+    let skipDuplicateRightLabel = false;
+    if (txt === '90°') {
+      for (const prev of currentAngleLabels) {
+        const prevTxt = prev.parts && prev.parts[0] && prev.parts[0].text;
+        if (prevTxt !== '90°') continue;
+        const sameVertex =
+          Array.isArray(prev._vertex) &&
+          Math.hypot(prev._vertex[0] - v.x, prev._vertex[1] - v.y, prev._vertex[2] - v.z) < 0.12;
+        const closeLabel =
+          Array.isArray(prev.pos) &&
+          Math.hypot(prev.pos[0] - labelPos.x, prev.pos[1] - labelPos.y, prev.pos[2] - labelPos.z) < 0.28;
+        if (
+          sameVertex &&
+          Array.isArray(prev._bis) &&
+          prev._bis[0] * bis.x + prev._bis[1] * bis.y + prev._bis[2] * bis.z > 0.92
+        ) {
+          return null;
+        }
+        if (sameVertex || closeLabel) {
+          skipDuplicateRightLabel = true;
+        }
+      }
+    }
+
+    if (drawSquare) {
       const p1 = v.clone().addScaledVector(u, sq);
-      const p2 = p1.clone().addScaledVector(e2, sq);
-      const p3 = v.clone().addScaledVector(e2, sq);
+      const p2 = p1.clone().addScaledVector(dB, sq);
+      const p3 = v.clone().addScaledVector(dB, sq);
 
       const sqLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([p1, p2, p3]),
@@ -4586,19 +4699,15 @@
       sqFill.renderOrder = 14;
       sqFill.userData.hideOnCleanCapture = true;
       anglesGroup.add(sqFill, sqLine);
-
-      const bis = u.clone().add(e2).normalize();
-      labelPos = v.clone().addScaledVector(bis, sq * 1.8 + 0.08);
     } else {
-      const rad = (degVal * Math.PI) / 180;
-      const segs = Math.max(16, Math.round((degVal / 360) * 64));
+      const segs = Math.max(16, Math.round((Math.abs(sweepRad) / (Math.PI * 2)) * 64));
       const arcPts = [];
       const fanPts = [];
       for (let i = 0; i <= segs; i++) {
-        const t = (i / segs) * rad;
+        const t = angA + (i / segs) * sweepRad;
         const pt = v
           .clone()
-          .addScaledVector(u, Math.cos(t) * baseR)
+          .addScaledVector(e1, Math.cos(t) * baseR)
           .addScaledVector(e2, Math.sin(t) * baseR);
         arcPts.push(pt);
         if (i > 0) fanPts.push(v.clone(), arcPts[i - 1].clone(), pt.clone());
@@ -4624,31 +4733,21 @@
       fanMesh.renderOrder = 14;
       fanMesh.userData.hideOnCleanCapture = true;
       anglesGroup.add(fanMesh, arcLine);
-
-      const midRad = rad * 0.5;
-      const bis = u
-        .clone()
-        .multiplyScalar(Math.cos(midRad))
-        .addScaledVector(e2, Math.sin(midRad))
-        .normalize();
-      labelPos = v.clone().addScaledVector(bis, baseR * 1.45 + 0.08);
     }
 
-      const symTxt =
-      options.symbolicText !== undefined && options.symbolicText !== null
-        ? String(options.symbolicText)
-        : options.label || null;
-    const txt = isRight ? '90°' : st.symbolicMode && symTxt ? symTxt : `${fmtExact(degVal)}°`;
+    if (skipDuplicateRightLabel) return null;
+
     const editableKey = options.editableKey || null;
 
     const item = {
       id: `ang-lbl-${currentAngleLabels.length}`,
       pos: [labelPos.x, labelPos.y, labelPos.z],
+      _vertex: [v.x, v.y, v.z],
+      _bis: [bis.x, bis.y, bis.z],
       color: colorCss,
       source: 'formula',
       kind: 'angle',
       parts: [
-
         {
           text: txt,
           edit: editableKey
@@ -4656,7 +4755,7 @@
                 kind: 'angle-edit',
                 measureType: 'angle',
                 editableKey,
-                label: options.label || 'θ',
+                label: symTxt || options.label || 'θ',
                 value: degVal,
                 minDeg: Number.isFinite(options.minDeg) ? options.minDeg : 5,
                 maxDeg: Number.isFinite(options.maxDeg) ? options.maxDeg : 175,
@@ -5711,6 +5810,11 @@
       badge.style.display = 'none';
       badge.style.opacity = '0';
       badge.style.borderColor = item.color;
+      badge.style.maxWidth = 'none';
+      badge.style.width = 'max-content';
+      badge.style.overflow = 'visible';
+      badge.style.textOverflow = 'clip';
+      badge.style.whiteSpace = 'nowrap';
       const hasEditable = item.parts.some((p) => p.edit);
       if (hasEditable) {
         badge.style.pointerEvents = 'auto';
@@ -5726,7 +5830,7 @@
           badge.appendChild(sep);
         }
         const sp = document.createElement('span');
-        sp.textContent = part.text;
+        sp.textContent = formatCleanSubscripts(part.text);
         sp.style.color = item.color;
         if (part.edit) {
           sp.style.cursor = 'pointer';
@@ -8172,7 +8276,7 @@
       if (!Number.isFinite(v)) continue;
       if (k === 'r2' && v <= 0) continue;
       const unit = degKeys.has(k) ? '°' : '';
-      const lbl = k === 'angle' || k === 'angulo' ? 'θ' : k === 'hCap' ? 'h' : k;
+      const lbl = formatCleanSubscripts(k === 'angle' || k === 'angulo' ? 'θ' : k === 'hCap' ? 'h' : k);
       parts.push(`${lbl}=${fmtExact(v)}${unit}`);
       if (parts.length >= 5) break;
     }
@@ -8195,14 +8299,15 @@
       display: 'none',
       alignItems: 'center',
       gap: '8px',
-      maxWidth: '90%',
+      width: 'fit-content',
+      maxWidth: '94%',
       padding: '4px 10px',
-      borderRadius: '9999px',
+      borderRadius: '14px',
       border: '1px solid rgba(56,189,248,0.45)',
       boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
       backdropFilter: 'blur(10px)',
       fontSize: '11px',
-      lineHeight: '1.2',
+      lineHeight: '1.25',
       pointerEvents: 'auto',
     });
 
@@ -8211,10 +8316,11 @@
     Object.assign(txtWrap.style, {
       display: 'flex',
       alignItems: 'center',
+      justifyContent: 'center',
+      flexWrap: 'wrap',
       gap: '6px',
-      overflow: 'hidden',
-      whiteSpace: 'nowrap',
-      textOverflow: 'ellipsis',
+      overflow: 'visible',
+      whiteSpace: 'normal',
     });
 
     const closeBtn = document.createElement('button');
@@ -8273,8 +8379,8 @@
       wrap.innerHTML = '';
       if (st.formulaTitle) {
         const titleEl = document.createElement('span');
-        titleEl.textContent = st.formulaTitle;
-        Object.assign(titleEl.style, { fontWeight: '700', overflow: 'hidden', textOverflow: 'ellipsis' });
+        titleEl.textContent = formatCleanSubscripts(st.formulaTitle);
+        Object.assign(titleEl.style, { fontWeight: '700', whiteSpace: 'normal' });
         wrap.appendChild(titleEl);
       }
       if (summary) {
@@ -10387,12 +10493,10 @@
           <span class="font-mono"><span class="text-emerald-500 font-semibold">ΔV</span> ${fmtExact(cfg.deltaV)}</span>
         `;
       } else if (formulaSceneHidesBase) {
-        const rawTitle = st.formulaTitle ? String(st.formulaTitle).trim() : '';
-        const pillText = rawTitle
-          ? rawTitle.length > 22 ? `${rawTitle.slice(0, 21)}…` : rawTitle
-          : 'Fórmula activa';
+        const rawTitle = st.formulaTitle ? formatCleanSubscripts(String(st.formulaTitle).trim()) : '';
+        const pillText = rawTitle || 'Fórmula activa';
         dom.metricsPillContent.innerHTML = `
-          <span class="text-sky-500 font-semibold truncate max-w-[148px]">${escHtml(pillText)}</span>
+          <span class="text-sky-500 font-semibold whitespace-normal break-words">${escHtml(pillText)}</span>
           ${guideChip}
         `;
       } else if (sm.pillHtml) {
@@ -12012,7 +12116,7 @@
     };
 
         const addLbl = (pos, text, color = CSS.blue, kind = null) => {
-      const str = String(text);
+      const str = formatCleanSubscripts(text);
       formulaExtraLabels.push({
         id: `fx-lbl-${formulaExtraLabels.length}`,
         pos: [pos[0], pos[1], pos[2] ?? 0.04],
