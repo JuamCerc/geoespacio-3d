@@ -552,6 +552,121 @@
     return res;
   }
 
+  const GEO_KIND_META = {
+    point: { tag: 'Punto', prefix: 'P', defaultUnit: '' },
+    segment: { tag: 'Línea', prefix: 'd', defaultUnit: ' u' },
+    perp: { tag: 'Perp.', prefix: 'h', defaultUnit: ' u' },
+    polygon: { tag: 'Área', prefix: 'A', defaultUnit: ' u²' },
+    angle: { tag: 'Ángulo', prefix: 'α', defaultUnit: '°' },
+    volume: { tag: 'Volumen', prefix: 'V', defaultUnit: ' u³' },
+  };
+
+  function getGeoElementMeta(el) {
+    if (!el) return GEO_KIND_META.point;
+    if (el.kind === 'segment' && el.isPerp) return GEO_KIND_META.perp;
+    return GEO_KIND_META[el.kind] || GEO_KIND_META.point;
+  }
+
+  function getGeoElementDefaultLabel(el, idx = 1) {
+    return `${getGeoElementMeta(el).prefix}${idx}`;
+  }
+
+  function sanitizeBuilderVar(raw) {
+    const cleaned = String(raw ?? '')
+      .replace(/[=<>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 12);
+    if (/^(?:nan|undefined|null)$/i.test(cleaned)) return '';
+    return cleaned;
+  }
+
+  function parseBuilderValueInput(raw, kind) {
+    const text = String(raw ?? '').trim();
+    if (!text) return { valid: true, empty: true, num: null, unit: '' };
+    if (/^(?:nan|undefined|null|infinity|-infinity)$/i.test(text)) {
+      return { valid: false, empty: false, num: null, unit: '' };
+    }
+    const hasDeg = text.includes('°');
+    let unit = hasDeg || kind === 'angle' ? '°' : '';
+    const cleaned = text
+      .replace(/°/g, '')
+      .replace(/\s*(?:u\^?3|u³|u\^?2|u²|u)\s*$/i, (m) => {
+        if (!unit) {
+          const low = m.trim().toLowerCase();
+          if (low.includes('3') || low.includes('³')) unit = ' u³';
+          else if (low.includes('2') || low.includes('²')) unit = ' u²';
+          else unit = ' u';
+        }
+        return '';
+      })
+      .trim();
+    if (!cleaned) return { valid: false, empty: false, num: null, unit: '' };
+    const parsed = parseMathExpr(cleaned);
+    if (parsed === null || !Number.isFinite(parsed)) {
+      return { valid: false, empty: false, num: null, unit: '' };
+    }
+    if (kind === 'angle') {
+      if (parsed <= 0 || parsed > 360) return { valid: false, empty: false, num: null, unit: '' };
+    } else if (kind !== 'point') {
+      if (parsed <= 1e-6) return { valid: false, empty: false, num: null, unit: '' };
+    }
+    return { valid: true, empty: false, num: parsed, unit };
+  }
+
+  function formatGeoElementValue(el) {
+    if (!el || el.value === null || el.value === undefined) return '';
+    const num = Number(el.value);
+    if (!Number.isFinite(num)) return '';
+    const meta = getGeoElementMeta(el);
+    const unit = el.valueUnit !== undefined ? el.valueUnit : meta.defaultUnit;
+    return `${fmtExact(num)}${unit}`;
+  }
+
+  function formatGeoElementInputValue(el) {
+    if (!el || el.value === null || el.value === undefined) return '';
+    const num = Number(el.value);
+    if (!Number.isFinite(num)) return '';
+    const suffix = el.valueUnit === '°' || (el.kind === 'angle' && el.valueUnit !== '') ? '°' : '';
+    return `${fmtExact(num)}${suffix}`;
+  }
+
+  function formatGeoElementBadgeText(el) {
+    if (!el) return '';
+    const varName = sanitizeBuilderVar(el.label);
+    const valStr = formatGeoElementValue(el);
+    if (varName && valStr) return `${varName} = ${valStr}`;
+    if (varName) return varName;
+    if (valStr) return valStr;
+    return '';
+  }
+
+  function getGeoElementMeasuredValue(el) {
+    if (!el) return null;
+    if (el.kind === 'segment' && el.points && el.points.length === 2) {
+      const [p1, p2] = el.points;
+      return Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+    }
+    if (el.kind === 'polygon' && el.points && el.points.length >= 3) {
+      return computePolygonArea3D(el.points);
+    }
+    if (el.kind === 'volume') {
+      return computeGeoVolume(el.shape, el.size || 1);
+    }
+    if (el.kind === 'angle' && el.points && el.points.length === 3) {
+      const [A, V, B] = el.points;
+      const va = [A[0] - V[0], A[1] - V[1], A[2] - V[2]];
+      const vb = [B[0] - V[0], B[1] - V[1], B[2] - V[2]];
+      const la = Math.hypot(va[0], va[1], va[2]);
+      const lb = Math.hypot(vb[0], vb[1], vb[2]);
+      if (la > 1e-4 && lb > 1e-4) {
+        const cosA = Math.max(-1, Math.min(1, (va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]) / (la * lb)));
+        return (Math.acos(cosA) * 180) / Math.PI;
+      }
+    }
+    return null;
+  }
+
   function parseFraction(str) {
     const s = String(str || '').trim().replace(',', '.');
     if (!s) return null;
@@ -3864,6 +3979,8 @@
         el.points[1][1] - el.points[0][1],
         el.points[1][2] - el.points[0][2]
       );
+      el.valueUnit = ' u';
+      el.hasCustomValue = false;
     } else if (editMeta.kind === 'geo-polygon') {
       const el = st.geoElements.find((x) => x.id === editMeta.elId);
       if (!el || el.kind !== 'polygon' || el.points.length < 3) return false;
@@ -3877,11 +3994,15 @@
         cz + (p[2] - cz) * k,
       ]);
       el.value = computePolygonArea3D(el.points);
+      el.valueUnit = ' u²';
+      el.hasCustomValue = false;
     } else if (editMeta.kind === 'geo-volume') {
       const el = st.geoElements.find((x) => x.id === editMeta.elId);
       if (!el || el.kind !== 'volume') return false;
       el.size = (el.size || 1) * k;
       el.value = computeGeoVolume(el.shape, el.size);
+      el.valueUnit = ' u³';
+      el.hasCustomValue = false;
     } else {
       return false;
     }
@@ -5079,52 +5200,95 @@
     }
     }
 
-    for (const el of st.geoElements) {
+    const scx = solidCenter ? solidCenter[0] : 0;
+    const scy = solidCenter ? solidCenter[1] : 1.5;
+    const scz = solidCenter ? solidCenter[2] : 0;
 
+    for (const el of st.geoElements) {
+      const badgeText = formatGeoElementBadgeText(el);
+      if (!badgeText) continue;
+      const safeEditLabel = sanitizeBuilderVar(el.label) || getGeoElementMeta(el).prefix;
 
       if (el.kind === 'point') {
         list.push({
           id: el.id,
-          pos: [el.pos[0], el.pos[1] + 0.18, el.pos[2]],
+          pos: [el.pos[0], el.pos[1] + 0.28, el.pos[2]],
           color: el.color,
           source: 'builder',
           kind: 'vertex',
-          parts: [
-            { text: `${el.label}(${fmtExact(el.pos[0])},${fmtExact(el.pos[1])},${fmtExact(el.pos[2])})` },
-          ],
+          parts: [{ text: badgeText }],
         });
       } else if (el.kind === 'segment') {
         const [p1, p2] = el.points;
+        const mx = (p1[0] + p2[0]) / 2;
+        const my = (p1[1] + p2[1]) / 2;
+        const mz = (p1[2] + p2[2]) / 2;
+        let lblPos;
+        if (el.isPerp) {
+          lblPos = [mx + (mx >= scx ? 0.36 : -0.36), my, mz];
+        } else {
+          const dx = mx - scx;
+          const dy = my - scy;
+          const dz = mz - scz;
+          const dl = Math.hypot(dx, dy, dz);
+          lblPos = dl > 0.08
+            ? [mx + (dx / dl) * 0.28, my + (dy / dl) * 0.2 + 0.12, mz + (dz / dl) * 0.28]
+            : [mx, my + 0.28, mz];
+        }
+        const geomVal = getGeoElementMeasuredValue(el);
+        const canEdit = !el.hasCustomValue && Number.isFinite(geomVal) && geomVal > 1e-6;
         list.push({
           id: el.id,
-          pos: [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2 + 0.14, (p1[2] + p2[2]) / 2],
+          pos: lblPos,
           color: el.color,
           source: 'builder',
           kind: 'measure',
           parts: [
-            {
-              text: `${el.label}=${fmtExact(el.value)} u`,
-              edit: { kind: 'geo-segment', elId: el.id, measureType: 'length', label: el.label, value: el.value, color: el.color },
-            },
+            canEdit
+              ? {
+                  text: badgeText,
+                  edit: { kind: 'geo-segment', elId: el.id, measureType: 'length', label: safeEditLabel, value: geomVal, color: el.color },
+                }
+              : { text: badgeText },
           ],
         });
       } else if (el.kind === 'polygon') {
         const cnt = el.points.length || 1;
+        const cx = el.points.reduce((s, p) => s + p[0], 0) / cnt;
+        const cy = el.points.reduce((s, p) => s + p[1], 0) / cnt;
+        const cz = el.points.reduce((s, p) => s + p[2], 0) / cnt;
+        let ox = 0, oy = 0.24, oz = 0;
+        if (el.points.length >= 3) {
+          const [p0, p1, p2] = el.points;
+          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+          const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+          let nx = uy * vz - uz * vy;
+          let ny = uz * vx - ux * vz;
+          let nz = ux * vy - uy * vx;
+          const nl = Math.hypot(nx, ny, nz);
+          if (nl > 1e-4) {
+            nx /= nl; ny /= nl; nz /= nl;
+            if (nx * (cx - scx) + ny * (cy - scy) + nz * (cz - scz) < 0) {
+              nx = -nx; ny = -ny; nz = -nz;
+            }
+            ox = nx * 0.24; oy = ny * 0.24; oz = nz * 0.24;
+          }
+        }
+        const geomVal = getGeoElementMeasuredValue(el);
+        const canEdit = !el.hasCustomValue && Number.isFinite(geomVal) && geomVal > 1e-6;
         list.push({
           id: el.id,
-          pos: [
-            el.points.reduce((s, p) => s + p[0], 0) / cnt,
-            el.points.reduce((s, p) => s + p[1], 0) / cnt + 0.12,
-            el.points.reduce((s, p) => s + p[2], 0) / cnt,
-          ],
+          pos: [cx + ox, cy + oy, cz + oz],
           color: el.color,
           source: 'builder',
           kind: 'areavol',
           parts: [
-            {
-              text: `${el.label}=${fmtExact(el.value)} u²`,
-              edit: { kind: 'geo-polygon', elId: el.id, measureType: 'area', label: el.label, value: el.value, color: el.color },
-            },
+            canEdit
+              ? {
+                  text: badgeText,
+                  edit: { kind: 'geo-polygon', elId: el.id, measureType: 'area', label: safeEditLabel, value: geomVal, color: el.color },
+                }
+              : { text: badgeText },
           ],
         });
       } else if (el.kind === 'angle' && el.points && el.points.length === 3) {
@@ -5152,27 +5316,32 @@
           by /= pl;
           bz /= pl;
         }
-        const dist = Math.max(0.42, Math.min(0.95, Math.min(la, lb) * 0.45));
+        const dist = Math.max(0.45, Math.min(1.05, Math.min(la, lb) * 0.45));
         list.push({
           id: el.id,
           pos: [V[0] + bx * dist, V[1] + by * dist, V[2] + bz * dist],
           color: el.color,
           source: 'builder',
           kind: 'angle',
-          parts: [{ text: `${el.label}=${fmtExact(el.value)}°` }],
+          parts: [{ text: badgeText }],
         });
       } else if (el.kind === 'volume') {
+        const s = el.size || 1;
+        const geomVal = getGeoElementMeasuredValue(el);
+        const canEdit = !el.hasCustomValue && Number.isFinite(geomVal) && geomVal > 1e-6;
         list.push({
           id: el.id,
-          pos: [el.pos[0], el.pos[1] + (el.size || 1) * 0.52, el.pos[2]],
+          pos: [el.pos[0], el.pos[1] + (s <= 4 ? s + 0.28 : s * 0.55), el.pos[2]],
           color: el.color,
           source: 'builder',
           kind: 'areavol',
           parts: [
-            {
-              text: `${el.label}=${fmtExact(el.value)} u³`,
-              edit: { kind: 'geo-volume', elId: el.id, measureType: 'volume', label: el.label, value: el.value, color: el.color },
-            },
+            canEdit
+              ? {
+                  text: badgeText,
+                  edit: { kind: 'geo-volume', elId: el.id, measureType: 'volume', label: safeEditLabel, value: geomVal, color: el.color },
+                }
+              : { text: badgeText },
           ],
         });
       }
@@ -6089,11 +6258,12 @@
     };
 
     for (const el of st.geoElements) {
+      const safeLbl = formatGeoElementBadgeText(el) || getGeoElementMeta(el).tag;
       if (el.kind === 'point') {
-        addRef(el.pos, { elId: el.id, kind: 'point' }, el.color, el.label);
+        addRef(el.pos, { elId: el.id, kind: 'point' }, el.color, safeLbl);
       } else if (el.kind === 'segment') {
-        addRef(el.points[0], { elId: el.id, kind: 'segment', idx: 0 }, el.color, el.label);
-        addRef(el.points[1], { elId: el.id, kind: 'segment', idx: 1 }, el.color, el.label);
+        addRef(el.points[0], { elId: el.id, kind: 'segment', idx: 0 }, el.color, safeLbl);
+        addRef(el.points[1], { elId: el.id, kind: 'segment', idx: 1 }, el.color, safeLbl);
       } else if (el.kind === 'polygon') {
           el.points = el.points.map((p) => [p[0] * k, p[1] * k, p[2] * k]);
           el.value = computePolygonArea3D(el.points);
@@ -6101,7 +6271,7 @@
           el.points = el.points.map((p) => [p[0] * k, p[1] * k, p[2] * k]);
         } else if (el.kind === 'volume') {
 
-        addRef(el.pos, { elId: el.id, kind: 'volume' }, el.color, el.label);
+        addRef(el.pos, { elId: el.id, kind: 'volume' }, el.color, safeLbl);
       }
     }
 
@@ -6548,22 +6718,10 @@
       }
       for (const id of touchedIds) {
         const el = st.geoElements.find((x) => x.id === id);
-        if (!el) continue;
-        if (el.kind === 'segment') {
-          const [p1, p2] = el.points;
-          el.value = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
-        } else if (el.kind === 'polygon') {
-          el.value = computePolygonArea3D(el.points);
-        } else if (el.kind === 'angle' && el.points && el.points.length === 3) {
-          const [A, V, B] = el.points;
-          const va = [A[0] - V[0], A[1] - V[1], A[2] - V[2]];
-          const vb = [B[0] - V[0], B[1] - V[1], B[2] - V[2]];
-          const la = Math.hypot(va[0], va[1], va[2]);
-          const lb = Math.hypot(vb[0], vb[1], vb[2]);
-          if (la > 1e-4 && lb > 1e-4) {
-            const cosA = Math.max(-1, Math.min(1, (va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]) / (la * lb)));
-            el.value = (Math.acos(cosA) * 180) / Math.PI;
-          }
+        if (!el || el.hasCustomValue) continue;
+        const measured = getGeoElementMeasuredValue(el);
+        if (measured !== null && Number.isFinite(measured)) {
+          el.value = measured;
         }
       }
 
@@ -7126,6 +7284,9 @@
         id: `pt-${Date.now()}-${Math.random()}`,
         kind: 'point',
         label: `P${st.geoElements.filter((e) => e.kind === 'point').length + 1}`,
+        value: null,
+        valueUnit: '',
+        hasCustomValue: false,
         pos: pt,
         color,
       });
@@ -7144,6 +7305,8 @@
             label: `d${st.geoElements.filter((e) => e.kind === 'segment' && !e.isPerp).length + 1}`,
             points: [p1, pt],
             value: dist,
+            valueUnit: ' u',
+            hasCustomValue: false,
             color,
           });
         }
@@ -7168,6 +7331,8 @@
             label: `α${n}`,
             points: [A, V, B],
             value: deg,
+            valueUnit: '°',
+            hasCustomValue: false,
             color,
           });
         }
@@ -7186,6 +7351,8 @@
           label: `h${n}`,
           points: [pt, H],
           value: Math.abs(pt[1]),
+          valueUnit: ' u',
+          hasCustomValue: false,
           color,
         });
       }
@@ -7203,6 +7370,8 @@
         pos: pt,
         size: st.builderVolSize,
         value: vol,
+        valueUnit: ' u³',
+        hasCustomValue: false,
         color,
       });
     }
@@ -7221,6 +7390,8 @@
       label: `A${st.geoElements.filter((e) => e.kind === 'polygon').length + 1}`,
       points: [...st.draftPoints],
       value: area,
+      valueUnit: ' u²',
+      hasCustomValue: false,
       color,
     });
     st.draftPoints = [];
@@ -7247,6 +7418,8 @@
         label: `d${st.geoElements.filter((e) => e.kind === 'segment' && !e.isPerp).length + 1}`,
         points: [p1, p2],
         value: len,
+        valueUnit: ' u',
+        hasCustomValue: false,
         color,
       });
 
@@ -7260,14 +7433,15 @@
         label: `A${st.geoElements.filter((e) => e.kind === 'polygon').length + 1}`,
         points: pts,
         value: len * len,
+        valueUnit: ' u²',
+        hasCustomValue: false,
         color,
       });
-            st.draftPoints = [];
-      }
-      else if (st.builderTool === 'volume') {
-        const s = len;
-        st.builderVolSize = s;
-        const pos = [0, Math.max(0, cy - s / 2), 0];
+      st.draftPoints = [];
+    } else if (st.builderTool === 'volume') {
+      const s = len;
+      st.builderVolSize = s;
+      const pos = [0, Math.max(0, cy - s / 2), 0];
       st.geoElements.push({
         id: `vol-${Date.now()}-${Math.random()}`,
         kind: 'volume',
@@ -7276,6 +7450,8 @@
         pos,
         size: s,
         value: computeGeoVolume(st.builderVolShape, s),
+        valueUnit: ' u³',
+        hasCustomValue: false,
         color,
       });
     }
@@ -9779,85 +9955,207 @@
   }
 
 
-  function renderBuilderElementsList() {
+  function renderBuilderElementsList(force = false) {
     if (!dom.builderElementsSection || !dom.builderElementsList) return;
     const has = st.geoElements.length > 0;
     dom.builderElementsSection.classList.toggle('hidden', !has);
     if (dom.builderElementsCount) dom.builderElementsCount.textContent = String(st.geoElements.length);
-    if (!has) return;
+    if (!has) {
+      dom.builderElementsList.innerHTML = '';
+      return;
+    }
+    if (
+      !force &&
+      dom.builderElementsList.contains(document.activeElement) &&
+      dom.builderElementsList.children.length === st.geoElements.length
+    ) {
+      return;
+    }
 
-        dom.builderElementsList.innerHTML = '';
-    for (const el of st.geoElements) {
-      let valText = '';
-      if (el.kind === 'point') valText = `(${fmtExact(el.pos[0])},${fmtExact(el.pos[1])},${fmtExact(el.pos[2])})`;
-      else if (el.kind === 'segment') valText = `${fmtExact(el.value)} u`;
-      else if (el.kind === 'angle') valText = `${fmtExact(el.value)}°`;
-      else if (el.kind === 'polygon') valText = `${fmtExact(el.value)} u²`;
-      else if (el.kind === 'volume') valText = `${fmtExact(el.value)} u³`;
+    dom.builderElementsList.innerHTML = '';
+    st.geoElements.forEach((el, idx) => {
+      const meta = getGeoElementMeta(el);
+      let headerMeta = meta.tag;
+      if (el.kind === 'point' && Array.isArray(el.pos)) {
+        headerMeta = `${meta.tag} (${fmtExact(el.pos[0])},${fmtExact(el.pos[1])},${fmtExact(el.pos[2])})`;
+      } else if (el.kind === 'volume') {
+        const shapeLbl = (GEO_VOL_SHAPES.find((s) => s.id === el.shape) || {}).label || 'Sólido';
+        headerMeta = `${meta.tag} · ${shapeLbl}`;
+      }
 
       const row = document.createElement('div');
-      row.className = 'sub-surface flex items-center justify-between px-2 py-1 rounded-lg';
+      row.className = 'sub-surface px-2 py-1.5 rounded-xl space-y-1.5 border border-slate-500/10';
       row.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${el.color}"></span>
-          <span data-el-label="1" class="font-mono font-semibold hover:underline" style="cursor:pointer" title="Toca para renombrar"></span>
-          <span class="opacity-70 truncate font-mono text-[11px]">${valText}</span>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${el.color}"></span>
+            <span data-el-meta="1" class="text-[11px] font-medium opacity-75 truncate"></span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span data-el-preview="1" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/70 dark:bg-slate-900/70 max-w-[105px] truncate"></span>
+            <button type="button" data-el-del="1" class="p-0.5 text-rose-500 hover:bg-rose-500/15 rounded leading-none" title="Eliminar">✕</button>
+          </div>
         </div>
-        <button type="button" class="p-0.5 text-rose-500 hover:bg-rose-500/15 rounded" title="Eliminar">✕</button>
+        <div class="grid grid-cols-2 gap-1.5">
+          <label data-box="var" class="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 bg-white/85 dark:bg-slate-900/85 border-slate-300/70 dark:border-slate-700/80 focus-within:border-sky-500 transition-colors">
+            <span class="text-[10px] opacity-60 shrink-0 select-none">Var</span>
+            <input data-field="var" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="a, h, θ"
+                   class="w-full min-w-0 bg-transparent font-mono text-[11px] font-semibold outline-none" />
+          </label>
+          <label data-box="val" class="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 bg-white/85 dark:bg-slate-900/85 border-slate-300/70 dark:border-slate-700/80 focus-within:border-sky-500 transition-colors">
+            <span class="text-[10px] opacity-60 shrink-0 select-none">Val</span>
+            <input data-field="val" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="5, 12.5, 60°"
+                   class="w-full min-w-0 bg-transparent font-mono text-[11px] font-semibold outline-none" />
+          </label>
+        </div>
       `;
 
-      const labelSpan = row.querySelector('[data-el-label="1"]');
-      labelSpan.textContent = el.label;
-      labelSpan.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.value = el.label;
-        inp.maxLength = 16;
-        inp.autocomplete = 'off';
-        inp.spellcheck = false;
-        inp.className = 'w-16 px-1 py-0.5 rounded border border-sky-400 bg-white dark:bg-slate-900 font-mono font-semibold text-xs outline-none';
+      const metaSpan = row.querySelector('[data-el-meta="1"]');
+      const previewSpan = row.querySelector('[data-el-preview="1"]');
+      const varBox = row.querySelector('[data-box="var"]');
+      const valBox = row.querySelector('[data-box="val"]');
+      const varInp = row.querySelector('[data-field="var"]');
+      const valInp = row.querySelector('[data-field="val"]');
 
-        let done = false;
-        const finishRename = (save) => {
-          if (done) return;
-          done = true;
-          if (save) {
-            const nextName = inp.value.trim();
-            if (nextName) el.label = nextName;
-            rebuildSizeLabels();
+      metaSpan.textContent = headerMeta;
+      previewSpan.textContent = formatGeoElementBadgeText(el) || meta.tag;
+      previewSpan.style.color = el.color;
+
+      let lastValidVar = sanitizeBuilderVar(el.label) || getGeoElementDefaultLabel(el, idx + 1);
+      varInp.value = sanitizeBuilderVar(el.label);
+      valInp.value = formatGeoElementInputValue(el);
+
+      const setBoxError = (box, msg) => {
+        if (!box) return;
+        box.classList.toggle('border-rose-500', Boolean(msg));
+        box.classList.toggle('border-slate-300/70', !msg);
+        box.classList.toggle('dark:border-slate-700/80', !msg);
+        box.title = msg || '';
+      };
+
+      const revealLabelsAndSync = () => {
+        if (!st.showSizes || !st.sizeFilters.srcBuilder) {
+          st.showSizes = true;
+          st.sizeFilters.srcBuilder = true;
+          updateUI();
+        }
+        rebuildSizeLabels();
+        previewSpan.textContent = formatGeoElementBadgeText(el) || meta.tag;
+      };
+
+      const applyVar = (commit) => {
+        const nextVar = sanitizeBuilderVar(varInp.value);
+        const hasVal = el.value !== null && el.value !== undefined && Number.isFinite(Number(el.value));
+        if (!nextVar && !hasVal) {
+          if (!commit) {
+            setBoxError(varBox, 'Ingresa una variable o un valor');
+            return;
           }
-          renderBuilderElementsList();
-        };
+          el.label = lastValidVar;
+          varInp.value = el.label;
+          setBoxError(varBox, '');
+          revealLabelsAndSync();
+          return;
+        }
+        setBoxError(varBox, '');
+        if (nextVar) setBoxError(valBox, '');
+        el.label = nextVar;
+        if (nextVar) lastValidVar = nextVar;
+        if (commit) varInp.value = nextVar;
+        revealLabelsAndSync();
+      };
 
+      const applyVal = (commit) => {
+        const res = parseBuilderValueInput(valInp.value, el.kind);
+        const curVar = sanitizeBuilderVar(varInp.value);
+        if (!res.valid) {
+          if (!commit) {
+            const hint =
+              el.kind === 'angle'
+                ? 'Ingresa un ángulo válido (>0° a 360°)'
+                : el.kind === 'point'
+                ? 'Ingresa un número o expresión válida'
+                : 'Ingresa un valor positivo válido (ej. 5, 12.5, 60°)';
+            setBoxError(valBox, hint);
+            return;
+          }
+          valInp.value = formatGeoElementInputValue(el);
+          setBoxError(valBox, '');
+          return;
+        }
+        if (res.empty && !curVar) {
+          if (!commit) {
+            setBoxError(valBox, 'Deja un valor o asigna una variable');
+            return;
+          }
+          valInp.value = formatGeoElementInputValue(el);
+          setBoxError(valBox, '');
+          return;
+        }
+        setBoxError(valBox, '');
+        if (!res.empty) setBoxError(varBox, '');
+        if (res.empty) {
+          el.value = null;
+          el.valueUnit = '';
+          el.hasCustomValue = true;
+        } else {
+          el.value = res.num;
+          el.valueUnit = res.unit;
+          el.hasCustomValue = true;
+          if (commit) valInp.value = formatGeoElementInputValue(el);
+        }
+        revealLabelsAndSync();
+      };
+
+      [varInp, valInp].forEach((inp) => {
         inp.addEventListener('pointerdown', (ev) => ev.stopPropagation());
         inp.addEventListener('click', (ev) => ev.stopPropagation());
-        inp.addEventListener('keydown', (ev) => {
-          ev.stopPropagation();
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            finishRename(true);
-          } else if (ev.key === 'Escape') {
-            ev.preventDefault();
-            finishRename(false);
-          }
-        });
-        inp.addEventListener('blur', () => finishRename(true));
-
-        labelSpan.replaceWith(inp);
-        inp.focus();
-        inp.select();
       });
 
-      row.querySelector('button').addEventListener('click', () => {
+      varInp.addEventListener('input', () => applyVar(false));
+      varInp.addEventListener('blur', () => applyVar(true));
+      varInp.addEventListener('keydown', (ev) => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          applyVar(true);
+          valInp.focus();
+          valInp.select();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          varInp.value = sanitizeBuilderVar(el.label);
+          setBoxError(varBox, '');
+          varInp.blur();
+        }
+      });
+
+      valInp.addEventListener('input', () => applyVal(false));
+      valInp.addEventListener('blur', () => applyVal(true));
+      valInp.addEventListener('keydown', (ev) => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          applyVal(true);
+          valInp.blur();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          valInp.value = formatGeoElementInputValue(el);
+          setBoxError(valBox, '');
+          valInp.blur();
+        }
+      });
+
+      row.querySelector('[data-el-del="1"]').addEventListener('click', (ev) => {
+        ev.stopPropagation();
         st.geoElements = st.geoElements.filter((x) => x.id !== el.id);
         rebuildGeoGroup();
         rebuildSizeLabels();
         updateUI();
+        renderBuilderElementsList(true);
       });
-      dom.builderElementsList.appendChild(row);
-    }
 
+      dom.builderElementsList.appendChild(row);
+    });
   }
 
   function updateUI() {
@@ -14690,15 +14988,108 @@
       if (st.showSizes && projectedLabelItems.length) {
         const w = container.clientWidth || 1;
         const h = container.clientHeight || 1;
+        const placed = [];
+        const pad = 4;
+
         for (let i = 0; i < projectedLabelItems.length; i++) {
           const item = projectedLabelItems[i];
+          if (
+            !item ||
+            !item.el ||
+            !Array.isArray(item.pos) ||
+            !Number.isFinite(item.pos[0]) ||
+            !Number.isFinite(item.pos[1]) ||
+            !Number.isFinite(item.pos[2])
+          ) {
+            if (item && item.el && item._vis !== false) {
+              item.el.style.opacity = '0';
+              item._vis = false;
+            }
+            continue;
+          }
+
           projVec.set(item.pos[0], item.pos[1], item.pos[2]).project(camera);
           if (projVec.z > 1 || !Number.isFinite(projVec.x) || !Number.isFinite(projVec.y)) {
-            item.el.style.opacity = '0';
-          } else {
+            if (item._vis !== false) {
+              item.el.style.opacity = '0';
+              item._vis = false;
+            }
+            continue;
+          }
+
+          if (item._vis !== true) {
             item.el.style.opacity = '1';
-            const sx = ((projVec.x * 0.5 + 0.5) * w).toFixed(1);
-            const sy = ((-projVec.y * 0.5 + 0.5) * h).toFixed(1);
+            item._vis = true;
+          }
+
+          const rawX = (projVec.x * 0.5 + 0.5) * w;
+          const rawY = (-projVec.y * 0.5 + 0.5) * h;
+          const bw = item.bw || (item.bw = item.el.offsetWidth || 48);
+          const bh = item.bh || (item.bh = item.el.offsetHeight || 22);
+          const minX = bw * 0.5 + 6;
+          const maxX = Math.max(minX, w - bw * 0.5 - 6);
+          const minY = bh * 0.5 + 6;
+          const maxY = Math.max(minY, h - bh * 0.5 - 6);
+          const clampX = (x) => Math.max(minX, Math.min(maxX, x));
+          const clampY = (y) => Math.max(minY, Math.min(maxY, y));
+
+          let bestX = clampX(rawX);
+          let bestY = clampY(rawY);
+
+          if (placed.length > 0) {
+            const stepY = bh + 6;
+            const stepX = bw * 0.58 + 6;
+            const candidates = [
+              [0, 0],
+              [0, -stepY],
+              [0, stepY],
+              [stepX, 0],
+              [-stepX, 0],
+              [stepX, -stepY * 0.75],
+              [-stepX, -stepY * 0.75],
+              [stepX, stepY * 0.75],
+              [-stepX, stepY * 0.75],
+              [0, -stepY * 2],
+              [0, stepY * 2],
+            ];
+            let bestOverlap = Infinity;
+            for (let c = 0; c < candidates.length; c++) {
+              const cx = clampX(rawX + candidates[c][0]);
+              const cy = clampY(rawY + candidates[c][1]);
+              let overlapArea = 0;
+              for (let p = 0; p < placed.length; p++) {
+                const pb = placed[p];
+                const ox = Math.max(
+                  0,
+                  Math.min(cx + bw * 0.5 + pad, pb.x + pb.w * 0.5 + pad) -
+                    Math.max(cx - bw * 0.5 - pad, pb.x - pb.w * 0.5 - pad)
+                );
+                const oy = Math.max(
+                  0,
+                  Math.min(cy + bh * 0.5 + pad, pb.y + pb.h * 0.5 + pad) -
+                    Math.max(cy - bh * 0.5 - pad, pb.y - pb.h * 0.5 - pad)
+                );
+                overlapArea += ox * oy;
+              }
+              if (overlapArea < 0.5) {
+                bestX = cx;
+                bestY = cy;
+                break;
+              }
+              if (overlapArea < bestOverlap) {
+                bestOverlap = overlapArea;
+                bestX = cx;
+                bestY = cy;
+              }
+            }
+          }
+
+          placed.push({ x: bestX, y: bestY, w: bw, h: bh });
+          const sx = bestX.toFixed(1);
+          const sy = bestY.toFixed(1);
+          if (item._lx !== sx || item._ly !== sy) {
+            item._lx = sx;
+            item._ly = sy;
             item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
           }
         }

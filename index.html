@@ -170,6 +170,10 @@
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
       will-change: transform;
       pointer-events: none;
@@ -391,7 +395,7 @@
               </div>
 
               <!-- Popover Constructor Geométrico -->
-              <div id="popover-builder" class="hidden popover-card w-72 max-h-[70vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
+              <div id="popover-builder" class="hidden popover-card w-72 sm:w-80 max-h-[72vh] overflow-y-auto p-3.5 rounded-2xl border backdrop-blur-xl space-y-3 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-semibold">Constructor 3D (Imán)</span>
                   <button type="button" id="btn-builder-exit" class="hidden text-[11px] text-rose-500 font-semibold hover:underline">Salir</button>
@@ -427,7 +431,7 @@
                     <span class="opacity-65">Elementos (<span id="builder-elements-count">0</span>)</span>
                     <button type="button" id="btn-clear-geo" class="text-rose-500 hover:underline font-medium">Limpiar</button>
                   </div>
-                  <div id="builder-elements-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+                  <div id="builder-elements-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
                 </div>
               </div>
 
