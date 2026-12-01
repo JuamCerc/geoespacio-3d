@@ -8407,26 +8407,38 @@
     }
     const card = document.createElement('div');
     card.id = 'formula-float-card';
+    card.className = 'formula-float-shell is-expanded';
     Object.assign(card.style, {
       position: 'absolute',
       left: '12px',
       top: '50%',
       transform: 'translateY(-50%)',
-      width: 'fit-content',
-      minWidth: '260px',
-      maxWidth: 'min(560px, 92vw)',
       zIndex: '25',
       display: 'none',
       flexDirection: 'column',
       gap: '8px',
-      padding: '10px 14px',
-      borderRadius: '14px',
-      border: '1px solid rgba(148,163,184,0.35)',
-      boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-      backdropFilter: 'blur(8px)',
-      WebkitBackdropFilter: 'blur(8px)',
       pointerEvents: 'auto',
       userSelect: 'none',
+    });
+
+    const miniPill = document.createElement('div');
+    miniPill.dataset.ffcPill = '1';
+    Object.assign(miniPill.style, {
+      display: 'none',
+      alignItems: 'center',
+      gap: '6px',
+      height: '100%',
+      fontSize: '12px',
+      fontWeight: '600',
+      lineHeight: '1',
+      whiteSpace: 'nowrap',
+    });
+    miniPill.innerHTML =
+      '<svg class="w-3.5 h-3.5 text-sky-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Fórmula</span>';
+    miniPill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      st.formulaCardMinimized = false;
+      updateFormulaFloatCard();
     });
 
     const header = document.createElement('div');
@@ -8686,7 +8698,7 @@
       card.addEventListener(ev, (e) => e.stopPropagation());
     });
 
-    card.append(header, body);
+    card.append(miniPill, header, body);
     dom.stage.appendChild(card);
     formulaCardEl = card;
     return card;
@@ -8700,14 +8712,19 @@
     if (!visible) return;
 
     const dark = GeoApp.state.darkMode;
-    card.style.background = dark ? 'rgba(15,23,42,0.78)' : 'rgba(255,255,255,0.84)';
-    card.style.color = dark ? '#f1f5f9' : '#0f172a';
-    card.style.borderColor = dark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.42)';
+    const isMin = Boolean(st.formulaCardMinimized);
+    card.classList.toggle('is-minimized', isMin);
+    card.classList.toggle('is-expanded', !isMin);
+
+    const miniPill = card.querySelector('[data-ffc-pill]');
+    const header = card.querySelector('[data-ffc-header]');
+    if (miniPill) miniPill.style.display = isMin ? 'inline-flex' : 'none';
+    if (header) header.style.display = isMin ? 'none' : 'flex';
 
     if (formulaCardPos && dom.stage) {
       const sRect = dom.stage.getBoundingClientRect();
-      const maxL = Math.max(8, sRect.width - (card.offsetWidth || 180) - 8);
-      const maxT = Math.max(8, sRect.height - (card.offsetHeight || 56) - 8);
+      const maxL = Math.max(8, sRect.width - (card.offsetWidth || 120) - 8);
+      const maxT = Math.max(8, sRect.height - (card.offsetHeight || 40) - 8);
       formulaCardPos.left = Math.max(8, Math.min(maxL, formulaCardPos.left));
       formulaCardPos.top = Math.max(8, Math.min(maxT, formulaCardPos.top));
       card.style.left = `${formulaCardPos.left.toFixed(1)}px`;
@@ -8752,13 +8769,12 @@
     }
 
     const btnMin = card.querySelector('[data-ffc-min]');
-    if (btnMin) btnMin.textContent = st.formulaCardMinimized ? '+' : '−';
-
+    if (btnMin) btnMin.textContent = isMin ? '+' : '−';
 
     const body = card.querySelector('[data-ffc-body]');
     if (body) {
-      body.style.display = st.formulaCardMinimized ? 'none' : 'block';
-      if (!st.formulaCardMinimized) {
+      body.style.display = isMin ? 'none' : 'block';
+      if (!isMin) {
         if (typeof GeoApp.renderTex === 'function') {
           GeoApp.renderTex(body, st.formulaTex, true);
         } else {
@@ -10473,12 +10489,11 @@
     }
 
     if (dom.popMetrics) {
-      dom.popMetrics.classList.remove('w-72', 'w-80', 'sm:w-[420px]');
-      dom.popMetrics.classList.add('max-w-[calc(100vw-24px)]');
+      dom.popMetrics.classList.remove('w-72', 'w-80', 'sm:w-[420px]', 'max-w-[calc(100vw-24px)]', 'w-[min(420px,calc(100cqw-24px))]', 'w-[min(320px,calc(100cqw-24px))]');
       if (hasInsight && st.insightOpen.expanded) {
-        dom.popMetrics.classList.add('w-80', 'sm:w-[420px]');
+        dom.popMetrics.classList.add('w-[min(420px,calc(100cqw-24px))]');
       } else {
-        dom.popMetrics.classList.add('w-72');
+        dom.popMetrics.classList.add('w-[min(320px,calc(100cqw-24px))]');
       }
     }
 
@@ -10486,37 +10501,12 @@
       String(str || '').replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
 
     if (dom.metricsPillContent) {
-      const guideChip =
-        '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30 shrink-0">Guía</span>';
-
       if (st.inscribedMode) {
-        dom.metricsPillContent.innerHTML = `
-          <span class="font-mono"><span class="text-sky-500 font-semibold">V₁</span> ${fmtExact(cfg.outerMetrics.V)}</span>
-          <span class="font-mono"><span class="text-amber-500 font-semibold">V₂</span> ${fmtExact(cfg.innerMetrics.V)}</span>
-          <span class="font-mono"><span class="text-emerald-500 font-semibold">ΔV</span> ${fmtExact(cfg.deltaV)}</span>
-        `;
-      } else if (formulaSceneHidesBase) {
-        const rawTitle = st.formulaTitle ? formatCleanSubscripts(String(st.formulaTitle).trim()) : '';
-        const pillText = rawTitle || 'Fórmula activa';
-        dom.metricsPillContent.innerHTML = `
-          <span class="text-sky-500 font-semibold whitespace-normal break-words">${escHtml(pillText)}</span>
-          ${guideChip}
-        `;
-      } else if (sm.pillHtml) {
-        dom.metricsPillContent.innerHTML = `${sm.pillHtml}${hasInsight ? guideChip : ''}`;
-      } else if (sm.is2D) {
-        dom.metricsPillContent.innerHTML = `
-          <span class="font-mono"><span class="opacity-60">P</span> ${fmtExact(sm.P)}</span>
-          <span class="font-mono"><span class="text-sky-500 font-semibold">A</span> ${fmtExact(sm.A)}</span>
-          ${hasInsight ? guideChip : ''}
-        `;
+        dom.metricsPillContent.innerHTML = '<span class="text-amber-500 font-semibold">Info</span>';
+      } else if (hasInsight || formulaSceneHidesBase) {
+        dom.metricsPillContent.innerHTML = '<span class="text-sky-500 font-semibold">Guía</span>';
       } else {
-        dom.metricsPillContent.innerHTML = `
-          <span class="font-mono"><span class="opacity-60">A<sub>L</sub></span> ${fmtExact(sm.AL)}</span>
-          <span class="font-mono"><span class="opacity-60">A<sub>T</sub></span> ${fmtExact(sm.AT)}</span>
-          <span class="font-mono"><span class="text-sky-500 font-semibold">V</span> ${fmtExact(sm.V)}</span>
-          ${hasInsight ? guideChip : ''}
-        `;
+        dom.metricsPillContent.innerHTML = '<span>Info</span>';
       }
     }
 
