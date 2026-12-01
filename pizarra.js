@@ -542,7 +542,14 @@
     snapshotToastTimer: null,
     selectedSnapId: null,
 
-    toolbarDock: (() => { try { return localStorage.getItem('geo_nb_dock') || 'top'; } catch { return 'top'; } })(),
+    toolbarDock: (() => {
+      try {
+        const d = localStorage.getItem('geo_nb_dock') || 'top';
+        return ['top', 'bottom', 'left', 'right'].includes(d) ? d : 'top';
+      } catch {
+        return 'top';
+      }
+    })(),
     toolbarFreePos: null,
     toolbarCollapsed: false,
 
@@ -2987,7 +2994,7 @@
         align-items: flex-start !important;
       }
       #nb-toolbar-wrap[data-dock="bottom"] {
-        bottom: 52px !important; top: auto !important;
+        bottom: 56px !important; top: auto !important;
         left: 8px !important; right: 8px !important;
         transform: none !important;
         display: flex !important;
@@ -2996,7 +3003,7 @@
       }
       #nb-toolbar-wrap[data-dock="left"] {
         left: 10px !important; right: auto !important;
-        top: 10px !important; bottom: 52px !important;
+        top: 10px !important; bottom: 56px !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -3005,7 +3012,7 @@
       }
       #nb-toolbar-wrap[data-dock="right"] {
         right: 10px !important; left: auto !important;
-        top: 10px !important; bottom: 52px !important;
+        top: 10px !important; bottom: 56px !important;
         transform: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -3025,7 +3032,7 @@
         overflow-y: auto;
         row-gap: 3px !important;
         column-gap: 2px !important;
-        border-radius: 16px !important;
+        border-radius: 9999px !important;
         scrollbar-width: none;
       }
       #nb-toolbar-wrap[data-dock="left"] .nb-tools-bar,
@@ -3040,8 +3047,50 @@
         overflow-x: hidden !important;
         gap: 3px !important;
         padding: 6px 4px !important;
-        border-radius: 18px !important;
+        border-radius: 9999px !important;
         scrollbar-width: none;
+      }
+      @keyframes nbDockSpring {
+        0% { transform: scale(0.9); opacity: 0.65; }
+        65% { transform: scale(1.02); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      #nb-toolbar-wrap.nb-dock-spring .nb-tools-bar {
+        animation: nbDockSpring 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      #nb-drag-pill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 9999px;
+        border: 1px solid var(--hud-border, rgba(148,163,184,0.35));
+        background: var(--hud-bg, rgba(255,255,255,0.78));
+        color: var(--hud-color, #0f172a);
+        box-shadow: 0 12px 28px -6px rgba(14,165,233,0.35), inset 0 1px 0 rgba(255,255,255,0.6);
+        backdrop-filter: blur(14px) saturate(150%);
+        -webkit-backdrop-filter: blur(14px) saturate(150%);
+        display: none;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        pointer-events: none;
+        will-change: transform;
+      }
+      #nb-dock-ghost {
+        position: absolute;
+        z-index: 22;
+        border-radius: 9999px;
+        border: 1.5px dashed rgba(56, 189, 248, 0.72);
+        background: rgba(56, 189, 248, 0.14);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        pointer-events: none;
+        display: none;
+        transition: all 0.14s ease;
       }
       #nb-toolbar-wrap .nb-tools-bar::-webkit-scrollbar {
         display: none;
@@ -3132,6 +3181,11 @@
         max-width: min(290px, calc(var(--nb-panel-w, 100vw) - 24px)) !important;
         max-height: 70vh !important;
         overflow-y: auto !important;
+        background: var(--hud-bg, rgba(255,255,255,0.82)) !important;
+        border-color: var(--hud-border, rgba(148,163,184,0.32)) !important;
+        box-shadow: var(--hud-shadow, 0 18px 36px -8px rgba(15,23,42,0.18)) !important;
+        backdrop-filter: blur(14px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
       }
       #nb-toolbar-wrap[data-dock="top"] .nb-dock-pop {
         top: calc(100% + 8px) !important; bottom: auto !important;
@@ -5396,6 +5450,80 @@
         let drag = null;
         let suppressClick = false;
 
+        const ensureOverlayEls = (panel) => {
+          let dragPill = panel.querySelector('#nb-drag-pill');
+          if (!dragPill) {
+            dragPill = document.createElement('div');
+            dragPill.id = 'nb-drag-pill';
+            dragPill.innerHTML =
+              '<span style="letter-spacing:-2px;opacity:0.65;">⋮⋮</span>' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+              '<span data-nb-drag-dot style="width:8px;height:8px;border-radius:9999px;background:#0ea5e9;"></span>';
+            panel.appendChild(dragPill);
+          }
+          let ghost = panel.querySelector('#nb-dock-ghost');
+          if (!ghost) {
+            ghost = document.createElement('div');
+            ghost.id = 'nb-dock-ghost';
+            panel.appendChild(ghost);
+          }
+          return { dragPill, ghost };
+        };
+
+        const computeClosestEdge = (relX, relY, pw, ph) => {
+          const dTop = Math.max(0, relY);
+          const dBottom = Math.max(0, ph - relY);
+          const dLeft = Math.max(0, relX);
+          const dRight = Math.max(0, pw - relX);
+          const minD = Math.min(dTop, dBottom, dLeft, dRight);
+          if (minD === dBottom) return 'bottom';
+          if (minD === dLeft) return 'left';
+          if (minD === dRight) return 'right';
+          return 'top';
+        };
+
+        const positionGhost = (ghost, edge, pw, ph) => {
+          const barW = Math.min(260, Math.max(120, pw * 0.45));
+          const barH = Math.min(240, Math.max(120, ph * 0.42));
+          if (edge === 'top') {
+            Object.assign(ghost.style, {
+              left: `${((pw - barW) / 2).toFixed(1)}px`,
+              top: '10px',
+              right: 'auto',
+              bottom: 'auto',
+              width: `${barW.toFixed(1)}px`,
+              height: '38px',
+            });
+          } else if (edge === 'bottom') {
+            Object.assign(ghost.style, {
+              left: `${((pw - barW) / 2).toFixed(1)}px`,
+              top: 'auto',
+              right: 'auto',
+              bottom: '56px',
+              width: `${barW.toFixed(1)}px`,
+              height: '38px',
+            });
+          } else if (edge === 'left') {
+            Object.assign(ghost.style, {
+              left: '10px',
+              top: `${((ph - 46 - barH) / 2).toFixed(1)}px`,
+              right: 'auto',
+              bottom: 'auto',
+              width: '40px',
+              height: `${barH.toFixed(1)}px`,
+            });
+          } else {
+            Object.assign(ghost.style, {
+              left: 'auto',
+              top: `${((ph - 46 - barH) / 2).toFixed(1)}px`,
+              right: '10px',
+              bottom: 'auto',
+              width: '40px',
+              height: `${barH.toFixed(1)}px`,
+            });
+          }
+        };
+
         handleEl.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.stopPropagation();
@@ -5403,17 +5531,17 @@
           const activeEl = st.toolbarCollapsed ? dom.btnToolbarRestore : dom.toolsBar;
           if (!panel || !activeEl) return;
           const pRect = panel.getBoundingClientRect();
-          const aRect = activeEl.getBoundingClientRect();
           drag = {
             id: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
-            origLeft: aRect.left - pRect.left,
-            origTop: aRect.top - pRect.top,
+            pRect,
             moved: false,
             panel,
+            edge: st.toolbarDock || 'top',
+            dragPill: null,
+            ghost: null,
           };
-          try { handleEl.setPointerCapture(e.pointerId); } catch {}
         });
 
         handleEl.addEventListener('pointermove', (e) => {
@@ -5425,52 +5553,59 @@
             drag.moved = true;
             suppressClick = true;
             handleEl.style.cursor = 'grabbing';
-                        if (st.toolbarDock !== 'free') {
-              st.toolbarDock = 'free';
-              dom.toolbarWrap.dataset.dock = 'free';
-              if (dom.btnToolbarRestore) {
-                const lbl = dom.btnToolbarRestore.querySelector('.nb-restore-lbl');
-                if (lbl) lbl.classList.remove('hidden');
-              }
-              if (dom.desk) {
-                dom.desk.style.paddingTop = '';
-                dom.desk.style.paddingBottom = '';
-                dom.desk.style.paddingLeft = '';
-                dom.desk.style.paddingRight = '';
-              }
-              dom.toolbarWrap.style.left = '8px';
-              dom.toolbarWrap.style.top = '8px';
-              const pw = drag.panel.clientWidth;
-              const ph = drag.panel.clientHeight;
-              drag.origLeft = Math.max(8, Math.min(Math.max(8, pw - dom.toolbarWrap.offsetWidth - 8), drag.origLeft));
-              drag.origTop = Math.max(8, Math.min(Math.max(8, ph - dom.toolbarWrap.offsetHeight - 8), drag.origTop));
-            }
-
+            try { handleEl.setPointerCapture(e.pointerId); } catch {}
             if (st.openPopover !== null) {
               st.openPopover = null;
               updateToolbarUI();
             }
+            const els = ensureOverlayEls(drag.panel);
+            drag.dragPill = els.dragPill;
+            drag.ghost = els.ghost;
+            const dot = drag.dragPill.querySelector('[data-nb-drag-dot]');
+            if (dot) dot.style.background = resolveColor(st.colorId);
+            drag.dragPill.style.display = 'inline-flex';
+            drag.ghost.style.display = 'block';
+            dom.toolbarWrap.style.opacity = '0';
+            dom.toolbarWrap.style.pointerEvents = 'none';
           }
           e.preventDefault();
           e.stopPropagation();
-          st.toolbarFreePos = { left: drag.origLeft + dx, top: drag.origTop + dy };
-          positionFreeToolbar(drag.panel);
+          const pw = drag.pRect.width || 1;
+          const ph = drag.pRect.height || 1;
+          const relX = Math.max(12, Math.min(pw - 12, e.clientX - drag.pRect.left));
+          const relY = Math.max(12, Math.min(ph - 12, e.clientY - drag.pRect.top));
+          const pillW = drag.dragPill.offsetWidth || 72;
+          const pillH = drag.dragPill.offsetHeight || 34;
+          const tx = Math.max(6, Math.min(pw - pillW - 6, relX - pillW / 2));
+          const ty = Math.max(6, Math.min(ph - pillH - 6, relY - pillH / 2));
+          drag.dragPill.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          drag.edge = computeClosestEdge(relX, relY, pw, ph);
+          positionGhost(drag.ghost, drag.edge, pw, ph);
         });
 
         const endDrag = (e) => {
-          if (!drag || (e.pointerId !== undefined && drag.id !== e.pointerId)) return;
-          const wasMoved = drag.moved;
+          if (!drag || (e && e.pointerId !== undefined && drag.id !== e.pointerId)) return;
+          const d = drag;
           drag = null;
           handleEl.style.cursor = 'grab';
           try {
-            if (handleEl.hasPointerCapture && handleEl.hasPointerCapture(e.pointerId)) {
+            if (e && handleEl.hasPointerCapture && handleEl.hasPointerCapture(e.pointerId)) {
               handleEl.releasePointerCapture(e.pointerId);
             }
           } catch {}
-          if (wasMoved) {
-            e.stopPropagation();
-            applyToolbarDockLayout();
-            updateToolbarUI();
+          if (d.dragPill) d.dragPill.style.display = 'none';
+          if (d.ghost) d.ghost.style.display = 'none';
+          dom.toolbarWrap.style.opacity = '';
+          dom.toolbarWrap.style.pointerEvents = '';
+          if (d.moved) {
+            if (e) e.stopPropagation();
+            dom.toolbarWrap.classList.remove('nb-dock-spring');
+            void dom.toolbarWrap.offsetWidth;
+            dom.toolbarWrap.classList.add('nb-dock-spring');
+            setToolbarDock(d.edge);
+            setTimeout(() => {
+              dom.toolbarWrap.classList.remove('nb-dock-spring');
+            }, 260);
             setTimeout(() => { suppressClick = false; }, 80);
           }
         };
