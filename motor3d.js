@@ -15079,6 +15079,402 @@
           }
           return true;
         }
+
+        // ==================== COMPLEMENTO PLANA 2 (tp3-16 a tp3-28) ====================
+        case 'gp_semejanza_paralelas_trapecio':
+        case 'gp_cuadrado_inscrito_armonica':
+        case 'gp_teorema_marlen':
+        case 'gp_teorema_faure':
+        case 'gp_teorema_chadu':
+        case 'gp_proyeccion_suma_medianas':
+        case 'gp_producto_lados_circunradio':
+        case 'gp_areas_cuadrilatero_varignon':
+        case 'gp_areas_trapecio_diagonales':
+        case 'gp_areas_mitad_paralelogramo_trapecio':
+        case 'gp_areas_tangencia_exradios':
+        case 'gp_area_faja_circular':
+        case 'gp_area_hoja_circular': {
+          const addFillPoly = (pts, color, opacity = 0.25, zOff = 0.005) => {
+            if (!pts || pts.length < 3) return;
+            const tris = [];
+            for (let i = 1; i < pts.length - 1; i++) tris.push([0, i, i + 1]);
+            const mesh = new THREE.Mesh(
+              buildIndexedGeometry(THREE, pts, tris),
+              new THREE.MeshBasicMaterial({
+                color, transparent: true, opacity, side: THREE.DoubleSide,
+                depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+              })
+            );
+            mesh.position.z = zOff;
+            mesh.renderOrder = 2;
+            mesh.userData.hideOnCleanCapture = true;
+            g.add(mesh);
+          };
+          const addShapeFill = (shape, color, opacity = 0.32, zOff = 0.006) => {
+            const mesh = new THREE.Mesh(
+              new THREE.ShapeGeometry(shape, 48),
+              new THREE.MeshBasicMaterial({
+                color, transparent: true, opacity, side: THREE.DoubleSide,
+                depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+              })
+            );
+            mesh.position.z = zOff;
+            mesh.renderOrder = 3;
+            mesh.userData.hideOnCleanCapture = true;
+            g.add(mesh);
+          };
+          const centroid = (pts) => [
+            pts.reduce((s, q) => s + q[0], 0) / pts.length,
+            pts.reduce((s, q) => s + q[1], 0) / pts.length,
+            0.04,
+          ];
+
+          if (gk === 'gp_semejanza_paralelas_trapecio') {
+            let B = pval('a', 9), b = pval('b', 4);
+            if (B < b) { const t = B; B = b; b = t; }
+            const m = pval('m', 2), n = pval('n', 3);
+            const t = clamp(m / Math.max(0.2, m + n), 0.2, 0.8);
+            const A = [-2.3, -1.1, 0], D = [2.3, -1.1, 0], C = [1.2, 1.7, 0], Bpt = [-1.0, 1.7, 0];
+            const P = lerp2(Bpt, A, t), Q = lerp2(C, D, t);
+            addFillPoly([A, D, C, Bpt], COL.blue, 0.16);
+            addPoly([A, D, C, Bpt], COL.blue, COL.blueEdge, 0.04, 0.032);
+            addSeg(P, Q, COL.rose, 0.04);
+            drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.2);
+            drawParallelMark(Bpt, C, 1, COL.emerald, 0.15, 0.2);
+            drawParallelMark(P, Q, 1, COL.emerald, 0.15, 0.2);
+            addDot(P, COL.rose, 0.075);
+            addDot(Q, COL.rose, 0.075);
+            const xVal = (m * B + n * b) / (m + n);
+            drawVarLabel([0, A[1] - 0.34, 0.04], 'B', B, CSS.blue);
+            drawVarLabel([0, Bpt[1] + 0.3, 0.04], 'b', b, CSS.cyan);
+            drawVarLabel([0, P[1] + 0.24, 0.04], 'x', xVal, CSS.rose);
+            drawVarLabel(midOff(Bpt, P, 0.3, 1), 'm', m, CSS.amber);
+            drawVarLabel(midOff(P, A, 0.3, 1), 'n', n, CSS.emerald);
+            drawVarLabel([0, A[1] - 0.78, 0.04], 'x_sem', Math.sqrt(B * b), CSS.violet);
+            return true;
+          }
+
+          if (gk === 'gp_cuadrado_inscrito_armonica') {
+            const b = pval('b', 6), h = pval('h', 4);
+            const sc = 3.4 / Math.max(b, h, 1e-3);
+            const bv = b * sc, hv = h * sc;
+            const xVal = (b * h) / (b + h), xv = xVal * sc;
+            const A = [-bv * 0.5 - 0.5, -0.9, 0], C = [bv * 0.5 - 0.5, -0.9, 0], B = [-0.8, -0.9 + hv, 0];
+            const tY = xv / Math.max(0.1, hv);
+            const P1 = lerp2(A, B, tY), P2 = lerp2(C, B, tY);
+            const Q1 = [P1[0], A[1], 0], Q2 = [P2[0], A[1], 0];
+            addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.03);
+            addFillPoly([Q1, P1, P2, Q2], COL.amber, 0.3, 0.006);
+            addPoly([Q1, P1, P2, Q2], COL.amber, COL.rose, 0.06, 0.03);
+            addSeg(B, [B[0], A[1], 0], COL.muted, 0.022, true);
+            addRightSq(Q1, P1, Q2, 0.16, COL.emerald);
+            addRightSq([B[0], A[1], 0], B, C, 0.16, COL.emerald);
+            const D = lerp2(A, C, 0.42), E = [C[0] + 1.45, A[1], 0];
+            addSeg(C, E, COL.muted, 0.022, true);
+            addSeg(B, D, COL.cyan, 0.028);
+            addSeg(B, E, COL.violet, 0.028, true);
+            [A, D, C, E].forEach((pt, idx) => {
+              addDot(pt, COL.rose, 0.072);
+              addLbl([pt[0], A[1] - 0.28, 0.04], ['A', 'D', 'C', 'E'][idx], CSS.blue);
+            });
+            drawVarLabel([0, A[1] - 0.68, 0.04], 'b', b, CSS.blue);
+            drawVarLabel([B[0] - 0.26, A[1] + hv * 0.72, 0.04], 'h', h, CSS.muted);
+            drawVarLabel([Q2[0] + 0.28, (Q2[1] + P2[1]) * 0.5, 0.04], 'x', xVal, CSS.rose);
+            return true;
+          }
+
+          if (gk === 'gp_teorema_marlen') {
+            const A = [-2.2, 1.35, 0], B = [2.2, 1.35, 0], C = [2.2, -1.15, 0], D = [-2.2, -1.15, 0];
+            const P = [-0.55, 0.35, 0];
+            addFillPoly([A, B, C, D], COL.blue, 0.14);
+            addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.04, 0.034);
+            addSeg(P, A, COL.rose, 0.036);
+            addSeg(P, C, COL.rose, 0.036);
+            addSeg(P, B, COL.cyan, 0.036);
+            addSeg(P, D, COL.cyan, 0.036);
+            addDot(P, COL.amber, 0.09);
+            addLbl([A[0] - 0.24, A[1] + 0.18, 0.04], 'A', CSS.blue);
+            addLbl([B[0] + 0.24, B[1] + 0.18, 0.04], 'B', CSS.blue);
+            addLbl([C[0] + 0.24, C[1] - 0.2, 0.04], 'C', CSS.blue);
+            addLbl([D[0] - 0.24, D[1] - 0.2, 0.04], 'D', CSS.blue);
+            addLbl([P[0], P[1] + 0.24, 0.04], 'P', CSS.amber);
+            const a = pval('a', 3), b = pval('b', 4), c = pval('c', 5);
+            const d = Math.sqrt(Math.max(0.1, a * a + c * c - b * b));
+            drawVarLabel(midOff(P, A, 0.25, 1), 'a', a, CSS.rose);
+            drawVarLabel(midOff(P, B, 0.25, -1), 'b', b, CSS.cyan);
+            drawVarLabel(midOff(P, C, 0.25, -1), 'c', c, CSS.rose);
+            drawVarLabel(midOff(P, D, 0.25, 1), 'd', d, CSS.cyan);
+            return true;
+          }
+
+          if (gk === 'gp_teorema_faure') {
+            const R = pval('R', 5), a = pval('a', 2), b = pval('b', 6), c = pval('c', 3);
+            const d = (a * b) / Math.max(0.2, c);
+            const Rv = 2.05, cy = 0.25;
+            addCircle2D(0, cy, Rv, COL.blue, COL.blueEdge, 0.1, 0.032);
+            const px = -0.5, py = cy + 0.35;
+            const P = [px, py, 0];
+            const dx = Math.sqrt(Math.max(0.1, Rv * Rv - (py - cy) ** 2));
+            const dy = Math.sqrt(Math.max(0.1, Rv * Rv - px * px));
+            const A = [-dx, py, 0], B = [dx, py, 0], C = [px, cy + dy, 0], D = [px, cy - dy, 0];
+            addSeg(A, P, COL.amber, 0.038);
+            addSeg(P, B, COL.cyan, 0.038);
+            addSeg(C, P, COL.emerald, 0.038);
+            addSeg(P, D, COL.rose, 0.038);
+            addRightSq(P, B, C, 0.2, COL.emerald);
+            addDot(P, COL.rose, 0.085);
+            addLbl([P[0] - 0.22, P[1] - 0.22, 0.04], 'P', CSS.rose);
+            drawVarLabel(midOff(A, P, 0.28, 1), 'a', a, CSS.amber);
+            drawVarLabel(midOff(P, B, 0.28, 1), 'b', b, CSS.cyan);
+            drawVarLabel(midOff(C, P, 0.28, -1), 'c', c, CSS.emerald);
+            drawVarLabel(midOff(P, D, 0.28, -1), 'd', d, CSS.rose);
+            drawVarLabel([0, cy - Rv - 0.42, 0.04], 'R', R, CSS.blue);
+            return true;
+          }
+
+          if (gk === 'gp_teorema_chadu') {
+            const b = pval('b', 2), c = pval('c', 3), a = b + c;
+            const Rv = 2.0, cy = 0.25;
+            addCircle2D(0, cy, Rv, COL.cyan, COL.cyan, 0.09, 0.028);
+            const A = [0, cy + Rv, 0];
+            const B = [-Rv * Math.cos(PI / 6), cy - Rv * Math.sin(PI / 6), 0];
+            const C = [Rv * Math.cos(PI / 6), cy - Rv * Math.sin(PI / 6), 0];
+            const P = [Rv * Math.cos(-1.15), cy + Rv * Math.sin(-1.15), 0];
+            addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.032);
+            [[A, B], [B, C], [C, A]].forEach(([p1, p2]) => drawEqualTick(p1, p2, 1, COL.emerald, 0.16));
+            addSeg(P, A, COL.rose, 0.04);
+            addSeg(P, B, COL.cyan, 0.034);
+            addSeg(P, C, COL.amber, 0.034);
+            addDot(P, COL.rose, 0.085);
+            addLbl([0, A[1] + 0.24, 0.04], 'A', CSS.blue);
+            addLbl([B[0] - 0.25, B[1] - 0.15, 0.04], 'B', CSS.blue);
+            addLbl([C[0] + 0.25, C[1] - 0.15, 0.04], 'C', CSS.blue);
+            addLbl([P[0] + 0.22, P[1] - 0.2, 0.04], 'P', CSS.rose);
+            drawVarLabel(midOff(P, A, 0.26, 1), 'PA', a, CSS.rose);
+            drawVarLabel(midOff(P, B, 0.26, -1), 'PB', b, CSS.cyan);
+            drawVarLabel(midOff(P, C, 0.26, 1), 'PC', c, CSS.amber);
+            return true;
+          }
+
+          if (gk === 'gp_proyeccion_suma_medianas') {
+            let a = pval('a', 7), b = pval('b', 5), c = pval('c', 6);
+            if (a + b <= c * 1.05) c = (a + b) * 0.92;
+            const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.95, 0.95);
+            const sinA = Math.sqrt(Math.max(1e-4, 1 - cosA * cosA));
+            const sc = 4.6 / Math.max(a, b, c, 1e-3);
+            const A = [-c * sc * 0.5, -0.95, 0], C = [c * sc * 0.5, -0.95, 0];
+            const B = [A[0] + b * cosA * sc, A[1] + b * sinA * sc, 0];
+            const Ma = lerp2(B, C, 0.5), Mb = lerp2(A, B, 0.5), Mc = lerp2(A, C, 0.5);
+            const H = [B[0], A[1], 0];
+            addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.032);
+            addSeg(A, Ma, COL.amber, 0.028);
+            addSeg(C, Mb, COL.cyan, 0.028);
+            addSeg(B, Mc, COL.emerald, 0.032);
+            addSeg(B, H, COL.muted, 0.024, true);
+            addSeg(H, Mc, COL.rose, 0.042);
+            addRightSq(H, B, C, 0.18, COL.emerald);
+            drawEqualTick(B, Ma, 1, COL.amber, 0.15); drawEqualTick(Ma, C, 1, COL.amber, 0.15);
+            drawEqualTick(A, Mb, 2, COL.cyan, 0.15); drawEqualTick(Mb, B, 2, COL.cyan, 0.15);
+            drawEqualTick(A, Mc, 3, COL.emerald, 0.15); drawEqualTick(Mc, C, 3, COL.emerald, 0.15);
+            const xVal = Math.abs(a * a - b * b) / (2 * c);
+            drawVarLabel(midOff(B, C, 0.34, 1), 'a', a, CSS.blue);
+            drawVarLabel(midOff(A, B, 0.34, 1), 'b', b, CSS.blue);
+            drawVarLabel([0, A[1] - 0.65, 0.04], 'c', c, CSS.blue);
+            drawVarLabel(midOff(H, Mc, 0.28, -1), 'x', xVal, CSS.rose);
+            addLbl(lerp2(A, Ma, 0.32), 'm_a', CSS.amber);
+            addLbl(lerp2(C, Mb, 0.32), 'm_b', CSS.cyan);
+            addLbl(midOff(B, Mc, 0.25, 1), 'm_c', CSS.emerald);
+            return true;
+          }
+
+          if (gk === 'gp_producto_lados_circunradio') {
+            const a = pval('a', 5), b = pval('b', 6), c = pval('c', 7);
+            const s = (a + b + c) * 0.5;
+            const area = Math.sqrt(Math.max(1e-4, s * (s - a) * (s - b) * (s - c)));
+            const R = (a * b * c) / (4 * area), hc = (2 * area) / c;
+            const Rv = 2.0, cy = 0.25;
+            const O = [0, cy, 0];
+            const A = [-Rv * 0.9, cy - Rv * 0.44, 0], C = [Rv * 0.9, cy - Rv * 0.44, 0], B = [-0.45, cy + Rv * 0.95, 0];
+            const H = [B[0], A[1], 0];
+            addCircle2D(0, cy, Rv, COL.cyan, COL.cyan, 0.08, 0.026);
+            addPoly([A, B, C], COL.blue, COL.blueEdge, 0.16, 0.032);
+            addSeg(B, H, COL.rose, 0.034, true);
+            addSeg(O, C, COL.amber, 0.032);
+            addRightSq(H, B, C, 0.18, COL.emerald);
+            addDot(O, COL.amber, 0.08);
+            addLbl([O[0] - 0.22, O[1] + 0.16, 0.04], 'O', CSS.amber);
+            drawVarLabel(midOff(A, B, 0.3, 1), 'a', a, CSS.blue);
+            drawVarLabel(midOff(B, C, 0.3, 1), 'b', b, CSS.blue);
+            drawVarLabel(midOff(B, H, 0.28, -1), 'h_c', hc, CSS.rose);
+            drawVarLabel(midOff(O, C, 0.26, 1), 'R', R, CSS.amber);
+            return true;
+          }
+
+          if (gk === 'gp_areas_cuadrilatero_varignon') {
+            const A = [-2.2, -1.0, 0], B = [-1.4, 1.65, 0], C = [2.1, 1.35, 0], D = [1.8, -1.2, 0];
+            const denom = (A[0] - C[0]) * (B[1] - D[1]) - (A[1] - C[1]) * (B[0] - D[0]);
+            const tP = Math.abs(denom) > 1e-4 ? ((A[0] - B[0]) * (B[1] - D[1]) - (A[1] - B[1]) * (B[0] - D[0])) / denom : 0.48;
+            const P = lerp2(A, C, tP);
+            addFillPoly([A, B, P], COL.blue, 0.22, 0.004);
+            addFillPoly([B, C, P], COL.cyan, 0.22, 0.004);
+            addFillPoly([C, D, P], COL.emerald, 0.22, 0.004);
+            addFillPoly([D, A, P], COL.amber, 0.22, 0.004);
+            const M = lerp2(A, B, 0.5), N = lerp2(B, C, 0.5), Ppt = lerp2(C, D, 0.5), Q = lerp2(D, A, 0.5);
+            addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.04, 0.03);
+            addPoly([M, N, Ppt, Q], COL.rose, COL.rose, 0.16, 0.036);
+            addSeg(A, C, COL.muted, 0.022, true);
+            addSeg(B, D, COL.muted, 0.022, true);
+            addLbl(centroid([A, B, P]), 'S₁', CSS.blue);
+            addLbl(centroid([B, C, P]), 'S₂', CSS.cyan);
+            addLbl(centroid([C, D, P]), 'S₃', CSS.emerald);
+            addLbl(centroid([D, A, P]), 'S₄', CSS.amber);
+            addLbl([M[0] - 0.26, M[1] + 0.1, 0.04], 'M', CSS.rose);
+            addLbl([N[0] + 0.1, N[1] + 0.24, 0.04], 'N', CSS.rose);
+            addLbl([Ppt[0] + 0.26, Ppt[1], 0.04], 'P', CSS.rose);
+            addLbl([Q[0], Q[1] - 0.28, 0.04], 'Q', CSS.rose);
+            addLbl([0, -1.65, 0.04], 'S_MNPQ = S_ABCD / 2', CSS.rose);
+            return true;
+          }
+
+          if (gk === 'gp_areas_trapecio_diagonales') {
+            const B = pval('a', 8), b = pval('b', 4), h = pval('h', 3.5);
+            const A = [-2.4, -1.0, 0], D = [2.4, -1.0, 0], C = [1.2, 1.5, 0], Bpt = [-1.2, 1.5, 0];
+            const tP = 1.2 / 3.6;
+            const P = lerp2(Bpt, D, tP);
+            addFillPoly([Bpt, C, P], COL.cyan, 0.28, 0.005);
+            addFillPoly([A, D, P], COL.blue, 0.28, 0.005);
+            addFillPoly([A, Bpt, P], COL.amber, 0.28, 0.005);
+            addFillPoly([D, C, P], COL.amber, 0.28, 0.005);
+            addPoly([A, D, C, Bpt], COL.blue, COL.blueEdge, 0.04, 0.032);
+            drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.22);
+            drawParallelMark(Bpt, C, 1, COL.emerald, 0.15, 0.22);
+            addSeg(A, C, COL.rose, 0.03);
+            addSeg(Bpt, D, COL.rose, 0.03);
+            const sTot = ((B + b) * 0.5) * h;
+            const k = b / (B + b);
+            const Aarea = sTot * (k * k) * (B / (b + B) + 0.35);
+            const Barea = sTot * ((1 - k) ** 2) * 0.65;
+            addLbl(centroid([Bpt, C, P]), 'A', CSS.cyan);
+            addLbl(centroid([A, D, P]), 'B', CSS.blue);
+            addLbl(centroid([A, Bpt, P]), 'S₁', CSS.amber);
+            addLbl(centroid([D, C, P]), 'S₂', CSS.amber);
+            drawVarLabel([0, A[1] - 0.52, 0.04], 'S_total', sTot, CSS.emerald, { unit: ' u²' });
+            return true;
+          }
+
+          if (gk === 'gp_areas_mitad_paralelogramo_trapecio') {
+            const A = [-2.6, -1.0, 0], D = [-0.3, -1.0, 0], C = [-0.6, 1.3, 0], B = [-2.2, 1.3, 0];
+            const M = lerp2(D, C, 0.5);
+            addFillPoly([A, B, D, C], COL.blue, 0.14, 0.004);
+            addFillPoly([A, B, M], COL.rose, 0.3, 0.006);
+            addPoly([A, D, C, B], COL.blue, COL.blueEdge, 0.04, 0.028);
+            addSeg(A, M, COL.rose, 0.032);
+            addSeg(B, M, COL.rose, 0.032);
+            drawEqualTick(D, M, 1, COL.emerald, 0.15);
+            drawEqualTick(M, C, 1, COL.emerald, 0.15);
+            addLbl([M[0] + 0.22, M[1], 0.04], 'M', CSS.rose);
+            addLbl(centroid([A, B, M]), 'S_△ABM', CSS.rose);
+            addLbl([-1.45, -1.45, 0.04], 'S_trap / 2', CSS.blue);
+            const P1 = [0.4, -1.0, 0], P2 = [2.6, -1.0, 0], P3 = [2.9, 1.3, 0], P4 = [0.7, 1.3, 0];
+            const P = [1.45, 0.35, 0];
+            addFillPoly([P1, P2, P], COL.amber, 0.26, 0.005);
+            addFillPoly([P3, P4, P], COL.amber, 0.26, 0.005);
+            addFillPoly([P2, P3, P], COL.cyan, 0.26, 0.005);
+            addFillPoly([P4, P1, P], COL.cyan, 0.26, 0.005);
+            addPoly([P1, P2, P3, P4], COL.blue, COL.blueEdge, 0.04, 0.028);
+            [P1, P2, P3, P4].forEach((pt) => addSeg(P, pt, COL.emerald, 0.024));
+            addDot(P, COL.rose, 0.075);
+            addLbl(centroid([P1, P2, P]), 'S₁', CSS.amber);
+            addLbl(centroid([P2, P3, P]), 'S₂', CSS.cyan);
+            addLbl(centroid([P3, P4, P]), 'S₃', CSS.amber);
+            addLbl(centroid([P4, P1, P]), 'S₄', CSS.cyan);
+            addLbl([1.65, -1.45, 0.04], 'S_par / 2', CSS.emerald);
+            return true;
+          }
+
+          if (gk === 'gp_areas_tangencia_exradios') {
+            const m = pval('m', 4), n = pval('n', 6);
+            const a = 6, b = 8, c = 10, rVal = 2;
+            const C = [-1.8, -0.9, 0], A = [-1.8, 1.2, 0], B = [1.0, -0.9, 0];
+            const uAB = u2(A, B);
+            const T = lerp2(A, B, m / (m + n));
+            const I = [-1.1, -0.2, 0];
+            const rIn = 0.7;
+            addFillPoly([C, A, B], COL.blue, 0.16, 0.004);
+            addCircle2D(I[0], I[1], rIn, COL.emerald, COL.emerald, 0.2, 0.026);
+            addPoly([C, A, B], COL.blue, COL.blueEdge, 0.04, 0.032);
+            addRightSq(C, A, B, 0.2, COL.emerald);
+            addSeg(I, T, COL.rose, 0.03);
+            addRightSq(T, I, B, 0.16, COL.rose);
+            addDot(T, COL.rose, 0.08);
+            addCircle2D(1.55, 0.65, 0.9, COL.amber, COL.amber, 0.1, 0.022);
+            drawVarLabel(midOff(A, T, 0.32, 1), 'm', m, CSS.blue);
+            drawVarLabel(midOff(T, B, 0.32, 1), 'n', n, CSS.cyan);
+            drawVarLabel(midOff(I, T, 0.26, -1), 'r', rVal, CSS.rose);
+            addLbl([1.55, 0.65, 0.04], 'r_c', CSS.amber);
+            addLbl([-2.4, 0.2, 0.04], 'r_a, r_b', CSS.violet);
+            drawVarLabel([0, -1.52, 0.04], 'S_△rect', m * n, CSS.emerald, { unit: ' u²' });
+            return true;
+          }
+
+          if (gk === 'gp_area_faja_circular') {
+            const R = pval('R', 5);
+            let degA = clamp(pval('alpha', 120), 60, 165);
+            let degB = clamp(pval('beta', 60), 20, degA - 20);
+            const radA = degA * (PI / 180), radB = degB * (PI / 180);
+            const Rv = 2.05, cy = 0.2;
+            const sA1 = (PI - radA) * 0.5, sA2 = sA1 + radA;
+            const sB1 = (PI - radB) * 0.5, sB2 = sB1 + radB;
+            addCircle2D(0, cy, Rv, COL.muted, COL.blueEdge, 0.06, 0.028);
+            const shape = new THREE.Shape();
+            shape.moveTo(Rv * Math.cos(sA1), Rv * Math.sin(sA1));
+            shape.absarc(0, 0, Rv, sA1, sB1, false);
+            shape.lineTo(Rv * Math.cos(sB2), Rv * Math.sin(sB2));
+            shape.absarc(0, 0, Rv, sB2, sA2, false);
+            shape.closePath();
+            const fajaMesh = new THREE.Mesh(
+              new THREE.ShapeGeometry(shape, 48),
+              new THREE.MeshBasicMaterial({ color: COL.amber, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+            );
+            fajaMesh.position.set(0, cy, 0.006);
+            g.add(fajaMesh);
+            const A1 = [Rv * Math.cos(sA1), cy + Rv * Math.sin(sA1), 0], A2 = [Rv * Math.cos(sA2), cy + Rv * Math.sin(sA2), 0];
+            const B1 = [Rv * Math.cos(sB1), cy + Rv * Math.sin(sB1), 0], B2 = [Rv * Math.cos(sB2), cy + Rv * Math.sin(sB2), 0];
+            addSeg(A1, A2, COL.rose, 0.034);
+            addSeg(B1, B2, COL.rose, 0.034);
+            drawParallelMark(A2, A1, 1, COL.emerald, 0.15, 0.22);
+            drawParallelMark(B2, B1, 1, COL.emerald, 0.15, 0.22);
+            const O = [0, cy, 0];
+            addSeg(O, A1, COL.muted, 0.02, true); addSeg(O, A2, COL.muted, 0.02, true);
+            addAng(O, [A1[0], A1[1] - cy, 0], [A2[0], A2[1] - cy, 0], degA, { symbolicText: 'α', radius: 0.55, color: COL.amber, colorCss: CSS.amber });
+            addAng(O, [B1[0], B1[1] - cy, 0], [B2[0], B2[1] - cy, 0], degB, { symbolicText: 'β', radius: 0.85, color: COL.cyan, colorCss: CSS.cyan });
+            drawVarLabel(midOff(O, A1, 0.26, -1), 'R', R, CSS.blue);
+            const segA = 0.5 * R * R * (radA - Math.sin(radA)), segB = 0.5 * R * R * (radB - Math.sin(radB));
+            drawVarLabel([0, cy + Rv * 0.72, 0.04], 'S_faja', segA - segB, CSS.amber, { unit: ' u²' });
+            return true;
+          }
+
+          if (gk === 'gp_area_hoja_circular') {
+            const R = pval('R', 4), deg = clamp(pval('alpha', 90), 30, 150);
+            const rad = deg * (PI / 180);
+            const Rv = 2.2, x0 = -Rv * 0.5, y0 = -Rv * 0.5 + 0.2;
+            const P1 = [x0, y0, 0], P2 = [x0 + Rv, y0, 0], P3 = [x0 + Rv, y0 + Rv, 0], P4 = [x0, y0 + Rv, 0];
+            addPoly([P1, P2, P3, P4], COL.blue, COL.blueEdge, 0.08, 0.026);
+            addCircle2D(x0, y0, Rv, COL.cyan, COL.cyan, 0, 0.028, 0, PI * 0.5);
+            addCircle2D(x0 + Rv, y0 + Rv, Rv, COL.amber, COL.amber, 0, 0.028, PI, PI * 1.5);
+            const leaf = new THREE.Shape();
+            leaf.moveTo(x0, y0 + Rv);
+            leaf.absarc(x0, y0, Rv, PI * 0.5, 0, true);
+            leaf.absarc(x0 + Rv, y0 + Rv, Rv, PI * 1.5, PI, true);
+            addShapeFill(leaf, COL.rose, 0.36, 0.006);
+            addSeg(P1, P3, COL.muted, 0.02, true);
+            addAng(P1, [1, 0, 0], [0, 1, 0], deg, { symbolicText: 'α', radius: 0.45, color: COL.amber, colorCss: CSS.amber });
+            drawVarLabel([0, y0 - 0.28, 0.04], 'R', R, CSS.blue);
+            const sHoja = R * R * ((PI * deg) / 180 - Math.sin(rad));
+            drawVarLabel([0, y0 + Rv * 0.5, 0.04], 'S_hoja', sHoja, CSS.rose, { unit: ' u²' });
+            return true;
+          }
+        }
       }
       return false;
     };
