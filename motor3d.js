@@ -12044,6 +12044,15 @@
       'tp2-13': 'circ_14_cuad_inscrito',
       'tp3-06': 'circ_15_posiciones',
       'tp3-07': 'circ_16_tangentes_comunes',
+      'ejercicios-55': 'circ_01_central_inscrito',
+      'ejercicios-56': 'circ_02_semiinscrito',
+      'ejercicios-57': 'circ_03_tangentes_ext',
+      'ejercicios-58': 'circ_04_interior',
+      'ejercicios-59': 'circ_05_exterior',
+      'ejercicios-60': 'circ_06_perpendicularidad',
+      'ejercicios-61': 'circ_07_poncelet',
+      'ejercicios-62': 'circ_08_pitot',
+      'ejercicios-63': 'circ_09_steiner',
     };
     if (id && idMap[id]) return idMap[id];
     if (gk === 'gp_posiciones_dos_circunferencias') return 'circ_15_posiciones';
@@ -15726,6 +15735,10 @@
         };
         const A = tangHit(195, 270), B = tangHit(115, 195), C = tangHit(35, 115), D = tangHit(270, 35);
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.1);
+        [195, 270, 115, 35].forEach((dg) => {
+          const rdg = (dg * PI) / 180;
+          addDot([rIn * Math.cos(rdg), cy + rIn * Math.sin(rdg), 0.02], COL.emerald, 0.055);
+        });
         addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.22, 0.2, 0.04]);
         addPt(C, 'C', COL.blueEdge, CSS.blue, [0.22, 0.2, 0.04]); addPt(D, 'D');
         const dist = (P, Q) => Math.hypot(Q[0] - P[0], Q[1] - P[1]);
@@ -15750,6 +15763,7 @@
         [145, 215, 250, 110].forEach((dg, idx) => {
           const tp = tangPt(dg), vtx = [A, B, C, D][idx];
           addSeg(vtx, tp, COL.muted, 0.02, true);
+          addDot(tp, COL.emerald, 0.055);
         });
         addPt(A, 'A'); addPt(B, 'B'); addPt(C, 'C', COL.blueEdge, CSS.blue, [0.22, 0.2, 0.04]); addPt(D, 'D', COL.blueEdge, CSS.blue, [-0.22, 0.2, 0.04]);
         const dist = (P, Q) => Math.hypot(Q[0] - P[0], Q[1] - P[1]);
@@ -15794,49 +15808,79 @@
 
       if (fKey === 'circ_12_exinscrito') {
         addSmoothCircle(O[0], O[1], R, COL.blue, COL.blueEdge, 0.07);
-        const A = ptOnCirc(O, R, 115), B = ptOnCirc(O, R, 225), C = ptOnCirc(O, R, 330);
-        const D = [C[0] + (C[0] - B[0]) * 0.65, C[1] + (C[1] - B[1]) * 0.65, 0];
-        addCircArcHighlight(O, R, 330, 475, COL.rose, CSS.rose, 'α', 145);
-        addStraightLoop3D([A, B], { color: COL.amber, radius: 0.03, closed: false });
-        addStraightLoop3D([B, C], { color: COL.blueEdge, radius: 0.03, closed: false });
-        addSeg(C, D, COL.muted, 0.024, true);
-        addPt(A, 'A', COL.amber, CSS.amber, [0, 0.26, 0.04]); addPt(B, 'B'); addPt(C, 'C'); addPt(D, 'D');
-        addInteriorAngleArc(C, A, D, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: 72.5 });
+        const A = ptOnCirc(O, R, 35), B = ptOnCirc(O, R, 155), C = ptOnCirc(O, R, 255);
+        const uAB = u2d(A, B);
+        const D = [B[0] + uAB[0] * 1.45, B[1] + uAB[1] * 1.45, 0];
+        addCircArcHighlight(O, R, 35, 255, COL.amber, CSS.amber, 'α', 220);
+        addStraightLoop3D([A, B], { color: COL.blueEdge, radius: 0.032, closed: false });
+        addStraightLoop3D([B, C], { color: COL.emerald, radius: 0.032, closed: false });
+        addSeg(B, D, COL.muted, 0.026, true);
+        addPt(A, 'A', COL.amber, CSS.amber, [0.24, 0.16, 0.04]);
+        addPt(B, 'B', COL.amber, CSS.amber, [0.16, -0.26, 0.04]);
+        addPt(C, 'C', COL.emerald, CSS.emerald, [-0.12, -0.28, 0.04]);
+        addPt(D, 'D', COL.muted, CSS.muted, [-0.24, 0.14, 0.04]);
+        addInteriorAngleArc(B, C, D, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: 110 });
+        addSmartLabel([0, 4.78, 0.04], { sym: 'x = α/2', num: '110° = 220°/2', role: 'angle', color: CSS.rose });
         return true;
       }
 
       if (fKey === 'circ_13_tres_casos_ext') {
-        const r = 1.15, cy = 2.0;
-        const ctrs = [[-3.3, cy, 0], [0, cy, 0], [3.3, cy, 0]];
+        const r = 0.95, cy = 2.15;
+        const ctrs = [[-5.0, cy, 0], [-0.4, cy, 0], [4.2, cy, 0]];
         const names = ['Secantes', 'Tangente-Secante', 'Tangentes'];
+        const lineHitInner = (Oc, P0, P1) => {
+          const u = u2d(P0, P1), dx = P0[0] - Oc[0], dy = P0[1] - Oc[1];
+          const b = 2 * (dx * u[0] + dy * u[1]), c = dx * dx + dy * dy - r * r;
+          const disc = Math.sqrt(Math.max(0, b * b - 4 * c));
+          const t = (-b - disc) * 0.5;
+          return [P0[0] + u[0] * t, P0[1] + u[1] * t, 0];
+        };
         ctrs.forEach((Oc, idx) => {
           addSmoothCircle(Oc[0], Oc[1], r, COL.blue, COL.blueEdge, 0.07);
-          const P = [Oc[0] + 2.05, Oc[1], 0];
+          const P = [Oc[0] + (idx === 2 ? 2.0 : 1.95), Oc[1], 0];
           if (idx === 0) {
             const A = ptOnCirc(Oc, r, 130), D = ptOnCirc(Oc, r, 230);
-            addCircArcHighlight(Oc, r, 130, 230, COL.amber, CSS.amber, 'α', 100);
+            const B = lineHitInner(Oc, P, A), C = lineHitInner(Oc, P, D);
+            const dB = (Math.atan2(B[1] - Oc[1], B[0] - Oc[0]) * 180) / PI;
+            const dC = (Math.atan2(C[1] - Oc[1], C[0] - Oc[0]) * 180) / PI;
+            const arcA = 100, arcB = (dB < 0 ? dB + 360 : dB) - (dC < 0 ? dC + 360 : dC);
+            const xDeg = (arcA - arcB) * 0.5;
+            addCircArcHighlight(Oc, r, 130, 230, COL.amber, CSS.amber, 'α', arcA);
+            addCircArcHighlight(Oc, r, dC, dB, COL.cyan, CSS.cyan, null, arcB);
+            addSmartLabel([Oc[0] + r - 0.36, Oc[1], 0.04], { sym: 'β', num: arcB, unit: '°', role: 'angle', color: CSS.cyan });
             addStraightLoop3D([P, A], { color: COL.blueEdge, radius: 0.024, closed: false });
             addStraightLoop3D([P, D], { color: COL.blueEdge, radius: 0.024, closed: false });
-            addInteriorAngleArc(P, A, D, { radius: 0.45, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: 32 });
+            addInteriorAngleArc(P, A, D, { radius: 0.45, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: xDeg });
           } else if (idx === 1) {
-            const A = ptOnCirc(Oc, r, 105), D = ptOnCirc(Oc, r, 225);
-            addCircArcHighlight(Oc, r, 105, 225, COL.amber, CSS.amber, 'α', 120);
-            addStraightLoop3D([P, A], { color: COL.emerald, radius: 0.024, closed: false });
+            const degT = (Math.acos(r / (P[0] - Oc[0])) * 180) / PI;
+            const T = ptOnCirc(Oc, r, degT), D = ptOnCirc(Oc, r, 225);
+            const C = lineHitInner(Oc, P, D);
+            const dC = (Math.atan2(C[1] - Oc[1], C[0] - Oc[0]) * 180) / PI;
+            const arcA = 225 - degT, arcB = degT - dC;
+            const xDeg = (arcA - arcB) * 0.5;
+            addCircArcHighlight(Oc, r, degT, 225, COL.amber, CSS.amber, 'α', arcA);
+            addCircArcHighlight(Oc, r, dC, degT, COL.cyan, CSS.cyan, null, arcB);
+            addSmartLabel([Oc[0] + r - 0.38, Oc[1] - 0.06, 0.04], { sym: 'β', num: arcB, unit: '°', role: 'angle', color: CSS.cyan });
+            addStraightLoop3D([P, T], { color: COL.emerald, radius: 0.024, closed: false });
             addStraightLoop3D([P, D], { color: COL.blueEdge, radius: 0.024, closed: false });
-            addInteriorAngleArc(P, A, D, { radius: 0.45, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: 38 });
+            addDot(T, COL.emerald, 0.055);
+            addInteriorAngleArc(P, T, D, { radius: 0.45, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: xDeg });
           } else {
-            const P2 = [Oc[0] + 2.55, Oc[1], 0];
-            const A = ptOnCirc(Oc, r, 55), B = ptOnCirc(Oc, r, -55);
-            addCircArcHighlight(Oc, r, -55, 55, COL.cyan, CSS.cyan, 'β', 110);
-            addStraightLoop3D([P2, A], { color: COL.emerald, radius: 0.024, closed: false });
-            addStraightLoop3D([P2, B], { color: COL.emerald, radius: 0.024, closed: false });
-            addInteriorAngleArc(P2, A, B, { radius: 0.38, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: 70 });
-            addPt(P2, 'P', COL.rose, CSS.rose);
-            addSmartLabel([Oc[0] + 0.5, 0.35, 0.04], { sym: names[idx], num: null, role: 'point', color: CSS.blue });
-            return;
+            const degT = (Math.acos(r / (P[0] - Oc[0])) * 180) / PI;
+            const A = ptOnCirc(Oc, r, degT), B = ptOnCirc(Oc, r, -degT);
+            const arcB = 2 * degT, arcA = 360 - arcB, xDeg = 180 - arcB;
+            addCircArcHighlight(Oc, r, degT, 360 - degT, COL.amber, CSS.amber, 'α', arcA);
+            addCircArcHighlight(Oc, r, -degT, degT, COL.cyan, CSS.cyan, null, arcB);
+            addSmartLabel([Oc[0] + r - 0.38, Oc[1], 0.04], { sym: 'β', num: arcB, unit: '°', role: 'angle', color: CSS.cyan });
+            addSeg(Oc, A, COL.muted, 0.018, true);
+            addSeg(Oc, B, COL.muted, 0.018, true);
+            addStraightLoop3D([P, A], { color: COL.emerald, radius: 0.024, closed: false });
+            addStraightLoop3D([P, B], { color: COL.emerald, radius: 0.024, closed: false });
+            addDot(A, COL.emerald, 0.055); addDot(B, COL.emerald, 0.055);
+            addInteriorAngleArc(P, A, B, { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: xDeg });
           }
-          addPt(P, 'P', COL.rose, CSS.rose);
-          addSmartLabel([Oc[0] + 0.5, 0.35, 0.04], { sym: names[idx], num: null, role: 'point', color: CSS.blue });
+          addPt(P, 'P', COL.rose, CSS.rose, [0.18, 0.22, 0.04]);
+          addSmartLabel([Oc[0] + 0.55, 0.45, 0.04], { sym: names[idx], num: null, role: 'point', color: CSS.blue });
         });
         return true;
       }
@@ -15862,9 +15906,9 @@
         const R1 = clamp(p.r || 5, 2.5, 7), r2 = 3;
         const dOrt = Math.hypot(R1, r2), sc = 3.2 / dOrt;
         const Rv = R1 * sc, rv = r2 * sc, dv = dOrt * sc;
-        const O1 = [-dv * 0.5, 2.3, 0], O2 = [dv * 0.5, 2.3, 0];
+        const O1 = [-dv * 0.5, 2.9, 0], O2 = [dv * 0.5, 2.9, 0];
         const xT = (Rv * Rv - rv * rv + dv * dv) / (2 * dv) - dv * 0.5;
-        const yT = 2.3 + Math.sqrt(Math.max(0.05, Rv * Rv - (xT - O1[0]) ** 2));
+        const yT = 2.9 + Math.sqrt(Math.max(0.05, Rv * Rv - (xT - O1[0]) ** 2));
         const T = [xT, yT, 0];
         addSmoothCircle(O1[0], O1[1], Rv, COL.blue, COL.blueEdge, 0.1);
         addSmoothCircle(O2[0], O2[1], rv, COL.cyan, COL.cyan, 0.1);
@@ -15881,7 +15925,7 @@
       // circ_16_tangentes_comunes
       const R1 = 5, r2 = 2, d = 8, sc = 3.6 / d;
       const Rv = R1 * sc, rv = r2 * sc, dv = d * sc;
-      const O1 = [-dv * 0.5, 3.2, 0], O2 = [dv * 0.5, 3.2, 0];
+      const O1 = [-dv * 0.5, 3.85, 0], O2 = [dv * 0.5, 3.85, 0];
       addSmoothCircle(O1[0], O1[1], Rv, COL.blue, COL.blueEdge, 0.1);
       addSmoothCircle(O2[0], O2[1], rv, COL.cyan, COL.cyan, 0.1);
       const sinA = (Rv - rv) / dv, cosA = Math.sqrt(1 - sinA * sinA);
