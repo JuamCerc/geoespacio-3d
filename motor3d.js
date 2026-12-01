@@ -11936,6 +11936,86 @@
     return null;
   }
 
+  function resolveFolder0506Key(cfg) {
+    const norm = (s) =>
+      String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const id = String((cfg && cfg.id) || '').trim().toLowerCase();
+    const titleLow = norm((cfg && cfg.title) || st.formulaTitle || '');
+    const gk = String((cfg && cfg.graphKey) || '').trim().toLowerCase();
+    const catLow = norm((cfg && cfg.cat) || '');
+
+    const idMap = {
+      'tp2-01': 'pol_01_convexo_concavo',
+      'tp2-02': 'pol_02_triangulacion',
+      'tp3-08': 'polreg_3',
+      'tp3-09': 'polreg_4',
+      'tp3-10': 'polreg_6',
+      'tp3-11': 'polreg_8',
+      'tp3-12': 'polreg_12',
+      'tp3-13': 'polreg_10',
+      'tp3-14': 'polreg_5',
+      'tp3-15': 'polreg_2n',
+      'tp2-03': 'cuad_01_asimetrico',
+      'tp2-04': 'cuad_02_simetrico',
+      'tp2-05': 'cuad_03_trap_conjugados',
+      'tp2-06': 'cuad_04_trap_isosceles',
+      'tp2-07': 'cuad_05_trap_rectangulo',
+      'tp2-08': 'cuad_06_paralelogramos',
+    };
+    if (id && idMap[id]) return idMap[id];
+
+    const gkRegMap = {
+      gp_polreg_triangulo_3: 'polreg_3',
+      gp_polreg_cuadrado_4: 'polreg_4',
+      gp_polreg_hexagono_6: 'polreg_6',
+      gp_polreg_octogono_8: 'polreg_8',
+      gp_polreg_dodecagono_12: 'polreg_12',
+      gp_polreg_decagono_10: 'polreg_10',
+      gp_polreg_pentagono_5: 'polreg_5',
+      gp_polreg_general_apotema: 'polreg_2n',
+    };
+    if (gkRegMap[gk]) return gkRegMap[gk];
+
+    // Carpeta 05: Polígonos
+    if (catLow.includes('poligono') || gk === 'poligono') {
+      if (/convexo y no convexo/.test(titleLow)) return 'pol_01_convexo_concavo';
+      if (/triangulacion/.test(titleLow)) return 'pol_02_triangulacion';
+      if (/suma de angulos internos/.test(titleLow)) return 'pol_03_suma_internos';
+      if (/suma de angulos externos/.test(titleLow)) return 'pol_04_suma_externos';
+      if (/numero total de diagonales/.test(titleLow)) return 'pol_05_total_diagonales';
+      if (/angulo interior/.test(titleLow)) return 'pol_06_angulo_interior';
+      if (/angulo exterior y central/.test(titleLow)) return 'pol_07_ext_central';
+      if (/diagonales desde un vertice y medias totales/.test(titleLow)) return 'pol_08_diag_medias';
+      if (/diagonales desde k vertices/.test(titleLow)) return 'pol_09_diag_k_vertices';
+      if (/diagonales medias desde k puntos/.test(titleLow)) return 'pol_10_diag_medias_k';
+      if (/puntas de estrella/.test(titleLow)) return 'pol_11_estrella';
+    }
+
+    // Carpeta 06: Cuadriláteros
+    if (catLow.includes('cuadrilatero') || gk === 'cuadrilatero' || gk === 'trapecio' || /inscriptible|varignon|euler para cuadrilateros/.test(titleLow)) {
+      if (/trapezoide asimetrico/.test(titleLow)) return 'cuad_01_asimetrico';
+      if (/trapezoide simetrico|deltoide/.test(titleLow)) return 'cuad_02_simetrico';
+      if (/conjugados en el trapecio/.test(titleLow)) return 'cuad_03_trap_conjugados';
+      if (/trapecio isosceles/.test(titleLow)) return 'cuad_04_trap_isosceles';
+      if (/trapecio rectangulo/.test(titleLow)) return 'cuad_05_trap_rectangulo';
+      if (/paralelogramos:/.test(titleLow)) return 'cuad_06_paralelogramos';
+      if (/suma de angulos internos/.test(titleLow)) return 'cuad_07_suma_360';
+      if (/mediana o base media del trapecio/.test(titleLow)) return 'cuad_08_mediana_trapecio';
+      if (/angulos consecutivos en paralelogramo/.test(titleLow)) return 'cuad_09_consecutivos_par';
+      if (/puntos medios de diagonales/.test(titleLow)) return 'cuad_10_seg_diagonales';
+      if (/bisectrices interiores consecutivas/.test(titleLow)) return 'cuad_11_bis_consecutivas';
+      if (/bisectrices interiores opuestas/.test(titleLow)) return 'cuad_12_bis_opuestas';
+      if (/varignon/.test(titleLow)) return 'cuad_13_varignon';
+      if (/inscriptible/.test(titleLow)) return 'cuad_14_inscriptible';
+      if (/euler para cuadrilateros/.test(titleLow)) return 'cuad_15_euler';
+    }
+
+    return null;
+  }
+
   function inferFormulaSceneMode(cfg, intentArg = null) {
     const f0102Key = resolveFolder0102Key(cfg);
     if (f0102Key) {
@@ -11944,6 +12024,10 @@
     const f0304Key = resolveFolder0304Key(cfg);
     if (f0304Key) {
       return 'tri_propiedades';
+    }
+    const f0506Key = resolveFolder0506Key(cfg);
+    if (f0506Key) {
+      return 'poligono_diag';
     }
     if (!cfg || typeof cfg !== 'object') return null;
     if (cfg.sceneMode === 'base') return null;
@@ -14597,7 +14681,555 @@
       return true;
     };
 
-    if (renderFolder0102(cfg) || renderFolder0304(cfg)) {
+    /* ---------- 00C. CARPETAS 05 Y 06: POLÍGONOS Y CUADRILÁTEROS (34 ESCENAS DEDICADAS) ---------- */
+    const renderFolder0506 = (cfgObj) => {
+      const fKey = resolveFolder0506Key(cfgObj);
+      if (!fKey) return false;
+
+      const u2d = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1];
+        const L = Math.hypot(dx, dy) || 1;
+        return [dx / L, dy / L];
+      };
+      const lerp2d = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, 0];
+      const angDeg = (V, P, Q) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        return (Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1)) * 180) / PI;
+      };
+      const midOff2 = (A, B, off, side = 1) => {
+        const u = u2d(A, B);
+        return [(A[0] + B[0]) * 0.5 - u[1] * off * side, (A[1] + B[1]) * 0.5 + u[0] * off * side, 0.04];
+      };
+      const addPt = (pt, name, colHex = COL.amber, colCss = CSS.amber, offset = [0, -0.28, 0.04]) => {
+        addDot(pt, colHex, 0.072);
+        if (name) {
+          addSmartLabel([pt[0] + offset[0], pt[1] + offset[1], pt[2] + (offset[2] ?? 0.04)], {
+            sym: name,
+            num: null,
+            role: 'point',
+            color: colCss,
+          });
+        }
+      };
+      const addPolyClean = (pts, fillCol = COL.blue, edgeCol = COL.blueEdge, opacity = 0.14, radius = 0.032) => {
+        if (pts.length >= 3) {
+          const tris = [];
+          for (let i = 1; i < pts.length - 1; i++) tris.push([0, i, i + 1]);
+          const mesh = new THREE.Mesh(
+            buildIndexedGeometry(THREE, pts, tris),
+            new THREE.MeshPhysicalMaterial({ color: fillCol, transparent: true, opacity, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false })
+          );
+          mesh.renderOrder = 2;
+          mesh.userData.hideOnCleanCapture = true;
+          g.add(mesh);
+        }
+        addStraightLoop3D(pts, { color: edgeCol, radius, closed: true });
+      };
+      const addRightSq = (V, P, Q, sz = 0.22, col = COL.emerald) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        const p1 = [V[0] + u[0] * sz, V[1] + u[1] * sz, 0.014];
+        const p2 = [p1[0] + v[0] * sz, p1[1] + v[1] * sz, 0.014];
+        const p3 = [V[0] + v[0] * sz, V[1] + v[1] * sz, 0.014];
+        addStraightLoop3D([p1, p2, p3], { color: col, radius: 0.018, closed: false });
+        const sq = new THREE.Mesh(
+          buildIndexedGeometry(THREE, [V, p1, p2, p3], [[0, 1, 2], [0, 2, 3]]),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        );
+        sq.renderOrder = 2;
+        sq.userData.hideOnCleanCapture = true;
+        g.add(sq);
+      };
+      const addArc2 = (V, P, Q, opts = {}) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        let a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+        let sweep = a2 - a1;
+        while (sweep <= -PI) sweep += PI * 2;
+        while (sweep > PI) sweep -= PI * 2;
+        if (opts.reflex && Math.abs(sweep) < PI) {
+          sweep = sweep > 0 ? sweep - PI * 2 : sweep + PI * 2;
+        }
+        const degVal = Math.abs((sweep * 180) / PI);
+        const rArc = opts.radius || 0.5;
+        const col = opts.color || COL.amber;
+        const colCss = opts.colorCss || CSS.amber;
+        const steps = Math.max(16, Math.round(degVal / 5));
+
+        if ((opts.fillOpacity ?? 0.16) > 0.01) {
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rArc, steps, a1, sweep),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: opts.fillOpacity ?? 0.16, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(V[0], V[1], 0.004);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+
+        const buildPts = (rad) => {
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const a = a1 + (sweep * i) / steps;
+            pts.push([V[0] + rad * Math.cos(a), V[1] + rad * Math.sin(a), 0.014]);
+          }
+          return pts;
+        };
+        addSmoothCurve3D(buildPts(rArc), { color: col, radius: 0.018, closed: false, smooth: true });
+        if (opts.doubleArc) {
+          addSmoothCurve3D(buildPts(rArc + 0.068), { color: col, radius: 0.016, closed: false, smooth: true });
+        }
+        if (opts.sym !== undefined && opts.sym !== null) {
+          const midA = a1 + sweep * 0.5;
+          const lblR = rArc + (opts.doubleArc ? 0.32 : 0.26) + (opts.labelOffset || 0);
+          addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
+            sym: opts.sym,
+            num: opts.num !== undefined ? opts.num : degVal,
+            unit: opts.unit !== undefined ? opts.unit : '°',
+            role: 'angle',
+            color: colCss,
+          });
+        }
+        return degVal;
+      };
+      const addSmoothCircle = (cx, cy, rad, fillCol, edgeCol, fillOp = 0.08) => {
+        if (fillOp > 0.01) {
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rad, 64),
+            new THREE.MeshBasicMaterial({ color: fillCol, transparent: true, opacity: fillOp, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(cx, cy, 0.003);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+        addSmoothEllipse3D([cx, cy, 0.012], [rad, 0, 0], [0, rad, 0], { color: edgeCol, radius: 0.022, segments: 64 });
+      };
+      const regPts = (n, r = 1.9, cx = 0, cy = 2.1, startAng = -PI * 0.5 - PI / n) => {
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const a = startAng + (2 * PI * i) / n;
+          pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]);
+        }
+        return pts;
+      };
+
+      /* ===== CARPETA 05A: POLÍGONOS GENERALES ===== */
+      if (fKey === 'pol_01_convexo_concavo') {
+        const conv = regPts(5, 1.55, -2.35, 1.9);
+        addPolyClean(conv, COL.emerald, COL.emerald, 0.14);
+        addArc2(conv[0], conv[1], conv[4], { radius: 0.42, color: COL.emerald, colorCss: CSS.emerald, sym: 'i < 180°', num: 108 });
+        addSmartLabel([-2.35, 0.05, 0.04], { sym: 'Polígono convexo', num: null, role: 'point', color: CSS.emerald });
+
+        const conc = [[0.7, 0.65, 0], [3.6, 0.65, 0], [3.9, 3.05, 0], [2.25, 2.0, 0], [0.55, 3.1, 0]];
+        addPolyClean(conc, COL.rose, COL.rose, 0.14);
+        addSeg(conc[2], conc[4], COL.amber, 0.024, true);
+        addArc2(conc[3], conc[2], conc[4], { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: 'i > 180°', num: 242, reflex: true, doubleArc: true });
+        addSmartLabel([2.25, 0.05, 0.04], { sym: 'No convexo (cóncavo)', num: null, role: 'point', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'pol_02_triangulacion' || fKey === 'pol_08_diag_medias') {
+        const n = 6, pts = regPts(n, 2.0, 0, 2.2);
+        if (fKey === 'pol_02_triangulacion') {
+          const cols = [COL.blue, COL.cyan, COL.emerald, COL.amber];
+          for (let i = 1; i < n - 1; i++) {
+            const tri = new THREE.Mesh(
+              buildIndexedGeometry(THREE, [pts[0], pts[i], pts[i + 1]], [[0, 1, 2]]),
+              new THREE.MeshBasicMaterial({ color: cols[(i - 1) % cols.length], transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+            );
+            tri.renderOrder = 1;
+            tri.userData.hideOnCleanCapture = true;
+            g.add(tri);
+          }
+          addStraightLoop3D(pts, { color: COL.blueEdge, radius: 0.032, closed: true });
+          for (let i = 2; i < n - 1; i++) addStraightLoop3D([pts[0], pts[i]], { color: COL.rose, radius: 0.028, closed: false });
+          addPt(pts[0], 'V₁', COL.rose, CSS.rose, [-0.28, -0.22, 0.04]);
+          addSmartLabel([0, 4.45, 0.04], { sym: 'd₁ = n - 3  |  T = n - 2', num: 'd₁ = 3  |  T = 4 triángulos', role: 'measure', color: CSS.emerald });
+        } else {
+          addPolyClean(pts, COL.blue, COL.blueEdge, 0.1);
+          const mids = pts.map((pt, i) => lerp2d(pt, pts[(i + 1) % n], 0.5));
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              addSeg(mids[i], mids[j], COL.cyan, 0.014, true);
+            }
+            addPt(mids[i], null, COL.cyan, CSS.cyan);
+          }
+          for (let i = 2; i < n - 1; i++) addStraightLoop3D([pts[0], pts[i]], { color: COL.amber, radius: 0.03, closed: false });
+          addPt(pts[0], 'V₁', COL.amber, CSS.amber, [-0.28, -0.22, 0.04]);
+          addSmartLabel([0, 4.45, 0.04], { sym: 'd₁ = n - 3,  D_m = n(n-1)/2', num: 'd₁ = 3,  D_m = 15', role: 'measure', color: CSS.cyan });
+        }
+        return true;
+      }
+
+      if (fKey === 'pol_03_suma_internos') {
+        const n = 5, pts = regPts(n, 2.0, 0, 2.15);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.14);
+        for (let i = 0; i < n; i++) {
+          addArc2(pts[i], pts[(i + 1) % n], pts[(i - 1 + n) % n], { radius: 0.44, color: COL.amber, colorCss: CSS.amber, sym: `i${i + 1}`, num: 108 });
+        }
+        addSmartLabel([0, 4.45, 0.04], { sym: 'S_i = 180°(n - 2)', num: '180°(5 - 2) = 540°', role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'pol_04_suma_externos') {
+        const n = 5, pts = regPts(n, 1.75, 0, 2.25);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.14);
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[i], p1 = pts[(i + 1) % n], p2 = pts[(i + 2) % n];
+          const u = u2d(p0, p1);
+          const ext = [p1[0] + u[0] * 1.1, p1[1] + u[1] * 1.1, 0];
+          addSeg(p1, ext, COL.muted, 0.02, true);
+          addArc2(p1, ext, p2, { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: `e${i + 1}`, num: 72 });
+        }
+        addSmartLabel([0, 4.45, 0.04], { sym: 'S_e = 360°', num: '5 × 72° = 360°', role: 'angle', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'pol_05_total_diagonales') {
+        const n = 6, pts = regPts(n, 2.0, 0, 2.2);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.1);
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 2; j < n; j++) {
+            if (i === 0 && j === n - 1) continue;
+            addStraightLoop3D([pts[i], pts[j]], { color: COL.amber, radius: 0.02, closed: false });
+          }
+        }
+        addSmartLabel([0, 4.45, 0.04], { sym: 'D = n(n - 3)/2', num: '6(6 - 3)/2 = 9 diagonales', role: 'measure', color: CSS.amber });
+        return true;
+      }
+
+      if (fKey === 'pol_06_angulo_interior' || fKey === 'pol_07_ext_central') {
+        const n = 6, pts = regPts(n, 1.95, 0, 2.2), O = [0, 2.2, 0];
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.14);
+        for (let i = 0; i < n; i++) addTick(pts[i], pts[(i + 1) % n], 1, COL.emerald, 0.16);
+        if (fKey === 'pol_06_angulo_interior') {
+          addArc2(pts[0], pts[1], pts[n - 1], { radius: 0.54, color: COL.amber, colorCss: CSS.amber, sym: 'i', num: 120, doubleArc: true });
+          addSmartLabel([0, 4.45, 0.04], { sym: 'i = 180°(n - 2)/n', num: '180°(4)/6 = 120°', role: 'angle', color: CSS.emerald });
+        } else {
+          addStraightLoop3D([O, pts[0]], { color: COL.cyan, radius: 0.024, closed: false });
+          addStraightLoop3D([O, pts[1]], { color: COL.cyan, radius: 0.024, closed: false });
+          addPt(O, 'O', COL.cyan, CSS.cyan, [0, 0.24, 0.04]);
+          addArc2(O, pts[0], pts[1], { radius: 0.56, color: COL.cyan, colorCss: CSS.cyan, sym: 'c', num: 60 });
+          const u = u2d(pts[0], pts[1]);
+          const ext = [pts[1][0] + u[0] * 1.1, pts[1][1] + u[1] * 1.1, 0];
+          addSeg(pts[1], ext, COL.muted, 0.02, true);
+          addArc2(pts[1], ext, pts[2], { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'e', num: 60, doubleArc: true });
+          addSmartLabel([0, 4.45, 0.04], { sym: 'e = c = 360°/n', num: '360°/6 = 60°', role: 'angle', color: CSS.rose });
+        }
+        return true;
+      }
+
+      if (fKey === 'pol_09_diag_k_vertices') {
+        const n = 6, k = 2, pts = regPts(n, 2.0, 0, 2.2);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.1);
+        for (let v = 0; v < k; v++) {
+          for (let j = 0; j < n; j++) {
+            if (j === v || j === (v + 1) % n || j === (v - 1 + n) % n) continue;
+            if (j < k && j < v) continue;
+            addStraightLoop3D([pts[v], pts[j]], { color: v === 0 ? COL.rose : COL.amber, radius: 0.026, closed: false });
+          }
+          addPt(pts[v], `V${v + 1}`, COL.rose, CSS.rose, [0, -0.28, 0.04]);
+        }
+        addSmartLabel([0, 4.45, 0.04], { sym: 'D_k = k·n - (k+1)(k+2)/2', num: '2·6 - 3·4/2 = 6', role: 'measure', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'pol_10_diag_medias_k') {
+        const n = 5, k = 2, pts = regPts(n, 2.0, 0, 2.2);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.1);
+        const mids = pts.map((pt, i) => lerp2d(pt, pts[(i + 1) % n], 0.5));
+        for (let v = 0; v < k; v++) {
+          for (let j = 0; j < n; j++) {
+            if (j === v || (j < k && j < v)) continue;
+            addStraightLoop3D([mids[v], mids[j]], { color: v === 0 ? COL.cyan : COL.amber, radius: 0.024, closed: false });
+          }
+          addPt(mids[v], `M${v + 1}`, COL.cyan, CSS.cyan, [0, -0.28, 0.04]);
+        }
+        addSmartLabel([0, 4.45, 0.04], { sym: 'D_mk = k·n - k(k+1)/2', num: '2·5 - 2·3/2 = 7', role: 'measure', color: CSS.cyan });
+        return true;
+      }
+
+      if (fKey === 'pol_11_estrella') {
+        const n = 5, R = 2.15, cy = 2.25;
+        const outer = [];
+        for (let i = 0; i < n; i++) {
+          const a = PI * 0.5 + (2 * PI * i) / n;
+          outer.push([R * Math.cos(a), cy + R * Math.sin(a), 0]);
+        }
+        const starOrder = [outer[0], outer[2], outer[4], outer[1], outer[3]];
+        addStraightLoop3D(starOrder, { color: COL.amber, radius: 0.032, closed: true });
+        for (let i = 0; i < n; i++) {
+          const cur = starOrder[i], prev = starOrder[(i - 1 + n) % n], nxt = starOrder[(i + 1) % n];
+          addArc2(cur, prev, nxt, { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: `α${i + 1}`, num: 36 });
+        }
+        addSmartLabel([0, 4.65, 0.04], { sym: 'S = 180°(n - 4)', num: '5 × 36° = 180°', role: 'angle', color: CSS.rose });
+        return true;
+      }
+
+      /* ===== CARPETA 05B: POLÍGONOS REGULARES INSCRITOS (tp3-08 a tp3-15) ===== */
+      if (fKey.startsWith('polreg_')) {
+        const nMap = { polreg_3: 3, polreg_4: 4, polreg_6: 6, polreg_8: 8, polreg_12: 12, polreg_10: 10, polreg_5: 5, polreg_2n: 6 };
+        const n = nMap[fKey] || 6;
+        const R = clamp(p.r || 4, 2, 8);
+        const Rv = 2.05, cy = 2.35, O = [0, cy, 0];
+        const cxShift = fKey === 'polreg_5' ? -0.95 : 0;
+        O[0] = cxShift;
+        addSmoothCircle(cxShift, cy, Rv, COL.cyan, COL.cyan, 0.08);
+        const pts = regPts(n, Rv, cxShift, cy);
+        addPolyClean(pts, COL.blue, COL.blueEdge, 0.14);
+        const V1 = pts[0], V2 = pts[1], M = lerp2d(V1, V2, 0.5);
+        addStraightLoop3D([O, V1], { color: COL.rose, radius: 0.028, closed: false });
+        addStraightLoop3D([O, V2], { color: COL.rose, radius: 0.028, closed: false });
+        addStraightLoop3D([O, M], { color: COL.emerald, radius: 0.032, closed: false });
+        addRightSq(M, O, V2, 0.18, COL.emerald);
+        addPt(O, 'O', COL.amber, CSS.amber, [0, 0.24, 0.04]);
+        addDot(M, COL.emerald, 0.068);
+        const alphaDeg = 360 / n;
+        const lnVal = 2 * R * Math.sin(PI / n);
+        const anVal = R * Math.cos(PI / n);
+        addArc2(O, V1, V2, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: fKey === 'polreg_2n' ? 'α_n' : `α_${n}`, num: alphaDeg });
+        addSmartLabel(midOff2(O, V1, 0.28, 1), { sym: 'R', num: R, role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(O, M, 0.28, 1), { sym: fKey === 'polreg_2n' ? 'a_n' : `a_${n}`, num: anVal, role: 'measure', color: CSS.emerald });
+        addSmartLabel([cxShift, M[1] - 0.34, 0.04], { sym: fKey === 'polreg_2n' ? 'l_n' : `l_${n}`, num: lnVal, role: 'measure', color: CSS.blue });
+
+        if (fKey === 'polreg_2n') {
+          const K = [cxShift, cy - Rv, 0];
+          addSeg(M, K, COL.muted, 0.02, true);
+          addStraightLoop3D([V1, K, V2], { color: COL.amber, radius: 0.032, closed: false });
+          addDot(K, COL.rose, 0.072);
+          const l2nVal = Math.sqrt(Math.max(0.01, 2 * R * R - R * Math.sqrt(Math.max(0, 4 * R * R - lnVal * lnVal))));
+          addSmartLabel(midOff2(K, V2, 0.32, -1), { sym: 'l_2n', num: l2nVal, role: 'measure', color: CSS.amber });
+        }
+        if (fKey === 'polreg_5') {
+          const l6Val = R, l10Val = (R * (Math.sqrt(5) - 1)) * 0.5;
+          const scAux = 1.65 / Math.max(R, 1e-3);
+          const P0 = [1.85, 1.35, 0], P1 = [P0[0] + l10Val * scAux, P0[1], 0], P2 = [P0[0], P0[1] + l6Val * scAux, 0];
+          addPolyClean([P0, P1, P2], COL.emerald, COL.emerald, 0.16, 0.028);
+          addRightSq(P0, P1, P2, 0.18, COL.emerald);
+          addSmartLabel(midOff2(P0, P2, 0.3, 1), { sym: 'l_6', num: l6Val, role: 'measure', color: CSS.emerald });
+          addSmartLabel(midOff2(P0, P1, -0.32, 1), { sym: 'l_10', num: l10Val, role: 'measure', color: CSS.amber });
+          addSmartLabel(midOff2(P1, P2, 0.32, -1), { sym: 'l_5', num: lnVal, role: 'measure', color: CSS.rose });
+        }
+        return true;
+      }
+
+      /* ===== CARPETA 06: CUADRILÁTEROS ===== */
+      if (fKey === 'cuad_01_asimetrico' || fKey === 'cuad_07_suma_360') {
+        const A = [-2.5, 0.4, 0], B = [-1.7, 2.9, 0], C = [1.9, 3.2, 0], D = [2.6, 0.5, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        const dA = angDeg(A, D, B), dB = angDeg(B, A, C), dC = angDeg(C, B, D), dD = angDeg(D, C, A);
+        addArc2(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addArc2(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+        addArc2(C, B, D, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dC });
+        addArc2(D, C, A, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dD, doubleArc: true });
+        addSmartLabel([0, 3.7, 0.04], { sym: 'α + β + θ + ω = 360°', num: '360°', role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'cuad_02_simetrico') {
+        const A = [0, 3.55, 0], B = [-1.75, 1.95, 0], C = [0, 0.35, 0], D = [1.75, 1.95, 0], O = [0, 1.95, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+        addSeg(A, C, COL.emerald, 0.026, true);
+        addSeg(B, D, COL.cyan, 0.026, true);
+        addRightSq(O, A, D, 0.22, COL.emerald);
+        addTick(A, B, 1, COL.amber, 0.18); addTick(A, D, 1, COL.amber, 0.18);
+        addTick(B, C, 2, COL.rose, 0.18); addTick(C, D, 2, COL.rose, 0.18);
+        const halfA = angDeg(A, B, C);
+        addArc2(A, B, C, { radius: 0.55, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
+        addArc2(A, C, D, { radius: 0.65, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
+        addPt(A, 'A', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(B, 'B', COL.amber, CSS.amber, [-0.28, 0, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0, -0.32, 0.04]); addPt(D, 'D', COL.amber, CSS.amber, [0.28, 0, 0.04]);
+        addSmartLabel([0, 4.05, 0.04], { sym: 'AB = AD,  BC = CD,  AC ⊥ BD', num: null, role: 'point', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'cuad_03_trap_conjugados' || fKey === 'cuad_04_trap_isosceles' || fKey === 'cuad_05_trap_rectangulo') {
+        if (fKey === 'cuad_05_trap_rectangulo') {
+          const A = [-2.2, 0.4, 0], B = [-2.2, 2.8, 0], C = [1.2, 2.8, 0], D = [2.4, 0.4, 0];
+          addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+          drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5);
+          drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
+          addRightSq(A, B, D, 0.24, COL.rose);
+          addRightSq(B, A, C, 0.24, COL.rose);
+          addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+          addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+          addSmartLabel([-2.55, 1.6, 0.04], { sym: 'h = AB', num: 2.4, role: 'measure', color: CSS.rose });
+          addSmartLabel([0, 3.35, 0.04], { sym: 'm∠A = m∠B = 90°', num: null, role: 'point', color: CSS.emerald });
+          return true;
+        }
+        const A = [-2.5, 0.4, 0], B = [-1.4, 2.8, 0], C = [1.4, 2.8, 0], D = [2.5, 0.4, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+        drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5);
+        drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        const dA = angDeg(A, D, B), dB = 180 - dA;
+        if (fKey === 'cuad_04_trap_isosceles') {
+          addTick(A, B, 1, COL.rose, 0.18); addTick(C, D, 1, COL.rose, 0.18);
+          addSeg(A, C, COL.cyan, 0.024, true); addSeg(B, D, COL.cyan, 0.024, true);
+          addArc2(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addArc2(D, C, A, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addArc2(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+          addArc2(C, B, D, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+          addSmartLabel([0, 3.35, 0.04], { sym: 'AB = CD,  AC = BD', num: null, role: 'point', color: CSS.emerald });
+        } else {
+          addArc2(A, D, B, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addArc2(B, A, C, { radius: 0.5, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+          addArc2(D, C, A, { radius: 0.5, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dA });
+          addArc2(C, B, D, { radius: 0.5, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dB, doubleArc: true });
+          addSmartLabel([0, 3.35, 0.04], { sym: 'α + β = 180°,  θ + ω = 180°', num: `${fmtExact(dA)}° + ${fmtExact(dB)}° = 180°`, role: 'angle', color: CSS.emerald });
+        }
+        return true;
+      }
+
+      if (fKey === 'cuad_06_paralelogramos') {
+        // Grilla 2x2 limpia: Romboide, Rectángulo, Rombo, Cuadrado
+        const cells = [
+          { name: 'Romboide', pts: [[-3.3, 2.3, 0], [-2.8, 3.5, 0], [-0.9, 3.5, 0], [-1.4, 2.3, 0]], col: COL.blue },
+          { name: 'Rectángulo', pts: [[1.0, 2.3, 0], [1.0, 3.5, 0], [3.2, 3.5, 0], [3.2, 2.3, 0]], col: COL.cyan, rect: true },
+          { name: 'Rombo', pts: [[-2.1, 0.2, 0], [-3.1, 0.9, 0], [-2.1, 1.6, 0], [-1.1, 0.9, 0]], col: COL.amber, rombo: true },
+          { name: 'Cuadrado', pts: [[1.4, 0.2, 0], [1.4, 1.6, 0], [2.8, 1.6, 0], [2.8, 0.2, 0]], col: COL.emerald, rect: true, rombo: true },
+        ];
+        cells.forEach((c) => {
+          addPolyClean(c.pts, c.col, c.col, 0.14, 0.026);
+          if (c.rect) addRightSq(c.pts[0], c.pts[1], c.pts[3], 0.18, COL.emerald);
+          if (c.rombo) {
+            c.pts.forEach((pt, idx) => addTick(pt, c.pts[(idx + 1) % 4], 1, COL.rose, 0.14));
+            addSeg(c.pts[0], c.pts[2], COL.muted, 0.016, true);
+            addSeg(c.pts[1], c.pts[3], COL.muted, 0.016, true);
+          }
+          const cx = (c.pts[0][0] + c.pts[2][0]) * 0.5;
+          addSmartLabel([cx, c.pts[1][1] + 0.24, 0.04], { sym: c.name, num: null, role: 'point', color: CSS.blue });
+        });
+        return true;
+      }
+
+      if (fKey === 'cuad_08_mediana_trapecio' || fKey === 'cuad_10_seg_diagonales') {
+        const B = 5.4, b = 2.6;
+        const A = [-B * 0.5, 0.4, 0], D = [B * 0.5, 0.4, 0], Bpt = [-b * 0.5, 2.9, 0], C = [b * 0.5, 2.9, 0];
+        addPolyClean([A, Bpt, C, D], COL.blue, COL.blueEdge, 0.12);
+        drawParallelMark(Bpt, C, 1, COL.emerald, 0.15, 0.8);
+        drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.8);
+        addPt(A, 'A'); addPt(Bpt, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        addSmartLabel([0, 3.22, 0.04], { sym: 'b', num: b, role: 'measure', color: CSS.blue });
+        addSmartLabel([0, 0.06, 0.04], { sym: 'B', num: B, role: 'measure', color: CSS.blue });
+
+        if (fKey === 'cuad_08_mediana_trapecio') {
+          const M = lerp2d(A, Bpt, 0.5), N = lerp2d(C, D, 0.5);
+          addStraightLoop3D([M, N], { color: COL.rose, radius: 0.036, closed: false });
+          drawParallelMark(M, N, 1, COL.emerald, 0.15, 0.8);
+          addTick(A, M, 1, COL.amber, 0.16); addTick(M, Bpt, 1, COL.amber, 0.16);
+          addTick(C, N, 2, COL.cyan, 0.16); addTick(N, D, 2, COL.cyan, 0.16);
+          addPt(M, 'M', COL.rose, CSS.rose, [-0.28, 0, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0.28, 0, 0.04]);
+          addSmartLabel([0, M[1] + 0.24, 0.04], { sym: 'm = (B+b)/2', num: (B + b) * 0.5, role: 'measure', color: CSS.rose });
+        } else {
+          const M = lerp2d(A, C, 0.5), N = lerp2d(Bpt, D, 0.5);
+          addSeg(A, C, COL.cyan, 0.022, true); addSeg(Bpt, D, COL.cyan, 0.022, true);
+          addStraightLoop3D([M, N], { color: COL.rose, radius: 0.04, closed: false });
+          addPt(M, 'M', COL.rose, CSS.rose, [-0.24, 0.16, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0.24, 0.16, 0.04]);
+          addSmartLabel([0, M[1] - 0.3, 0.04], { sym: 'x = (B-b)/2', num: (B - b) * 0.5, role: 'measure', color: CSS.rose });
+        }
+        return true;
+      }
+
+      if (fKey === 'cuad_09_consecutivos_par') {
+        const A = [-2.5, 0.4, 0], B = [-1.4, 2.8, 0], C = [2.4, 2.8, 0], D = [1.3, 0.4, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+        drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5); drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
+        drawParallelMark(A, B, 2, COL.cyan, 0.15, 0.5); drawParallelMark(D, C, 2, COL.cyan, 0.15, 0.5);
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        const dA = angDeg(A, D, B), dB = 180 - dA;
+        addArc2(A, D, B, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addArc2(B, A, C, { radius: 0.52, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+        addSmartLabel([0, 3.35, 0.04], { sym: 'α + β = 180°,  AB=CD, BC=AD', num: `${fmtExact(dA)}° + ${fmtExact(dB)}° = 180°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'cuad_11_bis_consecutivas' || fKey === 'cuad_12_bis_opuestas') {
+        const A = [-2.5, 0.4, 0], B = [2.5, 0.4, 0], C = [1.8, 3.2, 0], D = [-2.0, 2.9, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.12);
+        addPt(A, 'A'); addPt(B, 'B'); addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        if (fKey === 'cuad_11_bis_consecutivas') {
+          const uAB = u2d(A, B), uAD = u2d(A, D), uBA = u2d(B, A), uBC = u2d(B, C);
+          const P = intersect2D(A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0], B, [B[0] + uBA[0] + uBC[0], B[1] + uBA[1] + uBC[1], 0]) || [0, 1.8, 0];
+          addStraightLoop3D([A, P, B], { color: COL.rose, radius: 0.03, closed: false });
+          addPt(P, 'P', COL.rose, CSS.rose, [0, 0.26, 0.04]);
+          const dC = angDeg(C, D, B), dD = angDeg(D, A, C), dX = (dC + dD) * 0.5;
+          addArc2(C, D, B, { radius: 0.45, color: COL.emerald, colorCss: CSS.emerald, sym: 'α', num: dC });
+          addArc2(D, A, C, { radius: 0.45, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dD, doubleArc: true });
+          addArc2(P, A, B, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX });
+          addSmartLabel([0, 3.7, 0.04], { sym: 'x = (α + β)/2', num: `${fmtExact(dX)}° = (${fmtExact(dC)}° + ${fmtExact(dD)}°)/2`, role: 'angle', color: CSS.rose });
+        } else {
+          const uAB = u2d(A, B), uAD = u2d(A, D), uCB = u2d(C, B), uCD = u2d(C, D);
+          const P = intersect2D(A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0], C, [C[0] + uCB[0] + uCD[0], C[1] + uCB[1] + uCD[1], 0]) || [0, 1.8, 0];
+          addStraightLoop3D([A, P, C], { color: COL.rose, radius: 0.03, closed: false });
+          addPt(P, 'P', COL.rose, CSS.rose, [0.22, -0.22, 0.04]);
+          const dB = angDeg(B, A, C), dD = angDeg(D, A, C), dX = Math.abs(dB - dD) * 0.5;
+          addArc2(B, A, C, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dB });
+          addArc2(D, A, C, { radius: 0.45, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dD });
+          addArc2(P, A, C, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX, doubleArc: true });
+          addSmartLabel([0, 3.7, 0.04], { sym: 'x = |α - β|/2', num: `${fmtExact(dX)}° = |${fmtExact(dB)}° - ${fmtExact(dD)}°|/2`, role: 'angle', color: CSS.rose });
+        }
+        return true;
+      }
+
+      if (fKey === 'cuad_13_varignon') {
+        const A = [-2.5, 0.4, 0], B = [-1.8, 3.1, 0], C = [2.2, 3.3, 0], D = [2.6, 0.5, 0];
+        const M = lerp2d(A, B, 0.5), N = lerp2d(B, C, 0.5), P = lerp2d(C, D, 0.5), Q = lerp2d(D, A, 0.5);
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.1);
+        addSeg(A, C, COL.muted, 0.02, true); addSeg(B, D, COL.muted, 0.02, true);
+        addPolyClean([M, N, P, Q], COL.rose, COL.rose, 0.2, 0.03);
+        addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.blueEdge, CSS.blue, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        addPt(M, 'M', COL.rose, CSS.rose, [-0.28, 0, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0, 0.26, 0.04]);
+        addPt(P, 'P', COL.rose, CSS.rose, [0.28, 0, 0.04]); addPt(Q, 'Q', COL.rose, CSS.rose);
+        const ac = Math.hypot(C[0] - A[0], C[1] - A[1]), bd = Math.hypot(D[0] - B[0], D[1] - B[1]);
+        addSmartLabel([0, 3.75, 0.04], { sym: '2p_MNPQ = AC + BD', num: `${fmtExact(ac + bd)} = ${fmtExact(ac)} + ${fmtExact(bd)}`, role: 'measure', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'cuad_14_inscriptible') {
+        const R = 2.0, cy = 2.3;
+        addSmoothCircle(0, cy, R, COL.cyan, COL.cyan, 0.08);
+        const ptOn = (deg) => [R * Math.cos((deg * PI) / 180), cy + R * Math.sin((deg * PI) / 180), 0];
+        const A = ptOn(215), B = ptOn(125), C = ptOn(35), D = ptOn(320);
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+        addSeg(A, C, COL.amber, 0.022, true); addSeg(B, D, COL.amber, 0.022, true);
+        addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.22, 0.22, 0.04]);
+        addPt(C, 'C', COL.blueEdge, CSS.blue, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        const dA = angDeg(A, D, B), dC = 180 - dA, dReb = angDeg(A, C, B);
+        addArc2(A, D, B, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addArc2(C, B, D, { radius: 0.45, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dC, doubleArc: true });
+        addArc2(A, C, B, { radius: 0.65, color: COL.rose, colorCss: CSS.rose, sym: 'θ', num: dReb });
+        addArc2(D, C, A, { radius: 0.65, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dReb });
+        addSmartLabel([0, 4.6, 0.04], { sym: 'α + β = 180°,  θ = ω', num: `${fmtExact(dA)}° + ${fmtExact(dC)}° = 180°`, role: 'angle', color: CSS.emerald });
+        return true;
+      }
+
+      // cuad_15_euler: a² + b² + c² + d² = d₁² + d₂² + 4x²
+      const A = [-2.5, 0.4, 0], B = [-1.7, 3.0, 0], C = [2.1, 3.2, 0], D = [2.6, 0.5, 0];
+      const M = lerp2d(A, C, 0.5), N = lerp2d(B, D, 0.5);
+      addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.12);
+      addSeg(A, C, COL.cyan, 0.024, true); addSeg(B, D, COL.violet, 0.024, true);
+      addStraightLoop3D([M, N], { color: COL.rose, radius: 0.04, closed: false });
+      addTick(A, M, 1, COL.cyan, 0.14); addTick(M, C, 1, COL.cyan, 0.14);
+      addTick(B, N, 2, COL.violet, 0.14); addTick(N, D, 2, COL.violet, 0.14);
+      addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.24, 0.2, 0.04]);
+      addPt(C, 'C', COL.blueEdge, CSS.blue, [0.24, 0.2, 0.04]); addPt(D, 'D');
+      addPt(M, 'M', COL.rose, CSS.rose, [-0.24, 0.16, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0.24, -0.18, 0.04]);
+      const d = (P, Q) => Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+      const aL = d(A, B), bL = d(B, C), cL = d(C, D), dL = d(D, A), d1 = d(A, C), d2 = d(B, D), xL = d(M, N);
+      const lhs = aL * aL + bL * bL + cL * cL + dL * dL;
+      const rhs = d1 * d1 + d2 * d2 + 4 * xL * xL;
+      addSmartLabel(midOff2(M, N, 0.28, 1), { sym: 'x', num: xL, role: 'measure', color: CSS.rose });
+      addSmartLabel([0, 3.72, 0.04], { sym: 'a²+b²+c²+d² = d₁²+d₂²+4x²', num: `${fmtExact(lhs)} = ${fmtExact(rhs)}`, role: 'measure', color: CSS.emerald });
+      return true;
+    };
+
+    if (renderFolder0102(cfg) || renderFolder0304(cfg) || renderFolder0506(cfg)) {
       groundCurrentSceneOnGrid();
       return mode;
     }
@@ -17440,69 +18072,6 @@
           addDot([xC3, yLine + x2, 0], COL.rose, 0.06);
           drawVarLabel([0, yLine - 0.28, 0.04], 't', 2 * Math.sqrt(R * r), CSS.amber);
           drawVarLabel([xC3 + 0.26, yLine + x2 + 0.2, 0.04], 'x', xVal, CSS.rose);
-          return true;
-        }
-
-        case 'gp_polreg_triangulo_3':
-        case 'gp_polreg_cuadrado_4':
-        case 'gp_polreg_hexagono_6':
-        case 'gp_polreg_octogono_8':
-        case 'gp_polreg_dodecagono_12':
-        case 'gp_polreg_decagono_10':
-        case 'gp_polreg_pentagono_5':
-        case 'gp_polreg_general_apotema': {
-          const nMap = {
-            gp_polreg_triangulo_3: 3, gp_polreg_cuadrado_4: 4, gp_polreg_hexagono_6: 6,
-            gp_polreg_octogono_8: 8, gp_polreg_dodecagono_12: 12, gp_polreg_decagono_10: 10,
-            gp_polreg_pentagono_5: 5,
-          };
-          const n = nMap[gk] || clamp(Math.round(pval('n', 6)), 3, 16);
-          const R = pval('R', 4);
-          const Rv = 2.05, cy = 0.25;
-          addCircle2D(0, cy, Rv, COL.cyan, COL.cyan, 0.08, 0.026);
-          const pts = [];
-          const alphaRad = (2 * PI) / n;
-          const startAng = -PI * 0.5 - alphaRad * 0.5;
-          for (let i = 0; i < n; i++) {
-            const ang = startAng + i * alphaRad;
-            pts.push([Rv * Math.cos(ang), cy + Rv * Math.sin(ang), 0]);
-          }
-          addPoly(pts, COL.blue, COL.blueEdge, 0.16, 0.032);
-          const O = [0, cy, 0], V1 = pts[0], V2 = pts[1], M = lerp2(V1, V2, 0.5);
-          addSeg(O, V1, COL.rose, 0.03);
-          addSeg(O, V2, COL.rose, 0.03);
-          addSeg(O, M, COL.emerald, 0.034);
-          addRightSq(M, O, V2, 0.18, COL.emerald);
-          addDot(O, COL.amber, 0.08);
-          addDot(M, COL.emerald, 0.07);
-          const alphaDeg = 360 / n;
-          addAng(O, [V1[0] - O[0], V1[1] - O[1], 0], [V2[0] - O[0], V2[1] - O[1], 0], alphaDeg, { symbolicText: `α_${n}`, radius: 0.55, color: COL.amber, colorCss: CSS.amber });
-          const lnVal = 2 * R * Math.sin(PI / n);
-          const anVal = R * Math.cos(PI / n);
-          drawVarLabel(midOff(O, V1, 0.26, 1), 'R', R, CSS.rose);
-          drawVarLabel(midOff(O, M, 0.26, 1), gk === 'gp_polreg_general_apotema' ? 'a_n' : `a_${n}`, anVal, CSS.emerald);
-          drawVarLabel([0, M[1] - 0.34, 0.04], gk === 'gp_polreg_general_apotema' ? 'l_n' : `l_${n}`, lnVal, CSS.blue);
-          if (gk === 'gp_polreg_general_apotema') {
-            const K = [0, cy - Rv, 0];
-            addSeg(M, K, COL.muted, 0.022, true);
-            addSeg(V1, K, COL.amber, 0.036);
-            addSeg(K, V2, COL.amber, 0.036);
-            addDot(K, COL.rose, 0.075);
-            const l2nVal = Math.sqrt(Math.max(0.01, 2 * R * R - R * Math.sqrt(Math.max(0, 4 * R * R - lnVal * lnVal))));
-            drawVarLabel(midOff(K, V2, 0.32, -1), 'l_2n', l2nVal, CSS.amber);
-          }
-          if (gk === 'gp_polreg_pentagono_5') {
-            const l6Val = R;
-            const l10Val = (R * (Math.sqrt(5) - 1)) * 0.5;
-            const scAux = 1.45 / Math.max(R, 1e-3);
-            const P0 = [2.65, -0.75, 0];
-            const P1 = [P0[0] + l10Val * scAux, P0[1], 0];
-            const P2 = [P0[0], P0[1] + l6Val * scAux, 0];
-            addPoly([P0, P1, P2], COL.emerald, COL.emerald, 0.16, 0.028);
-            addRightSq(P0, P1, P2, 0.18, COL.emerald);
-            drawVarLabel(midOff(P0, P2, 0.28, 1), 'l_6', l6Val, CSS.emerald);
-            drawVarLabel(midOff(P0, P1, 0.28, -1), 'l_10', l10Val, CSS.amber);
-          }
           return true;
         }
 
