@@ -2185,7 +2185,30 @@
     { cat: '16. Sólidos Platónicos', level: 3, name: 'Área total del dodecaedro e icosaedro regular', graphKey: 'icosaedro', params: { a: 3 }, tex: 'A_{\\text{dod}} = 3a^2\\sqrt{25 + 10\\sqrt{5}}, \\quad A_{\\text{ico}} = 5a^2\\sqrt{3}' },
   ];
 
-  const FORMULA_FOLDERS = [...new Set(FORMULAS.map((f) => f.cat))];
+  if (Array.isArray(window.GEO_EXTRA_FORMULAS) && window.GEO_EXTRA_FORMULAS.length) {
+    window.GEO_EXTRA_FORMULAS.forEach((item) => {
+      if (item && typeof item === 'object' && item.name && item.tex) {
+        FORMULAS.push({ cat: item.cat || '17. Teoría Complementaria', level: item.level || 1, ...item });
+      }
+    });
+  }
+
+  let FORMULA_FOLDERS = [...new Set(FORMULAS.map((f) => f.cat))];
+
+  function rebuildFormulaFolders() {
+    FORMULA_FOLDERS = [...new Set(FORMULAS.map((f) => f.cat))];
+  }
+
+  function registerExtraFormulas(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    list.forEach((item) => {
+      if (item && typeof item === 'object' && item.name && item.tex) {
+        FORMULAS.push({ cat: item.cat || '17. Teoría Complementaria', level: item.level || 1, ...item });
+      }
+    });
+    rebuildFormulaFolders();
+    if (GeoApp.state?.activeTab === 'formulas') renderFormulasUI();
+  }
 
 
 
@@ -2204,6 +2227,7 @@
     formulaCat: 'Todos',
     formulaBlock: 'all', // 'all' | 'plana' | 'espacio'
     formulaLevel: 0,     // 0 (Todos) | 1 | 2 | 3
+    formulaKind: 'all',  // 'all' | 'Fórmula' | 'Teorema' | 'Propiedad'
     formulaQuery: '',
   };
 
@@ -3024,8 +3048,45 @@
   }
 
   function getFormulaBlock(cat) {
+    const raw = String(cat || '');
+    const m = raw.match(/^(\d+)/);
+    if (m) return Number(m[1]) >= 12 ? 'espacio' : 'plana';
+    const norm = normalizeFormulaText(raw);
+    if (/espacio|rectas y planos|diedro|triedro|poliedro|prisma|piramide|cilindro|cono|esfera|solido|pappus|platonico/.test(norm)) {
+      return 'espacio';
+    }
+    if (/plana|angulo|segmento|triangulo|poligono|cuadrilatero|circunferencia|metrica|area|semejanza|congruencia|proporcionalidad/.test(norm)) {
+      return 'plana';
+    }
     const idx = getFormulaFolderIndex(cat);
     return idx >= 12 ? 'espacio' : 'plana';
+  }
+
+  function getFormulaKind(f) {
+    if (f && f.kind) {
+      const k = normalizeFormulaText(f.kind);
+      if (k.startsWith('teo')) return 'Teorema';
+      if (k.startsWith('prop')) return 'Propiedad';
+      if (k.startsWith('form')) return 'Fórmula';
+    }
+    const name = normalizeFormulaText(f && f.name);
+    if (/teorema|pitagoras|thales|menelao|ceva|stewart|ptolomeo|poncelet|pitot|heron|euler|pappus/.test(name)) {
+      return 'Teorema';
+    }
+    if (/propiedad|criterio|relacion|naturaleza|elementos|suma de|desigualdad/.test(name)) {
+      return 'Propiedad';
+    }
+    return 'Fórmula';
+  }
+
+  function getFormulaKindBadge(kind) {
+    if (kind === 'Teorema') {
+      return 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/25';
+    }
+    if (kind === 'Propiedad') {
+      return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/25';
+    }
+    return 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/25';
   }
 
   function normalizeFormulaText(str) {
@@ -3034,6 +3095,8 @@
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase();
   }
+
+  let formulaSearchTimer = null;
 
   function mountFormulaCategories() {
     if (!dom.formulasGrid) return;
@@ -3065,8 +3128,8 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por bloque">
           <button type="button" data-fg-block="all" class="fg-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold">Todos</button>
-          <button type="button" data-fg-block="plana" class="fg-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold">Plana (01–11)</button>
-          <button type="button" data-fg-block="espacio" class="fg-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold">Espacio (12–16)</button>
+          <button type="button" data-fg-block="plana" class="fg-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold">Plana</button>
+          <button type="button" data-fg-block="espacio" class="fg-pill px-2.5 py-1 rounded-xl text-[11px] font-semibold">Espacio</button>
         </div>
 
         <div class="relative flex-1 min-w-[200px] max-w-xs">
@@ -3074,7 +3137,7 @@
           <input
             type="search"
             id="formulas-search-input"
-            placeholder="Buscar fórmula, teorema o símbolo..."
+            placeholder="Buscar fórmula, teorema o tema..."
             autocomplete="off"
             class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white/60 dark:bg-slate-950/50 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition"
           />
@@ -3082,12 +3145,21 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 dark:border-slate-700/40">
-        <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por nivel">
-          <span class="text-[10px] uppercase tracking-wider font-bold opacity-55 mr-1">Nivel</span>
-          <button type="button" data-fg-level="0" class="fg-pill px-2.5 py-0.5 rounded-lg text-[11px] font-semibold">Todos</button>
-          <button type="button" data-fg-level="1" class="fg-pill px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Esencial</button>
-          <button type="button" data-fg-level="2" class="fg-pill px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-sky-600 dark:text-sky-400">Intermedio</button>
-          <button type="button" data-fg-level="3" class="fg-pill px-2.5 py-0.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400">Avanzado</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por nivel">
+            <span class="text-[10px] uppercase tracking-wider font-bold opacity-55 mr-0.5">Nivel</span>
+            <button type="button" data-fg-level="0" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold">Todos</button>
+            <button type="button" data-fg-level="1" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Esencial</button>
+            <button type="button" data-fg-level="2" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-sky-600 dark:text-sky-400">Intermedio</button>
+            <button type="button" data-fg-level="3" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400">Avanzado</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por tipo">
+            <span class="text-[10px] uppercase tracking-wider font-bold opacity-55 mr-0.5">Tipo</span>
+            <button type="button" data-fg-kind="all" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold">Todos</button>
+            <button type="button" data-fg-kind="Fórmula" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-sky-600 dark:text-sky-300">Fórmula</button>
+            <button type="button" data-fg-kind="Teorema" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-violet-600 dark:text-violet-300">Teorema</button>
+            <button type="button" data-fg-kind="Propiedad" class="fg-pill px-2 py-0.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">Propiedad</button>
+          </div>
         </div>
         <span id="formulas-toolbar-count" class="font-mono text-[10px] opacity-60"></span>
       </div>
@@ -3114,9 +3186,19 @@
       });
     });
 
+    toolbar.querySelectorAll('[data-fg-kind]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        st.formulaKind = btn.dataset.fgKind || 'all';
+        renderFormulasUI();
+      });
+    });
+
     dom.formulasSearchInput?.addEventListener('input', (e) => {
       st.formulaQuery = e.target.value || '';
-      renderFormulasUI();
+      clearTimeout(formulaSearchTimer);
+      formulaSearchTimer = setTimeout(() => {
+        renderFormulasUI();
+      }, 80);
     });
   }
 
@@ -3265,6 +3347,43 @@
     },
   ];
 
+  let formulaTexObserver = null;
+
+  function resetFormulaTexObserver() {
+    if (formulaTexObserver) {
+      formulaTexObserver.disconnect();
+      formulaTexObserver = null;
+    }
+    if (typeof IntersectionObserver !== 'function') return;
+    const rootEl = document.getElementById('view-formulas');
+    formulaTexObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const span = entry.target;
+          const rawTex = span.dataset.pendingTex;
+          if (rawTex !== undefined) {
+            delete span.dataset.pendingTex;
+            GeoApp.renderTex?.(span, rawTex, false);
+          }
+          formulaTexObserver?.unobserve(span);
+        });
+      },
+      { root: rootEl || null, rootMargin: '260px 0px', threshold: 0.01 }
+    );
+  }
+
+  function observeFormulaTex(texSpan, texStr) {
+    if (!texSpan) return;
+    if (formulaTexObserver) {
+      texSpan.dataset.pendingTex = texStr;
+      texSpan.textContent = '…';
+      formulaTexObserver.observe(texSpan);
+    } else {
+      GeoApp.renderTex?.(texSpan, texStr, false);
+    }
+  }
+
   function createFormulaCard(f, showFolderTag = false) {
     const card = document.createElement('div');
     card.className = 'fg-glass fg-interactive rounded-2xl p-3.5 flex flex-col gap-2.5';
@@ -3273,15 +3392,25 @@
     top.className = 'flex items-start justify-between gap-2';
 
     const titleWrap = document.createElement('div');
-    titleWrap.className = 'min-w-0 flex flex-col gap-0.5';
+    titleWrap.className = 'min-w-0 flex flex-col gap-1';
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'flex flex-wrap items-center gap-1.5';
+
+    const kind = getFormulaKind(f);
+    const kindBadge = document.createElement('span');
+    kindBadge.className = `px-1.5 py-0.5 rounded-md text-[9.5px] font-bold uppercase tracking-wide shrink-0 ${getFormulaKindBadge(kind)}`;
+    kindBadge.textContent = kind;
+    metaRow.appendChild(kindBadge);
 
     if (showFolderTag) {
       const folderIdx = String(getFormulaFolderIndex(f.cat)).padStart(2, '0');
       const tag = document.createElement('span');
       tag.className = 'text-[10px] font-mono opacity-60 truncate';
       tag.textContent = `${folderIdx} · ${cleanFormulaCat(f.cat)}`;
-      titleWrap.appendChild(tag);
+      metaRow.appendChild(tag);
     }
+    titleWrap.appendChild(metaRow);
 
     const nameEl = document.createElement('h4');
     nameEl.className = 'text-xs font-bold leading-snug';
@@ -3316,7 +3445,7 @@
     texBox.className = 'fg-tex-box rounded-xl px-3 py-2.5 overflow-x-auto flex items-center justify-center min-h-[48px]';
     const texSpan = document.createElement('span');
     texSpan.className = 'text-sm inline-block align-middle';
-    GeoApp.renderTex?.(texSpan, f.tex, false);
+    observeFormulaTex(texSpan, f.tex);
     texBox.appendChild(texSpan);
 
     card.appendChild(top);
@@ -3376,15 +3505,22 @@
         btn.classList.toggle('fg-pill-active', active);
         btn.classList.toggle('opacity-70', !active);
       });
+      dom.formulasToolbar.querySelectorAll('[data-fg-kind]').forEach((btn) => {
+        const active = (btn.dataset.fgKind || 'all') === st.formulaKind;
+        btn.classList.toggle('fg-pill-active', active);
+        btn.classList.toggle('opacity-70', !active);
+      });
     }
     if (dom.formulasSearchInput && dom.formulasSearchInput.value !== st.formulaQuery) {
       dom.formulasSearchInput.value = st.formulaQuery;
     }
 
+    resetFormulaTexObserver();
     dom.formulasGrid.innerHTML = '';
 
     const rawQuery = String(st.formulaQuery || '').trim();
     const normQuery = normalizeFormulaText(rawQuery);
+    const matchesKind = (f) => st.formulaKind === 'all' || getFormulaKind(f) === st.formulaKind;
 
     const visibleFolders = FORMULA_FOLDERS.filter((cat) => {
       if (st.formulaBlock === 'all') return true;
@@ -3396,7 +3532,8 @@
       const matched = FORMULAS.filter((f) => {
         if (st.formulaBlock !== 'all' && getFormulaBlock(f.cat) !== st.formulaBlock) return false;
         if (st.formulaLevel && (f.level || 1) !== st.formulaLevel) return false;
-        const hay = normalizeFormulaText(`${f.name} ${f.tex} ${cleanFormulaCat(f.cat)}`);
+        if (!matchesKind(f)) return false;
+        const hay = normalizeFormulaText(`${f.name} ${f.tex} ${cleanFormulaCat(f.cat)} ${getFormulaKind(f)}`);
         return hay.includes(normQuery);
       });
 
@@ -3426,9 +3563,11 @@
         const cleanTitle = cleanFormulaCat(cat);
 
         const allInCat = FORMULAS.filter((f) => f.cat === cat);
-        const filteredInCat = st.formulaLevel
-          ? allInCat.filter((f) => (f.level || 1) === st.formulaLevel)
-          : allInCat;
+        const filteredInCat = allInCat.filter((f) => {
+          if (st.formulaLevel && (f.level || 1) !== st.formulaLevel) return false;
+          if (!matchesKind(f)) return false;
+          return true;
+        });
 
         if (!filteredInCat.length) return;
         totalVisibleFormulas += filteredInCat.length;
@@ -3515,6 +3654,7 @@
     const items = FORMULAS.filter((f) => {
       if (f.cat !== activeCat) return false;
       if (st.formulaLevel && (f.level || 1) !== st.formulaLevel) return false;
+      if (!matchesKind(f)) return false;
       return true;
     });
 
@@ -3661,10 +3801,14 @@
 
 
 
-    // Re-renderizado de KaTeX cuando termine la carga completa si aún no estaba listo
+    // Re-renderizado de KaTeX cuando termine la carga completa o al abrir la pestaña Fórmulas
     window.addEventListener('load', () => {
       renderExercisesUI();
-      renderFormulasUI();
+      if (GeoApp.state?.activeTab === 'formulas') renderFormulasUI();
+    });
+
+    GeoApp.on?.('tabChange', ({ tab }) => {
+      if (tab === 'formulas') renderFormulasUI();
     });
 
     renderExercisesUI();
@@ -3676,6 +3820,7 @@
     init,
     EXERCISES,
     FORMULAS,
+    registerExtraFormulas,
     selectExercise,
     checkExercise,
     solveInNotebook,
