@@ -15026,6 +15026,26 @@
           drawVarLabel([0, O1[1] - 0.26, 0.04], 'd', d, CSS.amber);
           drawVarLabel(midOff(T1, T2, 0.3, 1), 't_ext', tExt, CSS.rose);
           drawVarLabel([0, O1[1] - Rv - 0.45, 0.04], 't_int', tInt, CSS.emerald);
+          // Sub-esquema inferior: dos circunferencias tangentes exteriores + tercera tangente de radio x
+          const sc2 = 0.85 / Math.max(R, 1e-3);
+          const R2 = R * sc2, r2 = r * sc2;
+          const xVal = (R * r) / Math.pow(Math.sqrt(R) + Math.sqrt(r), 2);
+          const x2 = xVal * sc2;
+          const yLine = O1[1] - Rv - 2.35;
+          const tHalf = Math.sqrt(Math.max(0.01, R2 * r2));
+          const xC1 = -tHalf, xC2 = tHalf;
+          const xC3 = xC1 + 2 * Math.sqrt(Math.max(0.001, R2 * x2));
+          addCircle2D(xC1, yLine + R2, R2, COL.blue, COL.blueEdge, 0.1, 0.026);
+          addCircle2D(xC2, yLine + r2, r2, COL.cyan, COL.cyan, 0.1, 0.026);
+          addCircle2D(xC3, yLine + x2, x2, COL.rose, COL.rose, 0.2, 0.026);
+          addSeg([xC1 - 0.5, yLine, 0], [xC2 + 0.5, yLine, 0], COL.muted, 0.02, true);
+          addSeg([xC1, yLine, 0], [xC2, yLine, 0], COL.amber, 0.036);
+          addSeg([xC3, yLine + x2, 0], [xC3, yLine, 0], COL.rose, 0.026);
+          addDot([xC1, yLine, 0], COL.amber, 0.065);
+          addDot([xC2, yLine, 0], COL.amber, 0.065);
+          addDot([xC3, yLine + x2, 0], COL.rose, 0.06);
+          drawVarLabel([0, yLine - 0.28, 0.04], 't', 2 * Math.sqrt(R * r), CSS.amber);
+          drawVarLabel([xC3 + 0.26, yLine + x2 + 0.2, 0.04], 'x', xVal, CSS.rose);
           return true;
         }
 
@@ -15076,6 +15096,18 @@
             addDot(K, COL.rose, 0.075);
             const l2nVal = Math.sqrt(Math.max(0.01, 2 * R * R - R * Math.sqrt(Math.max(0, 4 * R * R - lnVal * lnVal))));
             drawVarLabel(midOff(K, V2, 0.32, -1), 'l_2n', l2nVal, CSS.amber);
+          }
+          if (gk === 'gp_polreg_pentagono_5') {
+            const l6Val = R;
+            const l10Val = (R * (Math.sqrt(5) - 1)) * 0.5;
+            const scAux = 1.45 / Math.max(R, 1e-3);
+            const P0 = [2.65, -0.75, 0];
+            const P1 = [P0[0] + l10Val * scAux, P0[1], 0];
+            const P2 = [P0[0], P0[1] + l6Val * scAux, 0];
+            addPoly([P0, P1, P2], COL.emerald, COL.emerald, 0.16, 0.028);
+            addRightSq(P0, P1, P2, 0.18, COL.emerald);
+            drawVarLabel(midOff(P0, P2, 0.28, 1), 'l_6', l6Val, CSS.emerald);
+            drawVarLabel(midOff(P0, P1, 0.28, -1), 'l_10', l10Val, CSS.amber);
           }
           return true;
         }
