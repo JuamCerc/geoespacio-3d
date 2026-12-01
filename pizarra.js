@@ -1427,7 +1427,7 @@
     if (!hasEditable) return false;
 
     const isPen = e.pointerType === 'pen';
-    const isPenMode = GeoApp.state.interactionMode === 'pen';
+    const isPenMode = true;
     if (isPen && isPenMode) {
       if (st.selectedSnapId) {
         st.selectedSnapId = null;
@@ -3400,7 +3400,7 @@
   function updateToolbarUI() {
     const darkMode = GeoApp.state.darkMode;
 
-    const isPenMode = GeoApp.state.interactionMode === 'pen';
+    const isPenMode = true;
     const page = currentPage();
     const shapeAct = isShapeTool(st.tool);
     const eraserAct = isEraserTool(st.tool);
@@ -3802,7 +3802,6 @@
       cancelLassoDrag(false);
       clearLassoSelection();
     }
-    GeoApp.setInteractionMode('pen');
     st.tool = nextTool;
     st.openPopover = pop || null;
     updateToolbarUI();
@@ -4035,7 +4034,7 @@
     const isPen = e.pointerType === 'pen';
     if (e.pointerType === 'touch' && (isPinching || touchPts.size >= 2)) return;
 
-    if (st.tool === 'lasso' && (isPen || GeoApp.state.interactionMode === 'pen') && allowDraw(e.pointerType) && !(e.pointerType === 'mouse' && e.button !== 0)) {
+    if (st.tool === 'lasso' && allowDraw(e.pointerType) && !(e.pointerType === 'mouse' && e.button !== 0)) {
       const lpt = toPageCoords(e.clientX, e.clientY);
       if (lpt && isInsideLassoBounds(lpt)) {
         e.preventDefault();
@@ -4063,7 +4062,6 @@
     }
 
     if (tryStartSnapInteraction(e)) return;
-    if (!isPen && GeoApp.state.interactionMode !== 'pen') return;
     if (!allowDraw(e.pointerType)) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -4497,7 +4495,7 @@
     });
 
     dom.btnPen?.addEventListener('click', () => {
-      if (st.tool === 'pen' && GeoApp.state.interactionMode === 'pen') {
+      if (st.tool === 'pen') {
         st.openPopover = st.openPopover === 'pen' ? null : 'pen';
         updateToolbarUI();
       } else selectDrawTool('pen', null);
@@ -5216,21 +5214,21 @@
 
 
     dom.btnHighlighter?.addEventListener('click', () => {
-      if (st.tool === 'highlighter' && GeoApp.state.interactionMode === 'pen') {
+      if (st.tool === 'highlighter') {
         st.openPopover = st.openPopover === 'highlighter' ? null : 'highlighter';
         updateToolbarUI();
       } else selectDrawTool('highlighter', null);
     });
 
     dom.btnEraser?.addEventListener('click', () => {
-      if (isEraserTool(st.tool) && GeoApp.state.interactionMode === 'pen') {
+      if (isEraserTool(st.tool)) {
         st.openPopover = st.openPopover === 'eraser' ? null : 'eraser';
         updateToolbarUI();
       } else selectDrawTool(st.eraserMode, null);
     });
 
         dom.btnShapes?.addEventListener('click', () => {
-      if (isShapeTool(st.tool) && GeoApp.state.interactionMode === 'pen') {
+      if (isShapeTool(st.tool)) {
         st.openPopover = st.openPopover === 'shapes' ? null : 'shapes';
         updateToolbarUI();
       } else selectDrawTool(st.shapeMode, 'shapes');
@@ -5290,7 +5288,7 @@
       btn.setAttribute('aria-label', 'Resaltador translúcido');
       btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>';
       btn.addEventListener('click', () => {
-        if (st.tool === 'highlighter' && GeoApp.state.interactionMode === 'pen') {
+        if (st.tool === 'highlighter') {
           st.openPopover = st.openPopover === 'highlighter' ? null : 'highlighter';
           updateToolbarUI();
         } else selectDrawTool('highlighter', null);
@@ -5876,7 +5874,6 @@
       renderBaseSheet();
       updateToolbarUI();
     });
-    GeoApp.on('interactionModeChange', updateToolbarUI);
     GeoApp.on('layoutChange', () => {
       if (dom.desk && dom.desk.clientWidth > 0) {
         const dockSide = !st.toolbarCollapsed && (st.toolbarDock === 'left' || st.toolbarDock === 'right');

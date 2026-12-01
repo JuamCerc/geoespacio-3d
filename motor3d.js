@@ -11083,7 +11083,7 @@
   }
 
   function updateUI() {
-    const canOrbit = GeoApp.state.interactionMode === '3d';
+    const canOrbit = true;
 
         // Cursor del lienzo 3D
     if (dom.threeContainer) {
@@ -11352,7 +11352,7 @@
       return;
     }
 
-    const canOrbit = GeoApp.state.interactionMode === '3d';
+    const canOrbit = true;
     if (!canOrbit && !st.builderTool && !st.moveVertexMode && !st.selectedGeoVolId) return;
 
     if ((st.moveVertexMode || st.selectedGeoVolId) && orbit.pointers.size === 0 && e.button !== 2) {
@@ -11415,7 +11415,7 @@
     }
 
     if (!controls.enabled) return;
-    const canOrbit = GeoApp.state.interactionMode === '3d';
+    const canOrbit = true;
 
     if (orbit.downOrigin && orbit.downOrigin.id === e.pointerId) {
       orbit.movedDist = Math.max(
@@ -11492,7 +11492,7 @@
       return;
     }
 
-    const canOrbit = GeoApp.state.interactionMode === '3d';
+    const canOrbit = true;
 
 
     const isTap =
@@ -11530,7 +11530,7 @@
   }
 
       function onStageWheel(e) {
-    if (vertexDrag || !controls.enabled || GeoApp.state.interactionMode !== '3d') return;
+    if (vertexDrag || !controls.enabled) return;
     e.preventDefault();
     orbit.desiredSpherical.radius = Math.max(
       2.4,
@@ -16710,7 +16710,6 @@
     }
 
     if (forceSwitchTab && cfg.stayOnTab !== true) {
-      if (typeof GeoApp.setInteractionMode === 'function') GeoApp.setInteractionMode('3d');
       if (typeof GeoApp.setTab === 'function') GeoApp.setTab('viewer');
     }
 
@@ -17332,9 +17331,6 @@
       rebuildSolids();
       if (st.formulaSceneMode) buildFormulaScene(formulaLastPayload || {}, st.formulaSceneMode);
       rebuildSizeLabels();
-      updateUI();
-    });
-    GeoApp.on('interactionModeChange', () => {
       updateUI();
     });
     GeoApp.on('layoutChange', () => {

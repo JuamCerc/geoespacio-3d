@@ -377,21 +377,8 @@
       </button>
     </nav>
 
-    <!-- Selector de modo Lápiz / Mover 3D y Tema -->
+    <!-- Utilidades Pantalla Completa y Tema -->
     <div class="flex items-center gap-1.5">
-      <div class="flex items-center p-0.5 rounded-xl border text-[11px] font-semibold bg-slate-100 border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-        <button type="button" id="btn-mode-pen" title="Modo Lápiz"
-                class="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500 text-white shadow-sm transition">
-          <i data-lucide="pen-tool" class="w-3 h-3"></i>
-          <span class="hidden md:inline">Lápiz</span>
-        </button>
-        <button type="button" id="btn-mode-3d" title="Modo Mover 3D"
-                class="flex items-center gap-1 px-2 py-1 rounded-lg opacity-65 transition">
-          <i data-lucide="move" class="w-3 h-3"></i>
-          <span class="hidden md:inline">Mover 3D</span>
-        </button>
-      </div>
-
       <button type="button" id="btn-fullscreen-web" title="Pantalla completa"
               class="flex items-center gap-1 px-2 py-1.5 rounded-xl hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300 text-[11px] font-semibold transition">
         <i data-lucide="maximize" id="icon-fs-enter" class="w-3.5 h-3.5"></i>
@@ -1102,7 +1089,6 @@
       function setTab(tabId) {
         if (!TABS.includes(tabId)) return;
         state.activeTab = tabId;
-        if (tabId === 'viewer') setInteractionMode('3d');
         updateLayout();
       }
 
@@ -1110,22 +1096,6 @@
         state.darkMode = Boolean(flag);
         document.documentElement.classList.toggle('dark', state.darkMode);
         emit('themeChange', state.darkMode);
-      }
-
-      function setInteractionMode(mode) {
-        if (mode !== 'pen' && mode !== '3d') return;
-        state.interactionMode = mode;
-        const btnPen = document.getElementById('btn-mode-pen');
-        const btn3d = document.getElementById('btn-mode-3d');
-        if (btnPen && btn3d) {
-          btnPen.className = `flex items-center gap-1 px-2 py-1 rounded-lg transition ${
-            mode === 'pen' ? 'bg-sky-500 text-white shadow-sm' : 'opacity-65'
-          }`;
-          btn3d.className = `flex items-center gap-1 px-2 py-1 rounded-lg transition ${
-            mode === '3d' ? 'bg-amber-500 text-white shadow-sm' : 'opacity-65'
-          }`;
-        }
-        emit('interactionModeChange', mode);
       }
 
       function setNotebookExpanded(flag) {
@@ -1144,11 +1114,6 @@
         document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => setTab(btn.dataset.tab));
         });
-
-
-        // Toggle Modo Lápiz / Mover 3D
-        document.getElementById('btn-mode-pen')?.addEventListener('click', () => setInteractionMode('pen'));
-        document.getElementById('btn-mode-3d')?.addEventListener('click', () => setInteractionMode('3d'));
 
         // Toggle Tema Oscuro / Claro
         document.getElementById('btn-toggle-theme')?.addEventListener('click', () => setDarkMode(!state.darkMode));
@@ -1217,7 +1182,6 @@
         refreshIcons,
         setTab,
         setDarkMode,
-        setInteractionMode,
         setNotebookExpanded,
         initShell,
         inicio: null,

@@ -1661,7 +1661,6 @@
     if (ctaNotebook) {
       ctaNotebook.addEventListener('click', () => {
         app.setNotebookExpanded?.(false);
-        app.setInteractionMode?.('pen');
         app.setTab?.('notebook');
       });
     }
