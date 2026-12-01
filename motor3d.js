@@ -5739,7 +5739,7 @@
       });
 
       layer.appendChild(badge);
-      projectedLabelItems.push({ pos: item.pos, el: badge });
+      projectedLabelItems.push({ pos: item.pos, el: badge, kind: item.kind || 'measure' });
     }
   }
 
@@ -12257,6 +12257,7 @@
       addLbl([B[0] + 0.35, B[1] + 0.15, 0.04], 'Agudo (α<90°)', CSS.amber);
       addLbl([R[0] + 0.1, R[1] + 0.28, 0.04], 'Recto (90°)', CSS.emerald);
       addLbl([C[0] - 0.55, C[1] + 0.18, 0.04], 'Obtuso (β>90°)', CSS.rose);
+      addLbl([0, -0.25, 0.04], 'Llano (180°)', CSS.blue);
     } else if (mode === 'ang_opuestos') {
       const r = 3.1;
       const deg = clamp(p.angle || 52, 20, 80);
@@ -12273,22 +12274,41 @@
       addAng(O, [Math.cos(rad), Math.sin(rad), 0], [-1, 0, 0], 180 - deg, { symbolicText: 'θ', radius: 1.15, color: COL.cyan, colorCss: CSS.cyan });
       addLbl([0, 0.8 + r * Math.sin(rad) + 0.35, 0.04], 'α = β  |  α + θ = 180°', CSS.emerald);
     } else if (mode === 'ang_alrededor') {
-      const r = 3.2;
-      const O = [0, 0.3, 0];
-      const A = [-r, 0.3, 0], D = [r, 0.3, 0];
+      const r = 2.4;
+      const O1 = [-2.5, 0.2, 0];
+      const A = [O1[0] - r, O1[1], 0], D = [O1[0] + r, O1[1], 0];
       const d1 = clamp(p.angle || 45, 20, 75);
       const d2 = clamp(raw.beta || 65, 25, 85);
       const r1 = (d1 * PI) / 180, r2 = ((d1 + d2) * PI) / 180;
-      const B = [r * Math.cos(r1), 0.3 + r * Math.sin(r1), 0];
-      const C = [r * Math.cos(r2), 0.3 + r * Math.sin(r2), 0];
-      addSeg(A, D, COL.blueEdge, 0.036);
-      addSeg(O, B, COL.amber, 0.032);
-      addSeg(O, C, COL.cyan, 0.032);
-      [O, A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.07));
-      addAng(O, [1, 0, 0], [Math.cos(r1), Math.sin(r1), 0], d1, { symbolicText: 'α', radius: 0.95, color: COL.amber, colorCss: CSS.amber });
-      addAng(O, [Math.cos(r1), Math.sin(r1), 0], [Math.cos(r2), Math.sin(r2), 0], d2, { symbolicText: 'β', radius: 1.15, color: COL.cyan, colorCss: CSS.cyan });
-      addAng(O, [Math.cos(r2), Math.sin(r2), 0], [-1, 0, 0], 180 - d1 - d2, { symbolicText: 'θ', radius: 0.95, color: COL.emerald, colorCss: CSS.emerald });
-      addLbl([0, 0.3 + r + 0.3, 0.04], 'α + β + θ = 180°', CSS.emerald);
+      const B = [O1[0] + r * Math.cos(r1), O1[1] + r * Math.sin(r1), 0];
+      const C = [O1[0] + r * Math.cos(r2), O1[1] + r * Math.sin(r2), 0];
+      addSeg(A, D, COL.blueEdge, 0.034);
+      addSeg(O1, B, COL.amber, 0.03);
+      addSeg(O1, C, COL.cyan, 0.03);
+      [O1, A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.065));
+      addAng(O1, [1, 0, 0], [Math.cos(r1), Math.sin(r1), 0], d1, { symbolicText: 'α', radius: 0.78, color: COL.amber, colorCss: CSS.amber });
+      addAng(O1, [Math.cos(r1), Math.sin(r1), 0], [Math.cos(r2), Math.sin(r2), 0], d2, { symbolicText: 'β', radius: 0.95, color: COL.cyan, colorCss: CSS.cyan });
+      addAng(O1, [Math.cos(r2), Math.sin(r2), 0], [-1, 0, 0], 180 - d1 - d2, { symbolicText: 'θ', radius: 0.78, color: COL.emerald, colorCss: CSS.emerald });
+      addLbl([O1[0], O1[1] + r + 0.35, 0.04], 'α + β + θ = 180°', CSS.emerald);
+
+      const O2 = [2.6, 1.2, 0];
+      const rPt = 1.9;
+      const angs = [0, 75, 165, 260];
+      const cols = [COL.amber, COL.cyan, COL.emerald, COL.rose];
+      const cssCols = [CSS.amber, CSS.cyan, CSS.emerald, CSS.rose];
+      const wLbls = ['ω₁', 'ω₂', 'ω₃', 'ω₄'];
+      addDot(O2, COL.amber, 0.075);
+      for (let i = 0; i < 4; i++) {
+        const aCur = (angs[i] * PI) / 180;
+        const aNxt = ((i === 3 ? 360 : angs[i + 1]) * PI) / 180;
+        const P = [O2[0] + rPt * Math.cos(aCur), O2[1] + rPt * Math.sin(aCur), 0];
+        addSeg(O2, P, cols[i], 0.03);
+        addDot(P, cols[i], 0.06);
+        addAng(O2, [Math.cos(aCur), Math.sin(aCur), 0], [Math.cos(aNxt), Math.sin(aNxt), 0], (aNxt - aCur) * (180 / PI), {
+          symbolicText: wLbls[i], radius: 0.72, color: cols[i], colorCss: cssCols[i],
+        });
+      }
+      addLbl([O2[0], O2[1] + rPt + 0.38, 0.04], '∑ ωᵢ = 360°', CSS.amber);
     } else if (mode === 'ang_lados_paralelos') {
       const deg = clamp(p.angle || 55, 25, 78);
       const rad = (deg * PI) / 180;
@@ -12667,7 +12687,61 @@
       }
       else if (mode === 'tri_semejanza') {
       const isCong = /congruen/.test(titleLow) || raw.congruente === true;
-      const k = isCong ? 1 : clamp(Number(raw.k) || 0.62, 0.45, 0.85);
+      if (isCong) {
+        const bw = 2.05, bh = 1.6;
+        const degA = (Math.atan2(bh, bw * 0.34) * 180) / PI;
+        const degB = (Math.atan2(bh, bw * 0.66) * 180) / PI;
+        const cases = [
+          { tag: 'LAL (Lado-Ángulo-Lado)', oy: 4.1, kind: 'LAL', colCss: CSS.emerald },
+          { tag: 'ALA (Ángulo-Lado-Ángulo)', oy: 1.4, kind: 'ALA', colCss: CSS.blue },
+          { tag: 'LLL (Lado-Lado-Lado)', oy: -1.3, kind: 'LLL', colCss: CSS.amber },
+        ];
+        for (const cs of cases) {
+          const oy = cs.oy;
+          const A1 = [-2.55, oy, 0], B1 = [-2.55 + bw, oy, 0], C1 = [-2.55 + bw * 0.34, oy + bh, 0];
+          const A2 = [0.5, oy, 0], B2 = [0.5 + bw, oy, 0], C2 = [0.5 + bw * 0.34, oy + bh, 0];
+          addPoly([A1, B1, C1], COL.blue, COL.blueEdge, 0.18, 0.032);
+          addPoly([A2, B2, C2], COL.amber, COL.amber, 0.18, 0.032);
+          addLbl([0, oy + bh + 0.36, 0.04], cs.tag, cs.colCss);
+          addLbl([0, oy + bh * 0.45, 0.04], '≅', CSS.emerald);
+          addLbl([A1[0] - 0.18, oy - 0.16, 0.04], 'A', CSS.blue);
+          addLbl([B1[0] + 0.18, oy - 0.16, 0.04], 'B', CSS.blue);
+          addLbl([C1[0], oy + bh + 0.2, 0.04], 'C', CSS.blue);
+          addLbl([A2[0] - 0.18, oy - 0.16, 0.04], "A'", CSS.amber);
+          addLbl([B2[0] + 0.18, oy - 0.16, 0.04], "B'", CSS.amber);
+          addLbl([C2[0], oy + bh + 0.2, 0.04], "C'", CSS.amber);
+
+          if (cs.kind === 'LAL') {
+            addTick(B1, C1, 1, COL.amber, 0.14); addTick(B2, C2, 1, COL.amber, 0.14);
+            addTick(A1, B1, 2, COL.cyan, 0.14); addTick(A2, B2, 2, COL.cyan, 0.14);
+            addAng(B1, [-1, 0, 0], [C1[0] - B1[0], C1[1] - B1[1], 0], degB, { symbolicText: 'β', radius: 0.4, color: COL.emerald, colorCss: CSS.emerald });
+            addAng(B2, [-1, 0, 0], [C2[0] - B2[0], C2[1] - B2[1], 0], degB, { symbolicText: 'β', radius: 0.4, color: COL.emerald, colorCss: CSS.emerald });
+            addLbl([(B1[0] + C1[0]) / 2 + 0.24, (B1[1] + C1[1]) / 2 + 0.1, 0.04], 'a', CSS.amber);
+            addLbl([(B2[0] + C2[0]) / 2 + 0.24, (B2[1] + C2[1]) / 2 + 0.1, 0.04], 'a', CSS.amber);
+            addLbl([(A1[0] + B1[0]) / 2, oy - 0.24, 0.04], 'c', CSS.cyan);
+            addLbl([(A2[0] + B2[0]) / 2, oy - 0.24, 0.04], 'c', CSS.cyan);
+          } else if (cs.kind === 'ALA') {
+            addTick(A1, B1, 1, COL.emerald, 0.14); addTick(A2, B2, 1, COL.emerald, 0.14);
+            addAng(A1, [1, 0, 0], [C1[0] - A1[0], C1[1] - A1[1], 0], degA, { symbolicText: 'α', radius: 0.36, color: COL.amber, colorCss: CSS.amber });
+            addAng(B1, [-1, 0, 0], [C1[0] - B1[0], C1[1] - B1[1], 0], degB, { symbolicText: 'β', radius: 0.38, color: COL.cyan, colorCss: CSS.cyan });
+            addAng(A2, [1, 0, 0], [C2[0] - A2[0], C2[1] - A2[1], 0], degA, { symbolicText: 'α', radius: 0.36, color: COL.amber, colorCss: CSS.amber });
+            addAng(B2, [-1, 0, 0], [C2[0] - B2[0], C2[1] - B2[1], 0], degB, { symbolicText: 'β', radius: 0.38, color: COL.cyan, colorCss: CSS.cyan });
+            addLbl([(A1[0] + B1[0]) / 2, oy - 0.24, 0.04], 'c', CSS.emerald);
+            addLbl([(A2[0] + B2[0]) / 2, oy - 0.24, 0.04], 'c', CSS.emerald);
+          } else {
+            addTick(B1, C1, 1, COL.amber, 0.14); addTick(B2, C2, 1, COL.amber, 0.14);
+            addTick(A1, C1, 2, COL.cyan, 0.14); addTick(A2, C2, 2, COL.cyan, 0.14);
+            addTick(A1, B1, 3, COL.emerald, 0.14); addTick(A2, B2, 3, COL.emerald, 0.14);
+            addLbl([(B1[0] + C1[0]) / 2 + 0.24, (B1[1] + C1[1]) / 2 + 0.1, 0.04], 'a', CSS.amber);
+            addLbl([(B2[0] + C2[0]) / 2 + 0.24, (B2[1] + C2[1]) / 2 + 0.1, 0.04], 'a', CSS.amber);
+            addLbl([(A1[0] + C1[0]) / 2 - 0.24, (A1[1] + C1[1]) / 2 + 0.1, 0.04], 'b', CSS.cyan);
+            addLbl([(A2[0] + C2[0]) / 2 - 0.24, (A2[1] + C2[1]) / 2 + 0.1, 0.04], 'b', CSS.cyan);
+            addLbl([(A1[0] + B1[0]) / 2, oy - 0.24, 0.04], 'c', CSS.emerald);
+            addLbl([(A2[0] + B2[0]) / 2, oy - 0.24, 0.04], 'c', CSS.emerald);
+          }
+        }
+      } else {
+      const k = clamp(Number(raw.k) || 0.62, 0.45, 0.85);
       const b1 = clamp(p.a || 3.6, 2.2, 4.8);
       const h1 = clamp(p.h || 2.8, 1.8, 4.0);
       const xShift1 = -b1 * 0.72 - 0.45;
@@ -12706,6 +12780,7 @@
         addLbl([(B1[0] + A2[0]) / 2, h1 * 0.45, 0.04], isCong ? '≅' : '~ (k)', CSS.emerald);
       } else {
         addLbl([(B1[0] + A2[0]) / 2, h1 * 0.45, 0.04], isCong ? '≅ (k=1)' : `~ (k=${fmtExact(k)})`, CSS.emerald);
+      }
       }
 
     /* ---------- 4. CIRCUNFERENCIA Y COMBINACIONES DE 2 FIGURAS ---------- */
@@ -16001,15 +16076,28 @@
 
           const rawX = (projVec.x * 0.5 + 0.5) * w;
           const rawY = (-projVec.y * 0.5 + 0.5) * h;
-          const bw = item.bw || (item.bw = item.el.offsetWidth || 48);
-          const bh = item.bh || (item.bh = item.el.offsetHeight || 22);
+          const dist = Math.max(0.5, Math.hypot(toPtX, toPtY, toPtZ));
+          const labelScale = Math.max(0.45, Math.min(1.15, Math.pow(9.0 / dist, 0.65)));
+          const baseW = item.bw || (item.bw = item.el.offsetWidth || 48);
+          const baseH = item.bh || (item.bh = item.el.offsetHeight || 22);
+          const bw = baseW * labelScale;
+          const bh = baseH * labelScale;
+
+          if (dist > 34 && item.kind !== 'areavol') {
+            if (item._vis !== false) {
+              item.el.style.display = 'none';
+              item._vis = false;
+            }
+            continue;
+          }
 
           let bestX = rawX;
           let bestY = rawY;
+          let finalOverlap = 0;
 
           if (placed.length > 0) {
-            const stepY = bh + 6;
-            const stepX = bw * 0.58 + 6;
+            const stepY = bh + 5;
+            const stepX = bw * 0.58 + 5;
             const candidates = [
               [0, 0],
               [0, -stepY],
@@ -16045,6 +16133,7 @@
               if (overlapArea < 0.5) {
                 bestX = cx;
                 bestY = cy;
+                bestOverlap = 0;
                 break;
               }
               if (overlapArea < bestOverlap) {
@@ -16053,15 +16142,26 @@
                 bestY = cy;
               }
             }
+            finalOverlap = bestOverlap;
+          }
+
+          if (finalOverlap > bw * bh * 0.28) {
+            if (item._vis !== false) {
+              item.el.style.display = 'none';
+              item._vis = false;
+            }
+            continue;
           }
 
           placed.push({ x: bestX, y: bestY, w: bw, h: bh });
           const sx = bestX.toFixed(1);
           const sy = bestY.toFixed(1);
-          if (item._lx !== sx || item._ly !== sy) {
+          const scStr = labelScale.toFixed(2);
+          if (item._lx !== sx || item._ly !== sy || item._lsc !== scStr) {
             item._lx = sx;
             item._ly = sy;
-            item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
+            item._lsc = scStr;
+            item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%) scale(${scStr})`;
           }
         }
       }
