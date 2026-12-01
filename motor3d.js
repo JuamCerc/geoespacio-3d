@@ -14553,15 +14553,26 @@
 
         case 'es_cilindro_equilatero_axial': {
           const r = pval('r', 3);
-          const rv = 1.25, hv = 2.5, cy = 0.2;
-          const geo = new THREE.CylinderGeometry(rv, rv, hv, 48, 1, false);
-          addSolidMeshAndEdges(geo, COL.blue, COL.blueEdge, 0.16, [0, cy, 0]);
-          const P1 = [-rv, cy - hv * 0.5, 0], P2 = [rv, cy - hv * 0.5, 0], P3 = [rv, cy + hv * 0.5, 0], P4 = [-rv, cy + hv * 0.5, 0];
-          addPlane3D([P1, P2, P3, P4], COL.amber, COL.rose, 0.32, 0.036);
-          addSeg([0, cy - hv * 0.5, 0], [0, cy + hv * 0.5, 0], COL.muted, 0.022, true);
-          drawVarLabel([rv * 0.5, cy - hv * 0.5 - 0.25, 0.15], 'r', r, CSS.blue);
-          drawVarLabel([rv + 0.32, cy, 0], 'h', 2 * r, CSS.rose);
-          drawVarLabel([0, cy, 0.15], 'A_axial', 4 * r * r, CSS.amber, { unit: ' u²' });
+          const rv = 1.25, hv = 2.5, y0 = 0, nS = 72;
+          const bot = [], top = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            bot.push([rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
+            top.push([rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
+          }
+          addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.24, generatrices: [0, 36] });
+          const P1 = [-rv, y0, 0], P2 = [rv, y0, 0], P3 = [rv, y0 + hv, 0], P4 = [-rv, y0 + hv, 0];
+          addCurvedSection3D([P1, P2, P3, P4], { color: COL.amber, edgeColor: COL.rose, opacity: 0.32, edgeRadius: 0.024 });
+          addSeg([0, y0, 0], [0, y0 + hv, 0], COL.muted, 0.022, true);
+          addSeg(P1, P2, COL.cyan, 0.03);
+          addDot([0, y0, 0], COL.amber, 0.065);
+
+          addSmartLabel([rv * 0.5, y0 - 0.24, 0.16], { sym: 'r', num: r, anchor3D: [rv * 0.5, y0, 0], color: CSS.blue, role: 'measure' });
+          addSmartLabel([-rv * 0.5, y0 - 0.24, 0.16], { sym: '2r', num: 2 * r, anchor3D: [0, y0, 0], color: CSS.cyan, role: 'measure' });
+          addSmartLabel([rv + 0.36, y0 + hv * 0.5, 0], { sym: 'h', num: 2 * r, anchor3D: [rv, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
+          addSmartLabel([0, y0 + hv * 0.52, 0.35], { sym: 'A_axial', num: 4 * r * r, unit: ' u²', anchor3D: [0, y0 + hv * 0.52, 0], color: CSS.amber, role: 'areavol' });
+          addSmartLabel([-rv - 0.55, y0 + hv * 0.65, 0], { sym: 'A_L', num: 4 * PI * r * r, unit: ' u²', anchor3D: [-rv, y0 + hv * 0.65, 0], color: CSS.blue, role: 'areavol' });
+          addSmartLabel([-rv - 0.55, y0 + hv * 0.25, 0], { sym: 'V', num: 2 * PI * r * r * r, unit: ' u³', anchor3D: [0, y0 + hv * 0.25, 0], color: CSS.violet, role: 'areavol' });
           return true;
         }
 
@@ -14570,12 +14581,11 @@
           let gM = pval('a', 6), gm = pval('b', 3);
           if (gM < gm) { const t = gM; gM = gm; gm = t; }
           const eVal = (gM + gm) * 0.5;
-          const rv = 1.15, sc = 2.8 / Math.max(gM, 1e-3);
-          const y0 = -1.1, tilt = 0.65;
-          const nSeg = 36;
+          const rv = 1.15, sc = 2.6 / Math.max(gM, 1e-3);
+          const y0 = 0, tilt = 0.65, nS = 72;
           const bot = [], top = [], sr = [];
-          for (let i = 0; i < nSeg; i++) {
-            const ang = (i / nSeg) * PI * 2;
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
             const x = rv * Math.cos(ang), z = rv * Math.sin(ang);
             const tFrac = (1 + Math.cos(ang)) * 0.5;
             const gCur = (gm + (gM - gm) * tFrac) * sc;
@@ -14583,19 +14593,23 @@
             top.push([x + tilt * 0.5, y0 + gCur, z]);
             sr.push([x, y0 + eVal * sc * 0.5, z]);
           }
-          addPlane3D(bot, COL.blue, COL.blueEdge, 0.2, 0.026);
-          addPlane3D(top, COL.cyan, COL.rose, 0.24, 0.028);
-          addPlane3D(sr, COL.amber, COL.amber, 0.22, 0.024);
+          addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.26, generatrices: [0, 36] });
+          addCurvedSection3D(top, { color: COL.cyan, edgeColor: COL.rose, opacity: 0.28, edgeRadius: 0.024 });
+          addCurvedSection3D(sr, { color: COL.amber, edgeColor: COL.amber, opacity: 0.30, edgeRadius: 0.022 });
           addSeg(bot[0], top[0], COL.rose, 0.036);
-          addSeg(bot[nSeg / 2], top[nSeg / 2], COL.emerald, 0.036);
+          addSeg(bot[36], top[36], COL.emerald, 0.036);
           const Cbot = [-tilt * 0.5, y0, 0], Ctop = [tilt * 0.5, y0 + eVal * sc, 0];
+          const Cmid = [0, y0 + eVal * sc * 0.5, 0];
           addSeg(Cbot, Ctop, COL.amber, 0.03, true);
-          drawVarLabel(mid3(bot[0], top[0], 0.34, 0, 0), 'g_M', gM, CSS.rose);
-          drawVarLabel(mid3(bot[nSeg / 2], top[nSeg / 2], -0.34, 0, 0), 'g_m', gm, CSS.emerald);
-          drawVarLabel(mid3(Cbot, Ctop, 0.25, 0.15, 0), 'e', eVal, CSS.amber);
-          drawVarLabel([rv * 0.5, y0 + eVal * sc * 0.5 + 0.22, 0.2], 'r_SR', r, CSS.amber);
-          addLbl([-tilt * 0.5, y0 - 0.3, 0.9], 'A_B', CSS.blue);
-          addLbl([tilt * 0.5, y0 + gM * sc + 0.25, 0], 'A_elipse', CSS.cyan);
+          addDot(Cmid, COL.amber, 0.065);
+
+          addSmartLabel(mid3(bot[0], top[0], 0.36, 0, 0), { sym: 'g_M', num: gM, anchor3D: mid3(bot[0], top[0]), color: CSS.rose, role: 'measure' });
+          addSmartLabel(mid3(bot[36], top[36], -0.36, 0, 0), { sym: 'g_m', num: gm, anchor3D: mid3(bot[36], top[36]), color: CSS.emerald, role: 'measure' });
+          addSmartLabel([Cmid[0] + 0.32, Cmid[1] + 0.16, 0.25], { sym: 'e', num: eVal, anchor3D: Cmid, color: CSS.amber, role: 'measure' });
+          addSmartLabel([rv * 0.55, Cmid[1], rv + 0.25], { sym: 'r_SR', num: r, anchor3D: [rv * 0.55, Cmid[1], 0], color: CSS.amber, role: 'measure' });
+          addSmartLabel([-tilt * 0.5, y0 + 0.04, 0], { sym: 'A_B', num: PI * r * r, unit: ' u²', color: CSS.blue, role: 'areavol' });
+          addSmartLabel([Ctop[0] + 0.48, Ctop[1] + 0.42, 0], { sym: 'A_elipse', num: PI * r * r * 1.12, unit: ' u²', anchor3D: Ctop, color: CSS.cyan, role: 'areavol' });
+          addSmartLabel([-tilt * 0.5 - 0.55, y0 + eVal * sc * 0.4, 0.95], { sym: 'V', num: PI * r * r * eVal, unit: ' u³', anchor3D: Cmid, color: CSS.violet, role: 'areavol' });
           return true;
         }
 
@@ -15188,31 +15202,43 @@
 
         case 'es_cilindro_desarrollo_helice': {
           const r = pval('r', 2.5), h = pval('h', 6);
-          const rv = 1.05, hv = 2.4, cx = -1.45, y0 = -1.0;
-          addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, rv, hv, 40, 1, false), COL.blue, COL.blueEdge, 0.16, [cx, y0 + hv * 0.5, 0]);
-          const nPts = 56;
-          for (let i = 0; i < nPts; i++) {
-            const t1 = (i / nPts) * PI * 2, t2 = ((i + 1) / nPts) * PI * 2;
-            const p1 = [cx + rv * Math.cos(t1), y0 + hv * (i / nPts), rv * Math.sin(t1)];
-            const p2 = [cx + rv * Math.cos(t2), y0 + hv * ((i + 1) / nPts), rv * Math.sin(t2)];
-            addSeg(p1, p2, COL.rose, 0.032);
+          const rv = 1.05, hv = 2.4, cx = -1.55, y0 = 0, nS = 72;
+          const bot = [], top = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            bot.push([cx + rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
+            top.push([cx + rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
           }
-          const W = 2.6, D1 = [0.15, y0, 0], D2 = [0.15 + W, y0, 0], D3 = [0.15 + W, y0 + hv, 0], D4 = [0.15, y0 + hv, 0];
-          addPlane3D([D1, D2, D3, D4], COL.emerald, COL.emerald, 0.22, 0.028);
-          addSeg(D1, D3, COL.rose, 0.036, true);
-          const Lmin = Math.hypot(2 * PI * r, h);
-          drawVarLabel([cx + rv * 0.5, y0 - 0.28, 0.2], 'r', r, CSS.blue);
-          drawVarLabel([D2[0] + 0.3, y0 + hv * 0.5, 0], 'h', h, CSS.emerald);
-          drawVarLabel([(D1[0] + D2[0]) * 0.5, y0 - 0.3, 0], '2πr', 2 * PI * r, CSS.emerald);
-          drawVarLabel(mid3(D1, D3, -0.25, 0.22, 0), 'L_mín', Lmin, CSS.rose);
-          drawVarLabel([(D1[0] + D2[0]) * 0.5, y0 + hv + 0.3, 0], 'A_L', 2 * PI * r * h, CSS.amber, { unit: ' u²' });
+          addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.24, generatrices: [0, 36] });
+
+          const helixPts = [];
+          const hSegs = 96;
+          for (let i = 0; i <= hSegs; i++) {
+            const t = (i / hSegs) * PI * 2;
+            helixPts.push([cx + rv * Math.cos(t), y0 + hv * (i / hSegs), rv * Math.sin(t)]);
+          }
+          addSmoothCurve3D(helixPts, { color: COL.rose, tube: true, radius: 0.024, segments: 96, smooth: false });
+          addSeg([cx, y0, 0], [cx + rv, y0, 0], COL.blue, 0.028);
+
+          const W = 2.6, xStart = 0.15;
+          const D1 = [xStart, y0, 0], D2 = [xStart + W, y0, 0], D3 = [xStart + W, y0 + hv, 0], D4 = [xStart, y0 + hv, 0];
+          addCurvedSection3D([D1, D2, D3, D4], { color: COL.emerald, edgeColor: COL.emerald, opacity: 0.24, edgeRadius: 0.024 });
+          addSeg(D1, D3, COL.rose, 0.034, true);
+
+          const circ = 2 * PI * r;
+          const Lmin = Math.hypot(circ, h);
+          const alVal = circ * h;
+          addSmartLabel([cx + rv * 0.5, y0 - 0.26, 0.16], { sym: 'r', num: r, anchor3D: [cx + rv * 0.5, y0, 0], color: CSS.blue, role: 'measure' });
+          addSmartLabel([D2[0] + 0.34, y0 + hv * 0.5, 0], { sym: 'h', num: h, anchor3D: [D2[0], y0 + hv * 0.5, 0], color: CSS.emerald, role: 'measure' });
+          addSmartLabel([(D1[0] + D2[0]) * 0.5, y0 - 0.28, 0], { sym: '2πr', num: circ, anchor3D: [(D1[0] + D2[0]) * 0.5, y0, 0], color: CSS.emerald, role: 'measure' });
+          addSmartLabel([(D1[0] + D3[0]) * 0.5 - 0.28, y0 + hv * 0.58, 0], { sym: 'L_mín', num: Lmin, anchor3D: [(D1[0] + D3[0]) * 0.5, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
+          addSmartLabel([(D1[0] + D2[0]) * 0.5 + 0.35, y0 + hv * 0.32, 0.25], { sym: 'A_L', num: alVal, unit: ' u²', anchor3D: [(D1[0] + D2[0]) * 0.5, y0 + hv * 0.5, 0], color: CSS.amber, role: 'areavol' });
           return true;
         }
 
         case 'es_cuna_cilindrica': {
           const r = pval('r', 3), h = pval('h', 5);
-          const rv = 1.65, hv = 2.2, y0 = -0.9;
-          const nS = 28;
+          const rv = 1.65, hv = 2.2, y0 = 0, nS = 72;
           const basePts = [], topPts = [];
           for (let i = 0; i <= nS; i++) {
             const ang = (i / nS) * PI;
@@ -15220,33 +15246,29 @@
             basePts.push([x, y0, z]);
             topPts.push([x, y0 + hv * Math.sin(ang), z]);
           }
-          const wallPts = [], wallTris = [];
-          for (let i = 0; i <= nS; i++) { wallPts.push(basePts[i]); wallPts.push(topPts[i]); }
-          for (let i = 0; i < nS; i++) {
-            const b0 = i * 2, t0 = i * 2 + 1, b1 = (i + 1) * 2, t1 = (i + 1) * 2 + 1;
-            wallTris.push([b0, b1, t1], [b0, t1, t0]);
-          }
-          const wallMesh = new THREE.Mesh(
-            buildIndexedGeometry(THREE, wallPts, wallTris),
-            new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
-          );
-          wallMesh.renderOrder = 2;
-          g.add(wallMesh);
-          addPlane3D(basePts, COL.blue, COL.blueEdge, 0.22, 0.026);
-          addPlane3D(topPts, COL.amber, COL.rose, 0.28, 0.032);
+          addCurvedPatch3D([basePts, topPts], { color: COL.cyan, edgeColor: COL.blueEdge, opacity: 0.30, showBorder: true });
+          addCurvedSection3D(basePts, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.24, edgeRadius: 0.022 });
+          addCurvedSection3D(topPts, { color: COL.amber, edgeColor: COL.rose, opacity: 0.32, edgeRadius: 0.024 });
+
           const O = [0, y0, 0], F = [0, y0, rv], Tmax = [0, y0 + hv, rv];
+          addSeg(O, [rv, y0, 0], COL.blue, 0.03);
           addSeg(F, Tmax, COL.rose, 0.036);
           addRightSq3D(F, Tmax, O, 0.2, COL.emerald);
-          drawVarLabel([rv * 0.5, y0 - 0.28, 0], 'r', r, CSS.blue);
-          drawVarLabel([0.28, y0 + hv * 0.5, rv], 'h', h, CSS.rose);
-          drawVarLabel([-0.9, y0 + hv * 0.55, rv * 0.6], 'A_L', 2 * r * h, CSS.cyan, { unit: ' u²' });
-          drawVarLabel([0, y0 - 0.68, 0], 'V', (2 / 3) * r * r * h, CSS.amber, { unit: ' u³' });
+          addDot(O, COL.amber, 0.065);
+
+          const alVal = 2 * r * h;
+          const vol = (2 / 3) * r * r * h;
+          addSmartLabel([rv * 0.5, y0 - 0.24, 0.16], { sym: 'r', num: r, anchor3D: [rv * 0.5, y0, 0], color: CSS.blue, role: 'measure' });
+          addSmartLabel([0.32, y0 + hv * 0.5, rv + 0.14], { sym: 'h', num: h, anchor3D: [0, y0 + hv * 0.5, rv], color: CSS.rose, role: 'measure' });
+          addSmartLabel([-rv * 0.72 - 0.45, y0 + hv * 0.52, rv * 0.68], { sym: 'A_L', num: alVal, unit: ' u²', anchor3D: [-rv * 0.65, y0 + hv * 0.45, rv * 0.65], color: CSS.cyan, role: 'areavol' });
+          addSmartLabel([0, y0 + hv * 0.38, -0.55], { sym: 'V', num: vol, unit: ' u³', anchor3D: [0, y0 + hv * 0.32, rv * 0.42], color: CSS.amber, role: 'areavol' });
           return true;
         }
 
         case 'es_tronco_cilindro_nula': {
           const r = pval('r', 3), gM = pval('a', 6), deg = clamp(pval('angle', 45), 20, 70);
-          const rv = 1.35, hv = 2.5, y0 = -1.0, nS = 36;
+          const rad = deg * (PI / 180);
+          const rv = 1.35, hv = 2.5, y0 = 0, nS = 72;
           const bot = [], top = [];
           for (let i = 0; i < nS; i++) {
             const ang = (i / nS) * PI * 2;
@@ -15255,18 +15277,25 @@
             bot.push([x, y0, z]);
             top.push([x, y0 + hv * tFrac, z]);
           }
-          addPlane3D(bot, COL.blue, COL.blueEdge, 0.22, 0.026);
-          addPlane3D(top, COL.amber, COL.rose, 0.28, 0.032);
+          addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.26, generatrices: [0] });
+          addCurvedSection3D(top, { color: COL.amber, edgeColor: COL.rose, opacity: 0.30, edgeRadius: 0.024 });
           addSeg(bot[0], top[0], COL.rose, 0.038);
-          addSeg([0, y0, 0], [0, y0 + hv * 0.5, 0], COL.emerald, 0.032, true);
-          const Pzero = bot[nS / 2];
-          addAng(Pzero, [1, 0, 0], [top[0][0] - Pzero[0], top[0][1] - Pzero[1], 0], deg, { symbolicText: 'θ', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
-          drawVarLabel([rv * 0.5, y0 - 0.26, 0.15], 'r', r, CSS.blue);
-          drawVarLabel([rv + 0.34, y0 + hv * 0.5, 0], 'g_M', gM, CSS.rose);
-          addLbl([Pzero[0] - 0.42, y0 + 0.16, 0], 'g_m = 0', CSS.cyan);
-          drawVarLabel([-0.26, y0 + hv * 0.28, 0], 'e', gM * 0.5, CSS.emerald);
-          drawVarLabel([0, y0 + hv * 0.68, 0], 'A_elipse', (PI * r * r) / Math.cos(deg * PI / 180), CSS.amber, { unit: ' u²' });
-          drawVarLabel([0, y0 - 0.68, 0], 'V', PI * r * r * gM * 0.5, CSS.violet, { unit: ' u³' });
+          addSeg([0, y0, 0], [0, y0 + hv * 0.5, 0], COL.emerald, 0.03, true);
+          addSeg([0, y0, 0], [rv, y0, 0], COL.blue, 0.028);
+          addDot([0, y0 + hv * 0.5, 0], COL.emerald, 0.065);
+
+          const Pzero = bot[36];
+          addDot(Pzero, COL.cyan, 0.07);
+          addAng(Pzero, [1, 0, 0], [top[0][0] - Pzero[0], top[0][1] - Pzero[1], 0], deg, { symbolicText: 'θ', radius: 0.62, color: COL.amber, colorCss: CSS.amber });
+
+          const aElipse = (PI * r * r) / Math.cos(rad);
+          const vol = PI * r * r * gM * 0.5;
+          addSmartLabel([rv * 0.5, y0 - 0.24, 0.16], { sym: 'r', num: r, anchor3D: [rv * 0.5, y0, 0], color: CSS.blue, role: 'measure' });
+          addSmartLabel([rv + 0.36, y0 + hv * 0.5, 0], { sym: 'g_M', num: gM, anchor3D: [rv, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
+          addLbl([Pzero[0] - 0.44, y0 + 0.16, 0], 'g_m = 0', CSS.cyan, 'measure');
+          addSmartLabel([-0.28, y0 + hv * 0.28, 0], { sym: 'e', num: gM * 0.5, anchor3D: [0, y0 + hv * 0.25, 0], color: CSS.emerald, role: 'measure' });
+          addSmartLabel([0.35, y0 + hv * 0.85, 0.55], { sym: 'A_elipse', num: aElipse, unit: ' u²', anchor3D: [0, y0 + hv * 0.5, 0], color: CSS.amber, role: 'areavol' });
+          addSmartLabel([-rv - 0.45, y0 + hv * 0.38, 0.65], { sym: 'V', num: vol, unit: ' u³', anchor3D: [0, y0 + hv * 0.28, 0], color: CSS.violet, role: 'areavol' });
           return true;
         }
 
@@ -15274,48 +15303,64 @@
           let R = pval('R', 5), r = pval('r', 3);
           if (R <= r) R = r + 1.5;
           const h = pval('h', 6);
-          const Rv = 1.65, rv = clamp((r / R) * Rv, 0.45, Rv - 0.35), hv = 2.4, cy = 0.15;
-          addSolidMeshAndEdges(new THREE.CylinderGeometry(Rv, Rv, hv, 48, 1, true), COL.blue, COL.blueEdge, 0.16, [0, cy, 0]);
-          addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, rv, hv, 40, 1, true), COL.amber, COL.rose, 0.22, [0, cy, 0]);
-          [cy + hv * 0.5, cy - hv * 0.5].forEach((yy) => {
-            const ring = new THREE.Mesh(
-              new THREE.RingGeometry(rv, Rv, 48),
-              new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
-            );
-            ring.position.set(0, yy, 0);
-            ring.rotation.x = PI * 0.5;
-            g.add(ring);
-          });
-          const yTop = cy + hv * 0.5;
+          const Rv = 1.65, rv = clamp((r / R) * Rv, 0.45, Rv - 0.35), hv = 2.4, y0 = 0, nS = 72;
+          const oBot = [], oTop = [], iBot = [], iTop = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            oBot.push([Rv * ca, y0, Rv * sa]);
+            oTop.push([Rv * ca, y0 + hv, Rv * sa]);
+            iBot.push([rv * ca, y0, rv * sa]);
+            iTop.push([rv * ca, y0 + hv, rv * sa]);
+          }
+          addLoftedSolid3D(oBot, oTop, { capBottom: false, capTop: false, color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.24, generatrices: [0, 36] });
+          addLoftedSolid3D(iBot, iTop, { capBottom: false, capTop: false, color: COL.amber, edgeColor: COL.rose, opacity: 0.28, generatrices: [0, 36] });
+          addCurvedPatch3D([[...iBot, iBot[0]], [...oBot, oBot[0]]], { color: COL.cyan, opacity: 0.28, showBorder: false });
+          addCurvedPatch3D([[...iTop, iTop[0]], [...oTop, oTop[0]]], { color: COL.cyan, opacity: 0.28, showBorder: false });
+
+          const yTop = y0 + hv;
           addSeg([0, yTop, 0], [Rv, yTop, 0], COL.blueEdge, 0.032);
           addSeg([0, yTop, 0], [-rv, yTop, 0], COL.rose, 0.032);
-          addDot([0, yTop, 0], COL.amber, 0.07);
-          drawVarLabel([Rv * 0.65, yTop + 0.28, 0], 'R', R, CSS.blue);
-          drawVarLabel([-rv * 0.55, yTop + 0.28, 0], 'r', r, CSS.rose);
-          drawVarLabel([-Rv - 0.36, cy, 0], 'h', h, CSS.emerald);
-          drawVarLabel([Rv + 1.05, cy + 0.35, 0], 'V', PI * (R * R - r * r) * h, CSS.cyan, { unit: ' u³' });
-          drawVarLabel([Rv + 1.05, cy - 0.35, 0], 'A_T', 2 * PI * (R + r) * (h + R - r), CSS.amber, { unit: ' u²' });
+          addDot([0, yTop, 0], COL.amber, 0.065);
+
+          const vol = PI * (R * R - r * r) * h;
+          const at = 2 * PI * (R + r) * (h + R - r);
+          addSmartLabel([Rv * 0.65, yTop + 0.28, 0], { sym: 'R', num: R, anchor3D: [Rv * 0.65, yTop, 0], color: CSS.blue, role: 'measure' });
+          addSmartLabel([-rv * 0.65, yTop + 0.28, 0], { sym: 'r', num: r, anchor3D: [-rv * 0.55, yTop, 0], color: CSS.rose, role: 'measure' });
+          addSmartLabel([-Rv - 0.38, y0 + hv * 0.5, 0], { sym: 'h', num: h, anchor3D: [-Rv, y0 + hv * 0.5, 0], color: CSS.emerald, role: 'measure' });
+          addSmartLabel([Rv + 0.68, y0 + hv * 0.65, 0.2], { sym: 'V', num: vol, unit: ' u³', anchor3D: [Rv * 0.85, y0 + hv * 0.65, 0], color: CSS.cyan, role: 'areavol' });
+          addSmartLabel([Rv + 0.68, y0 + hv * 0.28, 0.2], { sym: 'A_T', num: at, unit: ' u²', anchor3D: [Rv, y0 + hv * 0.28, 0], color: CSS.amber, role: 'areavol' });
           return true;
         }
 
         case 'es_cilindro_seccion_paralela': {
           const R = pval('R', 5), d = clamp(pval('d', 3), 0.3, R - 0.3), h = pval('h', 6);
-          const Rv = 1.65, dv = (d / R) * Rv, hv = 2.4, y0 = -0.95;
+          const Rv = 1.65, dv = (d / R) * Rv, hv = 2.4, y0 = 0, nS = 72;
           const halfC = Math.sqrt(Math.max(0.05, Rv * Rv - dv * dv));
-          addSolidMeshAndEdges(new THREE.CylinderGeometry(Rv, Rv, hv, 48, 1, false), COL.blue, COL.blueEdge, 0.14, [0, y0 + hv * 0.5, 0]);
+          const bot = [], top = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            bot.push([Rv * Math.cos(ang), y0, Rv * Math.sin(ang)]);
+            top.push([Rv * Math.cos(ang), y0 + hv, Rv * Math.sin(ang)]);
+          }
+          addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.22, generatrices: [0, 36] });
+
           const S1 = [-halfC, y0, dv], S2 = [halfC, y0, dv], S3 = [halfC, y0 + hv, dv], S4 = [-halfC, y0 + hv, dv];
-          addPlane3D([S1, S2, S3, S4], COL.amber, COL.rose, 0.3, 0.034);
+          addCurvedSection3D([S1, S2, S3, S4], { color: COL.amber, edgeColor: COL.rose, opacity: 0.34, edgeRadius: 0.024 });
           const O = [0, y0, 0], M = [0, y0, dv];
           addSeg([0, y0, 0], [0, y0 + hv, 0], COL.muted, 0.022, true);
           addSeg(O, M, COL.emerald, 0.032, true);
           addSeg(O, S2, COL.cyan, 0.028);
           addRightSq3D(M, O, S2, 0.18, COL.emerald);
+          addDot(O, COL.amber, 0.065);
+
           const cVal = 2 * Math.sqrt(Math.max(0.01, R * R - d * d));
-          drawVarLabel(mid3(O, S2, 0.25, -0.22, 0), 'R', R, CSS.cyan);
-          drawVarLabel(mid3(O, M, -0.22, -0.18, 0), 'd', d, CSS.emerald);
-          drawVarLabel([halfC + 0.32, y0 + hv * 0.5, dv], 'h', h, CSS.rose);
-          drawVarLabel([0, y0 - 0.28, dv + 0.15], 'c', cVal, CSS.rose);
-          drawVarLabel([0, y0 + hv * 0.55, dv + 0.1], 'A_sec', cVal * h, CSS.amber, { unit: ' u²' });
+          const aSec = cVal * h;
+          addSmartLabel(mid3(O, S2, 0.28, -0.22, 0), { sym: 'R', num: R, anchor3D: mid3(O, S2), color: CSS.cyan, role: 'measure' });
+          addSmartLabel(mid3(O, M, -0.24, -0.18, 0), { sym: 'd', num: d, anchor3D: mid3(O, M), color: CSS.emerald, role: 'measure' });
+          addSmartLabel([halfC + 0.36, y0 + hv * 0.5, dv], { sym: 'h', num: h, anchor3D: [halfC, y0 + hv * 0.5, dv], color: CSS.rose, role: 'measure' });
+          addSmartLabel([0, y0 - 0.26, dv + 0.18], { sym: 'c', num: cVal, anchor3D: M, color: CSS.rose, role: 'measure' });
+          addSmartLabel([0, y0 + hv * 0.55, dv + 0.42], { sym: 'A_sec', num: aSec, unit: ' u²', anchor3D: [0, y0 + hv * 0.55, dv], color: CSS.amber, role: 'areavol' });
           return true;
         }
 
@@ -16649,51 +16694,98 @@
         return true;
       }
       if (gkStr === 'cilindro' && /cilindro oblicuo/.test(tLow)) {
-        const r = pval('r', 2.5), gVal = pval('h', 5), hv = 2.3, dx = 1.0, rv = 1.15, y0 = 0.05, nS = 32;
+        const r = pval('r', 3), hParam = pval('h', 6);
+        const deg = clamp(pval('tilt', pval('angle', 22)), 12, 42);
+        const rad = deg * (PI / 180);
+        const gVal = hParam / Math.cos(rad);
+        const hv = 2.35, dx = hv * Math.tan(rad), rv = 1.15, y0 = 0, nS = 72;
+        const uPerp = [Math.cos(rad), -Math.sin(rad), 0];
+        const M = [dx * 0.5, y0 + hv * 0.5, 0];
         const bot = [], top = [], sr = [];
         for (let i = 0; i < nS; i++) {
-          const ang = (i / nS) * PI * 2, x = rv * Math.cos(ang), z = rv * Math.sin(ang);
-          bot.push([x - dx * 0.5, y0, z]); top.push([x + dx * 0.5, y0 + hv, z]); sr.push([x, y0 + hv * 0.5, z]);
+          const ang = (i / nS) * PI * 2;
+          const x = rv * Math.cos(ang), z = rv * Math.sin(ang);
+          bot.push([x, y0, z]);
+          top.push([x + dx, y0 + hv, z]);
+          const sC = rv * Math.cos(rad) * Math.cos(ang);
+          sr.push([M[0] + sC * uPerp[0], M[1] + sC * uPerp[1], z]);
         }
-        addPlane3D(bot, COL.blue, COL.blueEdge, 0.22, 0.026); addPlane3D(top, COL.blue, COL.blueEdge, 0.2, 0.026);
-        addPlane3D(sr, COL.amber, COL.amber, 0.28, 0.03);
-        addSeg(bot[0], top[0], COL.blueEdge, 0.032); addSeg(bot[nS / 2], top[nS / 2], COL.blueEdge, 0.032);
-        const Hf = [top[nS / 2][0], y0, 0];
-        addSeg(top[nS / 2], Hf, COL.rose, 0.032, true); addRightSq3D(Hf, top[nS / 2], bot[nS / 2], 0.18, COL.emerald);
-        drawVarLabel(mid3(bot[0], top[0], 0.32, 0, 0), 'g', gVal, CSS.blue);
-        drawVarLabel(mid3(top[nS / 2], Hf, -0.28, 0, 0), 'h', gVal * 0.88, CSS.rose);
-        addLbl([-dx * 0.5, y0 - 0.26, 0.8], 'A_B', CSS.blue);
-        addLbl([rv + 0.45, y0 + hv * 0.5, 0], 'A_SR, 2p_SR', CSS.amber);
+        addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.26, generatrices: [0, 36] });
+        addCurvedSection3D(sr, { color: COL.amber, edgeColor: COL.amber, opacity: 0.34, edgeRadius: 0.024 });
+        addSeg(bot[0], top[0], COL.rose, 0.04);
+        const Hf = [top[36][0], y0, 0];
+        addSeg(top[36], Hf, COL.rose, 0.032, true);
+        addSeg(bot[36], Hf, COL.muted, 0.02, true);
+        addRightSq3D(Hf, top[36], bot[36], 0.18, COL.emerald);
+        addRightSq3D(sr[0], top[0], sr[18], 0.18, COL.amber);
+
+        const ab = PI * r * r;
+        const asr = ab * Math.cos(rad);
+        const vol = ab * hParam;
+        addSmartLabel(mid3(bot[0], top[0], 0.38, 0, 0), { sym: 'g', num: gVal, anchor3D: mid3(bot[0], top[0]), color: CSS.blue, role: 'measure' });
+        addSmartLabel(mid3(top[36], Hf, -0.34, 0, 0), { sym: 'h', num: hParam, anchor3D: mid3(top[36], Hf), color: CSS.rose, role: 'measure' });
+        addSmartLabel([0, y0 + 0.04, 0], { sym: 'A_B', num: ab, unit: ' u²', color: CSS.blue, role: 'areavol' });
+        addSmartLabel([sr[0][0] + 0.5, sr[0][1] - 0.15, 0], { sym: 'A_SR', num: asr, unit: ' u²', anchor3D: sr[0], color: CSS.amber, role: 'areavol' });
+        addSmartLabel([M[0] - 0.55, M[1] + 0.35, 1.05], { sym: 'V', num: vol, unit: ' u³', anchor3D: M, color: CSS.violet, role: 'areavol' });
         return true;
       }
       if (gkStr === 'cilindro' && /tronco de cilindro/.test(tLow)) {
-        const r = pval('r', 2.5), gM = pval('a', 6), gm = pval('b', 3), rv = 1.2, sc = 2.5 / Math.max(gM, 1e-3), y0 = 0.05, nS = 32;
+        const r = pval('r', 3), gM = pval('h', pval('a', 6));
+        const gm = Number.isFinite(raw.b) && raw.b > 0 ? raw.b : gM * 0.45;
+        const eVal = (gM + gm) * 0.5;
+        const rv = 1.2, sc = 2.5 / Math.max(gM, 1e-3), y0 = 0, nS = 72;
         const bot = [], top = [];
         for (let i = 0; i < nS; i++) {
           const ang = (i / nS) * PI * 2, x = rv * Math.cos(ang), z = rv * Math.sin(ang);
           const gC = (gm + (gM - gm) * (1 + Math.cos(ang)) * 0.5) * sc;
-          bot.push([x, y0, z]); top.push([x, y0 + gC, z]);
+          bot.push([x, y0, z]);
+          top.push([x, y0 + gC, z]);
         }
-        addPlane3D(bot, COL.blue, COL.blueEdge, 0.22, 0.026); addPlane3D(top, COL.cyan, COL.rose, 0.26, 0.03);
-        addSeg(bot[0], top[0], COL.rose, 0.036); addSeg(bot[nS / 2], top[nS / 2], COL.emerald, 0.036);
-        addSeg([0, y0, 0], [0, y0 + (gM + gm) * 0.5 * sc, 0], COL.amber, 0.03, true);
-        drawVarLabel(mid3(bot[0], top[0], 0.32, 0, 0), 'g_M', gM, CSS.rose);
-        drawVarLabel(mid3(bot[nS / 2], top[nS / 2], -0.32, 0, 0), 'g_m', gm, CSS.emerald);
-        drawVarLabel([0.24, y0 + (gM + gm) * 0.25 * sc, 0], 'e', (gM + gm) * 0.5, CSS.amber);
-        drawVarLabel([rv * 0.5, y0 - 0.26, 0.15], 'r', r, CSS.blue);
+        addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.26, generatrices: [0, 36] });
+        addCurvedSection3D(top, { color: COL.cyan, edgeColor: COL.rose, opacity: 0.30, edgeRadius: 0.024 });
+        addSeg(bot[0], top[0], COL.rose, 0.038);
+        addSeg(bot[36], top[36], COL.emerald, 0.038);
+        const Ctop = [0, y0 + eVal * sc, 0];
+        const Cmid = [0, y0 + eVal * sc * 0.5, 0];
+        addSeg([0, y0, 0], Ctop, COL.amber, 0.03, true);
+        addSeg([0, y0, 0], [rv, y0, 0], COL.blue, 0.028);
+        addDot(Cmid, COL.amber, 0.065);
+
+        const al = 2 * PI * r * eVal;
+        const vol = PI * r * r * eVal;
+        addSmartLabel(mid3(bot[0], top[0], 0.36, 0, 0), { sym: 'g_M', num: gM, anchor3D: mid3(bot[0], top[0]), color: CSS.rose, role: 'measure' });
+        addSmartLabel(mid3(bot[36], top[36], -0.36, 0, 0), { sym: 'g_m', num: gm, anchor3D: mid3(bot[36], top[36]), color: CSS.emerald, role: 'measure' });
+        addSmartLabel([0.28, Cmid[1] + 0.12, 0.2], { sym: 'e', num: eVal, anchor3D: Cmid, color: CSS.amber, role: 'measure' });
+        addSmartLabel([rv * 0.5, y0 - 0.24, 0.16], { sym: 'r', num: r, anchor3D: [rv * 0.5, y0, 0], color: CSS.blue, role: 'measure' });
+        addSmartLabel([0.45, Ctop[1] + 0.42, 0], { sym: 'A_elipse', num: PI * r * r * 1.15, unit: ' u²', anchor3D: Ctop, color: CSS.cyan, role: 'areavol' });
+        addSmartLabel([-rv - 0.55, Cmid[1], 0.35], { sym: 'A_L', num: al, unit: ' u²', anchor3D: [-rv, Cmid[1], 0], color: CSS.blue, role: 'areavol' });
+        addSmartLabel([rv + 0.55, Cmid[1] - 0.2, 0.65], { sym: 'V', num: vol, unit: ' u³', anchor3D: Cmid, color: CSS.violet, role: 'areavol' });
         return true;
       }
       if (gkStr === 'cilindro' && !/pappus/.test(tLow)) {
-        const r = pval('r', 3), h = pval('h', 5), rv = 1.25, hv = 2.4, y0 = 0.05;
-        addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, rv, hv, 40, 1, false), COL.blue, COL.blueEdge, 0.16, [0, y0 + hv * 0.5, 0]);
-        addSeg([0, y0, 0], [0, y0 + hv, 0], COL.muted, 0.024, true);
-        addSeg([0, y0, 0], [rv, y0, 0], COL.amber, 0.034); addRightSq3D([0, y0, 0], [0, y0 + hv, 0], [rv, y0, 0], 0.18, COL.emerald);
-        addSeg([rv, y0, 0], [rv, y0 + hv, 0], COL.rose, 0.038); addDot([0, y0, 0], COL.amber, 0.075);
-        addLbl([-0.22, y0 + 0.12, 0], 'O', CSS.amber);
-        drawVarLabel([rv * 0.5, y0 - 0.26, 0.15], 'r', r, CSS.amber);
-        drawVarLabel([rv + 0.32, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
-        drawVarLabel([rv + 1.0, y0 + hv * 0.75, 0], 'A_L', 2 * PI * r * h, CSS.blue, { unit: ' u²' });
-        drawVarLabel([rv + 1.0, y0 + hv * 0.25, 0], 'V', PI * r * r * h, CSS.emerald, { unit: ' u³' });
+        const r = pval('r', 3), h = pval('h', 6), rv = 1.25, hv = 2.4, y0 = 0, nS = 72;
+        const bot = [], top = [];
+        for (let i = 0; i < nS; i++) {
+          const ang = (i / nS) * PI * 2;
+          bot.push([rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
+          top.push([rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
+        }
+        addLoftedSolid3D(bot, top, { color: COL.blue, edgeColor: COL.blueEdge, opacity: 0.26, generatrices: [0, 36] });
+        addSeg([0, y0, 0], [0, y0 + hv, 0], COL.muted, 0.022, true);
+        addSeg([0, y0, 0], [rv, y0, 0], COL.amber, 0.032);
+        addRightSq3D([0, y0, 0], [0, y0 + hv, 0], [rv, y0, 0], 0.18, COL.emerald);
+        addSeg([rv, y0, 0], [rv, y0 + hv, 0], COL.rose, 0.038);
+        addDot([0, y0, 0], COL.amber, 0.07);
+
+        const al = 2 * PI * r * h;
+        const at = 2 * PI * r * (h + r);
+        const vol = PI * r * r * h;
+        addSmartLabel([-0.22, y0 + 0.14, 0], { sym: 'O', color: CSS.amber, role: 'point' });
+        addSmartLabel([rv * 0.5, y0 - 0.24, 0.16], { sym: 'r', num: r, anchor3D: [rv * 0.5, y0, 0], color: CSS.amber, role: 'measure' });
+        addSmartLabel([rv + 0.34, y0 + hv * 0.5, 0], { sym: 'h', num: h, anchor3D: [rv, y0 + hv * 0.5, 0], color: CSS.rose, role: 'measure' });
+        addSmartLabel([rv + 0.65, y0 + hv * 0.78, 0.25], { sym: 'A_L', num: al, unit: ' u²', anchor3D: [rv, y0 + hv * 0.78, 0], color: CSS.blue, role: 'areavol' });
+        addSmartLabel([0, y0 + hv + 0.34, 0.35], { sym: 'A_T', num: at, unit: ' u²', anchor3D: [0, y0 + hv, rv * 0.55], color: CSS.cyan, role: 'areavol' });
+        addSmartLabel([-rv - 0.6, y0 + hv * 0.45, 0.25], { sym: 'V', num: vol, unit: ' u³', anchor3D: [0, y0 + hv * 0.45, 0], color: CSS.emerald, role: 'areavol' });
         return true;
       }
 
