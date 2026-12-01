@@ -79,7 +79,7 @@
       graphKey: 'trapecio',
       sceneMode: 'trapecio_conjugados',
       params: { a: 6, a2: 3.4, h: 2.8 },
-      tex: 'BC \\parallel AD \\implies \\alpha + \\beta = 180^\\circ, \\quad \\theta + \\omega = 180^\\circ',
+      tex: 'BC \\parallel AD \\implies \\alpha + \\beta = 180^\\circ \\\\ \\theta + \\omega = 180^\\circ',
       explanation: 'En todo trapecio, cada par de ángulos situados sobre un mismo lado no paralelo suman exactamente 180° porque quedan encerrados entre dos bases paralelas. Donde α, β = ángulos de un lado lateral y θ, ω = ángulos del otro lado lateral.',
       proof: 'Al ser las bases BC y AD rectas paralelas cortadas por el lado lateral AB (secante), α y β son ángulos conjugados internos, cuya suma es siempre 180°.',
       tips: 'Cuidado: los ángulos que suman 180° son los de un mismo lado no paralelo (arriba + abajo), NO los dos ángulos de la misma base.'
@@ -124,7 +124,7 @@
       graphKey: 'cuadrilatero',
       sceneMode: 'paralelogramos_cuadro',
       params: { a: 5, b: 3, c: 5, d: 3 },
-      tex: '\\text{Romboide: } \\text{lados op. } = \\quad | \\quad \\text{Rectángulo: } 90^\\circ,\\; AC = BD \\\\ \\text{Rombo: } 4\\text{ lados }=,\\; AC \\perp BD \\quad | \\quad \\text{Cuadrado: } 90^\\circ + 4\\text{ lados }= + AC \\perp BD',
+      tex: '\\text{Romboide: lados opuestos iguales} \\\\ \\text{Rectángulo: } 90^\\circ,\\; AC = BD \\\\ \\text{Rombo: } 4\\text{ lados iguales},\\; AC \\perp BD \\\\ \\text{Cuadrado: } 90^\\circ + 4\\text{ lados iguales} + AC \\perp BD',
       explanation: 'Todos los paralelogramos tienen lados opuestos paralelos e iguales y sus diagonales se bisecan; además, el rectángulo añade 90° y diagonales iguales, el rombo añade 4 lados iguales y diagonales perpendiculares, y el cuadrado reúne todas las propiedades. Donde AC, BD = diagonales.',
       proof: 'En todo paralelogramo los triángulos formados por las diagonales son congruentes por ALA (ángulos alternos internos entre paralelas), por lo que las diagonales se cortan en su punto medio; imponiendo igualdad de ángulos (90°) o de lados aparecen los casos especiales.',
       tips: 'El cuadrado es a la vez rectángulo y rombo: sus diagonales son iguales, perpendiculares, se bisecan y forman 45° con cada lado.'
@@ -186,7 +186,7 @@
       graphKey: 'circunferencia',
       sceneMode: 'circ_exterior_casos',
       params: { r: 4 },
-      tex: 'x = \\frac{\\alpha - \\beta}{2} \\qquad \\text{y en Tangente–Tangente: } x + \\beta = 180^\\circ',
+      tex: 'x = \\frac{\\alpha - \\beta}{2} \\\\ \\text{Tangente–Tangente: } x + \\beta = 180^\\circ',
       explanation: 'Todo ángulo cuyo vértice está fuera de la circunferencia mide la semidiferencia entre el arco mayor α y el arco menor β que interceptan sus lados (ya sean dos secantes, tangente y secante, o dos tangentes). En el caso de dos tangentes, además α + β = 360°, por lo que x + β = 180°. Donde x = ángulo exterior, α = arco lejano, β = arco cercano.',
       proof: 'Uniendo puntos de intersección se forma un triángulo donde el ángulo inscrito que mira a α es ángulo exterior respecto a x y al ángulo inscrito que mira a β, luego α/2 = x + β/2 ⇒ x = (α − β)/2. Si son dos tangentes, α = 360° − β ⇒ x = (360° − 2β)/2 = 180° − β.',
       tips: 'El caso Tangente–Tangente (x + β = 180°) es uno de los más preguntados en examen: si el ángulo exterior mide 50°, el arco menor frente a él mide 130°.'
@@ -201,7 +201,7 @@
       graphKey: 'circunferencia',
       sceneMode: 'circ_inscriptible_rebote',
       params: { r: 4.5 },
-      tex: 'm\\angle BAC = m\\angle BDC = \\alpha, \\qquad m\\angle ABC = m\\angle CDP = \\theta',
+      tex: 'm\\angle BAC = m\\angle BDC = \\alpha \\\\ m\\angle ABC = m\\angle CDP = \\theta',
       explanation: 'En todo cuadrilátero inscrito en una circunferencia, las diagonales cumplen la propiedad del "rebote" (ángulos que miran hacia el mismo lado son iguales) y todo ángulo exterior en un vértice es igual al ángulo interior opuesto. Donde α = ángulo de rebote sobre el lado BC y θ = ángulo interior/exterior opuesto.',
       proof: 'Ambos ángulos α son inscritos que subtienden exactamente el mismo arco BC, por lo que miden igual. Asimismo, como los ángulos opuestos suman 180° (θ + ∠ADC = 180°) y el ángulo exterior forma par lineal con ∠ADC, resulta igual a θ.',
       tips: 'Truco visual del "choca y rebota": sigue la línea desde un vértice hasta el lado opuesto y rebota hacia el otro vértice; si esos dos ángulos son iguales, el cuadrilátero es inscriptible aunque no esté dibujada la circunferencia.'

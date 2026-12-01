@@ -15,7 +15,7 @@
       graphKey: 'angulos',
       sceneMode: 'ang_clasificacion',
       params: { angle: 42, beta: 128 },
-      tex: '0^\\circ < \\alpha_{\\text{agudo}} < 90^\\circ, \\quad \\alpha_{\\text{recto}} = 90^\\circ, \\quad 90^\\circ < \\beta_{\\text{obtuso}} < 180^\\circ',
+      tex: '0^\\circ < \\alpha_{\\text{agudo}} < 90^\\circ \\\\ \\alpha_{\\text{recto}} = 90^\\circ \\\\ 90^\\circ < \\beta_{\\text{obtuso}} < 180^\\circ',
       explanation: 'Todo ángulo geométrico convexo se clasifica comparando su abertura con el ángulo recto (90°) y el ángulo llano (180°).',
       proof: 'Tomando un rayo fijo OA y una perpendicular en O (90°), cualquier rayo interior al primer cuadrante forma un ángulo agudo; al cruzar la perpendicular hacia la prolongación opuesta forma un ángulo obtuso hasta completar 180° (llano).',
       tips: 'En problemas con condiciones "si el ángulo es agudo/obtuso", traduce inmediatamente a la inecuación 0° < α < 90° o 90° < β < 180° para acotar valores enteros.'
@@ -41,7 +41,7 @@
       graphKey: 'angulos',
       sceneMode: 'ang_alrededor',
       params: { angle: 45, beta: 65 },
-      tex: '\\alpha + \\beta + \\theta = 180^\\circ \\; (\\text{recta}), \\qquad \\sum \\omega_i = 360^\\circ \\; (\\text{punto})',
+      tex: '\\alpha + \\beta + \\theta = 180^\\circ \\; (\\text{recta}) \\\\ \\sum \\omega_i = 360^\\circ \\; (\\text{punto})',
       explanation: 'Los ángulos consecutivos a un mismo lado de una recta suman 180°, mientras que los ángulos consecutivos que rodean completamente a un punto suman 360°.',
       proof: 'Una recta divide el plano en dos semiplanos de 180° cada uno; al unir ambos semiplanos alrededor del vértice O se completa una vuelta entera de 360°.',
       tips: 'Si ves varios rayos partiendo de un mismo vértice sobre una línea recta, plantea de inmediato la suma igual a 180°.'
@@ -54,7 +54,7 @@
       graphKey: 'angulos',
       sceneMode: 'ang_lados_paralelos',
       params: { angle: 55 },
-      tex: '\\alpha = \\beta \\; (\\text{mismo sentido}) \\quad \\lor \\quad \\alpha + \\beta = 180^\\circ \\; (\\text{sentido opuesto})',
+      tex: '\\alpha = \\beta \\; (\\text{mismo sentido}) \\\\ \\alpha + \\beta = 180^\\circ \\; (\\text{sentido opuesto})',
       explanation: 'Dos ángulos cuyos lados son respectivamente paralelos (o respectivamente perpendiculares) son congruentes si ambos son agudos u obtusos, o suplementarios si uno es agudo y el otro obtuso.',
       proof: 'Prolongando los lados hasta cortarse, los ángulos correspondientes entre paralelas trasladan α hasta coincidir con β o formar su suplemento.',
       tips: 'En rectángulos o alturas cruzadas, busca pares de lados perpendiculares: te permiten igualar ángulos agudos al instante.'
@@ -67,7 +67,7 @@
       graphKey: 'angulos',
       sceneMode: 'ang_bisectrices_sup',
       params: { angle: 64 },
-      tex: '2\\alpha + 2\\beta = 180^\\circ \\implies m\\angle MON = \\alpha + \\beta = 90^\\circ',
+      tex: '2\\alpha + 2\\beta = 180^\\circ \\\\ m\\angle MON = \\alpha + \\beta = 90^\\circ',
       explanation: 'Las bisectrices OM y ON de dos ángulos adyacentes que forman un par lineal son siempre perpendiculares entre sí.',
       proof: 'Si m∠AOB = 2α y m∠BOC = 2β sobre la recta AOC, entonces 2α + 2β = 180°. Dividiendo entre 2 resulta α + β = 90°, que es exactamente m∠MON.',
       tips: 'Atajo clásico: si dos bisectrices salen de un par lineal, el ángulo entre ellas vale 90° sin importar cuánto midan los ángulos originales.'
@@ -97,7 +97,7 @@
       graphKey: 'triangulo_oblicuo',
       sceneMode: 'tri_lineas',
       params: { a: 6, b: 5, h: 3.6, subtype: 'mediana' },
-      tex: 'AM = MC \\; (\\text{mediana } BM), \\qquad BH \\perp AC \\; (\\text{altura } BH)',
+      tex: 'AM = MC \\; (\\text{mediana } BM) \\\\ BH \\perp AC \\; (\\text{altura } BH)',
       explanation: 'Una ceviana une un vértice con cualquier punto del lado opuesto; la mediana cae en el punto medio (divide la base en dos segmentos iguales) y la altura cae perpendicularmente.',
       proof: 'Por definición, el punto medio M satisface AM = MC (y divide el área en dos regiones equivalentes), mientras que el pie H de la altura forma 90° con la recta soporte del lado opuesto.',
       tips: 'En triángulos obtusángulos, la altura relativa a un lado adyacente al ángulo obtuso cae en la prolongación exterior de dicho lado.'
@@ -110,7 +110,7 @@
       graphKey: 'triangulo_oblicuo',
       sceneMode: 'tri_lineas',
       params: { a: 6, b: 5, h: 3.6, subtype: 'bisectriz' },
-      tex: 'm\\angle ABD = m\\angle DBC = \\alpha, \\qquad L \\perp AC \\land AM = MC',
+      tex: 'm\\angle ABD = m\\angle DBC = \\alpha \\\\ L \\perp AC \\land AM = MC',
       explanation: 'La bisectriz interior divide al ángulo en dos medidas iguales; la mediatriz es la recta perpendicular que pasa por el punto medio de un lado (no necesariamente por el vértice opuesto).',
       proof: 'La bisectriz es el lugar geométrico de los puntos equidistantes de los lados del ángulo, y la mediatriz el de los puntos equidistantes de los extremos del segmento.',
       tips: 'No confundas mediana con mediatriz: la mediatriz es una recta perpendicular en el punto medio y solo pasa por el vértice opuesto si el triángulo es isósceles.'
@@ -123,7 +123,7 @@
       graphKey: 'triangulo_oblicuo',
       sceneMode: 'tri_isosceles_prop',
       params: { a: 4.8, h: 3.8 },
-      tex: 'AB = BC \\implies BH = \\text{altura} = \\text{mediana} = \\text{bisectriz} = \\text{mediatriz}',
+      tex: 'AB = BC \\implies BH = \\text{altura} = \\text{mediana} \\\\ BH = \\text{bisectriz} = \\text{mediatriz}',
       explanation: 'En todo triángulo isósceles, la altura trazada hacia la base (lado desigual) coincide exactamente con la mediana, la bisectriz del ángulo opuesto y la mediatriz.',
       proof: 'Al trazar la altura BH, los triángulos rectángulos AHB y CHB tienen hipotenusas AB = BC y cateto común BH, luego son congruentes (RHL): AH = HC y ∠ABH = ∠CBH.',
       tips: 'Siempre que veas una bisectriz que además es altura (o mediana que es altura), el triángulo es isósceles de inmediato.'
@@ -190,7 +190,7 @@
       graphKey: 'triangulo_rect',
       sceneMode: 'tri_notable',
       params: { ang1: 15, ang2: 75, lblA: '(√6+√2)k', lblB: '(√6−√2)k', lblC: '4k', showAlt: true, lblH: 'h = c/4 = k' },
-      tex: 'h = \\frac{c}{4}, \\qquad 15^\\circ \\to (\\sqrt{6}-\\sqrt{2})k, \\quad 75^\\circ \\to (\\sqrt{6}+\\sqrt{2})k, \\quad 90^\\circ \\to 4k',
+      tex: 'h = \\frac{c}{4}, \\qquad 90^\\circ \\to 4k \\\\ 15^\\circ \\to (\\sqrt{6}-\\sqrt{2})k, \\quad 75^\\circ \\to (\\sqrt{6}+\\sqrt{2})k',
       explanation: 'Su propiedad más usada en examen es que la altura relativa a la hipotenusa mide exactamente la cuarta parte de la hipotenusa (h = c/4).',
       proof: 'Trazando la mediana BM = c/2 = 2k, el triángulo ABM es isósceles con ángulo exterior 30° en M; en el triángulo rectángulo BHM de 30°-60°, la altura BH = BM/2 = c/4 = k.',
       tips: 'Si te piden el área de un triángulo rectángulo de 15° y 75° con hipotenusa c, aplica directo Área = c·(c/4)/2 = c²/8.'
@@ -216,7 +216,7 @@
       graphKey: 'triangulo_rect',
       sceneMode: 'tri_notable',
       params: { ang1: 26.5, ang2: 63.5, lblA: '2k', lblB: 'k', lblC: 'k√5', ang1Label: '53°/2', ang2Label: '127°/2' },
-      tex: '\\frac{53^\\circ}{2} \\to k, \\quad \\text{cateto ady.} \\to 2k, \\quad 90^\\circ \\to k\\sqrt{5}',
+      tex: '\\frac{53^\\circ}{2} \\to k, \\qquad \\text{cateto ady.} \\to 2k \\\\ 90^\\circ \\to k\\sqrt{5}',
       explanation: 'Los catetos están en relación de 1 a 2; surge directamente al prolongar el cateto 4k con la hipotenusa 5k en el triángulo de 37°-53°.',
       proof: 'En el triángulo 3-4-5, prolonga el cateto adyacente a 53° (de medida 3) en 5 unidades (longitud de la hipotenusa) para formar un triángulo isósceles de ángulo exterior 53°; el ángulo agudo resultante es 53°/2 y la razón de catetos es 4 : (3 + 5) = 1 : 2.',
       tips: 'Cada vez que veas catetos en proporción 1 : 2, identifica al instante el ángulo de 53°/2 opuesto al menor.'
@@ -229,7 +229,7 @@
       graphKey: 'triangulo_rect',
       sceneMode: 'tri_notable',
       params: { ang1: 18.5, ang2: 71.5, lblA: '3k', lblB: 'k', lblC: 'k√10', ang1Label: '37°/2', ang2Label: '143°/2' },
-      tex: '\\frac{37^\\circ}{2} \\to k, \\quad \\text{cateto ady.} \\to 3k, \\quad 90^\\circ \\to k\\sqrt{10}',
+      tex: '\\frac{37^\\circ}{2} \\to k, \\qquad \\text{cateto ady.} \\to 3k \\\\ 90^\\circ \\to k\\sqrt{10}',
       explanation: 'Los catetos están en relación de 1 a 3; aparece al prolongar el cateto adyacente a 37° (4k) en la longitud de la hipotenusa (5k).',
       proof: 'En el triángulo 3-4-5, al prolongar el cateto 4 en 5 unidades (4 + 5 = 9) se forma un triángulo isósceles con ángulo exterior 37°, por lo que el ángulo agudo vale 37°/2 y la razón de catetos es 3 : 9 = 1 : 3.',
       tips: 'Proporción de catetos 1 : 3 → ángulo menor de 37°/2 e hipotenusa k√10.'

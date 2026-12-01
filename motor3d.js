@@ -8303,13 +8303,14 @@
       left: '12px',
       top: '50%',
       transform: 'translateY(-50%)',
-      maxWidth: '260px',
-      minWidth: '164px',
+      width: 'fit-content',
+      minWidth: '260px',
+      maxWidth: 'min(560px, 92vw)',
       zIndex: '25',
       display: 'none',
       flexDirection: 'column',
-      gap: '6px',
-      padding: '8px 10px',
+      gap: '8px',
+      padding: '10px 14px',
       borderRadius: '14px',
       border: '1px solid rgba(148,163,184,0.35)',
       boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
@@ -8344,29 +8345,25 @@
     Object.assign(catTag.style, {
       display: 'none',
       alignSelf: 'flex-start',
-      fontSize: '9px',
+      fontSize: '10px',
       fontWeight: '700',
       textTransform: 'uppercase',
       letterSpacing: '0.04em',
-      padding: '1px 6px',
+      lineHeight: '1.3',
+      padding: '2px 7px',
       borderRadius: '9999px',
       background: 'rgba(56,189,248,0.18)',
       color: '#0284c7',
-      maxWidth: '100%',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
+      whiteSpace: 'normal',
     });
 
     const titleEl = document.createElement('span');
     titleEl.dataset.ffcTitle = '1';
     Object.assign(titleEl.style, {
-      fontSize: '11px',
+      fontSize: '12.5px',
       fontWeight: '700',
-      lineHeight: '1.2',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
+      lineHeight: '1.3',
+      whiteSpace: 'normal',
     });
     headLeft.append(catTag, titleEl);
 
@@ -8511,11 +8508,12 @@
     const body = document.createElement('div');
     body.dataset.ffcBody = '1';
     Object.assign(body.style, {
-      fontSize: '13px',
-      lineHeight: '1.35',
+      fontSize: '15px',
+      lineHeight: '1.5',
       overflowX: 'auto',
       maxWidth: '100%',
-      paddingTop: '2px',
+      paddingTop: '4px',
+      paddingBottom: '2px',
     });
 
     // Arrastre suave desde la cabecera dentro del área del visor
@@ -8653,7 +8651,7 @@
       body.style.display = st.formulaCardMinimized ? 'none' : 'block';
       if (!st.formulaCardMinimized) {
         if (typeof GeoApp.renderTex === 'function') {
-          GeoApp.renderTex(body, st.formulaTex, false);
+          GeoApp.renderTex(body, st.formulaTex, true);
         } else {
           body.textContent = st.formulaTex;
         }
@@ -16401,8 +16399,6 @@
       if (st.showSizes && projectedLabelItems.length) {
         const w = container.clientWidth || 1;
         const h = container.clientHeight || 1;
-        const placed = [];
-        const pad = 4;
         camera.getWorldDirection(camDirVec);
 
         for (let i = 0; i < projectedLabelItems.length; i++) {
@@ -16460,85 +16456,10 @@
           const rawX = (projVec.x * 0.5 + 0.5) * w;
           const rawY = (-projVec.y * 0.5 + 0.5) * h;
           const dist = Math.max(0.5, Math.hypot(toPtX, toPtY, toPtZ));
-          const labelScale = Math.max(0.45, Math.min(1.15, Math.pow(9.0 / dist, 0.65)));
-          const baseW = item.bw || (item.bw = item.el.offsetWidth || 48);
-          const baseH = item.bh || (item.bh = item.el.offsetHeight || 22);
-          const bw = baseW * labelScale;
-          const bh = baseH * labelScale;
+          const labelScale = Math.max(0.85, Math.min(1.25, Math.pow(9.0 / dist, 0.25)));
 
-          if (dist > 34 && item.kind !== 'areavol') {
-            if (item._vis !== false) {
-              item.el.style.display = 'none';
-              item._vis = false;
-            }
-            continue;
-          }
-
-          let bestX = rawX;
-          let bestY = rawY;
-          let finalOverlap = 0;
-
-          if (placed.length > 0) {
-            const stepY = bh + 5;
-            const stepX = bw * 0.58 + 5;
-            const candidates = [
-              [0, 0],
-              [0, -stepY],
-              [0, stepY],
-              [stepX, 0],
-              [-stepX, 0],
-              [stepX, -stepY * 0.75],
-              [-stepX, -stepY * 0.75],
-              [stepX, stepY * 0.75],
-              [-stepX, stepY * 0.75],
-              [0, -stepY * 2],
-              [0, stepY * 2],
-            ];
-            let bestOverlap = Infinity;
-            for (let c = 0; c < candidates.length; c++) {
-              const cx = rawX + candidates[c][0];
-              const cy = rawY + candidates[c][1];
-              let overlapArea = 0;
-              for (let p = 0; p < placed.length; p++) {
-                const pb = placed[p];
-                const ox = Math.max(
-                  0,
-                  Math.min(cx + bw * 0.5 + pad, pb.x + pb.w * 0.5 + pad) -
-                    Math.max(cx - bw * 0.5 - pad, pb.x - pb.w * 0.5 - pad)
-                );
-                const oy = Math.max(
-                  0,
-                  Math.min(cy + bh * 0.5 + pad, pb.y + pb.h * 0.5 + pad) -
-                    Math.max(cy - bh * 0.5 - pad, pb.y - pb.h * 0.5 - pad)
-                );
-                overlapArea += ox * oy;
-              }
-              if (overlapArea < 0.5) {
-                bestX = cx;
-                bestY = cy;
-                bestOverlap = 0;
-                break;
-              }
-              if (overlapArea < bestOverlap) {
-                bestOverlap = overlapArea;
-                bestX = cx;
-                bestY = cy;
-              }
-            }
-            finalOverlap = bestOverlap;
-          }
-
-          if (finalOverlap > bw * bh * 0.28) {
-            if (item._vis !== false) {
-              item.el.style.display = 'none';
-              item._vis = false;
-            }
-            continue;
-          }
-
-          placed.push({ x: bestX, y: bestY, w: bw, h: bh });
-          const sx = bestX.toFixed(1);
-          const sy = bestY.toFixed(1);
+          const sx = rawX.toFixed(1);
+          const sy = rawY.toFixed(1);
           const scStr = labelScale.toFixed(2);
           if (item._lx !== sx || item._ly !== sy || item._lsc !== scStr) {
             item._lx = sx;

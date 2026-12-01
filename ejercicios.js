@@ -2018,13 +2018,13 @@
     { cat: '1. Segmentos', level: 3, name: 'Relación de Newton', graphKey: 'segmentos', params: { a: 3, b: 1, c: 5 }, tex: 'OC^2 = OB \\cdot OD' },
 
         // 2. Ángulos y Paralelas
-    { cat: '2. Ángulos y Paralelas', level: 1, name: 'Ángulos complementarios', graphKey: 'angulos', params: { angle: 30, beta: 60 }, tex: '\\alpha + \\beta = 90^\\circ, \\quad C(\\alpha) = 90^\\circ - \\alpha' },
-    { cat: '2. Ángulos y Paralelas', level: 1, name: 'Ángulos suplementarios', graphKey: 'angulos', params: { angle: 60, beta: 120 }, tex: '\\alpha + \\beta = 180^\\circ, \\quad S(\\alpha) = 180^\\circ - \\alpha' },
+    { cat: '2. Ángulos y Paralelas', level: 1, name: 'Ángulos complementarios', graphKey: 'angulos', params: { angle: 30, beta: 60 }, tex: '\\alpha + \\beta = 90^\\circ \\\\ C(\\alpha) = 90^\\circ - \\alpha' },
+    { cat: '2. Ángulos y Paralelas', level: 1, name: 'Ángulos suplementarios', graphKey: 'angulos', params: { angle: 60, beta: 120 }, tex: '\\alpha + \\beta = 180^\\circ \\\\ S(\\alpha) = 180^\\circ - \\alpha' },
     { cat: '2. Ángulos y Paralelas', level: 1, name: 'Bisectriz de un ángulo', graphKey: 'angulos', params: { angle: 80 }, tex: 'm\\angle AOM = m\\angle MOB = \\frac{\\theta}{2}' },
     { cat: '2. Ángulos y Paralelas', level: 2, name: 'Conjugados internos entre paralelas', graphKey: 'angulos', params: { angle: 70, beta: 110 }, tex: '\\alpha + \\beta = 180^\\circ' },
     { cat: '2. Ángulos y Paralelas', level: 2, name: 'Alternos internos y correspondientes', graphKey: 'angulos', params: { angle: 55 }, tex: '\\alpha = \\beta' },
     { cat: '2. Ángulos y Paralelas', level: 2, name: 'Propiedad del serrucho simple', graphKey: 'angulos', params: { angle: 35, beta: 45 }, tex: 'x = \\alpha + \\beta' },
-    { cat: '2. Ángulos y Paralelas', level: 2, name: 'Suplemento y complemento reiterado', graphKey: 'angulos', params: { angle: 40, beta: 50 }, tex: 'CC_{2k}(\\alpha) = \\alpha, \\quad S(\\alpha) - C(\\alpha) = 90^\\circ' },
+    { cat: '2. Ángulos y Paralelas', level: 2, name: 'Suplemento y complemento reiterado', graphKey: 'angulos', params: { angle: 40, beta: 50 }, tex: 'CC_{2k}(\\alpha) = \\alpha \\\\ S(\\alpha) - C(\\alpha) = 90^\\circ' },
     { cat: '2. Ángulos y Paralelas', level: 3, name: 'Regla del serrucho generalizada', graphKey: 'angulos', params: { angle: 30, beta: 40 }, tex: '\\alpha + \\beta + \\theta = x + y' },
     { cat: '2. Ángulos y Paralelas', level: 3, name: 'Escalera de ángulos entre paralelas', graphKey: 'angulos', params: { angle: 30, beta: 50 }, tex: '\\alpha_1 + \\alpha_2 + \\dots + \\alpha_n = 180^\\circ' },
 
@@ -2037,7 +2037,7 @@
     { cat: '3. Triángulos y Propiedades', level: 2, name: 'Propiedad del búmeran', graphKey: 'cuadrilatero', params: { a: 4, b: 5, c: 6, d: 3 }, tex: 'x = \\alpha + \\beta + \\theta' },
     { cat: '3. Triángulos y Propiedades', level: 2, name: 'Propiedad de la mariposa', graphKey: 'triangulo_oblicuo', params: { a: 4, b: 5, c: 6 }, tex: '\\alpha + \\beta = \\theta + \\omega' },
     { cat: '3. Triángulos y Propiedades', level: 2, name: 'Propiedad del pescadito', graphKey: 'cuadrilatero', params: { a: 5, b: 5, c: 4, d: 4 }, tex: '\\alpha + \\beta = x + y' },
-    { cat: '3. Triángulos y Propiedades', level: 3, name: 'Naturaleza del triángulo según lado mayor', graphKey: 'triangulo_oblicuo', params: { a: 4, b: 5, c: 8 }, tex: 'c^2 < a^2 + b^2 \\; (\\text{acut.}), \\quad c^2 > a^2 + b^2 \\; (\\text{obt.})' },
+    { cat: '3. Triángulos y Propiedades', level: 3, name: 'Naturaleza del triángulo según lado mayor', graphKey: 'triangulo_oblicuo', params: { a: 4, b: 5, c: 8 }, tex: 'c^2 < a^2 + b^2 \\; (\\text{acutángulo}) \\\\ c^2 > a^2 + b^2 \\; (\\text{obtusángulo})' },
     { cat: '3. Triángulos y Propiedades', level: 3, name: 'Teorema del punto interior y semiperímetro', graphKey: 'triangulo_oblicuo', params: { a: 6, b: 7, c: 9 }, tex: 'p < PA + PB + PC < 2p' },
 
     // 4. Líneas Notables y Congruencia
@@ -2145,7 +2145,7 @@
     {
       cat: '6. Cuadriláteros', level: 1, kind: 'Propiedad',
       name: 'Ángulos consecutivos en paralelogramo', graphKey: 'cuadrilatero', params: { a: 6, b: 4, c: 6, d: 4 },
-      tex: '\\alpha + \\beta = 180^\\circ, \\quad AB = CD, \\quad BC = AD',
+      tex: '\\alpha + \\beta = 180^\\circ \\\\ AB = CD, \\quad BC = AD',
       explanation: 'En todo paralelogramo los lados opuestos son paralelos e iguales, los ángulos opuestos son iguales, dos ángulos consecutivos siempre suman 180° y las diagonales se cortan en su punto medio. Donde α, β = ángulos consecutivos y AB, BC, CD, AD = lados.',
       proof: '1) Como AB ∥ CD y BC ∥ AD, α y β son conjugados internos entre paralelas, por lo que α + β = 180°. 2) Al trazar la diagonal AC, △ABC ≅ △CDA por ALA, de donde AB = CD y BC = AD.',
       tips: 'Si trazas una bisectriz interior en un paralelogramo, usa los ángulos alternos internos entre las bases paralelas: siempre aparece un triángulo isósceles.'
@@ -2203,7 +2203,7 @@
     {
       cat: '7. Circunferencia y Ángulos', level: 1, kind: 'Fórmula',
       name: 'Ángulo central e inscrito', graphKey: 'circunferencia', params: { r: 5 },
-      tex: '\\theta_c = m\\widehat{AB}, \\qquad \\theta_i = \\frac{m\\widehat{AB}}{2}',
+      tex: '\\theta_c = m\\widehat{AB} \\\\ \\theta_i = \\frac{m\\widehat{AB}}{2}',
       explanation: 'El ángulo central (vértice en el centro O) mide igual que el arco que subtiende, mientras que el ángulo inscrito (vértice sobre la circunferencia) mide exactamente la mitad de ese arco. Donde θ_c = ángulo central, θ_i = ángulo inscrito y m(AB) = medida del arco AB.',
       proof: '1) Por definición, la medida angular del arco AB es igual al ángulo central ∠AOB. 2) Al unir el vértice inscrito P con el centro O se forman triángulos isósceles de radios iguales (OP = OA = OB); aplicando ángulo exterior en el centro resulta ∠AOB = 2·∠APB.',
       tips: 'Todo ángulo inscrito que mira a un diámetro (arco de 180°) mide exactamente 90°: úsalo siempre que veas un diámetro en el enunciado.'
@@ -2286,7 +2286,7 @@
 
     // 9. Relaciones Métricas (Triángulo y Circunferencia)
     { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 1, name: 'Teorema de Pitágoras', graphKey: 'triangulo_rect', params: { a: 3, b: 4, c: 5 }, tex: 'a^2 + b^2 = c^2' },
-    { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 1, name: 'Relaciones en triángulo rectángulo', graphKey: 'triangulo_rect', params: { a: 6, b: 8, c: 10 }, tex: 'a^2 = c \\cdot m, \\quad h^2 = m \\cdot n, \\quad a \\cdot b = c \\cdot h' },
+    { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 1, name: 'Relaciones en triángulo rectángulo', graphKey: 'triangulo_rect', params: { a: 6, b: 8, c: 10 }, tex: 'a^2 = c \\cdot m, \\qquad h^2 = m \\cdot n \\\\ a \\cdot b = c \\cdot h' },
     { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 1, name: 'Inversa del cuadrado de la altura', graphKey: 'triangulo_rect', params: { a: 6, b: 8, c: 10 }, tex: '\\frac{1}{h^2} = \\frac{1}{a^2} + \\frac{1}{b^2}' },
     { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 2, name: 'Teorema de las cuerdas', graphKey: 'circunferencia', params: { r: 5 }, tex: 'a \\cdot b = m \\cdot n' },
     { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 2, name: 'Teorema de las secantes y la tangente', graphKey: 'circunferencia', params: { r: 5 }, tex: 'PA \\cdot PB = PC \\cdot PD, \\quad PT^2 = PA \\cdot PB' },
@@ -2296,11 +2296,11 @@
     { cat: '9. Relaciones Métricas (Triángulo y Circunferencia)', level: 3, name: 'Teorema de Ptolomeo', graphKey: 'circunferencia', params: { r: 5 }, tex: 'AC \\cdot BD = AB \\cdot CD + BC \\cdot AD' },
 
     // 10. Áreas de Regiones Poligonales
-    { cat: '10. Áreas de Regiones Poligonales', level: 1, name: 'Área del triángulo y equilátero', graphKey: 'triangulo_oblicuo', params: { a: 6, b: 6, c: 6 }, tex: 'A = \\frac{b \\cdot h}{2}, \\quad A_{\\text{eq}} = \\frac{L^2\\sqrt{3}}{4}' },
+    { cat: '10. Áreas de Regiones Poligonales', level: 1, name: 'Área del triángulo y equilátero', graphKey: 'triangulo_oblicuo', params: { a: 6, b: 6, c: 6 }, tex: 'A = \\frac{b \\cdot h}{2} \\\\ A_{\\text{eq}} = \\frac{L^2\\sqrt{3}}{4}' },
     { cat: '10. Áreas de Regiones Poligonales', level: 1, name: 'Área del cuadrado y rectángulo', graphKey: 'cuadrilatero', params: { a: 6, b: 4, c: 6, d: 4 }, tex: 'A_{\\square} = L^2, \\quad A_{\\text{rect}} = b \\cdot h' },
-    { cat: '10. Áreas de Regiones Poligonales', level: 1, name: 'Área del trapecio y rombo', graphKey: 'trapecio', params: { B: 8, b: 4, h: 3 }, tex: 'A_{\\text{trap}} = \\left(\\frac{B + b}{2}\\right)h, \\quad A_{\\text{rombo}} = \\frac{D \\cdot d}{2}' },
+    { cat: '10. Áreas de Regiones Poligonales', level: 1, name: 'Área del trapecio y rombo', graphKey: 'trapecio', params: { B: 8, b: 4, h: 3 }, tex: 'A_{\\text{trap}} = \\left(\\frac{B + b}{2}\\right)h \\\\ A_{\\text{rombo}} = \\frac{D \\cdot d}{2}' },
     { cat: '10. Áreas de Regiones Poligonales', level: 2, name: 'Fórmula trigonométrica del triángulo', graphKey: 'triangulo_oblicuo', params: { a: 5, b: 8, c: 7 }, tex: 'A = \\frac{a \\cdot b \\cdot \\sin\\theta}{2}' },
-    { cat: '10. Áreas de Regiones Poligonales', level: 2, name: 'Fórmula de Herón', graphKey: 'triangulo_oblicuo', params: { a: 5, b: 6, c: 7 }, tex: 'A = \\sqrt{p(p - a)(p - b)(p - c)}, \\quad p = \\frac{a + b + c}{2}' },
+    { cat: '10. Áreas de Regiones Poligonales', level: 2, name: 'Fórmula de Herón', graphKey: 'triangulo_oblicuo', params: { a: 5, b: 6, c: 7 }, tex: 'A = \\sqrt{p(p - a)(p - b)(p - c)} \\\\ p = \\frac{a + b + c}{2}' },
     { cat: '10. Áreas de Regiones Poligonales', level: 2, name: 'Relación de áreas en triángulos semejantes', graphKey: 'triangulo_oblicuo', params: { a: 3, b: 4, c: 5 }, tex: '\\frac{A_1}{A_2} = \\left(\\frac{a_1}{a_2}\\right)^2 = k^2' },
     { cat: '10. Áreas de Regiones Poligonales', level: 2, name: 'Área de un polígono regular', graphKey: 'poligono', params: { n: 6, a: 4 }, tex: 'A = p \\cdot a_p = \\frac{n \\cdot L \\cdot a_p}{2}' },
     { cat: '10. Áreas de Regiones Poligonales', level: 3, name: 'Área en función del inradio y circunradio', graphKey: 'triangulo_oblicuo', params: { a: 5, b: 6, c: 7 }, tex: 'A = p \\cdot r = \\frac{a \\cdot b \\cdot c}{4R}' },
@@ -2308,7 +2308,7 @@
 
     // 11. Áreas de Regiones Circulares
     { cat: '11. Áreas de Regiones Circulares', level: 1, name: 'Área del círculo y longitud de circunferencia', graphKey: 'circunferencia', params: { r: 5 }, tex: 'A = \\pi r^2, \\quad L = 2\\pi r' },
-        { cat: '11. Áreas de Regiones Circulares', level: 1, name: 'Área del semicírculo y cuadrante', graphKey: 'sector_circular', params: { r: 4, angle: 180 }, tex: 'A_{\\text{semi}} = \\frac{\\pi r^2}{2}, \\quad A_{\\text{cuad}} = \\frac{\\pi r^2}{4}' },
+        { cat: '11. Áreas de Regiones Circulares', level: 1, name: 'Área del semicírculo y cuadrante', graphKey: 'sector_circular', params: { r: 4, angle: 180 }, tex: 'A_{\\text{semi}} = \\frac{\\pi r^2}{2} \\\\ A_{\\text{cuad}} = \\frac{\\pi r^2}{4}' },
     { cat: '11. Áreas de Regiones Circulares', level: 1, name: 'Área del sector circular (en grados)', graphKey: 'sector_circular', params: { r: 6, theta: 60 }, tex: 'A = \\frac{\\pi r^2 \\theta}{360^\\circ}' },
     { cat: '11. Áreas de Regiones Circulares', level: 2, name: 'Área del sector circular (radianes y arco)', graphKey: 'sector_circular', params: { r: 6, theta: 60 }, tex: 'A = \\frac{\\theta r^2}{2} = \\frac{L \\cdot r}{2}' },
     { cat: '11. Áreas de Regiones Circulares', level: 2, name: 'Área de la corona circular', graphKey: 'circunferencia', params: { R: 6, r: 4, angle: 360 }, tex: 'A = \\pi(R^2 - r^2) = \\frac{\\pi \\cdot AB^2}{4}' },
@@ -2324,30 +2324,30 @@
     { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 2, name: 'Número de aristas según tipo de caras', graphKey: 'octaedro', params: { a: 4 }, tex: 'A = \\frac{k_1 n_1 + k_2 n_2 + \\dots + k_m n_m}{2}' },
     { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 2, name: 'Suma de ángulos internos de todas las caras', graphKey: 'cubo', params: { a: 4 }, tex: 'S_i = 360^\\circ(V - 2)' },
     { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 2, name: 'Área de la proyección ortogonal', graphKey: 'prisma', params: { a: 5, b: 4, h: 3 }, tex: 'A_{\\text{proy}} = A \\cdot \\cos\\theta' },
-    { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 3, name: 'Propiedades de caras y diedros en triedro', graphKey: 'tetraedro', params: { a: 4 }, tex: '|b - c| < a < b + c, \\quad 180^\\circ < \\alpha + \\beta + \\gamma < 540^\\circ' },
+    { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 3, name: 'Propiedades de caras y diedros en triedro', graphKey: 'tetraedro', params: { a: 4 }, tex: '|b - c| < a < b + c \\\\ 180^\\circ < \\alpha + \\beta + \\gamma < 540^\\circ' },
     { cat: '12. Geometría del Espacio (Diedros y Poliedros)', level: 3, name: 'Número de diagonales de un poliedro', graphKey: 'dodecaedro', params: { a: 3 }, tex: 'D_p = \\frac{V(V - 1)}{2} - A - D_{\\text{caras}}' },
 
     // 13. Prisma y Cilindro
     { cat: '13. Prisma y Cilindro', level: 1, name: 'Área lateral y total del prisma recto', graphKey: 'prisma', params: { a: 4, b: 3, h: 6 }, tex: 'A_L = 2p_B \\cdot h, \\quad A_T = A_L + 2A_B' },
     { cat: '13. Prisma y Cilindro', level: 1, name: 'Volumen del prisma recto', graphKey: 'prisma', params: { a: 4, b: 3, h: 6 }, tex: 'V = A_B \\cdot h' },
     { cat: '13. Prisma y Cilindro', level: 1, name: 'Diagonal y volumen del ortoedro', graphKey: 'prisma', params: { a: 3, b: 4, h: 5 }, tex: 'd^2 = a^2 + b^2 + c^2, \\quad V = a \\cdot b \\cdot c' },
-    { cat: '13. Prisma y Cilindro', level: 1, name: 'Áreas y volumen del cilindro recto', graphKey: 'cilindro', params: { r: 3, h: 6 }, tex: 'A_L = 2\\pi r h, \\quad A_T = 2\\pi r(h + r), \\quad V = \\pi r^2 h' },
+    { cat: '13. Prisma y Cilindro', level: 1, name: 'Áreas y volumen del cilindro recto', graphKey: 'cilindro', params: { r: 3, h: 6 }, tex: 'A_L = 2\\pi r h, \\qquad A_T = 2\\pi r(h + r) \\\\ V = \\pi r^2 h' },
     { cat: '13. Prisma y Cilindro', level: 2, name: 'Área total del ortoedro', graphKey: 'prisma', params: { a: 3, b: 4, h: 5 }, tex: 'A_T = 2(ab + bc + ac)' },
-    { cat: '13. Prisma y Cilindro', level: 2, name: 'Prisma oblicuo (sección recta)', graphKey: 'prisma', params: { a: 4, b: 3, h: 6, tilt: 22 }, tex: 'A_L = 2p_{SR} \\cdot a_L, \\quad V = A_{SR} \\cdot a_L = A_B \\cdot h' },
-    { cat: '13. Prisma y Cilindro', level: 2, name: 'Cilindro oblicuo (sección recta)', graphKey: 'cilindro', params: { r: 3, h: 6, tilt: 22 }, tex: 'A_L = 2p_{SR} \\cdot g, \\quad V = A_{SR} \\cdot g = A_B \\cdot h' },
+    { cat: '13. Prisma y Cilindro', level: 2, name: 'Prisma oblicuo (sección recta)', graphKey: 'prisma', params: { a: 4, b: 3, h: 6, tilt: 22 }, tex: 'A_L = 2p_{SR} \\cdot a_L \\\\ V = A_{SR} \\cdot a_L = A_B \\cdot h' },
+    { cat: '13. Prisma y Cilindro', level: 2, name: 'Cilindro oblicuo (sección recta)', graphKey: 'cilindro', params: { r: 3, h: 6, tilt: 22 }, tex: 'A_L = 2p_{SR} \\cdot g \\\\ V = A_{SR} \\cdot g = A_B \\cdot h' },
 
     { cat: '13. Prisma y Cilindro', level: 3, name: 'Tronco de prisma triangular recto', graphKey: 'prisma', params: { a: 4, b: 4, h: 6 }, tex: 'V = A_B \\left(\\frac{a + b + c}{3}\\right)' },
-    { cat: '13. Prisma y Cilindro', level: 3, name: 'Tronco de cilindro recto', graphKey: 'cilindro', params: { r: 3, h: 6 }, tex: 'e = \\frac{g_M + g_m}{2}, \\quad A_L = 2\\pi r e, \\quad V = \\pi r^2 e' },
+    { cat: '13. Prisma y Cilindro', level: 3, name: 'Tronco de cilindro recto', graphKey: 'cilindro', params: { r: 3, h: 6 }, tex: 'e = \\frac{g_M + g_m}{2} \\\\ A_L = 2\\pi r e, \\qquad V = \\pi r^2 e' },
 
     // 14. Pirámide y Cono (incluye Troncos)
     { cat: '14. Pirámide y Cono (incluye Troncos)', level: 1, name: 'Área lateral y total de la pirámide regular', graphKey: 'piramide', params: { a: 4, h: 6 }, tex: 'A_L = p_B \\cdot A_p, \\quad A_T = A_L + A_B' },
     { cat: '14. Pirámide y Cono (incluye Troncos)', level: 1, name: 'Volumen de la pirámide', graphKey: 'piramide', params: { a: 4, h: 6 }, tex: 'V = \\frac{A_B \\cdot h}{3}' },
-    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 1, name: 'Áreas y volumen del cono circular recto', graphKey: 'cono', params: { r: 3, h: 4 }, tex: 'A_L = \\pi r g, \\quad A_T = \\pi r(g + r), \\quad V = \\frac{\\pi r^2 h}{3}' },
-    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 2, name: 'Generatriz y ángulo de desarrollo del cono', graphKey: 'cono', params: { r: 3, h: 4 }, tex: 'g^2 = r^2 + h^2, \\quad \\theta = \\frac{360^\\circ \\cdot r}{g}' },
+    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 1, name: 'Áreas y volumen del cono circular recto', graphKey: 'cono', params: { r: 3, h: 4 }, tex: 'A_L = \\pi r g, \\qquad A_T = \\pi r(g + r) \\\\ V = \\frac{\\pi r^2 h}{3}' },
+    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 2, name: 'Generatriz y ángulo de desarrollo del cono', graphKey: 'cono', params: { r: 3, h: 4 }, tex: 'g^2 = r^2 + h^2 \\\\ \\theta = \\frac{360^\\circ \\cdot r}{g}' },
     { cat: '14. Pirámide y Cono (incluye Troncos)', level: 2, name: 'Cono equilátero', graphKey: 'cono', params: { r: 3, h: 5 }, tex: 'g = 2r, \\quad h = r\\sqrt{3}, \\quad A_T = 3\\pi r^2' },
-    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 2, name: 'Semejanza de pirámides y conos', graphKey: 'piramide', params: { a: 4, h: 6 }, tex: '\\frac{A_1}{A_2} = \\left(\\frac{h_1}{h_2}\\right)^2, \\quad \\frac{V_1}{V_2} = \\left(\\frac{h_1}{h_2}\\right)^3' },
-    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 3, name: 'Tronco de pirámide regular', graphKey: 'tronco_piramide', params: { B: 6, b: 3, h: 4 }, tex: 'A_L = (p_1 + p_2)A_p, \\quad V = \\frac{h}{3}\\left(B_1 + B_2 + \\sqrt{B_1 B_2}\\right)' },
-    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 3, name: 'Área lateral y total del tronco de cono recto', graphKey: 'tronco_cono', params: { R: 5, r: 2, h: 4 }, tex: 'A_L = \\pi(R + r)g, \\quad A_T = \\pi(R + r)g + \\pi R^2 + \\pi r^2' },
+    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 2, name: 'Semejanza de pirámides y conos', graphKey: 'piramide', params: { a: 4, h: 6 }, tex: '\\frac{A_1}{A_2} = \\left(\\frac{h_1}{h_2}\\right)^2 \\\\ \\frac{V_1}{V_2} = \\left(\\frac{h_1}{h_2}\\right)^3' },
+    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 3, name: 'Tronco de pirámide regular', graphKey: 'tronco_piramide', params: { B: 6, b: 3, h: 4 }, tex: 'A_L = (p_1 + p_2)A_p \\\\ V = \\frac{h}{3}\\left(B_1 + B_2 + \\sqrt{B_1 B_2}\\right)' },
+    { cat: '14. Pirámide y Cono (incluye Troncos)', level: 3, name: 'Área lateral y total del tronco de cono recto', graphKey: 'tronco_cono', params: { R: 5, r: 2, h: 4 }, tex: 'A_L = \\pi(R + r)g \\\\ A_T = \\pi(R + r)g + \\pi R^2 + \\pi r^2' },
     { cat: '14. Pirámide y Cono (incluye Troncos)', level: 3, name: 'Volumen del tronco de cono recto', graphKey: 'tronco_cono', params: { R: 5, r: 2, h: 4 }, tex: 'V = \\frac{\\pi h}{3}(R^2 + r^2 + Rr)' },
 
     // 15. Esfera y Sólidos de Revolución (Pappus-Guldin)
@@ -2355,23 +2355,23 @@
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 1, name: 'Volumen de la esfera', graphKey: 'esfera', params: { r: 4 }, tex: 'V = \\frac{4}{3}\\pi R^3' },
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 1, name: 'Área total y volumen de la semiesfera', graphKey: 'semiesfera', params: { r: 4 }, tex: 'A_T = 3\\pi R^2, \\quad V = \\frac{2}{3}\\pi R^3' },
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 2, name: 'Área de zona esférica y casquete esférico', graphKey: 'esfera', params: { r: 5, hCap: 2 }, tex: 'A_{ZE} = A_{CE} = 2\\pi R h' },
-    { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 2, name: 'Huso esférico y cuña esférica', graphKey: 'esfera', params: { r: 5, angle: 60 }, tex: 'A_H = \\frac{\\pi R^2 \\alpha}{90^\\circ}, \\quad V_C = \\frac{\\pi R^3 \\alpha}{270^\\circ}' },
+    { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 2, name: 'Huso esférico y cuña esférica', graphKey: 'esfera', params: { r: 5, angle: 60 }, tex: 'A_H = \\frac{\\pi R^2 \\alpha}{90^\\circ} \\\\ V_C = \\frac{\\pi R^3 \\alpha}{270^\\circ}' },
 
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 2, name: 'Volumen del sector esférico', graphKey: 'esfera', params: { r: 5 }, tex: 'V_{SE} = \\frac{2}{3}\\pi R^2 h' },
-    { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 3, name: 'Segmento esférico de una y dos bases', graphKey: 'esfera', params: { r: 5 }, tex: 'V_1 = \\frac{\\pi h^3}{6} + \\frac{\\pi h r^2}{2}, \\quad V_2 = \\frac{\\pi h^3}{6} + \\frac{\\pi h}{2}(r_1^2 + r_2^2)' },
+    { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 3, name: 'Segmento esférico de una y dos bases', graphKey: 'esfera', params: { r: 5 }, tex: 'V_1 = \\frac{\\pi h^3}{6} + \\frac{\\pi h r^2}{2} \\\\ V_2 = \\frac{\\pi h^3}{6} + \\frac{\\pi h}{2}(r_1^2 + r_2^2)' },
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 3, name: 'Primer teorema de Pappus-Guldin (área)', graphKey: 'cilindro', params: { r: 4, h: 6 }, tex: 'A_{SG} = 2\\pi \\bar{x} \\cdot L' },
     { cat: '15. Esfera y Sólidos de Revolución (Pappus-Guldin)', level: 3, name: 'Segundo teorema de Pappus-Guldin (volumen)', graphKey: 'esfera', params: { r: 4 }, tex: 'V_{SG} = 2\\pi \\bar{x} \\cdot A' },
 
     // 16. Sólidos Platónicos
     { cat: '16. Sólidos Platónicos', level: 1, name: 'Hexaedro regular (cubo): diagonal, área y volumen', graphKey: 'cubo', params: { a: 4 }, tex: 'd = a\\sqrt{3}, \\quad A = 6a^2, \\quad V = a^3' },
-    { cat: '16. Sólidos Platónicos', level: 1, name: 'Tetraedro regular: altura, área y volumen', graphKey: 'tetraedro', params: { a: 4 }, tex: 'h = \\frac{a\\sqrt{6}}{3}, \\quad A = a^2\\sqrt{3}, \\quad V = \\frac{a^3\\sqrt{2}}{12}' },
-    { cat: '16. Sólidos Platónicos', level: 1, name: 'Octaedro regular: diagonal, área y volumen', graphKey: 'octaedro', params: { a: 4 }, tex: 'd = a\\sqrt{2}, \\quad A = 2a^2\\sqrt{3}, \\quad V = \\frac{a^3\\sqrt{2}}{3}' },
-    { cat: '16. Sólidos Platónicos', level: 2, name: 'Dodecaedro regular: elementos', graphKey: 'dodecaedro', params: { a: 3 }, tex: 'C = 12, \\quad V = 20, \\quad A = 30, \\quad \\text{caras: pentágonos}' },
-    { cat: '16. Sólidos Platónicos', level: 2, name: 'Icosaedro regular: elementos', graphKey: 'icosaedro', params: { a: 3 }, tex: 'C = 20, \\quad V = 12, \\quad A = 30, \\quad \\text{caras: triángulos}' },
+    { cat: '16. Sólidos Platónicos', level: 1, name: 'Tetraedro regular: altura, área y volumen', graphKey: 'tetraedro', params: { a: 4 }, tex: 'h = \\frac{a\\sqrt{6}}{3}, \\qquad A = a^2\\sqrt{3} \\\\ V = \\frac{a^3\\sqrt{2}}{12}' },
+    { cat: '16. Sólidos Platónicos', level: 1, name: 'Octaedro regular: diagonal, área y volumen', graphKey: 'octaedro', params: { a: 4 }, tex: 'd = a\\sqrt{2}, \\qquad A = 2a^2\\sqrt{3} \\\\ V = \\frac{a^3\\sqrt{2}}{3}' },
+    { cat: '16. Sólidos Platónicos', level: 2, name: 'Dodecaedro regular: elementos', graphKey: 'dodecaedro', params: { a: 3 }, tex: 'C = 12, \\quad V = 20, \\quad A = 30 \\\\ \\text{caras: pentágonos regulares}' },
+    { cat: '16. Sólidos Platónicos', level: 2, name: 'Icosaedro regular: elementos', graphKey: 'icosaedro', params: { a: 3 }, tex: 'C = 20, \\quad V = 12, \\quad A = 30 \\\\ \\text{caras: triángulos equiláteros}' },
     { cat: '16. Sólidos Platónicos', level: 2, name: 'Radios inscrito y circunscrito del cubo', graphKey: 'cubo', params: { a: 4 }, tex: 'r = \\frac{a}{2}, \\quad R = \\frac{a\\sqrt{3}}{2}' },
     { cat: '16. Sólidos Platónicos', level: 3, name: 'Radios inscrito y circunscrito del tetraedro regular', graphKey: 'tetraedro', params: { a: 4 }, tex: 'r = \\frac{a\\sqrt{6}}{12}, \\quad R = \\frac{a\\sqrt{6}}{4}' },
     { cat: '16. Sólidos Platónicos', level: 3, name: 'Radios inscrito y circunscrito del octaedro regular', graphKey: 'octaedro', params: { a: 4 }, tex: 'r = \\frac{a\\sqrt{6}}{6}, \\quad R = \\frac{a\\sqrt{2}}{2}' },
-    { cat: '16. Sólidos Platónicos', level: 3, name: 'Área total del dodecaedro e icosaedro regular', graphKey: 'icosaedro', params: { a: 3 }, tex: 'A_{\\text{dod}} = 3a^2\\sqrt{25 + 10\\sqrt{5}}, \\quad A_{\\text{ico}} = 5a^2\\sqrt{3}' },
+    { cat: '16. Sólidos Platónicos', level: 3, name: 'Área total del dodecaedro e icosaedro regular', graphKey: 'icosaedro', params: { a: 3 }, tex: 'A_{\\text{dod}} = 3a^2\\sqrt{25 + 10\\sqrt{5}} \\\\ A_{\\text{ico}} = 5a^2\\sqrt{3}' },
   ];
 
   if (Array.isArray(window.GEO_EXTRA_FORMULAS) && window.GEO_EXTRA_FORMULAS.length) {
@@ -3553,7 +3553,7 @@
           const rawTex = span.dataset.pendingTex;
           if (rawTex !== undefined) {
             delete span.dataset.pendingTex;
-            GeoApp.renderTex?.(span, rawTex, false);
+            GeoApp.renderTex?.(span, rawTex, true);
           }
           formulaTexObserver?.unobserve(span);
         });
@@ -3569,7 +3569,7 @@
       texSpan.textContent = '…';
       formulaTexObserver.observe(texSpan);
     } else {
-      GeoApp.renderTex?.(texSpan, texStr, false);
+      GeoApp.renderTex?.(texSpan, texStr, true);
     }
   }
 
