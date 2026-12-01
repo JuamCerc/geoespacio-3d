@@ -12101,6 +12101,15 @@
       'tma-08': 'prop_17_antiparalelas',
       'tp3-16': 'prop_18_trap_paralelas',
       'tp3-17': 'prop_19_cuad_inscrito_haz',
+      'ejercicios-64': 'prop_01_tales_ej',
+      'ejercicios-65': 'prop_03_corolario_tales',
+      'ejercicios-66': 'prop_04_semejanza_ej',
+      'ejercicios-67': 'prop_06_bis_int_ej',
+      'ejercicios-68': 'prop_08_bis_ext_ej',
+      'ejercicios-69': 'prop_10_incentro_ej',
+      'ejercicios-70': 'prop_12_paralela_diag_trap',
+      'ejercicios-71': 'prop_13_menelao_ej',
+      'ejercicios-72': 'prop_15_ceva_ej',
     };
     if (id && idMap[id]) return idMap[id];
 
@@ -16106,26 +16115,90 @@
         return true;
       }
 
-      if (fKey === 'prop_04_semejanza_ej' || fKey === 'prop_05_semejanza_ma') {
+      if (fKey === 'prop_04_semejanza_ej') {
         const k = 1.5;
-        const A1 = [-3.6, 0.4, 0], B1 = [-2.7, 2.3, 0], C1 = [-1.2, 0.4, 0];
-        const A2 = [0.2, 0.4, 0], B2 = [0.2 + 0.9 * k, 0.4 + 1.9 * k, 0], C2 = [0.2 + 2.4 * k, 0.4, 0];
+        const A1 = [-3.8, 0.55, 0], B1 = [-2.85, 2.45, 0], C1 = [-1.4, 0.55, 0];
+        const A2 = [0.4, 0.55, 0], B2 = [0.4 + 0.95 * k, 0.55 + 1.9 * k, 0], C2 = [0.4 + 2.4 * k, 0.55, 0];
         addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.14);
         addPolyClean([A2, B2, C2], COL.cyan, COL.cyan, 0.14);
         const dA = angDeg(A1, C1, B1), dC = angDeg(C1, B1, A1);
-        addInteriorAngleArc(A1, C1, B1, { radius: 0.42, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-        addInteriorAngleArc(C1, B1, A1, { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: 'β', num: dC, doubleArc: true });
-        addInteriorAngleArc(A2, C2, B2, { radius: 0.56, color: COL.amber, colorCss: CSS.amber, sym: "α'", num: dA });
-        addInteriorAngleArc(C2, B2, A2, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: "β'", num: dC, doubleArc: true });
-        if (fKey === 'prop_04_semejanza_ej') {
-          const H1 = [B1[0], 0.4, 0], H2 = [B2[0], 0.4, 0];
-          addSeg(B1, H1, COL.emerald, 0.024, true); addSeg(B2, H2, COL.emerald, 0.024, true);
-          addRightSq(H1, B1, C1, 0.16, COL.emerald); addRightSq(H2, B2, C2, 0.2, COL.emerald);
-          addSmartLabel([B1[0] + 0.24, (B1[1] + H1[1]) * 0.5, 0.04], { sym: 'h₁', num: B1[1] - H1[1], role: 'measure', color: CSS.emerald });
-          addSmartLabel([B2[0] + 0.26, (B2[1] + H2[1]) * 0.5, 0.04], { sym: 'h₂', num: B2[1] - H2[1], role: 'measure', color: CSS.emerald });
+        addInteriorAngleArc(A1, C1, B1, { radius: 0.44, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(C1, B1, A1, { radius: 0.44, color: COL.rose, colorCss: CSS.rose, sym: 'β', num: dC, doubleArc: true });
+        addInteriorAngleArc(A2, C2, B2, { radius: 0.58, color: COL.amber, colorCss: CSS.amber, sym: "α'", num: dA });
+        addInteriorAngleArc(C2, B2, A2, { radius: 0.58, color: COL.rose, colorCss: CSS.rose, sym: "β'", num: dC, doubleArc: true });
+        const H1 = [B1[0], 0.55, 0], H2 = [B2[0], 0.55, 0];
+        addSeg(B1, H1, COL.emerald, 0.024, true); addSeg(B2, H2, COL.emerald, 0.024, true);
+        addRightSq(H1, B1, C1, 0.18, COL.emerald); addRightSq(H2, B2, C2, 0.22, COL.emerald);
+        addSmartLabel([B1[0] + 0.26, (B1[1] + H1[1]) * 0.5, 0.04], { sym: 'h₁', num: B1[1] - H1[1], role: 'measure', color: CSS.emerald });
+        addSmartLabel([B2[0] + 0.28, (B2[1] + H2[1]) * 0.5, 0.04], { sym: 'h₂', num: B2[1] - H2[1], role: 'measure', color: CSS.emerald });
+        addSmartLabel(midOff2(B1, C1, 0.34, -1), { sym: 'a₁', num: dist2(B1, C1), role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(A1, C1, -0.34, 1), { sym: 'b₁', num: dist2(A1, C1), role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(A1, B1, 0.34, 1), { sym: 'c₁', num: dist2(A1, B1), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(B2, C2, 0.34, -1), { sym: 'a₂', num: dist2(B2, C2), role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(A2, C2, -0.34, 1), { sym: 'b₂', num: dist2(A2, C2), role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(A2, B2, 0.34, 1), { sym: 'c₂', num: dist2(A2, B2), role: 'measure', color: CSS.cyan });
+        addSmartLabel([-0.55, 2.75, 0.04], { sym: 'k', num: k, unit: '', role: 'measure', color: CSS.amber });
+        addSmartLabel([0.1, 3.85, 0.04], { sym: 'a₁/a₂ = b₁/b₂ = c₁/c₂ = h₁/h₂ = k', num: `1/${k} = ${fmtExact(1 / k)}`, role: 'measure', color: CSS.emerald });
+        return true;
+      }
+
+      if (fKey === 'prop_05_semejanza_ma') {
+        const k = 1.4;
+        const makePair = (cx) => {
+          const A1 = [cx - 1.65, 1.0, 0], B1 = [cx - 1.25, 2.25, 0], C1 = [cx - 0.5, 1.0, 0];
+          const A2 = [cx + 0.05, 1.0, 0], B2 = [cx + 0.05 + 0.4 * k, 1.0 + 1.25 * k, 0], C2 = [cx + 0.05 + 1.15 * k, 1.0, 0];
+          return { A1, B1, C1, A2, B2, C2 };
+        };
+        // Bloque 1: Criterio AA
+        {
+          const { A1, B1, C1, A2, B2, C2 } = makePair(-4.7);
+          addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.14);
+          addPolyClean([A2, B2, C2], COL.cyan, COL.cyan, 0.14);
+          const dA = angDeg(A1, C1, B1), dC = angDeg(C1, B1, A1);
+          addInteriorAngleArc(A1, C1, B1, { radius: 0.36, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addInteriorAngleArc(C1, B1, A1, { radius: 0.36, color: COL.rose, colorCss: CSS.rose, sym: 'β', num: dC, doubleArc: true });
+          addInteriorAngleArc(A2, C2, B2, { radius: 0.46, color: COL.amber, colorCss: CSS.amber, sym: "α'", num: dA });
+          addInteriorAngleArc(C2, B2, A2, { radius: 0.46, color: COL.rose, colorCss: CSS.rose, sym: "β'", num: dC, doubleArc: true });
+          addSmartLabel([-4.7, 0.35, 0.04], { sym: 'Criterio AA', num: null, role: 'point', color: CSS.blue });
         }
-        addSmartLabel(midOff2(A1, C1, -0.34, 1), { sym: fKey === 'prop_04_semejanza_ej' ? 'b₁' : 'b', num: dist2(A1, C1), role: 'measure', color: CSS.blue });
-        addSmartLabel(midOff2(A2, C2, -0.34, 1), { sym: fKey === 'prop_04_semejanza_ej' ? 'b₂' : "b'", num: dist2(A2, C2), role: 'measure', color: CSS.cyan });
+        // Bloque 2: Criterio LAL
+        {
+          const { A1, B1, C1, A2, B2, C2 } = makePair(0.0);
+          addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.14);
+          addPolyClean([A2, B2, C2], COL.cyan, COL.cyan, 0.14);
+          addStraightLoop3D([A1, B1], { color: COL.amber, radius: 0.036, closed: false });
+          addStraightLoop3D([A1, C1], { color: COL.rose, radius: 0.036, closed: false });
+          addStraightLoop3D([A2, B2], { color: COL.amber, radius: 0.036, closed: false });
+          addStraightLoop3D([A2, C2], { color: COL.rose, radius: 0.036, closed: false });
+          const dT = angDeg(A1, C1, B1);
+          addInteriorAngleArc(A1, C1, B1, { radius: 0.36, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dT });
+          addInteriorAngleArc(A2, C2, B2, { radius: 0.46, color: COL.emerald, colorCss: CSS.emerald, sym: "θ'", num: dT });
+          addSmartLabel(midOff2(A1, B1, 0.28, 1), { sym: 'a', num: dist2(A1, B1), role: 'measure', color: CSS.amber });
+          addSmartLabel(midOff2(A1, C1, -0.28, 1), { sym: 'b', num: dist2(A1, C1), role: 'measure', color: CSS.rose });
+          addSmartLabel(midOff2(A2, B2, 0.28, 1), { sym: "a'", num: dist2(A2, B2), role: 'measure', color: CSS.amber });
+          addSmartLabel(midOff2(A2, C2, -0.28, 1), { sym: "b'", num: dist2(A2, C2), role: 'measure', color: CSS.rose });
+          addSmartLabel([0.0, 0.35, 0.04], { sym: 'Criterio LAL', num: null, role: 'point', color: CSS.blue });
+        }
+        // Bloque 3: Criterio LLL
+        {
+          const { A1, B1, C1, A2, B2, C2 } = makePair(4.7);
+          addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.12);
+          addPolyClean([A2, B2, C2], COL.cyan, COL.cyan, 0.12);
+          addStraightLoop3D([A1, B1], { color: COL.amber, radius: 0.034, closed: false });
+          addStraightLoop3D([A1, C1], { color: COL.rose, radius: 0.034, closed: false });
+          addStraightLoop3D([B1, C1], { color: COL.emerald, radius: 0.034, closed: false });
+          addStraightLoop3D([A2, B2], { color: COL.amber, radius: 0.034, closed: false });
+          addStraightLoop3D([A2, C2], { color: COL.rose, radius: 0.034, closed: false });
+          addStraightLoop3D([B2, C2], { color: COL.emerald, radius: 0.034, closed: false });
+          addSmartLabel(midOff2(A1, B1, 0.28, 1), { sym: 'a', num: dist2(A1, B1), role: 'measure', color: CSS.amber });
+          addSmartLabel(midOff2(A1, C1, -0.28, 1), { sym: 'b', num: dist2(A1, C1), role: 'measure', color: CSS.rose });
+          addSmartLabel(midOff2(B1, C1, 0.28, -1), { sym: 'c', num: dist2(B1, C1), role: 'measure', color: CSS.emerald });
+          addSmartLabel(midOff2(A2, B2, 0.28, 1), { sym: "a'", num: dist2(A2, B2), role: 'measure', color: CSS.amber });
+          addSmartLabel(midOff2(A2, C2, -0.28, 1), { sym: "b'", num: dist2(A2, C2), role: 'measure', color: CSS.rose });
+          addSmartLabel(midOff2(B2, C2, 0.28, -1), { sym: "c'", num: dist2(B2, C2), role: 'measure', color: CSS.emerald });
+          addSmartLabel([4.7, 3.25, 0.04], { sym: "a/a' = b/b' = c/c' = k", num: `1/${k}`, role: 'measure', color: CSS.emerald });
+          addSmartLabel([4.7, 0.35, 0.04], { sym: 'Criterio LLL', num: null, role: 'point', color: CSS.blue });
+        }
         return true;
       }
 
@@ -16220,9 +16293,9 @@
       }
 
       if (fKey === 'prop_13_menelao_ej' || fKey === 'prop_14_menelao_ma') {
-        const A = [-2.8, 0.6, 0], B = [-1.0, 3.3, 0], C = [0.6, 0.6, 0];
+        const A = [-2.8, 0.95, 0], B = [-1.0, 3.55, 0], C = [0.6, 0.95, 0];
         const M = lerp2d(A, B, 0.62), N = lerp2d(B, C, 0.58);
-        const P = intersect2D(M, N, A, C) || [2.9, 0.6, 0];
+        const P = intersect2D(M, N, A, C) || [2.9, 0.95, 0];
         addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.1);
         addSeg(C, P, COL.muted, 0.022, true);
         addStraightLoop3D([M, P], { color: COL.rose, radius: 0.03, closed: false });
@@ -16236,7 +16309,11 @@
         addSmartLabel(midOff2(M, B, 0.34, 1), { sym: isMA ? 'b' : 'MB', num: dist2(M, B), role: 'measure', color: CSS.cyan });
         addSmartLabel(midOff2(B, N, 0.34, -1), { sym: isMA ? 'c' : 'BN', num: dist2(B, N), role: 'measure', color: CSS.amber });
         addSmartLabel(midOff2(N, C, 0.34, -1), { sym: isMA ? 'd' : 'NC', num: dist2(N, C), role: 'measure', color: CSS.cyan });
-        addSmartLabel(midOff2(C, P, -0.34, 1), { sym: isMA ? 'e' : 'CP', num: dist2(C, P), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(C, P, 0.3, -1), { sym: isMA ? 'e' : 'CP', num: dist2(C, P), role: 'measure', color: CSS.amber });
+        addBookBracket(A, P, -0.52, isMA ? 'f' : 'AP', dist2(A, P), COL.cyan, CSS.cyan);
+        const prodL = dist2(A, M) * dist2(B, N) * dist2(C, P);
+        const prodR = dist2(M, B) * dist2(N, C) * dist2(A, P);
+        addSmartLabel([0.2, 3.95, 0.04], { sym: isMA ? 'a·c·e = b·d·f' : 'AM·BN·CP = MB·NC·AP', num: `${fmtExact(prodL)} = ${fmtExact(prodR)}`, role: 'measure', color: CSS.emerald });
         return true;
       }
 
@@ -16272,20 +16349,29 @@
         addInteriorAngleArc(C, B, A, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: 'α', num: dC });
         addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C');
         addPt(D, 'D', COL.rose, CSS.rose, [-0.26, 0.1, 0.04]); addPt(E, 'E', COL.rose, CSS.rose, [0.26, 0.1, 0.04]);
+        addSmartLabel(midOff2(B, E, 0.3, -1), { sym: 'm', num: dist2(B, E), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(B, C, 0.38, -1), { sym: 'n', num: dist2(B, C), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(A, B, 0.34, 1), { sym: 'x', num: Math.sqrt(dist2(B, E) * dist2(B, C)), role: 'measure', color: CSS.emerald });
         return true;
       }
 
       // prop_19_cuad_inscrito_haz
       const b = 4.2, h = 2.8, xSq = (b * h) / (b + h);
-      const A1 = [-3.9, 0.4, 0], C1 = [A1[0] + b * 0.7, 0.4, 0], B1 = [A1[0] + 1.1, 0.4 + h * 0.7, 0];
+      const A1 = [-4.0, 0.65, 0], C1 = [A1[0] + b * 0.7, 0.65, 0], B1 = [A1[0] + 1.1, 0.65 + h * 0.7, 0];
       const tSq = xSq / b;
-      const P1 = lerp2d(B1, A1, 1 - tSq), Q1 = lerp2d(B1, C1, 1 - tSq), R1 = [Q1[0], 0.4, 0], S1 = [P1[0], 0.4, 0];
+      const P1 = lerp2d(B1, A1, 1 - tSq), Q1 = lerp2d(B1, C1, 1 - tSq), R1 = [Q1[0], 0.65, 0], S1 = [P1[0], 0.65, 0];
+      const H1 = [B1[0], 0.65, 0];
       addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.1);
+      addSeg(B1, H1, COL.emerald, 0.022, true);
+      addRightSq(H1, B1, C1, 0.16, COL.emerald);
       addPolyClean([S1, P1, Q1, R1], COL.rose, COL.rose, 0.22, 0.026);
       addRightSq(S1, P1, R1, 0.16, COL.emerald);
+      addRightSq(R1, Q1, S1, 0.16, COL.emerald);
       addSmartLabel([(S1[0] + R1[0]) * 0.5, P1[1] + 0.24, 0.04], { sym: 'x', num: xSq, role: 'measure', color: CSS.rose });
+      addSmartLabel([B1[0] + 0.24, (B1[1] + H1[1]) * 0.5 + 0.12, 0.04], { sym: 'h', num: h, role: 'measure', color: CSS.emerald });
+      addSmartLabel([(A1[0] + C1[0]) * 0.5, 0.3, 0.04], { sym: 'b', num: b, role: 'measure', color: CSS.blue });
 
-      const A2 = [0.6, 0.6, 0], B2 = [1.4, 2.7, 0], C2 = [2.2, 0.6, 0], E2 = [3.7, 0.6, 0];
+      const A2 = [0.6, 1.2, 0], B2 = [1.4, 3.3, 0], C2 = [2.2, 1.2, 0], E2 = [3.7, 1.2, 0];
       const D2 = lerp2d(A2, C2, 0.55);
       addPolyClean([A2, B2, C2], COL.blue, COL.blueEdge, 0.1);
       addSeg(C2, E2, COL.muted, 0.02, true);
@@ -16293,6 +16379,10 @@
       addStraightLoop3D([B2, E2], { color: COL.cyan, radius: 0.028, closed: false });
       addPt(A2, 'A'); addPt(B2, 'B', COL.amber, CSS.amber, [0, 0.26, 0.04]); addPt(C2, 'C');
       addPt(D2, 'D', COL.amber, CSS.amber); addPt(E2, 'E', COL.cyan, CSS.cyan);
+      addSmartLabel(midOff2(A2, D2, -0.26, 1), { sym: 'AD', num: dist2(A2, D2), role: 'measure', color: CSS.amber });
+      addSmartLabel(midOff2(D2, C2, -0.26, 1), { sym: 'DC', num: dist2(D2, C2), role: 'measure', color: CSS.cyan });
+      addBookBracket(C2, E2, -0.45, 'CE', dist2(C2, E2), COL.cyan, CSS.cyan);
+      addBookBracket(A2, E2, -0.82, 'AE', dist2(A2, E2), COL.amber, CSS.amber);
       return true;
     };
 
