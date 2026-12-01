@@ -11128,7 +11128,9 @@
      const PLANAR_FORMULA_MODES = new Set([
     'seg_basico', 'thales',
     'ang_simple', 'ang_complemento', 'ang_suplemento', 'ang_paralelas', 'ang_bisectriz',
+    'ang_clasificacion', 'ang_opuestos', 'ang_alrededor', 'ang_lados_paralelos', 'ang_bisectrices_sup',
     'tri_lineas', 'tri_relaciones', 'tri_semejanza', 'tri_propiedades', 'tri_bisectrices_ang',
+    'tri_correspondencia', 'tri_isosceles_prop', 'tri_notable',
     'trig_triangulo', 'ley_senos_cosenos', 'ceviana_teoremas', 'relacion_areas', 'tri_tales_inradio',
     'circ_angulos', 'circ_cuerdas', 'circ_tangente_secante', 'circ_dos_secantes', 'circ_ext_tangentes',
     'poncelet', 'pitot', 'inscriptible', 'corona_sector',
@@ -11997,6 +11999,96 @@
       addAng(O, [1, 0, 0], [Math.cos(rad), Math.sin(rad), 0], deg, {
         editableKey: 'angle', label: a1, symbolicText: a1, minDeg: 5, maxDeg: 355, radius: r * 0.34, normal: [0, 0, 1],
       });
+    } else if (mode === 'ang_clasificacion') {
+      const r = 3.2;
+      const O = [0, 0.2, 0];
+      const A = [r, 0.2, 0], D = [-r, 0.2, 0], R = [0, 0.2 + r, 0];
+      const degAg = clamp(p.angle || 42, 15, 75);
+      const degOb = clamp(raw.beta || 128, 105, 165);
+      const rAg = (degAg * PI) / 180;
+      const rOb = (degOb * PI) / 180;
+      const B = [r * Math.cos(rAg), 0.2 + r * Math.sin(rAg), 0];
+      const C = [r * Math.cos(rOb), 0.2 + r * Math.sin(rOb), 0];
+      addSeg(D, A, COL.blueEdge, 0.032);
+      addSeg(O, R, COL.emerald, 0.026, true);
+      addSeg(O, B, COL.amber, 0.034);
+      addSeg(O, C, COL.rose, 0.034);
+      [O, A, B, C, D, R].forEach((pt) => addDot(pt, COL.amber, 0.068));
+      addAng(O, [1, 0, 0], [0, 1, 0], 90, { radius: 0.45 });
+      addAng(O, [1, 0, 0], [Math.cos(rAg), Math.sin(rAg), 0], degAg, { symbolicText: 'α', radius: 1.05, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [1, 0, 0], [Math.cos(rOb), Math.sin(rOb), 0], degOb, { symbolicText: 'β', radius: 1.65, color: COL.rose, colorCss: CSS.rose });
+      addLbl([B[0] + 0.35, B[1] + 0.15, 0.04], 'Agudo (α<90°)', CSS.amber);
+      addLbl([R[0] + 0.1, R[1] + 0.28, 0.04], 'Recto (90°)', CSS.emerald);
+      addLbl([C[0] - 0.55, C[1] + 0.18, 0.04], 'Obtuso (β>90°)', CSS.rose);
+    } else if (mode === 'ang_opuestos') {
+      const r = 3.1;
+      const deg = clamp(p.angle || 52, 20, 80);
+      const rad = (deg * PI) / 180;
+      const O = [0, 0.8, 0];
+      const A1 = [-r, 0.8, 0], A2 = [r, 0.8, 0];
+      const B1 = [-r * Math.cos(rad), 0.8 - r * Math.sin(rad), 0];
+      const B2 = [r * Math.cos(rad), 0.8 + r * Math.sin(rad), 0];
+      addSeg(A1, A2, COL.blueEdge, 0.034);
+      addSeg(B1, B2, COL.amber, 0.034);
+      addDot(O, COL.amber, 0.085);
+      addAng(O, [1, 0, 0], [Math.cos(rad), Math.sin(rad), 0], deg, { symbolicText: 'α', radius: 0.9, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [-1, 0, 0], [-Math.cos(rad), -Math.sin(rad), 0], deg, { symbolicText: 'β', radius: 0.9, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [Math.cos(rad), Math.sin(rad), 0], [-1, 0, 0], 180 - deg, { symbolicText: 'θ', radius: 1.15, color: COL.cyan, colorCss: CSS.cyan });
+      addLbl([0, 0.8 + r * Math.sin(rad) + 0.35, 0.04], 'α = β  |  α + θ = 180°', CSS.emerald);
+    } else if (mode === 'ang_alrededor') {
+      const r = 3.2;
+      const O = [0, 0.3, 0];
+      const A = [-r, 0.3, 0], D = [r, 0.3, 0];
+      const d1 = clamp(p.angle || 45, 20, 75);
+      const d2 = clamp(raw.beta || 65, 25, 85);
+      const r1 = (d1 * PI) / 180, r2 = ((d1 + d2) * PI) / 180;
+      const B = [r * Math.cos(r1), 0.3 + r * Math.sin(r1), 0];
+      const C = [r * Math.cos(r2), 0.3 + r * Math.sin(r2), 0];
+      addSeg(A, D, COL.blueEdge, 0.036);
+      addSeg(O, B, COL.amber, 0.032);
+      addSeg(O, C, COL.cyan, 0.032);
+      [O, A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.07));
+      addAng(O, [1, 0, 0], [Math.cos(r1), Math.sin(r1), 0], d1, { symbolicText: 'α', radius: 0.95, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [Math.cos(r1), Math.sin(r1), 0], [Math.cos(r2), Math.sin(r2), 0], d2, { symbolicText: 'β', radius: 1.15, color: COL.cyan, colorCss: CSS.cyan });
+      addAng(O, [Math.cos(r2), Math.sin(r2), 0], [-1, 0, 0], 180 - d1 - d2, { symbolicText: 'θ', radius: 0.95, color: COL.emerald, colorCss: CSS.emerald });
+      addLbl([0, 0.3 + r + 0.3, 0.04], 'α + β + θ = 180°', CSS.emerald);
+    } else if (mode === 'ang_lados_paralelos') {
+      const deg = clamp(p.angle || 55, 25, 78);
+      const rad = (deg * PI) / 180;
+      const r = 2.4;
+      const O1 = [-1.8, 0.2, 0], A1 = [O1[0] + r, O1[1], 0], B1 = [O1[0] + r * Math.cos(rad), O1[1] + r * Math.sin(rad), 0];
+      const O2 = [0.6, 1.1, 0], A2 = [O2[0] + r, O2[1], 0], B2 = [O2[0] + r * Math.cos(rad), O2[1] + r * Math.sin(rad), 0];
+      addSeg(O1, A1, COL.blueEdge, 0.034); addSeg(O1, B1, COL.amber, 0.034);
+      addSeg(O2, A2, COL.blueEdge, 0.034); addSeg(O2, B2, COL.amber, 0.034);
+      drawParallelMark(O1, A1, 1, COL.emerald, 0.14, 0.55); drawParallelMark(O2, A2, 1, COL.emerald, 0.14, 0.55);
+      drawParallelMark(O1, B1, 2, COL.cyan, 0.14, 0.55); drawParallelMark(O2, B2, 2, COL.cyan, 0.14, 0.55);
+      addDot(O1, COL.amber, 0.075); addDot(O2, COL.amber, 0.075);
+      addAng(O1, [1, 0, 0], [Math.cos(rad), Math.sin(rad), 0], deg, { symbolicText: 'α', radius: 0.85, color: COL.amber, colorCss: CSS.amber });
+      addAng(O2, [1, 0, 0], [Math.cos(rad), Math.sin(rad), 0], deg, { symbolicText: 'β', radius: 0.85, color: COL.cyan, colorCss: CSS.cyan });
+      addLbl([0, -0.35, 0.04], 'α = β (lados paralelos)', CSS.emerald);
+    } else if (mode === 'ang_bisectrices_sup') {
+      const r = 3.2;
+      const deg = clamp(p.angle || 64, 24, 150);
+      const rad = (deg * PI) / 180;
+      const rM = rad / 2;
+      const rN = (rad + PI) / 2;
+      const O = [0, 0.2, 0], A = [r, 0.2, 0], C = [-r, 0.2, 0];
+      const B = [r * Math.cos(rad), 0.2 + r * Math.sin(rad), 0];
+      const M = [r * Math.cos(rM), 0.2 + r * Math.sin(rM), 0];
+      const N = [r * Math.cos(rN), 0.2 + r * Math.sin(rN), 0];
+      addSeg(C, A, COL.blueEdge, 0.036);
+      addSeg(O, B, COL.muted, 0.028);
+      addSeg(O, M, COL.amber, 0.034, true);
+      addSeg(O, N, COL.cyan, 0.034, true);
+      [O, A, B, C, M, N].forEach((pt) => addDot(pt, COL.amber, 0.068));
+      addAng(O, [1, 0, 0], [Math.cos(rM), Math.sin(rM), 0], deg / 2, { symbolicText: 'α', radius: 1.0, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [Math.cos(rM), Math.sin(rM), 0], [Math.cos(rad), Math.sin(rad), 0], deg / 2, { symbolicText: 'α', radius: 1.18, color: COL.amber, colorCss: CSS.amber });
+      addAng(O, [Math.cos(rad), Math.sin(rad), 0], [Math.cos(rN), Math.sin(rN), 0], (180 - deg) / 2, { symbolicText: 'β', radius: 1.0, color: COL.cyan, colorCss: CSS.cyan });
+      addAng(O, [Math.cos(rN), Math.sin(rN), 0], [-1, 0, 0], (180 - deg) / 2, { symbolicText: 'β', radius: 1.18, color: COL.cyan, colorCss: CSS.cyan });
+      addAng(O, [Math.cos(rM), Math.sin(rM), 0], [Math.cos(rN), Math.sin(rN), 0], 90, { radius: 0.55, color: COL.emerald, colorCss: CSS.emerald });
+      addLbl([M[0] + 0.22, M[1] + 0.16, 0.04], 'M', CSS.amber);
+      addLbl([N[0] - 0.24, N[1] + 0.16, 0.04], 'N', CSS.cyan);
+      addLbl([0, 0.2 + r + 0.28, 0.04], 'm∠MON = α + β = 90°', CSS.emerald);
     } else if (mode === 'ang_complemento') {
       const r = clamp(p.r || 3.2, 2, 4.8);
       const deg = clamp(p.angle > 5 && p.angle < 85 ? p.angle : 35, 8, 82);
@@ -12269,6 +12361,72 @@
        addQuote(A, H, -0.58, lblVal('m', m), COL.amber, CSS.amber);
       addQuote(H, C, -0.58, lblVal('n', n), COL.cyan, CSS.cyan);
       addQuote(A, C, -1.16, lblVal('c', c), COL.muted, CSS.blue);
+      }
+      else if (mode === 'tri_correspondencia') {
+        const A = [-2.8, 0, 0], B = [2.8, 0, 0], C = [-1.4, 3.1, 0];
+        addPoly([A, B, C], COL.blue, COL.blueEdge, 0.18, 0.036);
+        const degA = (Math.atan2(3.1, 1.4) * 180) / PI;
+        const degB = (Math.atan2(3.1, 4.2) * 180) / PI;
+        addAng(A, [1, 0, 0], [C[0] - A[0], C[1] - A[1], 0], degA, { symbolicText: 'α', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
+        addAng(B, [-1, 0, 0], [C[0] - B[0], C[1] - B[1], 0], degB, { symbolicText: 'β', radius: 0.78, color: COL.cyan, colorCss: CSS.cyan });
+        addLbl([A[0] - 0.25, -0.24, 0.04], 'A', CSS.amber);
+        addLbl([B[0] + 0.25, -0.24, 0.04], 'B', CSS.amber);
+        addLbl([C[0], C[1] + 0.28, 0.04], 'C', CSS.amber);
+        addLbl([(B[0] + C[0]) / 2 + 0.35, (B[1] + C[1]) / 2 + 0.15, 0.04], 'a (mayor)', CSS.amber);
+        addLbl([(A[0] + C[0]) / 2 - 0.45, (A[1] + C[1]) / 2 + 0.15, 0.04], 'b (menor)', CSS.cyan);
+        addLbl([0, -0.45, 0.04], 'a > b  ⇔  α > β', CSS.emerald);
+      } else if (mode === 'tri_isosceles_prop') {
+        const base = clamp(p.a || 4.8, 2.8, 6.8);
+        const hT = clamp(p.h || 3.8, 2.2, 5.2);
+        const A = [-base / 2, 0, 0], C = [base / 2, 0, 0], B = [0, hT, 0], H = [0, 0, 0];
+        addPoly([A, C, B], COL.blue, COL.blueEdge, 0.18, 0.036);
+        addSeg(B, H, COL.emerald, 0.032, true);
+        addDot(H, COL.emerald, 0.075);
+        addTick(A, B, 2, COL.amber, 0.18); addTick(B, C, 2, COL.amber, 0.18);
+        addTick(A, H, 1, COL.emerald, 0.16); addTick(H, C, 1, COL.emerald, 0.16);
+        addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: 0.4 });
+        const halfTop = (Math.atan2(base / 2, hT) * 180) / PI;
+        addAng(B, [A[0] - B[0], A[1] - B[1], 0], [0, -1, 0], halfTop, { symbolicText: 'θ', radius: 0.72, color: COL.amber, colorCss: CSS.amber });
+        addAng(B, [0, -1, 0], [C[0] - B[0], C[1] - B[1], 0], halfTop, { symbolicText: 'θ', radius: 0.84, color: COL.cyan, colorCss: CSS.cyan });
+        addLbl([A[0] - 0.25, -0.24, 0.04], 'A', CSS.blue);
+        addLbl([C[0] + 0.25, -0.24, 0.04], 'C', CSS.blue);
+        addLbl([B[0], B[1] + 0.28, 0.04], 'B', CSS.amber);
+        addLbl([H[0], -0.32, 0.04], 'H (altura = mediana = bisectriz)', CSS.emerald);
+      } else if (mode === 'tri_notable') {
+        const ang1 = clamp(Number(raw.ang1) || 30, 12, 78);
+        const ang2 = clamp(Number(raw.ang2) || (90 - ang1), 12, 78);
+        const rad1 = (ang1 * PI) / 180;
+        const hyp = 5.4;
+        const catA = hyp * Math.cos(rad1);
+        const catB = hyp * Math.sin(rad1);
+        const A = [-catA / 2, 0, 0], B = [catA / 2, 0, 0], C = [catA / 2, catB, 0];
+        addPoly([A, B, C], COL.blue, COL.blueEdge, 0.2, 0.038);
+        const radM = clamp(Math.min(catA, catB) * 0.34, 0.26, 0.55);
+        addAng(B, [-1, 0, 0], [0, 1, 0], 90, { radius: radM * 0.85 });
+        const lblAng1 = raw.ang1Label || `${ang1}°`;
+        const lblAng2 = raw.ang2Label || `${ang2}°`;
+        addAng(A, [1, 0, 0], [C[0] - A[0], C[1] - A[1], 0], ang1, {
+          symbolicText: lblAng1, radius: Math.max(0.55, radM * 1.45), color: COL.amber, colorCss: CSS.amber,
+        });
+        addAng(C, [0, -1, 0], [A[0] - C[0], A[1] - C[1], 0], ang2, {
+          symbolicText: lblAng2, radius: Math.max(0.45, radM * 1.15), color: COL.cyan, colorCss: CSS.cyan,
+        });
+        addLbl([A[0] - 0.25, -0.22, 0.04], 'A', CSS.amber);
+        addLbl([B[0] + 0.25, -0.22, 0.04], 'B', CSS.blue);
+        addLbl([C[0] + 0.1, C[1] + 0.28, 0.04], 'C', CSS.cyan);
+        addLbl([(A[0] + B[0]) / 2, -0.34, 0.04], raw.lblA || 'a', CSS.blue);
+        addLbl([B[0] + 0.42, catB / 2, 0.04], raw.lblB || 'b', CSS.amber);
+        addLbl([(A[0] + C[0]) / 2 - 0.42, (A[1] + C[1]) / 2 + 0.22, 0.04], raw.lblC || 'c', CSS.emerald);
+        if (raw.showAlt) {
+          const acx = C[0] - A[0], acy = C[1] - A[1];
+          const acLen2 = acx * acx + acy * acy;
+          const tH = ((B[0] - A[0]) * acx + (B[1] - A[1]) * acy) / acLen2;
+          const H = [A[0] + tH * acx, A[1] + tH * acy, 0];
+          addSeg(B, H, COL.emerald, 0.032, true);
+          addDot(H, COL.emerald, 0.072);
+          addAng(H, [A[0] - H[0], A[1] - H[1], 0], [B[0] - H[0], B[1] - H[1], 0], 90, { radius: 0.26 });
+          addLbl([(B[0] + H[0]) / 2 + 0.48, (B[1] + H[1]) / 2 - 0.08, 0.04], raw.lblH || 'h = c/4', CSS.emerald);
+        }
       }
       else if (mode === 'tri_semejanza') {
       const isCong = /congruen/.test(titleLow) || raw.congruente === true;
