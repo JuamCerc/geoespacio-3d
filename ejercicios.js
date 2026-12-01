@@ -2530,7 +2530,6 @@
     syncExerciseTo3D(st.activeEx);
     st.showExInNotebook = true;
     GeoApp.setNotebookExpanded(false);
-    GeoApp.setInteractionMode('pen');
     GeoApp.setTab('notebook');
     renderNotebookExBar();
   }
@@ -2543,100 +2542,269 @@
 
   /* ==================== RENDERIZADO DE EJERCICIOS ==================== */
 
-    function renderNotebookExBar() {
+  let nbExCardPos = null;
+
+  function renderNotebookExBar() {
     if (!dom.nbExBar || !st.activeEx) return;
     const show = Boolean(st.showExInNotebook);
     dom.nbExBar.classList.toggle('hidden', !show);
     dom.nbExBar.classList.toggle('flex', show);
     if (!show) return;
 
-    if (!dom.nbExBar.dataset.nbGlassReady) {
-      dom.nbExBar.dataset.nbGlassReady = '1';
-      dom.nbExBar.classList.remove(
-        'bg-white',
-        'bg-slate-50',
-        'dark:bg-slate-900',
-        'dark:bg-slate-900/80',
-        'border-slate-200',
-        'dark:border-slate-800',
-        'items-center'
-      );
-      dom.nbExBar.classList.add('fg-glass', 'flex-col', 'gap-2', 'rounded-2xl', 'px-3', 'py-2', 'mt-2', 'mx-2');
-      dom.nbExBar.style.zIndex = '26';
-      dom.nbExBar.style.backdropFilter = 'blur(18px) saturate(160%)';
-      dom.nbExBar.style.webkitBackdropFilter = 'blur(18px) saturate(160%)';
+    const bar = dom.nbExBar;
+    const host = bar.parentElement;
 
-      const topRow = document.createElement('div');
-      topRow.id = 'nb-ex-top-row';
-      topRow.className = 'flex items-center gap-2 w-full min-w-0';
+    if (!bar.dataset.nbGlassReady) {
+      bar.dataset.nbGlassReady = '1';
+      bar.classList.add('nb-ex-shell', 'flex-col', 'gap-2');
+      bar.style.userSelect = 'none';
+
+      const miniPill = document.createElement('div');
+      miniPill.dataset.nbExPill = '1';
+      Object.assign(miniPill.style, {
+        display: 'none',
+        alignItems: 'center',
+        gap: '6px',
+        height: '100%',
+        fontSize: '12px',
+        fontWeight: '600',
+        lineHeight: '1',
+        whiteSpace: 'nowrap',
+        cursor: 'grab',
+        touchAction: 'none',
+      });
+      miniPill.innerHTML =
+        '<svg class="w-3.5 h-3.5 text-sky-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Problema</span>';
+
+      const header = document.createElement('div');
+      header.id = 'nb-ex-top-row';
+      header.className = 'flex items-center justify-between gap-2 w-full min-w-0';
+      header.style.cursor = 'grab';
+      header.style.touchAction = 'none';
 
       const lead = document.createElement('div');
       lead.id = 'nb-ex-lead';
-      lead.className = 'flex items-center gap-2 flex-1 min-w-0';
-
-      const actions = document.createElement('div');
-      actions.id = 'nb-ex-actions';
-      actions.className = 'flex items-center gap-1.5 shrink-0';
-
-      const btnToggle = document.createElement('button');
-      btnToggle.type = 'button';
-      btnToggle.id = 'btn-nb-ex-toggle';
-      btnToggle.className =
-        'fg-pill px-2 py-1 rounded-lg text-[11px] font-semibold text-sky-600 dark:text-sky-300 bg-sky-500/12 hover:bg-sky-500/20 border-sky-400/35 transition shrink-0';
-      btnToggle.addEventListener('click', () => {
-        st.nbExExpanded = !st.nbExExpanded;
-        renderNotebookExBar();
-      });
-
+      lead.className = 'flex items-center gap-2 min-w-0';
       if (dom.nbExNum) {
         dom.nbExNum.className =
           'px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 shrink-0';
         lead.appendChild(dom.nbExNum);
       }
+
+      const actions = document.createElement('div');
+      actions.id = 'nb-ex-actions';
+      actions.className = 'flex items-center gap-1 shrink-0';
+
+      const btnMin = document.createElement('button');
+      btnMin.type = 'button';
+      btnMin.id = 'btn-nb-ex-toggle';
+      btnMin.textContent = '−';
+      btnMin.title = 'Minimizar a píldora';
+      Object.assign(btnMin.style, {
+        width: '20px',
+        height: '20px',
+        borderRadius: '9999px',
+        background: 'rgba(148,163,184,0.2)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: '700',
+        fontSize: '13px',
+        lineHeight: '1',
+      });
+      btnMin.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btnMin.addEventListener('click', (e) => {
+        e.stopPropagation();
+        st.nbExExpanded = false;
+        renderNotebookExBar();
+      });
+
+      if (dom.btnNbNextEx) {
+        dom.btnNbNextEx.className = 'p-1 rounded-full hover:bg-slate-500/15 shrink-0 transition';
+        dom.btnNbNextEx.addEventListener('pointerdown', (e) => e.stopPropagation());
+        actions.appendChild(dom.btnNbNextEx);
+      }
+      actions.appendChild(btnMin);
+      if (dom.btnNbCloseEx) {
+        dom.btnNbCloseEx.className = 'p-1 rounded-full hover:bg-rose-500/15 hover:text-rose-500 shrink-0 transition';
+        dom.btnNbCloseEx.addEventListener('pointerdown', (e) => e.stopPropagation());
+        actions.appendChild(dom.btnNbCloseEx);
+      }
+      header.append(lead, actions);
+
+      const promptWrap = document.createElement('div');
+      promptWrap.className = 'w-full min-w-0';
       if (dom.nbExPrompt) {
-        dom.nbExPrompt.className = 'text-xs text-slate-700 dark:text-slate-200 flex-1 min-w-0 truncate';
-        lead.appendChild(dom.nbExPrompt);
+        dom.nbExPrompt.className = 'block text-xs text-slate-700 dark:text-slate-200 whitespace-normal leading-relaxed select-text';
+        promptWrap.appendChild(dom.nbExPrompt);
       }
 
-      actions.appendChild(btnToggle);
+      const answerRow = document.createElement('div');
+      answerRow.className = 'flex flex-wrap items-center gap-1.5 w-full pt-1';
       if (dom.nbExInput) {
         dom.nbExInput.className =
-          'w-20 sm:w-24 px-2 py-1 rounded-lg text-xs bg-white/65 dark:bg-slate-950/55 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition';
-        actions.appendChild(dom.nbExInput);
+          'w-24 px-2 py-1 rounded-lg text-xs bg-white/70 dark:bg-slate-950/60 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition';
+        dom.nbExInput.addEventListener('pointerdown', (e) => e.stopPropagation());
+        answerRow.appendChild(dom.nbExInput);
       }
       if (dom.btnNbCheckEx) {
         dom.btnNbCheckEx.className =
           'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/90 hover:bg-sky-500 text-white transition shrink-0';
-        actions.appendChild(dom.btnNbCheckEx);
+        dom.btnNbCheckEx.addEventListener('pointerdown', (e) => e.stopPropagation());
+        answerRow.appendChild(dom.btnNbCheckEx);
       }
       if (dom.nbExStatus) {
         dom.nbExStatus.className = 'text-xs font-bold shrink-0 hidden';
-        actions.appendChild(dom.nbExStatus);
+        answerRow.appendChild(dom.nbExStatus);
       }
-      if (dom.btnNbNextEx) {
-        dom.btnNbNextEx.classList.add('shrink-0');
-        actions.appendChild(dom.btnNbNextEx);
-      }
-      if (dom.btnNbCloseEx) {
-        dom.btnNbCloseEx.classList.add('shrink-0');
-        actions.appendChild(dom.btnNbCloseEx);
-      }
-
-      topRow.append(lead, actions);
 
       const details = document.createElement('div');
       details.id = 'nb-ex-details';
-      details.className = 'hidden flex-col gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/40';
+      details.className = 'flex flex-col gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/40 w-full';
       details.innerHTML = `
         <div id="nb-ex-options" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         <p id="nb-ex-hint" class="hidden text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl"></p>
       `;
 
-      dom.nbExBar.replaceChildren(topRow, details);
+      const expandedWrap = document.createElement('div');
+      expandedWrap.dataset.nbExExpandedWrap = '1';
+      expandedWrap.className = 'flex flex-col gap-2 w-full';
+      expandedWrap.append(header, promptWrap, answerRow, details);
 
-      dom.nbExTopRow = topRow;
+      bar.replaceChildren(miniPill, expandedWrap);
+
+      // Arrastre fluido (ratón, dedo, lápiz) con umbral de 6px y clamping seguro
+      const MARGIN = 10;
+      const DRAG_THRESHOLD = 6;
+      let drag = null;
+      let suppressMiniClick = false;
+
+      const clampBarPos = (rawL, rawT) => {
+        if (!host) return { left: MARGIN, top: MARGIN };
+        const hRect = host.getBoundingClientRect();
+        const bW = bar.offsetWidth || (st.nbExExpanded ? 280 : 104);
+        const bH = bar.offsetHeight || (st.nbExExpanded ? 160 : 34);
+        const minL = MARGIN;
+        const maxL = Math.max(minL, hRect.width - bW - MARGIN);
+        const minT = MARGIN;
+        const maxT = Math.max(minT, hRect.height - bH - MARGIN);
+        const safeL = Number.isFinite(rawL) ? rawL : minL;
+        const safeT = Number.isFinite(rawT) ? rawT : minT;
+        return {
+          left: Math.max(minL, Math.min(maxL, safeL)),
+          top: Math.max(minT, Math.min(maxT, safeT)),
+        };
+      };
+
+      bar._clampNbExPos = () => {
+        if (!nbExCardPos || bar.classList.contains('hidden')) return;
+        const clamped = clampBarPos(nbExCardPos.left, nbExCardPos.top);
+        nbExCardPos = clamped;
+        bar.style.left = `${clamped.left.toFixed(1)}px`;
+        bar.style.top = `${clamped.top.toFixed(1)}px`;
+        bar.style.bottom = 'auto';
+        bar.style.right = 'auto';
+      };
+
+      miniPill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (suppressMiniClick) {
+          suppressMiniClick = false;
+          return;
+        }
+        st.nbExExpanded = true;
+        renderNotebookExBar();
+      });
+
+      const startDrag = (e, handleEl) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (handleEl === header && (e.target === btnMin || actions.contains(e.target))) return;
+        if (!host) return;
+        e.stopPropagation();
+        const hRect = host.getBoundingClientRect();
+        const bRect = bar.getBoundingClientRect();
+        const curL = nbExCardPos && Number.isFinite(nbExCardPos.left) ? nbExCardPos.left : bRect.left - hRect.left;
+        const curT = nbExCardPos && Number.isFinite(nbExCardPos.top) ? nbExCardPos.top : bRect.top - hRect.top;
+        drag = {
+          pointerId: e.pointerId,
+          handleEl,
+          startX: e.clientX,
+          startY: e.clientY,
+          origL: Number.isFinite(curL) ? curL : MARGIN,
+          origT: Number.isFinite(curT) ? curT : MARGIN,
+          moved: false,
+        };
+      };
+
+      const moveDrag = (e) => {
+        if (!drag || drag.pointerId !== e.pointerId) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+          drag.moved = true;
+          suppressMiniClick = true;
+          bar.classList.add('is-dragging');
+          drag.handleEl.style.cursor = 'grabbing';
+          try {
+            drag.handleEl.setPointerCapture(e.pointerId);
+          } catch {}
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        const next = clampBarPos(drag.origL + dx, drag.origT + dy);
+        nbExCardPos = next;
+        bar.style.left = `${next.left.toFixed(1)}px`;
+        bar.style.top = `${next.top.toFixed(1)}px`;
+        bar.style.bottom = 'auto';
+        bar.style.right = 'auto';
+      };
+
+      const endDrag = (e) => {
+        if (!drag || (e && e.pointerId !== undefined && drag.pointerId !== e.pointerId)) return;
+        const d = drag;
+        drag = null;
+        bar.classList.remove('is-dragging');
+        d.handleEl.style.cursor = 'grab';
+        try {
+          if (e && d.handleEl.hasPointerCapture && d.handleEl.hasPointerCapture(e.pointerId)) {
+            d.handleEl.releasePointerCapture(e.pointerId);
+          }
+        } catch {}
+        if (d.moved) {
+          setTimeout(() => {
+            suppressMiniClick = false;
+          }, 60);
+        } else {
+          suppressMiniClick = false;
+        }
+      };
+
+      [header, miniPill].forEach((handleEl) => {
+        handleEl.addEventListener('pointerdown', (e) => startDrag(e, handleEl));
+        handleEl.addEventListener('pointermove', moveDrag);
+        handleEl.addEventListener('pointerup', endDrag);
+        handleEl.addEventListener('pointercancel', endDrag);
+        handleEl.addEventListener('lostpointercapture', endDrag);
+      });
+
+      if (typeof ResizeObserver !== 'undefined' && host) {
+        const ro = new ResizeObserver(() => {
+          if (!drag) bar._clampNbExPos();
+        });
+        ro.observe(host);
+        ro.observe(bar);
+      }
+
+      ['pointerdown', 'pointerup', 'click', 'wheel'].forEach((ev) => {
+        bar.addEventListener(ev, (e) => e.stopPropagation());
+      });
+
+      dom.nbExMiniPill = miniPill;
+      dom.nbExExpandedWrap = expandedWrap;
+      dom.nbExTopRow = header;
       dom.nbExLead = lead;
-      dom.btnNbExToggle = btnToggle;
+      dom.btnNbExToggle = btnMin;
       dom.nbExDetails = details;
       dom.nbExOptions = details.querySelector('#nb-ex-options');
       dom.nbExHint = details.querySelector('#nb-ex-hint');
@@ -2645,25 +2813,23 @@
     const prob = st.activeEx;
     const expanded = Boolean(st.nbExExpanded);
 
+    bar.classList.toggle('is-minimized', !expanded);
+    bar.classList.toggle('is-expanded', expanded);
+    if (dom.nbExMiniPill) dom.nbExMiniPill.style.display = expanded ? 'none' : 'inline-flex';
+    if (dom.nbExExpandedWrap) dom.nbExExpandedWrap.style.display = expanded ? 'flex' : 'none';
+
+    if (nbExCardPos) {
+      if (typeof bar._clampNbExPos === 'function') bar._clampNbExPos();
+    } else {
+      bar.style.left = '12px';
+      bar.style.bottom = '14px';
+      bar.style.top = 'auto';
+      bar.style.right = 'auto';
+    }
+
     if (dom.nbExNum) dom.nbExNum.textContent = `#${prob.id}`;
     if (dom.nbExPrompt) {
-      dom.nbExPrompt.textContent = expanded ? prob.prompt : `${prob.title}: ${prob.prompt}`;
-      dom.nbExPrompt.classList.toggle('truncate', !expanded);
-      dom.nbExPrompt.classList.toggle('whitespace-normal', expanded);
-      dom.nbExPrompt.classList.toggle('leading-relaxed', expanded);
-    }
-    if (dom.nbExTopRow) {
-      dom.nbExTopRow.classList.toggle('flex-wrap', expanded);
-      dom.nbExTopRow.classList.toggle('items-start', expanded);
-      dom.nbExTopRow.classList.toggle('items-center', !expanded);
-    }
-    if (dom.nbExLead) {
-      dom.nbExLead.classList.toggle('items-start', expanded);
-      dom.nbExLead.classList.toggle('items-center', !expanded);
-      dom.nbExLead.classList.toggle('min-w-[240px]', expanded);
-    }
-    if (dom.btnNbExToggle) {
-      dom.btnNbExToggle.textContent = expanded ? 'Achicar ▴' : 'Ver completo ▾';
+      dom.nbExPrompt.textContent = `${prob.title}: ${prob.prompt}`;
     }
     if (dom.nbExInput) {
       dom.nbExInput.placeholder = prob.unit;
@@ -2678,11 +2844,6 @@
         dom.nbExStatus.classList.add(st.exStatus === 'ok' ? 'text-emerald-500' : 'text-rose-500');
         dom.nbExStatus.textContent = st.exStatus === 'ok' ? '✓' : `✗ (${prob.answerLabel})`;
       }
-    }
-
-    if (dom.nbExDetails) {
-      dom.nbExDetails.classList.toggle('hidden', !expanded);
-      dom.nbExDetails.classList.toggle('flex', expanded);
     }
 
     if (expanded && dom.nbExOptions) {

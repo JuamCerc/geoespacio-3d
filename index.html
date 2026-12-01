@@ -214,6 +214,47 @@
       overflow-y: auto;
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
+    .nb-ex-shell {
+      position: absolute;
+      z-index: 26;
+      transition: border-radius 0.2s ease, padding 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.18s ease;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border: 1px solid var(--hud-border);
+      background: var(--hud-bg);
+      color: var(--hud-color);
+      box-shadow: var(--hud-shadow);
+    }
+    .nb-ex-shell.is-minimized {
+      height: var(--hud-pill-height);
+      min-height: var(--hud-pill-height);
+      width: fit-content;
+      min-width: 0;
+      max-width: calc(100% - 24px);
+      border-radius: var(--hud-radius);
+      padding: 0 11px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .nb-ex-shell.is-expanded {
+      width: fit-content;
+      min-width: min(270px, calc(100% - 24px));
+      max-width: min(520px, calc(100% - 24px));
+      max-height: min(65dvh, 460px);
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .nb-ex-shell.is-dragging {
+      z-index: 45 !important;
+      cursor: grabbing !important;
+      filter: brightness(1.06);
+      box-shadow: 0 14px 32px -6px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      transition: none !important;
+    }
+    .dark .nb-ex-shell.is-dragging {
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(56, 189, 248, 0.25) !important;
+    }
     @container viewer3d (max-width: 440px) {
       #viewer-hud-top {
         gap: 5px;
@@ -716,25 +757,19 @@
         <section id="pane-notebook" class="flex-1 min-w-0 h-[58%] md:h-full overflow-hidden">
           <div class="relative flex flex-col w-full h-full overflow-hidden no-select bg-[#eef1f5] dark:bg-[#0c1017]">
 
-            <!-- Barra superior de ejercicio activo en cuaderno -->
-            <div id="notebook-ex-bar"
-                 class="hidden px-3 py-1.5 border-b text-xs flex-wrap items-center justify-between gap-2 bg-sky-50/90 border-sky-200 dark:bg-slate-900/90 dark:border-slate-800">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="notebook-ex-num" class="px-1.5 py-0.5 rounded bg-sky-500 text-white font-bold text-[10px]">#1</span>
-                <span id="notebook-ex-prompt" class="font-medium truncate"></span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <input id="notebook-ex-input" type="number" step="any" placeholder="u³"
-                       class="w-20 px-2 py-0.5 rounded-lg border font-mono text-xs bg-white border-slate-300 dark:bg-slate-950 dark:border-slate-700" />
-                <button type="button" id="btn-nb-check-ex" class="px-2 py-0.5 rounded-lg bg-sky-500 text-white font-semibold">Validar</button>
-                <span id="notebook-ex-status" class="hidden font-mono font-bold"></span>
-                <button type="button" id="btn-nb-next-ex" title="Nuevo ejercicio" class="p-1 rounded hover:bg-slate-500/15">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                </button>
-                <button type="button" id="btn-nb-close-ex" title="Ocultar barra" class="p-1 rounded hover:bg-slate-500/15">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
+            <!-- Píldora / Tarjeta flotante de problema activo en cuaderno -->
+            <div id="notebook-ex-bar" class="hidden nb-ex-shell is-minimized flex-col gap-2 text-xs">
+              <span id="notebook-ex-num">#1</span>
+              <span id="notebook-ex-prompt"></span>
+              <input id="notebook-ex-input" type="number" step="any" placeholder="u³" />
+              <button type="button" id="btn-nb-check-ex">Validar</button>
+              <span id="notebook-ex-status" class="hidden"></span>
+              <button type="button" id="btn-nb-next-ex" title="Nuevo ejercicio">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" id="btn-nb-close-ex" title="Cerrar ejercicio">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
 
             <!-- Barra de herramientas flotante de la pizarra -->
