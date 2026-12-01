@@ -287,12 +287,25 @@
   ];
 
   const GEO_VOL_SHAPES = [
-    { id: 'cube', label: 'Cubo' },
-    { id: 'sphere', label: 'Esfera' },
-    { id: 'cylinder', label: 'Cilindro' },
-    { id: 'cone', label: 'Cono' },
-    { id: 'pyramid', label: 'Pirámide' },
+    { id: 'cube', label: 'Cubo', paramKeys: ['a'] },
+    { id: 'cuboid', label: 'Ortoedro', paramKeys: ['a', 'b', 'h'] },
+    { id: 'prism_tri', label: 'Prisma triang.', paramKeys: ['a', 'h'] },
+    { id: 'prism_hex', label: 'Prisma hexag.', paramKeys: ['a', 'h'] },
+    { id: 'pyramid', label: 'Pirámide', paramKeys: ['a', 'h'] },
+    { id: 'tetrahedron', label: 'Tetraedro', paramKeys: ['a', 'h'] },
+    { id: 'octahedron', label: 'Octaedro', paramKeys: ['a'] },
+    { id: 'cylinder', label: 'Cilindro', paramKeys: ['r', 'h'] },
+    { id: 'cone', label: 'Cono', paramKeys: ['r', 'h'] },
+    { id: 'cone_frustum', label: 'Tronco de cono', paramKeys: ['r', 'r2', 'h'] },
+    { id: 'pyramid_frustum', label: 'Tronco de pirám.', paramKeys: ['a', 'a2', 'h'] },
+    { id: 'sphere', label: 'Esfera', paramKeys: ['r'] },
+    { id: 'hemisphere', label: 'Semiesfera', paramKeys: ['r'] },
   ];
+
+  const MIN_GEO_VOL_DIM = 0.2;
+  const MAX_GEO_VOL_DIM = 30;
+  const MIN_GEO_VOL_SCALE = 0.2;
+  const MAX_GEO_VOL_SCALE = 5;
 
   const HIGHLIGHT_LABELS = {
     height: 'Altura (h)',
@@ -651,7 +664,8 @@
       return computePolygonArea3D(el.points);
     }
     if (el.kind === 'volume') {
-      return computeGeoVolume(el.shape, el.size || 1);
+      const p = ensureGeoVolParams(el);
+      return computeGeoVolume(el.shape, p, el.scale);
     }
     if (el.kind === 'angle' && el.points && el.points.length === 3) {
       const [A, V, B] = el.points;
@@ -724,14 +738,309 @@
     return 0.5 * Math.hypot(nx, ny, nz);
   }
 
-  function computeGeoVolume(shape, size) {
-    const s = Math.max(0.15, Number.isFinite(size) ? size : 1);
-    const r = s / 2;
-    if (shape === 'sphere') return (4 * Math.PI * r * r * r) / 3;
-    if (shape === 'cylinder') return Math.PI * r * r * s;
-    if (shape === 'cone') return (Math.PI * r * r * s) / 3;
-    if (shape === 'pyramid') return (s * s * s) / 3;
-    return s * s * s;
+  function clampGeoVolDim(val, fallback = 1.2) {
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.max(MIN_GEO_VOL_DIM, Math.min(MAX_GEO_VOL_DIM, n)) : fallback;
+  }
+
+  function clampGeoVolScale(val) {
+    const n = Number(val);
+    return Number.isFinite(n) ? Math.max(MIN_GEO_VOL_SCALE, Math.min(MAX_GEO_VOL_SCALE, n)) : 1;
+  }
+
+  function createDefaultGeoVolParams(shape, size = 1.2) {
+    const s = clampGeoVolDim(size, 1.2);
+    const r = clampGeoVolDim(s / 2, 0.6);
+    const hTet = clampGeoVolDim((s * Math.sqrt(6)) / 3, s);
+    return {
+      a: s,
+      b: s,
+      h: shape === 'tetrahedron' ? hTet : s,
+      r,
+      a2: clampGeoVolDim(s * 0.55, 0.5),
+      r2: clampGeoVolDim(r * 0.55, 0.3),
+    };
+  }
+
+  function ensureGeoVolParams(el) {
+    if (!el) return createDefaultGeoVolParams('cube', 1.2);
+    const def = createDefaultGeoVolParams(el.shape, el.size || 1.2);
+    if (!el.params || typeof el.params !== 'object') {
+      el.params = def;
+    } else {
+      el.params.a = clampGeoVolDim(el.params.a, def.a);
+      el.params.b = clampGeoVolDim(el.params.b, def.b);
+      el.params.h = clampGeoVolDim(el.params.h, def.h);
+      el.params.r = clampGeoVolDim(el.params.r, def.r);
+      el.params.a2 = clampGeoVolDim(el.params.a2, def.a2);
+      el.params.r2 = clampGeoVolDim(el.params.r2, def.r2);
+    }
+    el.scale = clampGeoVolScale(el.scale !== undefined ? el.scale : 1);
+    if (!Array.isArray(el.pos) || el.pos.length !== 3 || !el.pos.every(Number.isFinite)) {
+      el.pos = [0, 0, 0];
+    }
+    return el.params;
+  }
+
+  function getGeoVolEffectiveDims(el) {
+    const p = ensureGeoVolParams(el);
+    const sc = el.scale || 1;
+    return {
+      a: clampGeoVolDim(p.a * sc),
+      b: clampGeoVolDim(p.b * sc),
+      h: clampGeoVolDim(p.h * sc),
+      r: clampGeoVolDim(p.r * sc),
+      a2: clampGeoVolDim(p.a2 * sc),
+      r2: clampGeoVolDim(p.r2 * sc),
+    };
+  }
+
+  function getGeoVolumeHeight(el) {
+    const d = getGeoVolEffectiveDims(el);
+    switch (el.shape) {
+      case 'cube': return d.a;
+      case 'octahedron': return d.a * Math.SQRT2;
+      case 'sphere': return 2 * d.r;
+      case 'hemisphere': return d.r;
+      default: return d.h;
+    }
+  }
+
+  function computeGeoVolume(shape, sizeOrParams, scale = 1) {
+    let a, b, h, r, a2, r2;
+    if (sizeOrParams && typeof sizeOrParams === 'object') {
+      const sc = clampGeoVolScale(scale);
+      a = clampGeoVolDim(sizeOrParams.a * sc);
+      b = clampGeoVolDim(sizeOrParams.b * sc);
+      h = clampGeoVolDim(sizeOrParams.h * sc);
+      r = clampGeoVolDim(sizeOrParams.r * sc);
+      a2 = clampGeoVolDim(sizeOrParams.a2 * sc);
+      r2 = clampGeoVolDim(sizeOrParams.r2 * sc);
+    } else {
+      const s = clampGeoVolDim(sizeOrParams, 1);
+      a = s;
+      b = s;
+      h = shape === 'tetrahedron' ? clampGeoVolDim((s * Math.sqrt(6)) / 3, s) : s;
+      r = clampGeoVolDim(s / 2, 0.5);
+      a2 = clampGeoVolDim(s * 0.55, 0.5);
+      r2 = clampGeoVolDim(r * 0.55, 0.3);
+    }
+    switch (shape) {
+      case 'cube': return a * a * a;
+      case 'cuboid': return a * b * h;
+      case 'prism_tri': return (Math.sqrt(3) / 4) * a * a * h;
+      case 'prism_hex': return ((3 * Math.sqrt(3)) / 2) * a * a * h;
+      case 'pyramid': return (a * a * h) / 3;
+      case 'tetrahedron': return (Math.sqrt(3) / 12) * a * a * h;
+      case 'octahedron': return (Math.SQRT2 / 3) * a * a * a;
+      case 'cylinder': return Math.PI * r * r * h;
+      case 'cone': return (Math.PI * r * r * h) / 3;
+      case 'cone_frustum': return (Math.PI * h * (r * r + r * r2 + r2 * r2)) / 3;
+      case 'pyramid_frustum': return (h * (a * a + a * a2 + a2 * a2)) / 3;
+      case 'sphere': return (4 * Math.PI * r * r * r) / 3;
+      case 'hemisphere': return (2 * Math.PI * r * r * r) / 3;
+      default: return a * a * a;
+    }
+  }
+
+  function buildGeoVolumeGeometry(THREE, shape, dims) {
+    const PI = Math.PI;
+    let geo;
+    let isCurved = false;
+    switch (shape) {
+      case 'cuboid':
+        geo = new THREE.BoxGeometry(dims.a, dims.h, dims.b);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      case 'prism_tri': {
+        const R = dims.a / Math.sqrt(3);
+        geo = new THREE.CylinderGeometry(R, R, dims.h, 3, 1);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      }
+      case 'prism_hex':
+        geo = new THREE.CylinderGeometry(dims.a, dims.a, dims.h, 6, 1);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      case 'pyramid':
+        geo = new THREE.ConeGeometry(dims.a / Math.SQRT2, dims.h, 4, 1);
+        geo.rotateY(PI / 4);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      case 'tetrahedron':
+        geo = new THREE.ConeGeometry(dims.a / Math.sqrt(3), dims.h, 3, 1);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      case 'octahedron':
+        geo = new THREE.OctahedronGeometry(dims.a / Math.SQRT2, 0);
+        geo.translate(0, (dims.a * Math.SQRT2) / 2, 0);
+        break;
+      case 'cylinder':
+        geo = new THREE.CylinderGeometry(dims.r, dims.r, dims.h, 32, 1);
+        geo.translate(0, dims.h / 2, 0);
+        isCurved = true;
+        break;
+      case 'cone':
+        geo = new THREE.ConeGeometry(dims.r, dims.h, 32, 1);
+        geo.translate(0, dims.h / 2, 0);
+        isCurved = true;
+        break;
+      case 'cone_frustum':
+        geo = new THREE.CylinderGeometry(dims.r2, dims.r, dims.h, 32, 1);
+        geo.translate(0, dims.h / 2, 0);
+        isCurved = true;
+        break;
+      case 'pyramid_frustum':
+        geo = new THREE.CylinderGeometry(dims.a2 / Math.SQRT2, dims.a / Math.SQRT2, dims.h, 4, 1);
+        geo.rotateY(PI / 4);
+        geo.translate(0, dims.h / 2, 0);
+        break;
+      case 'sphere':
+        geo = new THREE.SphereGeometry(dims.r, 28, 20);
+        geo.translate(0, dims.r, 0);
+        isCurved = true;
+        break;
+      case 'hemisphere':
+        geo = new THREE.SphereGeometry(dims.r, 28, 16, 0, PI * 2, 0, PI / 2);
+        isCurved = true;
+        break;
+      case 'cube':
+      default:
+        geo = new THREE.BoxGeometry(dims.a, dims.a, dims.a);
+        geo.translate(0, dims.a / 2, 0);
+        break;
+    }
+    return { geo, isCurved };
+  }
+
+  function getGeoVolumeHandles(el) {
+    if (!el || el.kind !== 'volume') return [];
+    const d = getGeoVolEffectiveDims(el);
+    const [px, py, pz] = el.pos;
+    const out = [];
+    const add = (role, label, lx, ly, lz, color = '#f59e0b') => {
+      out.push({
+        id: `gvol-${el.id}-${role}`,
+        elId: el.id,
+        role,
+        label,
+        pos: [px + lx, py + ly, pz + lz],
+        color,
+      });
+    };
+    add('move', 'Mover', 0, 0, 0, '#38bdf8');
+    switch (el.shape) {
+      case 'cube':
+        add('apex-a', 'Arista (a)', 0, d.a, 0);
+        add('corner-a', 'Esquina (a)', d.a / 2, 0, d.a / 2);
+        break;
+      case 'cuboid':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('corner-ab', 'Base (a×b)', d.a / 2, 0, d.b / 2);
+        break;
+      case 'prism_tri':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('base-tri', 'Base (a)', d.a / Math.sqrt(3), 0, 0);
+        break;
+      case 'prism_hex':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('base-hex', 'Base (a)', d.a, 0, 0);
+        break;
+      case 'pyramid':
+        add('top-h', 'Ápice (h)', 0, d.h, 0);
+        add('corner-a', 'Base (a)', d.a / 2, 0, d.a / 2);
+        break;
+      case 'tetrahedron':
+        add('top-h', 'Ápice (h)', 0, d.h, 0);
+        add('base-tri', 'Base (a)', d.a / Math.sqrt(3), 0, 0);
+        break;
+      case 'octahedron':
+        add('oct-top', 'Ápice (a)', 0, d.a * Math.SQRT2, 0);
+        add('oct-mid', 'Arista (a)', d.a / Math.SQRT2, (d.a * Math.SQRT2) / 2, 0);
+        break;
+      case 'cylinder':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('rad-r', 'Radio (r)', d.r, 0, 0);
+        break;
+      case 'cone':
+        add('top-h', 'Ápice (h)', 0, d.h, 0);
+        add('rad-r', 'Radio (r)', d.r, 0, 0);
+        break;
+      case 'cone_frustum':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('rad-r', 'Radio inf. (r)', d.r, 0, 0);
+        add('rad-r2', 'Radio sup. (r₂)', d.r2, d.h, 0);
+        break;
+      case 'pyramid_frustum':
+        add('top-h', 'Altura (h)', 0, d.h, 0);
+        add('corner-a', 'Base inf. (a)', d.a / 2, 0, d.a / 2);
+        add('corner-a2', 'Base sup. (a₂)', d.a2 / 2, d.h, d.a2 / 2);
+        break;
+      case 'sphere':
+        add('top-2r', 'Diámetro (2r)', 0, 2 * d.r, 0);
+        add('rad-r', 'Radio (r)', d.r, d.r, 0);
+        break;
+      case 'hemisphere':
+        add('top-r', 'Radio (r)', 0, d.r, 0);
+        add('rad-r', 'Radio (r)', d.r, 0, 0);
+        break;
+      default:
+        add('apex-a', 'Arista (a)', 0, d.a, 0);
+        break;
+    }
+    return out;
+  }
+
+  function applyGeoVolumeHandleDrag(el, role, targetPos) {
+    if (!el || el.kind !== 'volume') return;
+    const p = ensureGeoVolParams(el);
+    const sc = el.scale || 1;
+    const [px, py, pz] = el.pos;
+    const dx = targetPos[0] - px;
+    const dy = targetPos[1] - py;
+    const dz = targetPos[2] - pz;
+    const radialXZ = Math.hypot(dx, dz);
+
+    if (role === 'move') {
+      el.pos = [
+        Number.isFinite(targetPos[0]) ? targetPos[0] : px,
+        Number.isFinite(targetPos[1]) ? targetPos[1] : py,
+        Number.isFinite(targetPos[2]) ? targetPos[2] : pz,
+      ];
+    } else if (role === 'apex-a') {
+      p.a = clampGeoVolDim(dy / sc, p.a);
+    } else if (role === 'corner-a') {
+      p.a = clampGeoVolDim((Math.max(Math.abs(dx), Math.abs(dz)) * 2) / sc, p.a);
+    } else if (role === 'corner-a2') {
+      p.a2 = clampGeoVolDim((Math.max(Math.abs(dx), Math.abs(dz)) * 2) / sc, p.a2);
+    } else if (role === 'corner-ab') {
+      p.a = clampGeoVolDim((Math.abs(dx) * 2) / sc, p.a);
+      p.b = clampGeoVolDim((Math.abs(dz) * 2) / sc, p.b);
+    } else if (role === 'top-h') {
+      p.h = clampGeoVolDim(dy / sc, p.h);
+    } else if (role === 'base-tri') {
+      p.a = clampGeoVolDim((radialXZ * Math.sqrt(3)) / sc, p.a);
+    } else if (role === 'base-hex') {
+      p.a = clampGeoVolDim(radialXZ / sc, p.a);
+    } else if (role === 'oct-top') {
+      p.a = clampGeoVolDim(dy / Math.SQRT2 / sc, p.a);
+    } else if (role === 'oct-mid') {
+      p.a = clampGeoVolDim((radialXZ * Math.SQRT2) / sc, p.a);
+    } else if (role === 'rad-r') {
+      p.r = clampGeoVolDim(radialXZ / sc, p.r);
+    } else if (role === 'rad-r2') {
+      p.r2 = clampGeoVolDim(radialXZ / sc, p.r2);
+    } else if (role === 'top-2r') {
+      p.r = clampGeoVolDim(dy / (2 * sc), p.r);
+    } else if (role === 'top-r') {
+      p.r = clampGeoVolDim(dy / sc, p.r);
+    }
+
+    el.size = p.a;
+    if (!el.hasCustomValue) {
+      el.value = computeGeoVolume(el.shape, p, el.scale);
+      el.valueUnit = ' u³';
+    }
   }
 
       function buildPlanarGraph(graphKey, p, rawParams = null) {
@@ -3016,7 +3325,8 @@
       interiorMode: false,
     builderTool: null, // 'point' | 'segment' | 'polygon' | 'volume' | 'angle' | 'perp' | null
     builderVolShape: 'cube',
-    builderVolSize: 1,
+    builderVolSize: 1.2,
+    selectedGeoVolId: null,
     builderDashed: false,
     hideBaseSolid: false,
         propInput: '1/2',
@@ -3685,25 +3995,9 @@
         }
 
       } else if (el.kind === 'volume') {
-        const s = el.size || 1.4;
-        let geo;
-        if (el.shape === 'sphere') {
-          geo = new THREE.SphereGeometry(s / 2, 28, 20);
-          geo.translate(0, s / 2, 0);
-        } else if (el.shape === 'cylinder') {
-          geo = new THREE.CylinderGeometry(s / 2, s / 2, s, 32);
-          geo.translate(0, s / 2, 0);
-        } else if (el.shape === 'cone') {
-          geo = new THREE.ConeGeometry(s / 2, s, 32);
-          geo.translate(0, s / 2, 0);
-        } else if (el.shape === 'pyramid') {
-          geo = new THREE.ConeGeometry(s / Math.SQRT2, s, 4);
-          geo.rotateY(Math.PI / 4);
-          geo.translate(0, s / 2, 0);
-        } else {
-          geo = new THREE.BoxGeometry(s, s, s);
-          geo.translate(0, s / 2, 0);
-        }
+        const dims = getGeoVolEffectiveDims(el);
+        const isSel = st.selectedGeoVolId === el.id;
+        const { geo, isCurved } = buildGeoVolumeGeometry(THREE, el.shape, dims);
         const edgesGeo = el.shape === 'sphere' ? null : new THREE.EdgesGeometry(geo, 18);
         const sub = new THREE.Group();
         sub.position.set(...el.pos);
@@ -3711,22 +4005,57 @@
           geo,
           new THREE.MeshPhysicalMaterial({
             color: col,
+            emissive: isSel ? col : new THREE.Color(0x000000),
+            emissiveIntensity: isSel ? 0.24 : 0,
             transparent: true,
-            opacity: 0.44,
+            opacity: isSel ? 0.56 : 0.42,
             roughness: 0.25,
             side: THREE.DoubleSide,
             depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
           })
         );
-                mesh.userData = { pickable: true, edgesGeo, hideOnCleanCapture: true, geoElId: el.id, geoKind: 'volume' };
+        mesh.userData = { pickable: true, edgesGeo, hideOnCleanCapture: true, geoElId: el.id, geoKind: 'volume' };
         sub.add(mesh);
-        if (edgesGeo) {
 
-          const ln = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: col }));
+        const edgeColor = isSel ? 0xfbbf24 : col;
+        if (edgesGeo) {
+          const ln = new THREE.LineSegments(
+            edgesGeo,
+            new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: isSel ? 1 : 0.92 })
+          );
+          ln.renderOrder = isSel ? 12 : 6;
           ln.userData.isEdgeLine = true;
           sub.add(ln);
-        } else {
-          sub.add(createSphereGuideRings(THREE, s / 2, s / 2, col, 0.9));
+        }
+        if (el.shape === 'sphere') {
+          sub.add(createSphereGuideRings(THREE, dims.r, dims.r, edgeColor, isSel ? 1 : 0.9));
+        } else if (el.shape === 'hemisphere') {
+          const ringGeo = new THREE.RingGeometry(Math.max(0.01, dims.r - 0.015), dims.r, 40);
+          ringGeo.rotateX(-Math.PI / 2);
+          const ringMesh = new THREE.Mesh(
+            ringGeo,
+            new THREE.MeshBasicMaterial({ color: edgeColor, side: THREE.DoubleSide, transparent: true, opacity: isSel ? 0.95 : 0.75 })
+          );
+          ringMesh.userData.isEdgeLine = true;
+          sub.add(ringMesh);
+        }
+        if (isSel) {
+          const hVol = getGeoVolumeHeight(el);
+          const rSel = Math.max(dims.a, dims.b, dims.r * 2, 0.6) * 0.68;
+          const selRingGeo = new THREE.RingGeometry(rSel, rSel + 0.04, 48);
+          selRingGeo.rotateX(-Math.PI / 2);
+          const selRing = new THREE.Mesh(
+            selRingGeo,
+            new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+          );
+          selRing.position.y = 0.004;
+          selRing.renderOrder = 11;
+          selRing.userData.hideOnCleanCapture = true;
+          sub.add(selRing);
+          void hVol;
         }
         geoGroup.add(sub);
       }
@@ -3752,7 +4081,7 @@
     }
 
     snapPoints = existingPts;
-    if (st.moveVertexMode) rebuildVertexHandles();
+    if (st.moveVertexMode || st.selectedGeoVolId) rebuildVertexHandles();
   }
 
 
@@ -3949,10 +4278,11 @@
           addRef(pt, { elId: el.id, kind: 'angle', idx }, el.color, el.label);
         });
       } else if (el.kind === 'volume') {
-
           el.pos = [el.pos[0] * k, el.pos[1] * k, el.pos[2] * k];
-          el.size = (el.size || 1) * k;
-          el.value = computeGeoVolume(el.shape, el.size);
+          const vp = ensureGeoVolParams(el);
+          ['a', 'b', 'h', 'r', 'a2', 'r2'].forEach((key) => { vp[key] = clampGeoVolDim(vp[key] * k, vp[key]); });
+          el.size = vp.a;
+          el.value = computeGeoVolume(el.shape, vp, el.scale);
         }
       }
       if (st.draftPoints.length) {
@@ -3999,8 +4329,10 @@
     } else if (editMeta.kind === 'geo-volume') {
       const el = st.geoElements.find((x) => x.id === editMeta.elId);
       if (!el || el.kind !== 'volume') return false;
-      el.size = (el.size || 1) * k;
-      el.value = computeGeoVolume(el.shape, el.size);
+      const vp = ensureGeoVolParams(el);
+      ['a', 'b', 'h', 'r', 'a2', 'r2'].forEach((key) => { vp[key] = clampGeoVolDim(vp[key] * k, vp[key]); });
+      el.size = vp.a;
+      el.value = computeGeoVolume(el.shape, vp, el.scale);
       el.valueUnit = ' u³';
       el.hasCustomValue = false;
     } else {
@@ -5326,7 +5658,7 @@
           parts: [{ text: badgeText }],
         });
       } else if (el.kind === 'volume') {
-        const s = el.size || 1;
+        const s = getGeoVolumeHeight(el);
         const geomVal = getGeoElementMeasuredValue(el);
         const canEdit = !el.hasCustomValue && Number.isFinite(geomVal) && geomVal > 1e-6;
         list.push({
@@ -6398,35 +6730,48 @@
     handlesGroup.clear();
     activeHandles = [];
 
-    if (!st.moveVertexMode) {
+    const selVol = st.selectedGeoVolId
+      ? st.geoElements.find((x) => x.id === st.selectedGeoVolId && x.kind === 'volume')
+      : null;
+    if (st.selectedGeoVolId && !selVol) st.selectedGeoVolId = null;
+
+    if (!st.moveVertexMode && !selVol) {
       handlesGroup.visible = false;
       return;
     }
 
     handlesGroup.visible = true;
-    activeHandles = st.hideBaseSolid ? collectGeoHandles() : [...collectGeoHandles(), ...collectSolidHandles()];
-
+    const selVolHandles = selVol
+      ? getGeoVolumeHandles(selVol).map((h) => ({ ...h, type: 'geo-vol' }))
+      : [];
+    if (st.moveVertexMode) {
+      const baseHandles = st.hideBaseSolid ? collectGeoHandles() : [...collectGeoHandles(), ...collectSolidHandles()];
+      activeHandles = [...selVolHandles, ...baseHandles];
+    } else {
+      activeHandles = selVolHandles;
+    }
 
     const draggedId = vertexDrag ? vertexDrag.handle.id : null;
 
     for (const h of activeHandles) {
       const isDragged = draggedId === h.id;
       const isHover = hoverHandleId === h.id;
-      const size = isDragged ? 0.15 : isHover ? 0.135 : 0.11;
+      const isGeoVol = h.type === 'geo-vol';
+      const size = isDragged ? 0.15 : isHover ? 0.135 : isGeoVol ? 0.12 : 0.11;
       const geo =
-        h.type === 'geo'
+        h.type === 'geo' || isGeoVol
           ? new THREE.SphereGeometry(size, 16, 12)
           : new THREE.OctahedronGeometry(size, 0);
-      const col = isDragged ? 0xf59e0b : h.type === 'geo' ? new THREE.Color(h.color) : 0x38bdf8;
+      const col = isDragged ? 0xf59e0b : h.type === 'geo' || isGeoVol ? new THREE.Color(h.color) : 0x38bdf8;
       const mat = new THREE.MeshBasicMaterial({
         color: col,
-        depthTest: !(st.interiorMode || isDragged),
+        depthTest: !(st.interiorMode || isDragged || isGeoVol),
         transparent: true,
-        opacity: isDragged ? 1 : 0.92,
+        opacity: isDragged ? 1 : 0.94,
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(h.pos[0], h.pos[1], h.pos[2]);
-      mesh.renderOrder = isDragged ? 28 : 24;
+      mesh.renderOrder = isDragged ? 28 : isGeoVol ? 26 : 24;
       mesh.userData.hideOnCleanCapture = true;
 
       const halo = new THREE.Mesh(
@@ -6434,9 +6779,9 @@
         new THREE.MeshBasicMaterial({
           color: isDragged ? 0xfef08a : 0xffffff,
           transparent: true,
-          opacity: isDragged ? 0.42 : isHover ? 0.34 : 0.2,
+          opacity: isDragged ? 0.42 : isHover ? 0.34 : isGeoVol ? 0.28 : 0.2,
           depthWrite: false,
-          depthTest: !(st.interiorMode || isDragged),
+          depthTest: !(st.interiorMode || isDragged || isGeoVol),
         })
       );
       halo.position.copy(mesh.position);
@@ -6493,14 +6838,14 @@
     for (const h of activeHandles) {
       wpt.set(h.pos[0], h.pos[1], h.pos[2]);
       const distCam = camera.position.distanceTo(wpt);
-      if (!st.interiorMode && distCam > frontDist + 0.32) continue;
+      if (!st.interiorMode && h.type !== 'geo-vol' && distCam > frontDist + 0.32) continue;
       proj.copy(wpt).project(camera);
       if (proj.z > 1 || !Number.isFinite(proj.x)) continue;
       const sx = (proj.x * 0.5 + 0.5) * rect.width;
       const sy = (-proj.y * 0.5 + 0.5) * rect.height;
       const dPx = Math.hypot(sx - px, sy - py);
       if (dPx <= maxPx) {
-        const prioBonus = h.type === 'geo' ? -6 : 0;
+        const prioBonus = h.type === 'geo-vol' ? -8 : h.type === 'geo' ? -6 : 0;
         const score = dPx + prioBonus;
         if (score < bestScore) {
           bestScore = score;
@@ -6550,6 +6895,26 @@
     );
     if (!handle) return null;
     return { handle, hitPoint: hit.point.clone() };
+  }
+
+  function pickGeoVolumeMesh(clientX, clientY) {
+    if (!THREE || !camera || !dom.threeContainer || !geoGroup) return null;
+    const rect = dom.threeContainer.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const rc = new THREE.Raycaster();
+    rc.setFromCamera(ndc, camera);
+    const volMeshes = [];
+    geoGroup.traverse((o) => {
+      if (o.isMesh && o.visible && o.userData && o.userData.geoKind === 'volume') volMeshes.push(o);
+    });
+    if (!volMeshes.length) return null;
+    const hits = rc.intersectObjects(volMeshes, false);
+    if (!hits.length) return null;
+    return hits[0].object.userData.geoElId || null;
   }
 
   function startVertexDrag(pointerId, handle, clientX, clientY, initialHitPoint = null) {
@@ -6731,6 +7096,21 @@
       updateMoveVertexBar(
         `${h.label} (${fmtExact(targetPos[0])}, ${fmtExact(targetPos[1])}, ${fmtExact(targetPos[2])})${snapTag}`
       );
+      return;
+    }
+
+    if (h.type === 'geo-vol') {
+      const el = st.geoElements.find((x) => x.id === h.elId && x.kind === 'volume');
+      if (!el) return;
+      vertexDrag.currentPos = targetPos;
+      applyGeoVolumeHandleDrag(el, h.role, targetPos);
+      const updated = getGeoVolumeHandles(el).find((uh) => uh.role === h.role);
+      if (updated) h.pos = updated.pos;
+      rebuildGeoGroup();
+      rebuildSizeLabels();
+      renderBuilderElementsList();
+      renderVolEditor(false);
+      updateMoveVertexBar(`${h.label}`);
       return;
     }
 
@@ -7359,21 +7739,26 @@
     } else if (st.builderTool === 'polygon') {
       st.draftPoints.push(pt);
     } else if (st.builderTool === 'volume') {
-
       const color = nextColor();
-      const vol = computeGeoVolume(st.builderVolShape, st.builderVolSize);
+      const s = clampGeoVolDim(st.builderVolSize, 1.2);
+      const params = createDefaultGeoVolParams(st.builderVolShape, s);
+      const vol = computeGeoVolume(st.builderVolShape, params, 1);
+      const newId = `vol-${Date.now()}-${Math.random()}`;
       st.geoElements.push({
-        id: `vol-${Date.now()}-${Math.random()}`,
+        id: newId,
         kind: 'volume',
         label: `V${st.geoElements.filter((e) => e.kind === 'volume').length + 1}`,
         shape: st.builderVolShape,
         pos: pt,
-        size: st.builderVolSize,
+        size: s,
+        params,
+        scale: 1,
         value: vol,
         valueUnit: ' u³',
         hasCustomValue: false,
         color,
       });
+      st.selectedGeoVolId = newId;
     }
     rebuildGeoGroup();
     rebuildSizeLabels();
@@ -7439,21 +7824,26 @@
       });
       st.draftPoints = [];
     } else if (st.builderTool === 'volume') {
-      const s = len;
+      const s = clampGeoVolDim(len, 1.2);
       st.builderVolSize = s;
+      const params = createDefaultGeoVolParams(st.builderVolShape, s);
       const pos = [0, Math.max(0, cy - s / 2), 0];
+      const newId = `vol-${Date.now()}-${Math.random()}`;
       st.geoElements.push({
-        id: `vol-${Date.now()}-${Math.random()}`,
+        id: newId,
         kind: 'volume',
         label: `V${st.geoElements.filter((e) => e.kind === 'volume').length + 1}`,
         shape: st.builderVolShape,
         pos,
         size: s,
-        value: computeGeoVolume(st.builderVolShape, s),
+        params,
+        scale: 1,
+        value: computeGeoVolume(st.builderVolShape, params, 1),
         valueUnit: ' u³',
         hasCustomValue: false,
         color,
       });
+      st.selectedGeoVolId = newId;
     }
     rebuildGeoGroup();
     rebuildSizeLabels();
@@ -9955,6 +10345,119 @@
   }
 
 
+  let lastVolEditorKey = '';
+
+  function getVolParamLabel(shape, key) {
+    if (key === 'scale') return 'Escala';
+    if (key === 'b') return 'Profund. (b)';
+    if (key === 'h') return 'Altura (h)';
+    if (key === 'r2') return 'Radio sup. (r₂)';
+    if (key === 'a2') return 'Base sup. (a₂)';
+    if (key === 'r') return shape === 'cone_frustum' ? 'Radio inf. (r)' : 'Radio (r)';
+    if (key === 'a') {
+      if (shape === 'cube' || shape === 'octahedron') return 'Arista (a)';
+      if (shape === 'pyramid_frustum') return 'Base inf. (a)';
+      if (shape === 'cuboid') return 'Ancho (a)';
+      return 'Base (a)';
+    }
+    return key;
+  }
+
+  function renderVolEditor(rebuildStructure = true) {
+    if (!dom.builderVolEditor) return;
+    const selVol = st.selectedGeoVolId
+      ? st.geoElements.find((x) => x.id === st.selectedGeoVolId && x.kind === 'volume')
+      : null;
+    if (!selVol) {
+      dom.builderVolEditor.classList.add('hidden');
+      lastVolEditorKey = '';
+      return;
+    }
+
+    dom.builderVolEditor.classList.remove('hidden');
+    const params = ensureGeoVolParams(selVol);
+    const shapeInfo = GEO_VOL_SHAPES.find((s) => s.id === selVol.shape) || { label: 'Sólido', paramKeys: ['a'] };
+    const lblName = sanitizeBuilderVar(selVol.label) || 'V';
+    if (dom.volEditorDot) dom.volEditorDot.style.backgroundColor = selVol.color;
+    if (dom.volEditorTitle) dom.volEditorTitle.textContent = `${lblName} · ${shapeInfo.label}`;
+
+    if (dom.volPosX && document.activeElement !== dom.volPosX) dom.volPosX.value = Number(selVol.pos[0].toFixed(2));
+    if (dom.volPosY && document.activeElement !== dom.volPosY) dom.volPosY.value = Number(selVol.pos[1].toFixed(2));
+    if (dom.volPosZ && document.activeElement !== dom.volPosZ) dom.volPosZ.value = Number(selVol.pos[2].toFixed(2));
+
+    const keys = [...(shapeInfo.paramKeys || ['a']), 'scale'];
+    const editorKey = `${selVol.id}:${selVol.shape}:${keys.join(',')}`;
+
+    if (!rebuildStructure && editorKey === lastVolEditorKey && dom.volEditorParams) {
+      keys.forEach((k) => {
+        const val = k === 'scale' ? selVol.scale : params[k];
+        const inp = dom.volEditorParams.querySelector(`input[data-vol-param="${k}"]`);
+        const span = dom.volEditorParams.querySelector(`span[data-vol-param-val="${k}"]`);
+        if (inp) {
+          if (val > parseFloat(inp.max)) inp.max = String(Math.ceil(val * 1.5));
+          inp.value = String(val);
+        }
+        if (span) span.textContent = k === 'scale' ? `${fmtExact(val)}×` : fmtExact(val);
+      });
+      return;
+    }
+
+    lastVolEditorKey = editorKey;
+    if (!dom.volEditorParams) return;
+    dom.volEditorParams.innerHTML = '';
+
+    for (const k of keys) {
+      const isScale = k === 'scale';
+      const val = isScale ? selVol.scale : params[k];
+      const min = isScale ? MIN_GEO_VOL_SCALE : MIN_GEO_VOL_DIM;
+      const max = Math.max(isScale ? 5 : 12, Math.ceil(val * 1.5));
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      const lbl = document.createElement('span');
+      lbl.className = 'w-20 text-[10.5px] opacity-80 truncate';
+      lbl.textContent = getVolParamLabel(selVol.shape, k);
+
+      const inp = document.createElement('input');
+      inp.type = 'range';
+      inp.min = String(min);
+      inp.max = String(max);
+      inp.step = isScale ? '0.05' : '0.1';
+      inp.value = String(val);
+      inp.dataset.volParam = k;
+      inp.className = 'flex-1 min-w-0';
+
+      const valSpan = document.createElement('span');
+      valSpan.dataset.volParamVal = k;
+      valSpan.className = 'w-10 text-right font-mono text-[10.5px] font-semibold';
+      valSpan.textContent = isScale ? `${fmtExact(val)}×` : fmtExact(val);
+
+      inp.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      inp.addEventListener('input', (ev) => {
+        const nextVal = parseFloat(ev.target.value);
+        if (!Number.isFinite(nextVal)) return;
+        if (isScale) {
+          selVol.scale = clampGeoVolScale(nextVal);
+        } else {
+          params[k] = clampGeoVolDim(nextVal, params[k]);
+          if (k === 'a') selVol.size = params.a;
+        }
+        if (!selVol.hasCustomValue) {
+          selVol.value = computeGeoVolume(selVol.shape, params, selVol.scale);
+          selVol.valueUnit = ' u³';
+        }
+        valSpan.textContent = isScale ? `${fmtExact(selVol.scale)}×` : fmtExact(params[k]);
+        rebuildGeoGroup();
+        rebuildSizeLabels();
+        renderBuilderElementsList(false);
+      });
+
+      row.append(lbl, inp, valSpan);
+      dom.volEditorParams.appendChild(row);
+    }
+  }
+
+
   function renderBuilderElementsList(force = false) {
     if (!dom.builderElementsSection || !dom.builderElementsList) return;
     const has = st.geoElements.length > 0;
@@ -9983,8 +10486,11 @@
         headerMeta = `${meta.tag} · ${shapeLbl}`;
       }
 
+      const isVolSel = el.kind === 'volume' && st.selectedGeoVolId === el.id;
       const row = document.createElement('div');
-      row.className = 'sub-surface px-2 py-1.5 rounded-xl space-y-1.5 border border-slate-500/10';
+      row.className = `sub-surface px-2 py-1.5 rounded-xl space-y-1.5 border transition-colors ${
+        isVolSel ? 'border-sky-500/70 ring-1 ring-sky-500/40 bg-sky-500/10' : 'border-slate-500/10'
+      }${el.kind === 'volume' ? ' cursor-pointer' : ''}`;
       row.innerHTML = `
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -10145,8 +10651,18 @@
         }
       });
 
+      if (el.kind === 'volume') {
+        row.addEventListener('click', () => {
+          st.selectedGeoVolId = st.selectedGeoVolId === el.id ? null : el.id;
+          rebuildGeoGroup();
+          renderVolEditor(true);
+          renderBuilderElementsList(true);
+        });
+      }
+
       row.querySelector('[data-el-del="1"]').addEventListener('click', (ev) => {
         ev.stopPropagation();
+        if (st.selectedGeoVolId === el.id) st.selectedGeoVolId = null;
         st.geoElements = st.geoElements.filter((x) => x.id !== el.id);
         rebuildGeoGroup();
         rebuildSizeLabels();
@@ -10164,10 +10680,10 @@
         // Cursor del lienzo 3D
     if (dom.threeContainer) {
       dom.threeContainer.className = `w-full h-full ${
-        st.builderTool
-          ? 'cursor-crosshair'
-          : st.moveVertexMode && (vertexDrag || hoverHandleId)
+        (st.moveVertexMode || st.selectedGeoVolId) && (vertexDrag || hoverHandleId)
           ? 'cursor-move'
+          : st.builderTool
+          ? 'cursor-crosshair'
           : canOrbit
           ? 'cursor-grab active:cursor-grabbing'
           : 'cursor-default'
@@ -10307,8 +10823,8 @@
 
     document.querySelectorAll('.vol-shape-btn').forEach((btn) => {
       const active = st.builderVolShape === btn.dataset.volShape;
-      btn.className = `vol-shape-btn py-1 rounded-lg text-[11px] font-medium ${
-        active ? 'bg-sky-500 text-white' : 'bg-white dark:bg-slate-900/60'
+      btn.className = `vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate transition ${
+        active ? 'bg-sky-500 text-white shadow-sm' : 'bg-white hover:bg-slate-100 dark:bg-slate-900/60 dark:hover:bg-slate-800/80'
       }`;
     });
     if (dom.sliderBuilderVolSize) {
@@ -10321,6 +10837,7 @@
       dom.sliderBuilderVolSize.value = String(st.builderVolSize);
     }
     if (dom.valBuilderVolSize) dom.valBuilderVolSize.textContent = fmtExact(st.builderVolSize);
+    renderVolEditor(!(dom.builderVolEditor && dom.builderVolEditor.contains(document.activeElement)));
     renderBuilderElementsList();
 
 
@@ -10421,22 +10938,24 @@
     }
 
     const canOrbit = GeoApp.state.interactionMode === '3d';
-    if (!canOrbit && !st.builderTool && !st.moveVertexMode) return;
+    if (!canOrbit && !st.builderTool && !st.moveVertexMode && !st.selectedGeoVolId) return;
 
-    if (st.moveVertexMode && orbit.pointers.size === 0 && e.button !== 2) {
+    if ((st.moveVertexMode || st.selectedGeoVolId) && orbit.pointers.size === 0 && e.button !== 2) {
       const hitHandle = pickVertexHandle(e.clientX, e.clientY);
-      if (hitHandle) {
+      if (hitHandle && (st.moveVertexMode || hitHandle.type === 'geo-vol')) {
         e.preventDefault();
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
         startVertexDrag(e.pointerId, hitHandle, e.clientX, e.clientY, null);
         return;
       }
-      const hitVol = pickVolumeHandle(e.clientX, e.clientY);
-      if (hitVol) {
-        e.preventDefault();
-        try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-        startVertexDrag(e.pointerId, hitVol.handle, e.clientX, e.clientY, hitVol.hitPoint);
-        return;
+      if (st.moveVertexMode) {
+        const hitVol = pickVolumeHandle(e.clientX, e.clientY);
+        if (hitVol) {
+          e.preventDefault();
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+          startVertexDrag(e.pointerId, hitVol.handle, e.clientX, e.clientY, hitVol.hitPoint);
+          return;
+        }
       }
     }
 
@@ -10467,9 +10986,10 @@
       return;
     }
 
-    if (st.moveVertexMode && orbit.pointers.size === 0) {
+    if ((st.moveVertexMode || st.selectedGeoVolId) && orbit.pointers.size === 0) {
       const hit = pickVertexHandle(e.clientX, e.clientY);
-      const nextId = hit ? hit.id : null;
+      const validHit = hit && (st.moveVertexMode || hit.type === 'geo-vol') ? hit : null;
+      const nextId = validHit ? validHit.id : null;
       if (nextId !== hoverHandleId) {
         hoverHandleId = nextId;
         rebuildVertexHandles();
@@ -10544,16 +11064,27 @@
     const canOrbit = GeoApp.state.interactionMode === '3d';
 
 
-    const isPickAllowed =
+    const isTap =
       allowClick &&
-      st.builderTool &&
       orbit.downOrigin &&
       orbit.downOrigin.id === e.pointerId &&
       (!canOrbit || orbit.movedDist < 7);
 
-    if (isPickAllowed) {
+    if (isTap && st.builderTool) {
       const res = resolveSnap(e.clientX, e.clientY);
       if (res && res.pos) handleScenePick(res.pos);
+    } else if (isTap && !st.builderTool && !st.moveVertexMode) {
+      const hitVolId = pickGeoVolumeMesh(e.clientX, e.clientY);
+      if (hitVolId) {
+        st.selectedGeoVolId = hitVolId;
+        if (st.openMenu !== 'builder') st.openMenu = 'builder';
+        rebuildGeoGroup();
+        updateUI();
+      } else if (st.selectedGeoVolId) {
+        st.selectedGeoVolId = null;
+        rebuildGeoGroup();
+        updateUI();
+      }
     }
 
     if (orbit.downOrigin && orbit.downOrigin.id === e.pointerId) orbit.downOrigin = null;
@@ -15128,6 +15659,14 @@
     dom.builderVolPanel = document.getElementById('builder-vol-panel');
     dom.sliderBuilderVolSize = document.getElementById('slider-builder-vol-size');
     dom.valBuilderVolSize = document.getElementById('val-builder-vol-size');
+    dom.builderVolEditor = document.getElementById('builder-vol-editor');
+    dom.volEditorDot = document.getElementById('vol-editor-dot');
+    dom.volEditorTitle = document.getElementById('vol-editor-title');
+    dom.btnVolEditorClose = document.getElementById('btn-vol-editor-close');
+    dom.volEditorParams = document.getElementById('vol-editor-params');
+    dom.volPosX = document.getElementById('vol-pos-x');
+    dom.volPosY = document.getElementById('vol-pos-y');
+    dom.volPosZ = document.getElementById('vol-pos-z');
     dom.builderElementsSection = document.getElementById('builder-elements-section');
     dom.builderElementsCount = document.getElementById('builder-elements-count');
     dom.btnClearGeo = document.getElementById('btn-clear-geo');
@@ -15324,12 +15863,41 @@
     });
 
     dom.sliderBuilderVolSize?.addEventListener('input', (e) => {
-      st.builderVolSize = parseFloat(e.target.value);
+      st.builderVolSize = clampGeoVolDim(parseFloat(e.target.value), 1.2);
       updateUI();
+    });
+
+    dom.btnVolEditorClose?.addEventListener('click', () => {
+      st.selectedGeoVolId = null;
+      rebuildGeoGroup();
+      updateUI();
+    });
+
+    [
+      [dom.volPosX, 0],
+      [dom.volPosY, 1],
+      [dom.volPosZ, 2],
+    ].forEach(([inp, axIdx]) => {
+      if (!inp) return;
+      inp.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      inp.addEventListener('click', (ev) => ev.stopPropagation());
+      inp.addEventListener('keydown', (ev) => ev.stopPropagation());
+      inp.addEventListener('input', (ev) => {
+        const selVol = st.selectedGeoVolId
+          ? st.geoElements.find((x) => x.id === st.selectedGeoVolId && x.kind === 'volume')
+          : null;
+        if (!selVol) return;
+        const val = parseFloat(ev.target.value);
+        if (!Number.isFinite(val)) return;
+        selVol.pos[axIdx] = Math.max(-25, Math.min(25, val));
+        rebuildGeoGroup();
+        rebuildSizeLabels();
+      });
     });
 
     dom.btnClearGeo?.addEventListener('click', () => {
       closeSizeEditor();
+      st.selectedGeoVolId = null;
       st.geoElements = [];
       st.draftPoints = [];
       rebuildGeoGroup();

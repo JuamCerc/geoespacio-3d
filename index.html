@@ -410,17 +410,55 @@
                 <!-- Subpanel de forma y tamaño para herramienta Volumen -->
                 <div id="builder-vol-panel" class="hidden sub-surface p-2.5 rounded-xl space-y-2">
                   <div class="grid grid-cols-3 gap-1">
-                    <button type="button" data-vol-shape="cube" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-sky-500 text-white">Cubo</button>
-                    <button type="button" data-vol-shape="sphere" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Esfera</button>
-                    <button type="button" data-vol-shape="cylinder" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Cilindro</button>
-                    <button type="button" data-vol-shape="cone" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Cono</button>
-                    <button type="button" data-vol-shape="pyramid" class="vol-shape-btn py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-900/60">Pirámide</button>
+                    <button type="button" data-vol-shape="cube" title="Cubo" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-sky-500 text-white">Cubo</button>
+                    <button type="button" data-vol-shape="cuboid" title="Prisma rectangular (Ortoedro)" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Ortoedro</button>
+                    <button type="button" data-vol-shape="prism_tri" title="Prisma triangular" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Pr. Triang.</button>
+                    <button type="button" data-vol-shape="prism_hex" title="Prisma hexagonal" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Pr. Hexag.</button>
+                    <button type="button" data-vol-shape="pyramid" title="Pirámide cuadrangular" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Pirámide</button>
+                    <button type="button" data-vol-shape="tetrahedron" title="Pirámide triangular (Tetraedro)" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Tetraedro</button>
+                    <button type="button" data-vol-shape="octahedron" title="Octaedro" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Octaedro</button>
+                    <button type="button" data-vol-shape="cylinder" title="Cilindro" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Cilindro</button>
+                    <button type="button" data-vol-shape="cone" title="Cono" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Cono</button>
+                    <button type="button" data-vol-shape="cone_frustum" title="Tronco de cono" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Tr. Cono</button>
+                    <button type="button" data-vol-shape="pyramid_frustum" title="Tronco de pirámide" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Tr. Pirám.</button>
+                    <button type="button" data-vol-shape="sphere" title="Esfera" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Esfera</button>
+                    <button type="button" data-vol-shape="hemisphere" title="Semiesfera" class="vol-shape-btn py-1 px-1 rounded-lg text-[10.5px] font-medium truncate bg-white dark:bg-slate-900/60">Semiesfera</button>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="w-16 opacity-75 truncate">Tamaño</span>
                     <input id="slider-builder-vol-size" type="range" min="0.3" max="15" step="0.1" value="1.2" class="flex-1" />
                     <span id="val-builder-vol-size" class="w-10 text-right font-mono font-medium">1.2</span>
                   </div>
+                </div>
+
+                <!-- Editor en vivo del volumen seleccionado -->
+                <div id="builder-vol-editor" class="hidden sub-surface p-2.5 rounded-xl space-y-2 border border-sky-500/30">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span id="vol-editor-dot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-sky-500"></span>
+                      <span id="vol-editor-title" class="font-semibold truncate text-[11px]">Volumen seleccionado</span>
+                    </div>
+                    <button type="button" id="btn-vol-editor-close" class="text-[10px] opacity-65 hover:opacity-100 px-1.5 py-0.5 rounded-md hover:bg-slate-500/15">Listo</button>
+                  </div>
+                  <div id="vol-editor-params" class="space-y-1.5"></div>
+                  <div class="pt-1.5 border-t border-slate-500/15 space-y-1">
+                    <div class="text-[10px] opacity-65 font-medium">Posición (X, Y, Z)</div>
+                    <div class="grid grid-cols-3 gap-1">
+                      <label class="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 bg-white/80 dark:bg-slate-900/80 border-slate-300/60 dark:border-slate-700/70">
+                        <span class="text-[10px] text-rose-500 font-semibold">X</span>
+                        <input id="vol-pos-x" type="number" step="0.1" class="w-full min-w-0 bg-transparent font-mono text-[11px] outline-none" />
+                      </label>
+                      <label class="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 bg-white/80 dark:bg-slate-900/80 border-slate-300/60 dark:border-slate-700/70">
+                        <span class="text-[10px] text-emerald-500 font-semibold">Y</span>
+                        <input id="vol-pos-y" type="number" step="0.1" class="w-full min-w-0 bg-transparent font-mono text-[11px] outline-none" />
+                      </label>
+                      <label class="flex items-center gap-1 rounded-lg border px-1.5 py-0.5 bg-white/80 dark:bg-slate-900/80 border-slate-300/60 dark:border-slate-700/70">
+                        <span class="text-[10px] text-sky-500 font-semibold">Z</span>
+                        <input id="vol-pos-z" type="number" step="0.1" class="w-full min-w-0 bg-transparent font-mono text-[11px] outline-none" />
+                      </label>
+                    </div>
+                  </div>
+                  <p class="text-[10px] opacity-60 leading-tight">Arrastra los vértices o el ápice en 3D para redimensionar en vivo.</p>
                 </div>
 
                 <p class="text-[10px] opacity-65">Desliza para imantar a Vértices, 1/4, 1/2, 3/4, Centro cara o Centro. Activa Modo Interior para construir adentro.</p>
