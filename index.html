@@ -168,7 +168,11 @@
       max-width: calc(100cqw - 20px);
     }
     .formula-float-shell {
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      right: auto;
+      bottom: auto;
+      margin: 0;
+      transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
       touch-action: none;
@@ -178,14 +182,10 @@
     }
     .formula-float-shell *,
     .nb-ex-shell * {
+      touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-    }
-    .formula-float-shell .katex,
-    .formula-float-shell [data-ffc-body],
-    .nb-ex-shell [data-nb-ex-expanded-wrap] {
-      touch-action: none;
     }
     .formula-float-shell input,
     .formula-float-shell textarea,
@@ -208,12 +208,11 @@
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
       cursor: grab;
-      touch-action: none;
     }
     .formula-float-shell.is-expanded {
       width: fit-content;
-      min-width: min(260px, calc(100cqw - 24px));
-      max-width: min(520px, calc(100cqw - 24px));
+      min-width: min(240px, calc(100cqw - 48px));
+      max-width: min(460px, calc(100cqw - 48px));
       border-radius: 16px;
       padding: 10px 14px;
       border: 1px solid var(--hud-border);
@@ -242,8 +241,11 @@
     }
     .nb-ex-shell {
       position: absolute;
+      right: auto;
+      bottom: auto;
+      margin: 0;
       z-index: 26;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
       border: 1px solid var(--hud-border);
@@ -264,12 +266,11 @@
       border-radius: 17px;
       padding: 0 11px;
       cursor: grab;
-      touch-action: none;
     }
     .nb-ex-shell.is-expanded {
       width: fit-content;
-      min-width: min(270px, calc(100% - 24px));
-      max-width: min(520px, calc(100% - 24px));
+      min-width: min(230px, calc(100% - 56px));
+      max-width: min(460px, calc(100% - 56px));
       max-height: min(65dvh, 460px);
       overflow-y: auto;
       border-radius: 16px;
@@ -1313,50 +1314,45 @@
       }
 
       function enableSmoothDrag(element, options = {}) {
-        if (!element || element.dataset.smoothDragReady) {
+        if (!element || element.dataset.dragBound === '1') {
           return { isDragging: () => false };
         }
-        element.dataset.smoothDragReady = '1';
+        element.dataset.dragBound = '1';
 
         const THRESHOLD = Number.isFinite(options.threshold) ? options.threshold : 5;
-        const MARGIN = Number.isFinite(options.margin) ? options.margin : 10;
-        const IGNORE = options.ignoreSelector || 'button, input, textarea, select, a, label, [data-no-drag]';
+        const PAD = Number.isFinite(options.margin) ? options.margin : 10;
+        const IGNORE = options.ignoreSelector || 'button, input, textarea, select, a, [data-no-drag]';
 
         let drag = null;
         let suppressClick = false;
 
         const onWindowMove = (e) => {
           if (!drag || e.pointerId !== drag.id) return;
-          const dx = e.clientX - drag.startX;
-          const dy = e.clientY - drag.startY;
-          if (!drag.moved) {
-            if (Math.hypot(dx, dy) < THRESHOLD) return;
-            drag.moved = true;
+          const dx = e.clientX - drag.startClientX;
+          const dy = e.clientY - drag.startClientY;
+          if (!drag.isDragging) {
+            if (Math.hypot(dx, dy) <= THRESHOLD) return;
+            drag.isDragging = true;
             suppressClick = true;
             element.classList.add('is-dragging');
-            element.style.transition = 'none';
-            element.style.left = `${drag.origL.toFixed(1)}px`;
-            element.style.top = `${drag.origT.toFixed(1)}px`;
-            element.style.bottom = 'auto';
-            element.style.right = 'auto';
-            element.style.transform = 'translate3d(0px, 0px, 0)';
             if (typeof options.onDragStart === 'function') options.onDragStart(element);
           }
           e.preventDefault();
           e.stopPropagation();
 
-          const nextL = Math.max(drag.minX, Math.min(drag.maxX, drag.origL + dx));
-          const nextT = Math.max(drag.minY, Math.min(drag.maxY, drag.origT + dy));
-          drag.finalL = nextL;
-          drag.finalT = nextT;
-          drag.tx = nextL - drag.origL;
-          drag.ty = nextT - drag.origT;
+          const nextX = Math.min(drag.maxX, Math.max(drag.minX, drag.startLeft + dx));
+          const nextY = Math.min(drag.maxY, Math.max(drag.minY, drag.startTop + dy));
+          if (!Number.isFinite(nextX) || !Number.isFinite(nextY)) return;
+          drag.nextX = nextX;
+          drag.nextY = nextY;
 
           if (!drag.rafId) {
             drag.rafId = requestAnimationFrame(() => {
               if (!drag) return;
               drag.rafId = 0;
-              element.style.transform = `translate3d(${drag.tx.toFixed(1)}px, ${drag.ty.toFixed(1)}px, 0)`;
+              const deltaX = drag.nextX - drag.startLeft;
+              const deltaY = drag.nextY - drag.startTop;
+              element.style.transform = `translate3d(${deltaX.toFixed(1)}px, ${deltaY.toFixed(1)}px, 0)`;
             });
           }
         };
@@ -1378,18 +1374,22 @@
               element.releasePointerCapture(e.pointerId);
             }
           } catch {}
-          element.classList.remove('is-dragging');
-          element.style.transition = '';
 
-          if (d.moved) {
-            element.style.left = `${d.finalL.toFixed(1)}px`;
-            element.style.top = `${d.finalT.toFixed(1)}px`;
+          if (d.isDragging) {
+            element.style.transition = 'none';
+            element.style.left = `${d.nextX.toFixed(1)}px`;
+            element.style.top = `${d.nextY.toFixed(1)}px`;
             element.style.transform = 'none';
-            if (typeof options.onCommit === 'function') options.onCommit(d.finalL, d.finalT);
+            if (typeof options.onCommit === 'function') options.onCommit(d.nextX, d.nextY);
+            requestAnimationFrame(() => {
+              element.classList.remove('is-dragging');
+              element.style.transition = '';
+            });
             setTimeout(() => {
               suppressClick = false;
             }, 0);
           } else {
+            element.classList.remove('is-dragging');
             suppressClick = false;
           }
         }
@@ -1403,38 +1403,56 @@
           e.stopPropagation();
           if (drag) onWindowEnd();
 
-          const cRect = container.getBoundingClientRect();
-          const eRect = element.getBoundingClientRect();
-          const origL = Number.isFinite(eRect.left - cRect.left) ? eRect.left - cRect.left : MARGIN;
-          const origT = Number.isFinite(eRect.top - cRect.top) ? eRect.top - cRect.top : MARGIN;
+          const op = element.offsetParent || container;
+          const opRect = op.getBoundingClientRect();
+          const elRect = element.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+          const clientLeft = op.clientLeft || 0;
+          const clientTop = op.clientTop || 0;
 
-          let bounds;
-          if (typeof options.getBounds === 'function') {
-            bounds = options.getBounds(cRect, eRect);
-          } else {
-            bounds = {
-              minX: MARGIN,
-              maxX: Math.max(MARGIN, cRect.width - eRect.width - MARGIN),
-              minY: MARGIN,
-              maxY: Math.max(MARGIN, cRect.height - eRect.height - MARGIN),
-            };
+          const rawStartLeft = elRect.left - opRect.left - clientLeft;
+          const rawStartTop = elRect.top - opRect.top - clientTop;
+          const startLeft = Number.isFinite(rawStartLeft) ? rawStartLeft : PAD;
+          const startTop = Number.isFinite(rawStartTop) ? rawStartTop : PAD;
+
+          element.style.left = `${startLeft.toFixed(1)}px`;
+          element.style.top = `${startTop.toFixed(1)}px`;
+          element.style.right = 'auto';
+          element.style.bottom = 'auto';
+          element.style.transform = 'none';
+
+          let topSafePad = PAD;
+          if (typeof options.getTopSafePad === 'function') {
+            const customPad = options.getTopSafePad(containerRect, elRect);
+            if (Number.isFinite(customPad)) topSafePad = Math.max(PAD, customPad);
           }
+
+          const relLeft = containerRect.left - opRect.left - clientLeft;
+          const relRight = containerRect.right - opRect.left - clientLeft;
+          const relTop = containerRect.top - opRect.top - clientTop;
+          const relBottom = containerRect.bottom - opRect.top - clientTop;
+
+          const minX = Number.isFinite(relLeft) ? relLeft + PAD : PAD;
+          const maxX = Math.max(minX, (Number.isFinite(relRight) ? relRight : containerRect.width) - elRect.width - PAD);
+          const minY = Math.min(
+            Number.isFinite(relTop) ? relTop + topSafePad : topSafePad,
+            Math.max(PAD, (Number.isFinite(relBottom) ? relBottom : containerRect.height) - elRect.height - PAD)
+          );
+          const maxY = Math.max(minY, (Number.isFinite(relBottom) ? relBottom : containerRect.height) - elRect.height - PAD);
 
           drag = {
             id: e.pointerId,
-            startX: e.clientX,
-            startY: e.clientY,
-            origL,
-            origT,
-            minX: bounds.minX,
-            maxX: bounds.maxX,
-            minY: bounds.minY,
-            maxY: bounds.maxY,
-            finalL: origL,
-            finalT: origT,
-            tx: 0,
-            ty: 0,
-            moved: false,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            startLeft,
+            startTop,
+            minX,
+            maxX,
+            minY,
+            maxY,
+            nextX: startLeft,
+            nextY: startTop,
+            isDragging: false,
             rafId: 0,
           };
 
@@ -1458,7 +1476,7 @@
         );
 
         return {
-          isDragging: () => Boolean(drag && drag.moved),
+          isDragging: () => Boolean(drag && drag.isDragging),
         };
       }
 

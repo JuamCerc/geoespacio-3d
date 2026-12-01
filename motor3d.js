@@ -8450,8 +8450,11 @@
     Object.assign(card.style, {
       position: 'absolute',
       left: '12px',
-      top: '50%',
-      transform: 'translateY(-50%)',
+      top: '58px',
+      right: 'auto',
+      bottom: 'auto',
+      margin: '0',
+      transform: 'none',
       zIndex: '25',
       display: 'none',
       flexDirection: 'column',
@@ -8707,7 +8710,9 @@
       formulaCardPos = clamped;
       card.style.left = `${clamped.left.toFixed(1)}px`;
       card.style.top = `${clamped.top.toFixed(1)}px`;
-      card.style.transform = '';
+      card.style.right = 'auto';
+      card.style.bottom = 'auto';
+      card.style.transform = 'none';
     };
 
     miniPill.addEventListener('click', (e) => {
@@ -8720,13 +8725,7 @@
       threshold: 5,
       margin: MARGIN,
       getContainer: () => dom.stage,
-      getBounds: (sRect, cRect) => {
-        const minX = MARGIN;
-        const maxX = Math.max(minX, sRect.width - cRect.width - MARGIN);
-        const minY = Math.min(getHudMinTop(), Math.max(MARGIN, sRect.height - cRect.height - MARGIN));
-        const maxY = Math.max(minY, sRect.height - cRect.height - MARGIN);
-        return { minX, maxX, minY, maxY };
-      },
+      getTopSafePad: () => getHudMinTop(),
       onCommit: (left, top) => {
         formulaCardPos = { left, top };
       },
@@ -8770,9 +8769,13 @@
     if (formulaCardPos && dom.stage) {
       if (typeof card._clampFormulaPos === 'function') card._clampFormulaPos();
     } else {
+      const hudTop = document.getElementById('viewer-hud-top');
+      const minTop = hudTop && hudTop.offsetHeight > 0 ? Math.max(10, hudTop.offsetTop + hudTop.offsetHeight + 8) : 58;
       card.style.left = '12px';
-      card.style.top = '50%';
-      card.style.transform = 'translateY(-50%)';
+      card.style.top = `${minTop.toFixed(1)}px`;
+      card.style.right = 'auto';
+      card.style.bottom = 'auto';
+      card.style.transform = 'none';
     }
 
     const catTag = card.querySelector('[data-ffc-cat]');

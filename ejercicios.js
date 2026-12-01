@@ -2635,7 +2635,7 @@
       const promptWrap = document.createElement('div');
       promptWrap.className = 'w-full min-w-0';
       if (dom.nbExPrompt) {
-        dom.nbExPrompt.className = 'block text-xs text-slate-700 dark:text-slate-200 whitespace-normal leading-relaxed select-text';
+        dom.nbExPrompt.className = 'block text-xs text-slate-700 dark:text-slate-200 whitespace-normal leading-relaxed select-none';
         promptWrap.appendChild(dom.nbExPrompt);
       }
 
@@ -2673,16 +2673,13 @@
 
       bar.replaceChildren(miniPill, expandedWrap);
 
-      // Arrastre fluido (ratón, dedo, lápiz) con umbral de 6px y clamping seguro
+      // Arrastre fluido (ratón, dedo, lápiz) con clamping seguro
       const MARGIN = 10;
-      const DRAG_THRESHOLD = 6;
-      let drag = null;
-      let suppressMiniClick = false;
 
       const clampBarPos = (rawL, rawT) => {
         if (!host) return { left: MARGIN, top: MARGIN };
         const hRect = host.getBoundingClientRect();
-        const bW = bar.offsetWidth || (st.nbExExpanded ? 280 : 104);
+        const bW = bar.offsetWidth || (st.nbExExpanded ? 240 : 104);
         const bH = bar.offsetHeight || (st.nbExExpanded ? 160 : 34);
         const minL = MARGIN;
         const maxL = Math.max(minL, hRect.width - bW - MARGIN);
@@ -2704,7 +2701,7 @@
         bar.style.top = `${clamped.top.toFixed(1)}px`;
         bar.style.bottom = 'auto';
         bar.style.right = 'auto';
-        bar.style.transform = '';
+        bar.style.transform = 'none';
       };
 
       miniPill.addEventListener('click', (e) => {
@@ -2717,10 +2714,6 @@
         threshold: 5,
         margin: MARGIN,
         getContainer: () => host,
-        onDragStart: () => {
-          bar.style.bottom = 'auto';
-          bar.style.right = 'auto';
-        },
         onCommit: (left, top) => {
           nbExCardPos = { left, top };
         },
@@ -2768,24 +2761,19 @@
       bar.style.top = `${Math.max(12, tbBottom)}px`;
       bar.style.bottom = 'auto';
       bar.style.right = 'auto';
+      bar.style.transform = 'none';
     }
 
     if (toggledState) {
-      const hW = host ? host.clientWidth || 1 : 1;
-      const hH = host ? host.clientHeight || 1 : 1;
-      const curL = parseFloat(bar.style.left) || 12;
-      const curT = parseFloat(bar.style.top) || 58;
-      const ox = curL > hW * 0.5 ? 'right' : 'left';
-      const oy = curT > hH * 0.5 ? 'bottom' : 'top';
-      bar.style.transformOrigin = `${ox} ${oy}`;
-      bar.style.transition = 'none';
-      bar.style.transform = expanded ? 'scale(0.92)' : 'scale(1.06)';
-      bar.style.opacity = '0.82';
-      requestAnimationFrame(() => {
-        bar.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1)';
-        bar.style.transform = 'scale(1)';
-        bar.style.opacity = '1';
-      });
+      const animEl = expanded ? dom.nbExExpandedWrap : dom.nbExMiniPill;
+      if (animEl) {
+        animEl.style.transition = 'none';
+        animEl.style.opacity = '0.78';
+        requestAnimationFrame(() => {
+          animEl.style.transition = 'opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)';
+          animEl.style.opacity = '1';
+        });
+      }
     }
 
     if (dom.nbExNum) dom.nbExNum.textContent = `#${prob.id}`;
