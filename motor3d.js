@@ -12061,6 +12061,63 @@
     return null;
   }
 
+  function resolveFolder08Key(cfg) {
+    const norm = (s) =>
+      String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const id = String((cfg && cfg.id) || '').trim().toLowerCase();
+    const titleLow = norm((cfg && cfg.title) || st.formulaTitle || '');
+    const gk = String((cfg && cfg.graphKey) || '').trim().toLowerCase();
+    const catLow = norm((cfg && cfg.cat) || '');
+
+    const idMap = {
+      'tma-01': 'prop_02_tales_ma',
+      'tma-02': 'prop_07_bis_int_ma',
+      'tma-03': 'prop_09_bis_ext_ma',
+      'tma-04': 'prop_11_incentro_ma',
+      'tma-05': 'prop_14_menelao_ma',
+      'tma-06': 'prop_16_ceva_ma',
+      'tma-07': 'prop_05_semejanza_ma',
+      'tma-08': 'prop_17_antiparalelas',
+      'tp3-16': 'prop_18_trap_paralelas',
+      'tp3-17': 'prop_19_cuad_inscrito_haz',
+    };
+    if (id && idMap[id]) return idMap[id];
+
+    const gkMap = {
+      ma_thales: 'prop_02_tales_ma',
+      ma_bisectriz_interior: 'prop_07_bis_int_ma',
+      ma_bisectriz_exterior: 'prop_09_bis_ext_ma',
+      ma_teorema_incentro: 'prop_11_incentro_ma',
+      ma_menelao: 'prop_14_menelao_ma',
+      ma_ceva: 'prop_16_ceva_ma',
+      ma_criterios_semejanza: 'prop_05_semejanza_ma',
+      ma_antiparalelas: 'prop_17_antiparalelas',
+      gp_semejanza_paralelas_trapecio: 'prop_18_trap_paralelas',
+      gp_cuadrado_inscrito_armonica: 'prop_19_cuad_inscrito_haz',
+    };
+    if (gkMap[gk]) return gkMap[gk];
+
+    if (catLow.includes('proporcionalidad') || /corolario de tales|razon de semejanza|paralela por el cruce|menelao|ceva|antiparalelas|haz armonico/.test(titleLow)) {
+      if (/corolario de tales/.test(titleLow)) return 'prop_03_corolario_tales';
+      if (/teorema de tales/.test(titleLow)) return 'prop_01_tales_ej';
+      if (/razon de semejanza/.test(titleLow)) return 'prop_04_semejanza_ej';
+      if (/criterios de semejanza/.test(titleLow)) return 'prop_05_semejanza_ma';
+      if (/bisectriz interior/.test(titleLow)) return 'prop_06_bis_int_ej';
+      if (/bisectriz exterior/.test(titleLow)) return 'prop_08_bis_ext_ej';
+      if (/teorema del incentro/.test(titleLow)) return 'prop_10_incentro_ej';
+      if (/paralela por el cruce/.test(titleLow)) return 'prop_12_paralela_diag_trap';
+      if (/menelao/.test(titleLow)) return 'prop_13_menelao_ej';
+      if (/ceva/.test(titleLow)) return 'prop_15_ceva_ej';
+      if (/antiparalelas/.test(titleLow)) return 'prop_17_antiparalelas';
+      if (/paralela cualquiera/.test(titleLow)) return 'prop_18_trap_paralelas';
+      if (/cuadrado inscrito/.test(titleLow)) return 'prop_19_cuad_inscrito_haz';
+    }
+    return null;
+  }
+
   function inferFormulaSceneMode(cfg, intentArg = null) {
     const f0102Key = resolveFolder0102Key(cfg);
     if (f0102Key) {
@@ -12077,6 +12134,10 @@
     const f07Key = resolveFolder07Key(cfg);
     if (f07Key) {
       return 'circ_angulos';
+    }
+    const f08Key = resolveFolder08Key(cfg);
+    if (f08Key) {
+      return 'tri_semejanza';
     }
     if (!cfg || typeof cfg !== 'object') return null;
     if (cfg.sceneMode === 'base') return null;
@@ -15741,7 +15802,342 @@
       return true;
     };
 
-    if (renderFolder0102(cfg) || renderFolder0304(cfg) || renderFolder0506(cfg) || renderFolder07(cfg)) {
+    /* ---------- 00E. CARPETA 08: PROPORCIONALIDAD Y SEMEJANZA (19 ESCENAS DEDICADAS) ---------- */
+    const renderFolder08 = (cfgObj) => {
+      const fKey = resolveFolder08Key(cfgObj);
+      if (!fKey) return false;
+
+      const u2d = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1];
+        const L = Math.hypot(dx, dy) || 1;
+        return [dx / L, dy / L];
+      };
+      const lerp2d = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, 0];
+      const dist2 = (A, B) => Math.hypot(B[0] - A[0], B[1] - A[1]);
+      const angDeg = (V, P, Q) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        return (Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1)) * 180) / PI;
+      };
+      const midOff2 = (A, B, off, side = 1) => {
+        const u = u2d(A, B);
+        return [(A[0] + B[0]) * 0.5 - u[1] * off * side, (A[1] + B[1]) * 0.5 + u[0] * off * side, 0.04];
+      };
+      const addPt = (pt, name, colHex = COL.amber, colCss = CSS.amber, offset = [0, -0.28, 0.04]) => {
+        addDot(pt, colHex, 0.072);
+        if (name) {
+          addSmartLabel([pt[0] + offset[0], pt[1] + offset[1], pt[2] + (offset[2] ?? 0.04)], {
+            sym: name, num: null, role: 'point', color: colCss,
+          });
+        }
+      };
+      const addPolyClean = (pts, fillCol = COL.blue, edgeCol = COL.blueEdge, opacity = 0.12, radius = 0.03) => {
+        if (pts.length >= 3) {
+          const tris = [];
+          for (let i = 1; i < pts.length - 1; i++) tris.push([0, i, i + 1]);
+          const mesh = new THREE.Mesh(
+            buildIndexedGeometry(THREE, pts, tris),
+            new THREE.MeshPhysicalMaterial({ color: fillCol, transparent: true, opacity, roughness: 0.3, side: THREE.DoubleSide, depthWrite: false })
+          );
+          mesh.renderOrder = 2;
+          mesh.userData.hideOnCleanCapture = true;
+          g.add(mesh);
+        }
+        addStraightLoop3D(pts, { color: edgeCol, radius, closed: true });
+      };
+      const addRightSq = (V, P, Q, sz = 0.2, col = COL.emerald) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        const p1 = [V[0] + u[0] * sz, V[1] + u[1] * sz, 0.014];
+        const p2 = [p1[0] + v[0] * sz, p1[1] + v[1] * sz, 0.014];
+        const p3 = [V[0] + v[0] * sz, V[1] + v[1] * sz, 0.014];
+        addStraightLoop3D([p1, p2, p3], { color: col, radius: 0.018, closed: false });
+        const sq = new THREE.Mesh(
+          buildIndexedGeometry(THREE, [V, p1, p2, p3], [[0, 1, 2], [0, 2, 3]]),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        );
+        sq.renderOrder = 2;
+        sq.userData.hideOnCleanCapture = true;
+        g.add(sq);
+      };
+      const addInteriorAngleArc = (V, P1, P2, opts = {}) => {
+        const u = u2d(V, P1), v = u2d(V, P2);
+        const a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+        let delta = ((a2 - a1 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        if (Math.abs(delta + PI) < 1e-6) delta = PI;
+        const sweep = delta;
+        const degVal = Math.abs((sweep * 180) / PI);
+        const rArc = opts.radius || 0.48;
+        const col = opts.color || COL.amber;
+        const colCss = opts.colorCss || CSS.amber;
+        const steps = Math.max(24, Math.min(32, Math.round(degVal / 4)));
+        if ((opts.fillOpacity ?? 0.14) > 0.01) {
+          const fillStart = sweep >= 0 ? a1 : a1 + sweep;
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rArc, steps, fillStart, Math.abs(sweep)),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: opts.fillOpacity ?? 0.14, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(V[0], V[1], 0.004);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+        const buildPts = (rad) => {
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const a = a1 + (sweep * i) / steps;
+            pts.push([V[0] + rad * Math.cos(a), V[1] + rad * Math.sin(a), 0.014]);
+          }
+          return pts;
+        };
+        addSmoothCurve3D(buildPts(rArc), { color: col, radius: 0.018, closed: false, smooth: true });
+        if (opts.doubleArc) {
+          addSmoothCurve3D(buildPts(rArc + 0.068), { color: col, radius: 0.016, closed: false, smooth: true });
+        }
+        if (opts.sym !== undefined && opts.sym !== null) {
+          const midA = a1 + sweep * 0.5;
+          const lblR = opts.labelRadius || (rArc * 1.45 + (opts.doubleArc ? 0.08 : 0));
+          addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
+            sym: opts.sym, num: opts.num !== undefined ? opts.num : degVal, unit: opts.unit !== undefined ? opts.unit : '°', role: 'angle', color: colCss,
+          });
+        }
+        return degVal;
+      };
+      const addBookBracket = (p1, p2, offY, symText, numVal, colHex = COL.blueEdge, colCss = CSS.blue) => {
+        const yB = p1[1] + offY;
+        const tickDir = offY >= 0 ? -0.14 : 0.14;
+        addStraightLoop3D([[p1[0], yB + tickDir, 0.01], [p1[0], yB, 0.01], [p2[0], yB, 0.01], [p2[0], yB + tickDir, 0.01]], { color: colHex, radius: 0.015, closed: false });
+        addSmartLabel([(p1[0] + p2[0]) * 0.5, yB + (offY >= 0 ? 0.24 : -0.26), 0.04], {
+          sym: symText, num: numVal, unit: '', role: 'measure', color: colCss,
+        });
+      };
+
+      if (fKey === 'prop_01_tales_ej' || fKey === 'prop_02_tales_ma') {
+        const ys = [0.55, 2.05, 3.35];
+        ys.forEach((y, i) => {
+          addStraightLoop3D([[-3.5, y, 0], [3.5, y, 0]], { color: COL.blueEdge, radius: 0.026, closed: false });
+          drawParallelMark([-3.5, y, 0], [3.5, y, 0], 1, COL.emerald, 0.16, 0.88);
+          addSmartLabel([-3.8, y, 0.04], { sym: `L${['₁', '₂', '₃'][i]}`, num: null, role: 'point', color: CSS.blue });
+        });
+        const A = [-2.2, ys[0], 0], B = [-1.6, ys[1], 0], C = [-1.08, ys[2], 0];
+        const D = [2.2, ys[0], 0], E = [1.45, ys[1], 0], F = [0.8, ys[2], 0];
+        addStraightLoop3D([[-2.4, ys[0] - 0.35, 0], [-0.9, ys[2] + 0.35, 0]], { color: COL.amber, radius: 0.032, closed: false });
+        addStraightLoop3D([[2.4, ys[0] - 0.35, 0], [0.6, ys[2] + 0.35, 0]], { color: COL.rose, radius: 0.032, closed: false });
+        [[A, 'A'], [B, 'B'], [C, 'C']].forEach(([pt, nm]) => addPt(pt, nm, COL.amber, CSS.amber, [-0.28, 0.14, 0.04]));
+        [[D, 'D'], [E, 'E'], [F, 'F']].forEach(([pt, nm]) => addPt(pt, nm, COL.rose, CSS.rose, [0.28, 0.14, 0.04]));
+        const isMA = fKey === 'prop_02_tales_ma';
+        addSmartLabel(midOff2(A, B, 0.38, 1), { sym: isMA ? 'a' : 'AB', num: dist2(A, B), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(B, C, 0.38, 1), { sym: isMA ? 'b' : 'BC', num: dist2(B, C), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(D, E, 0.38, -1), { sym: isMA ? 'c' : 'DE', num: dist2(D, E), role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(E, F, 0.38, -1), { sym: isMA ? 'd' : 'EF', num: dist2(E, F), role: 'measure', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'prop_03_corolario_tales') {
+        const A = [-2.5, 0.4, 0], B = [-0.4, 3.4, 0], C = [2.6, 0.4, 0];
+        const M = lerp2d(B, A, 0.55), N = lerp2d(B, C, 0.55);
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
+        addStraightLoop3D([M, N], { color: COL.emerald, radius: 0.032, closed: false });
+        drawParallelMark(M, N, 1, COL.emerald, 0.15, 0.5);
+        drawParallelMark(A, C, 1, COL.emerald, 0.15, 0.5);
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C');
+        addPt(M, 'M', COL.emerald, CSS.emerald, [-0.28, 0.1, 0.04]); addPt(N, 'N', COL.emerald, CSS.emerald, [0.28, 0.1, 0.04]);
+        addSmartLabel(midOff2(B, M, 0.32, 1), { sym: 'BM', num: dist2(B, M), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(M, A, 0.32, 1), { sym: 'MA', num: dist2(M, A), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(B, N, 0.32, -1), { sym: 'BN', num: dist2(B, N), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(N, C, 0.32, -1), { sym: 'NC', num: dist2(N, C), role: 'measure', color: CSS.cyan });
+        return true;
+      }
+
+      if (fKey === 'prop_04_semejanza_ej' || fKey === 'prop_05_semejanza_ma') {
+        const k = 1.5;
+        const A1 = [-3.6, 0.4, 0], B1 = [-2.7, 2.3, 0], C1 = [-1.2, 0.4, 0];
+        const A2 = [0.2, 0.4, 0], B2 = [0.2 + 0.9 * k, 0.4 + 1.9 * k, 0], C2 = [0.2 + 2.4 * k, 0.4, 0];
+        addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.14);
+        addPolyClean([A2, B2, C2], COL.cyan, COL.cyan, 0.14);
+        const dA = angDeg(A1, C1, B1), dC = angDeg(C1, B1, A1);
+        addInteriorAngleArc(A1, C1, B1, { radius: 0.42, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(C1, B1, A1, { radius: 0.42, color: COL.rose, colorCss: CSS.rose, sym: 'β', num: dC, doubleArc: true });
+        addInteriorAngleArc(A2, C2, B2, { radius: 0.56, color: COL.amber, colorCss: CSS.amber, sym: "α'", num: dA });
+        addInteriorAngleArc(C2, B2, A2, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: "β'", num: dC, doubleArc: true });
+        if (fKey === 'prop_04_semejanza_ej') {
+          const H1 = [B1[0], 0.4, 0], H2 = [B2[0], 0.4, 0];
+          addSeg(B1, H1, COL.emerald, 0.024, true); addSeg(B2, H2, COL.emerald, 0.024, true);
+          addRightSq(H1, B1, C1, 0.16, COL.emerald); addRightSq(H2, B2, C2, 0.2, COL.emerald);
+          addSmartLabel([B1[0] + 0.24, (B1[1] + H1[1]) * 0.5, 0.04], { sym: 'h₁', num: B1[1] - H1[1], role: 'measure', color: CSS.emerald });
+          addSmartLabel([B2[0] + 0.26, (B2[1] + H2[1]) * 0.5, 0.04], { sym: 'h₂', num: B2[1] - H2[1], role: 'measure', color: CSS.emerald });
+        }
+        addSmartLabel(midOff2(A1, C1, -0.34, 1), { sym: fKey === 'prop_04_semejanza_ej' ? 'b₁' : 'b', num: dist2(A1, C1), role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(A2, C2, -0.34, 1), { sym: fKey === 'prop_04_semejanza_ej' ? 'b₂' : "b'", num: dist2(A2, C2), role: 'measure', color: CSS.cyan });
+        return true;
+      }
+
+      if (fKey === 'prop_06_bis_int_ej' || fKey === 'prop_07_bis_int_ma') {
+        const A = [-2.5, 0.4, 0], B = [-0.8, 3.3, 0], C = [2.6, 0.4, 0];
+        const cL = dist2(A, B), aL = dist2(B, C);
+        const D = lerp2d(A, C, cL / (cL + aL));
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
+        addStraightLoop3D([B, D], { color: COL.rose, radius: 0.032, closed: false });
+        const hB = angDeg(B, A, D);
+        addInteriorAngleArc(B, A, D, { radius: 0.55, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: hB });
+        addInteriorAngleArc(B, D, C, { radius: 0.65, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: hB });
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C'); addPt(D, 'D', COL.rose, CSS.rose);
+        addSmartLabel(midOff2(A, B, 0.34, 1), { sym: 'a', num: cL, role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(B, C, 0.34, -1), { sym: 'b', num: aL, role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(A, D, -0.36, 1), { sym: 'm', num: dist2(A, D), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(D, C, -0.36, 1), { sym: 'n', num: dist2(D, C), role: 'measure', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'prop_08_bis_ext_ej' || fKey === 'prop_09_bis_ext_ma') {
+        const A = [-3.0, 0.9, 0], B = [-1.4, 3.0, 0], C = [-0.2, 0.9, 0];
+        const aL = dist2(A, B), bL = dist2(B, C), ac = dist2(A, C);
+        const nVal = (ac * bL) / (aL - bL), mVal = ac + nVal;
+        const E = [A[0] + mVal, 0.9, 0];
+        const Bext = [B[0] + (B[0] - A[0]) * 0.55, B[1] + (B[1] - A[1]) * 0.55, 0];
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
+        addSeg(B, Bext, COL.muted, 0.02, true);
+        addSeg(C, E, COL.muted, 0.02, true);
+        addStraightLoop3D([B, E], { color: COL.rose, radius: 0.032, closed: false });
+        const extHalf = angDeg(B, Bext, E);
+        addInteriorAngleArc(B, Bext, E, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: extHalf });
+        addInteriorAngleArc(B, E, C, { radius: 0.55, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: extHalf });
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]); addPt(C, 'C'); addPt(E, 'E', COL.rose, CSS.rose);
+        addSmartLabel(midOff2(A, B, 0.34, 1), { sym: 'a', num: aL, role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(B, C, 0.34, -1), { sym: 'b', num: bL, role: 'measure', color: CSS.cyan });
+        addBookBracket(C, E, -0.45, 'n', nVal, COL.rose, CSS.rose);
+        addBookBracket(A, E, -1.02, 'm', mVal, COL.amber, CSS.amber);
+        return true;
+      }
+
+      if (fKey === 'prop_10_incentro_ej' || fKey === 'prop_11_incentro_ma') {
+        const A = [-2.4, 0.4, 0], B = [-0.3, 3.3, 0], C = [2.5, 0.4, 0];
+        const aL = dist2(B, C), bL = dist2(A, C), cL = dist2(A, B), per = aL + bL + cL;
+        const I = [(aL * A[0] + bL * B[0] + cL * C[0]) / per, (aL * A[1] + bL * B[1] + cL * C[1]) / per, 0];
+        const D = lerp2d(A, C, cL / (cL + aL));
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
+        addStraightLoop3D([B, D], { color: COL.rose, radius: 0.03, closed: false });
+        addSeg(A, I, COL.amber, 0.022, true);
+        addInteriorAngleArc(B, A, D, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: angDeg(B, A, D) });
+        addInteriorAngleArc(B, D, C, { radius: 0.6, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: angDeg(B, A, D) });
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C');
+        addPt(I, 'I', COL.rose, CSS.rose, [0.24, 0.08, 0.04]); addPt(D, 'D');
+        const bi = dist2(B, I), idLen = dist2(I, D);
+        const isMA = fKey === 'prop_11_incentro_ma';
+        addSmartLabel(midOff2(B, I, 0.3, 1), { sym: isMA ? 'x' : 'BI', num: bi, role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(I, D, 0.3, 1), { sym: isMA ? 'y' : 'ID', num: idLen, role: 'measure', color: CSS.emerald });
+        addSmartLabel(midOff2(A, B, 0.34, 1), { sym: isMA ? 'a' : 'c', num: cL, role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(B, C, 0.34, -1), { sym: isMA ? 'b' : 'a', num: aL, role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(A, C, -0.36, 1), { sym: isMA ? 'c' : 'b', num: bL, role: 'measure', color: CSS.amber });
+        return true;
+      }
+
+      if (fKey === 'prop_12_paralela_diag_trap' || fKey === 'prop_18_trap_paralelas') {
+        const B = 5.4, b = 2.6;
+        const A = [-B * 0.5, 0.4, 0], D = [B * 0.5, 0.4, 0], Bpt = [-b * 0.5, 3.0, 0], C = [b * 0.5, 3.0, 0];
+        addPolyClean([A, Bpt, C, D], COL.blue, COL.blueEdge, 0.12);
+        drawParallelMark(Bpt, C, 1, COL.emerald, 0.15, 0.8);
+        drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.8);
+        addPt(A, 'A'); addPt(Bpt, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+        addSmartLabel([0, 3.3, 0.04], { sym: 'b', num: b, role: 'measure', color: CSS.blue });
+        addSmartLabel([0, 0.06, 0.04], { sym: 'B', num: B, role: 'measure', color: CSS.blue });
+        if (fKey === 'prop_12_paralela_diag_trap') {
+          const O = intersect2D(A, C, Bpt, D) || [0, 1.25, 0];
+          const tO = (O[1] - A[1]) / (Bpt[1] - A[1]);
+          const M = lerp2d(A, Bpt, tO), N = lerp2d(D, C, tO);
+          addSeg(A, C, COL.cyan, 0.022, true); addSeg(Bpt, D, COL.cyan, 0.022, true);
+          addStraightLoop3D([M, N], { color: COL.rose, radius: 0.036, closed: false });
+          drawParallelMark(M, N, 1, COL.emerald, 0.15, 0.8);
+          addPt(O, 'O', COL.rose, CSS.rose, [0, 0.22, 0.04]);
+          addSmartLabel([0, O[1] - 0.26, 0.04], { sym: 'x = 2Bb/(B+b)', num: (2 * B * b) / (B + b), role: 'measure', color: CSS.rose });
+        } else {
+          const m = 2, n = 1, t = n / (m + n);
+          const M = lerp2d(Bpt, A, t), N = lerp2d(C, D, t);
+          addStraightLoop3D([M, N], { color: COL.rose, radius: 0.036, closed: false });
+          drawParallelMark(M, N, 1, COL.emerald, 0.15, 0.8);
+          addSmartLabel([0, M[1] + 0.24, 0.04], { sym: 'x = (mB+nb)/(m+n)', num: (m * B + n * b) / (m + n), role: 'measure', color: CSS.rose });
+          addSmartLabel([0, M[1] - 0.3, 0.04], { sym: 'x_sem = √(Bb)', num: Math.sqrt(B * b), role: 'measure', color: CSS.cyan });
+        }
+        return true;
+      }
+
+      if (fKey === 'prop_13_menelao_ej' || fKey === 'prop_14_menelao_ma') {
+        const A = [-2.8, 0.6, 0], B = [-1.0, 3.3, 0], C = [0.6, 0.6, 0];
+        const M = lerp2d(A, B, 0.55), N = lerp2d(B, C, 0.4);
+        const P = intersect2D(M, N, A, C) || [2.9, 0.6, 0];
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.1);
+        addSeg(C, P, COL.muted, 0.022, true);
+        addStraightLoop3D([M, P], { color: COL.rose, radius: 0.03, closed: false });
+        addStraightLoop3D([A, M], { color: COL.amber, radius: 0.036, closed: false });
+        addStraightLoop3D([B, N], { color: COL.amber, radius: 0.036, closed: false });
+        addStraightLoop3D([C, P], { color: COL.amber, radius: 0.036, closed: false });
+        addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [0, 0.28, 0.04]); addPt(C, 'C');
+        addPt(M, 'M', COL.rose, CSS.rose, [-0.26, 0.1, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0.26, 0.12, 0.04]); addPt(P, 'P', COL.rose, CSS.rose);
+        const isMA = fKey === 'prop_14_menelao_ma';
+        addSmartLabel(midOff2(A, M, 0.34, 1), { sym: isMA ? 'a' : 'AM', num: dist2(A, M), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(M, B, 0.34, 1), { sym: isMA ? 'b' : 'MB', num: dist2(M, B), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(B, N, 0.34, -1), { sym: isMA ? 'c' : 'BN', num: dist2(B, N), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(N, C, 0.34, -1), { sym: isMA ? 'd' : 'NC', num: dist2(N, C), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(C, P, -0.34, 1), { sym: isMA ? 'e' : 'CP', num: dist2(C, P), role: 'measure', color: CSS.amber });
+        return true;
+      }
+
+      if (fKey === 'prop_15_ceva_ej' || fKey === 'prop_16_ceva_ma') {
+        const A = [-2.5, 0.4, 0], B = [-0.2, 3.4, 0], C = [2.6, 0.4, 0];
+        const P = [0.35 * A[0] + 0.4 * B[0] + 0.25 * C[0], 0.35 * A[1] + 0.4 * B[1] + 0.25 * C[1], 0];
+        const D = intersect2D(A, P, B, C), E = intersect2D(B, P, A, C), F = intersect2D(C, P, A, B);
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.1);
+        addStraightLoop3D([A, D], { color: COL.rose, radius: 0.024, closed: false });
+        addStraightLoop3D([B, E], { color: COL.rose, radius: 0.024, closed: false });
+        addStraightLoop3D([C, F], { color: COL.rose, radius: 0.024, closed: false });
+        addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [0, 0.28, 0.04]); addPt(C, 'C');
+        addPt(D, 'D', COL.rose, CSS.rose, [0.24, 0.12, 0.04]); addPt(E, 'E', COL.rose, CSS.rose); addPt(F, 'F', COL.rose, CSS.rose, [-0.26, 0.12, 0.04]);
+        addPt(P, 'P', COL.amber, CSS.amber, [0.2, 0.16, 0.04]);
+        const isMA = fKey === 'prop_16_ceva_ma';
+        addSmartLabel(midOff2(A, F, 0.3, 1), { sym: isMA ? 'a' : 'AF', num: dist2(A, F), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(F, B, 0.3, 1), { sym: isMA ? 'b' : 'FB', num: dist2(F, B), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(B, D, 0.3, -1), { sym: isMA ? 'c' : 'BD', num: dist2(B, D), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(D, C, 0.3, -1), { sym: isMA ? 'd' : 'DC', num: dist2(D, C), role: 'measure', color: CSS.cyan });
+        addSmartLabel(midOff2(C, E, -0.34, 1), { sym: isMA ? 'e' : 'CE', num: dist2(C, E), role: 'measure', color: CSS.amber });
+        addSmartLabel(midOff2(E, A, -0.34, 1), { sym: isMA ? 'f' : 'EA', num: dist2(E, A), role: 'measure', color: CSS.cyan });
+        return true;
+      }
+
+      if (fKey === 'prop_17_antiparalelas') {
+        const A = [-2.5, 0.4, 0], B = [-0.5, 3.3, 0], C = [2.6, 0.4, 0];
+        const D = lerp2d(B, A, 0.42);
+        const dC = angDeg(C, B, A);
+        const E = lerp2d(B, C, 0.36);
+        addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
+        addStraightLoop3D([D, E], { color: COL.rose, radius: 0.034, closed: false });
+        addInteriorAngleArc(D, E, B, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'α', num: dC });
+        addInteriorAngleArc(C, B, A, { radius: 0.56, color: COL.rose, colorCss: CSS.rose, sym: 'α', num: dC });
+        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C');
+        addPt(D, 'D', COL.rose, CSS.rose, [-0.26, 0.1, 0.04]); addPt(E, 'E', COL.rose, CSS.rose, [0.26, 0.1, 0.04]);
+        return true;
+      }
+
+      // prop_19_cuad_inscrito_haz
+      const b = 4.2, h = 2.8, xSq = (b * h) / (b + h);
+      const A1 = [-3.9, 0.4, 0], C1 = [A1[0] + b * 0.7, 0.4, 0], B1 = [A1[0] + 1.1, 0.4 + h * 0.7, 0];
+      const tSq = xSq / b;
+      const P1 = lerp2d(B1, A1, 1 - tSq), Q1 = lerp2d(B1, C1, 1 - tSq), R1 = [Q1[0], 0.4, 0], S1 = [P1[0], 0.4, 0];
+      addPolyClean([A1, B1, C1], COL.blue, COL.blueEdge, 0.1);
+      addPolyClean([S1, P1, Q1, R1], COL.rose, COL.rose, 0.22, 0.026);
+      addRightSq(S1, P1, R1, 0.16, COL.emerald);
+      addSmartLabel([(S1[0] + R1[0]) * 0.5, P1[1] + 0.24, 0.04], { sym: 'x = bh/(b+h)', num: xSq, role: 'measure', color: CSS.rose });
+
+      const A2 = [0.6, 0.6, 0], B2 = [1.4, 2.7, 0], C2 = [2.2, 0.6, 0], E2 = [3.7, 0.6, 0];
+      const D2 = lerp2d(A2, C2, 0.55);
+      addPolyClean([A2, B2, C2], COL.blue, COL.blueEdge, 0.1);
+      addSeg(C2, E2, COL.muted, 0.02, true);
+      addStraightLoop3D([B2, D2], { color: COL.amber, radius: 0.028, closed: false });
+      addStraightLoop3D([B2, E2], { color: COL.cyan, radius: 0.028, closed: false });
+      addPt(A2, 'A'); addPt(B2, 'B', COL.amber, CSS.amber, [0, 0.26, 0.04]); addPt(C2, 'C');
+      addPt(D2, 'D', COL.amber, CSS.amber); addPt(E2, 'E', COL.cyan, CSS.cyan);
+      return true;
+    };
+
+    if (renderFolder0102(cfg) || renderFolder0304(cfg) || renderFolder0506(cfg) || renderFolder07(cfg) || renderFolder08(cfg)) {
       groundCurrentSceneOnGrid();
       return mode;
     }
