@@ -2704,93 +2704,31 @@
         bar.style.top = `${clamped.top.toFixed(1)}px`;
         bar.style.bottom = 'auto';
         bar.style.right = 'auto';
+        bar.style.transform = '';
       };
 
       miniPill.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (suppressMiniClick) {
-          suppressMiniClick = false;
-          return;
-        }
         st.nbExExpanded = true;
         renderNotebookExBar();
       });
 
-      const startDrag = (e, handleEl) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (handleEl === header && (e.target === btnMin || actions.contains(e.target))) return;
-        if (!host) return;
-        e.stopPropagation();
-        const hRect = host.getBoundingClientRect();
-        const bRect = bar.getBoundingClientRect();
-        const curL = nbExCardPos && Number.isFinite(nbExCardPos.left) ? nbExCardPos.left : bRect.left - hRect.left;
-        const curT = nbExCardPos && Number.isFinite(nbExCardPos.top) ? nbExCardPos.top : bRect.top - hRect.top;
-        drag = {
-          pointerId: e.pointerId,
-          handleEl,
-          startX: e.clientX,
-          startY: e.clientY,
-          origL: Number.isFinite(curL) ? curL : MARGIN,
-          origT: Number.isFinite(curT) ? curT : MARGIN,
-          moved: false,
-        };
-      };
-
-      const moveDrag = (e) => {
-        if (!drag || drag.pointerId !== e.pointerId) return;
-        const dx = e.clientX - drag.startX;
-        const dy = e.clientY - drag.startY;
-        if (!drag.moved) {
-          if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-          drag.moved = true;
-          suppressMiniClick = true;
-          bar.classList.add('is-dragging');
-          drag.handleEl.style.cursor = 'grabbing';
-          try {
-            drag.handleEl.setPointerCapture(e.pointerId);
-          } catch {}
-        }
-        e.preventDefault();
-        e.stopPropagation();
-        const next = clampBarPos(drag.origL + dx, drag.origT + dy);
-        nbExCardPos = next;
-        bar.style.left = `${next.left.toFixed(1)}px`;
-        bar.style.top = `${next.top.toFixed(1)}px`;
-        bar.style.bottom = 'auto';
-        bar.style.right = 'auto';
-      };
-
-      const endDrag = (e) => {
-        if (!drag || (e && e.pointerId !== undefined && drag.pointerId !== e.pointerId)) return;
-        const d = drag;
-        drag = null;
-        bar.classList.remove('is-dragging');
-        d.handleEl.style.cursor = 'grab';
-        try {
-          if (e && d.handleEl.hasPointerCapture && d.handleEl.hasPointerCapture(e.pointerId)) {
-            d.handleEl.releasePointerCapture(e.pointerId);
-          }
-        } catch {}
-        if (d.moved) {
-          setTimeout(() => {
-            suppressMiniClick = false;
-          }, 60);
-        } else {
-          suppressMiniClick = false;
-        }
-      };
-
-      [header, miniPill].forEach((handleEl) => {
-        handleEl.addEventListener('pointerdown', (e) => startDrag(e, handleEl));
-        handleEl.addEventListener('pointermove', moveDrag);
-        handleEl.addEventListener('pointerup', endDrag);
-        handleEl.addEventListener('pointercancel', endDrag);
-        handleEl.addEventListener('lostpointercapture', endDrag);
+      const dragCtrl = GeoApp.enableSmoothDrag(bar, {
+        threshold: 5,
+        margin: MARGIN,
+        getContainer: () => host,
+        onDragStart: () => {
+          bar.style.bottom = 'auto';
+          bar.style.right = 'auto';
+        },
+        onCommit: (left, top) => {
+          nbExCardPos = { left, top };
+        },
       });
 
       if (typeof ResizeObserver !== 'undefined' && host) {
         const ro = new ResizeObserver(() => {
-          if (!drag) bar._clampNbExPos();
+          if (!dragCtrl.isDragging()) bar._clampNbExPos();
         });
         ro.observe(host);
         ro.observe(bar);

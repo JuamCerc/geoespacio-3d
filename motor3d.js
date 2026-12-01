@@ -8673,11 +8673,8 @@
       paddingBottom: '2px',
     });
 
-    // Arrastre fluido (ratón, dedo, lápiz) con umbral de 6px sobre píldora minimizada y cabecera
+    // Arrastre fluido 120–144 FPS unificado (ratón, dedo, lápiz) sobre toda la píldora/tarjeta
     const MARGIN = 10;
-    const DRAG_THRESHOLD = 6;
-    let drag = null;
-    let suppressMiniClick = false;
 
     const getHudMinTop = () => {
       const hudTop = document.getElementById('viewer-hud-top');
@@ -8710,100 +8707,34 @@
       formulaCardPos = clamped;
       card.style.left = `${clamped.left.toFixed(1)}px`;
       card.style.top = `${clamped.top.toFixed(1)}px`;
-      card.style.transform = 'none';
+      card.style.transform = '';
     };
 
     miniPill.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (suppressMiniClick) {
-        suppressMiniClick = false;
-        return;
-      }
       st.formulaCardMinimized = false;
       updateFormulaFloatCard();
     });
 
-    const startDrag = (e, handleEl) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (
-        handleEl === header &&
-        (e.target === btnMin ||
-          e.target === btnClose ||
-          btnSym.contains(e.target) ||
-          (btnToBoard && btnToBoard.contains(e.target)))
-      ) {
-        return;
-      }
-      e.stopPropagation();
-      const sRect = dom.stage.getBoundingClientRect();
-      const cRect = card.getBoundingClientRect();
-      const curL = formulaCardPos && Number.isFinite(formulaCardPos.left) ? formulaCardPos.left : cRect.left - sRect.left;
-      const curT = formulaCardPos && Number.isFinite(formulaCardPos.top) ? formulaCardPos.top : cRect.top - sRect.top;
-      drag = {
-        pointerId: e.pointerId,
-        handleEl,
-        startX: e.clientX,
-        startY: e.clientY,
-        origL: Number.isFinite(curL) ? curL : MARGIN,
-        origT: Number.isFinite(curT) ? curT : getHudMinTop(),
-        moved: false,
-      };
-    };
-
-    const moveDrag = (e) => {
-      if (!drag || drag.pointerId !== e.pointerId || !dom.stage) return;
-      const dx = e.clientX - drag.startX;
-      const dy = e.clientY - drag.startY;
-      if (!drag.moved) {
-        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-        drag.moved = true;
-        suppressMiniClick = true;
-        card.classList.add('is-dragging');
-        drag.handleEl.style.cursor = 'grabbing';
-        try {
-          drag.handleEl.setPointerCapture(e.pointerId);
-        } catch {}
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      const next = clampCardPos(drag.origL + dx, drag.origT + dy);
-      formulaCardPos = next;
-      card.style.left = `${next.left.toFixed(1)}px`;
-      card.style.top = `${next.top.toFixed(1)}px`;
-      card.style.transform = 'none';
-    };
-
-    const endDrag = (e) => {
-      if (!drag || (e && e.pointerId !== undefined && drag.pointerId !== e.pointerId)) return;
-      const d = drag;
-      drag = null;
-      card.classList.remove('is-dragging');
-      d.handleEl.style.cursor = 'grab';
-      try {
-        if (e && d.handleEl.hasPointerCapture && d.handleEl.hasPointerCapture(e.pointerId)) {
-          d.handleEl.releasePointerCapture(e.pointerId);
-        }
-      } catch {}
-      if (d.moved) {
-        setTimeout(() => {
-          suppressMiniClick = false;
-        }, 60);
-      } else {
-        suppressMiniClick = false;
-      }
-    };
-
-    [header, miniPill].forEach((handleEl) => {
-      handleEl.addEventListener('pointerdown', (e) => startDrag(e, handleEl));
-      handleEl.addEventListener('pointermove', moveDrag);
-      handleEl.addEventListener('pointerup', endDrag);
-      handleEl.addEventListener('pointercancel', endDrag);
-      handleEl.addEventListener('lostpointercapture', endDrag);
+    const dragCtrl = GeoApp.enableSmoothDrag(card, {
+      threshold: 5,
+      margin: MARGIN,
+      getContainer: () => dom.stage,
+      getBounds: (sRect, cRect) => {
+        const minX = MARGIN;
+        const maxX = Math.max(minX, sRect.width - cRect.width - MARGIN);
+        const minY = Math.min(getHudMinTop(), Math.max(MARGIN, sRect.height - cRect.height - MARGIN));
+        const maxY = Math.max(minY, sRect.height - cRect.height - MARGIN);
+        return { minX, maxX, minY, maxY };
+      },
+      onCommit: (left, top) => {
+        formulaCardPos = { left, top };
+      },
     });
 
     if (typeof ResizeObserver !== 'undefined') {
       const ro = new ResizeObserver(() => {
-        if (!drag) card._clampFormulaPos();
+        if (!dragCtrl.isDragging()) card._clampFormulaPos();
       });
       ro.observe(dom.stage);
       ro.observe(card);

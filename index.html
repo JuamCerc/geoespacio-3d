@@ -168,9 +168,32 @@
       max-width: calc(100cqw - 20px);
     }
     .formula-float-shell {
-      transition: border-radius 0.2s ease, padding 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.18s ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .formula-float-shell *,
+    .nb-ex-shell * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .formula-float-shell .katex,
+    .formula-float-shell [data-ffc-body],
+    .nb-ex-shell [data-nb-ex-expanded-wrap] {
+      touch-action: none;
+    }
+    .formula-float-shell input,
+    .formula-float-shell textarea,
+    .nb-ex-shell input,
+    .nb-ex-shell textarea {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: auto;
     }
     .formula-float-shell.is-minimized {
       height: var(--hud-pill-height);
@@ -178,7 +201,7 @@
       width: fit-content;
       min-width: 0;
       max-width: calc(100cqw - 24px);
-      border-radius: var(--hud-radius);
+      border-radius: 17px;
       padding: 0 11px;
       border: 1px solid var(--hud-border);
       background: var(--hud-bg);
@@ -197,6 +220,7 @@
       background: var(--hud-bg);
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
+      cursor: grab;
     }
     .formula-float-shell.is-dragging {
       z-index: 45 !important;
@@ -204,6 +228,8 @@
       filter: brightness(1.06);
       box-shadow: 0 14px 32px -6px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
       transition: none !important;
+      animation: none !important;
+      will-change: transform;
     }
     .dark .formula-float-shell.is-dragging {
       box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(56, 189, 248, 0.25) !important;
@@ -224,6 +250,10 @@
       background: var(--hud-bg);
       color: var(--hud-color);
       box-shadow: var(--hud-shadow);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .nb-ex-shell.is-minimized {
       height: var(--hud-pill-height);
@@ -244,6 +274,7 @@
       overflow-y: auto;
       border-radius: 16px;
       padding: 10px 14px;
+      cursor: grab;
     }
     .nb-ex-shell.is-dragging {
       z-index: 45 !important;
@@ -251,6 +282,8 @@
       filter: brightness(1.06);
       box-shadow: 0 14px 32px -6px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
       transition: none !important;
+      animation: none !important;
+      will-change: transform;
     }
     .dark .nb-ex-shell.is-dragging {
       box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(56, 189, 248, 0.25) !important;
@@ -1279,6 +1312,156 @@
         updateLayout();
       }
 
+      function enableSmoothDrag(element, options = {}) {
+        if (!element || element.dataset.smoothDragReady) {
+          return { isDragging: () => false };
+        }
+        element.dataset.smoothDragReady = '1';
+
+        const THRESHOLD = Number.isFinite(options.threshold) ? options.threshold : 5;
+        const MARGIN = Number.isFinite(options.margin) ? options.margin : 10;
+        const IGNORE = options.ignoreSelector || 'button, input, textarea, select, a, label, [data-no-drag]';
+
+        let drag = null;
+        let suppressClick = false;
+
+        const onWindowMove = (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
+          if (!drag.moved) {
+            if (Math.hypot(dx, dy) < THRESHOLD) return;
+            drag.moved = true;
+            suppressClick = true;
+            element.classList.add('is-dragging');
+            element.style.transition = 'none';
+            element.style.left = `${drag.origL.toFixed(1)}px`;
+            element.style.top = `${drag.origT.toFixed(1)}px`;
+            element.style.bottom = 'auto';
+            element.style.right = 'auto';
+            element.style.transform = 'translate3d(0px, 0px, 0)';
+            if (typeof options.onDragStart === 'function') options.onDragStart(element);
+          }
+          e.preventDefault();
+          e.stopPropagation();
+
+          const nextL = Math.max(drag.minX, Math.min(drag.maxX, drag.origL + dx));
+          const nextT = Math.max(drag.minY, Math.min(drag.maxY, drag.origT + dy));
+          drag.finalL = nextL;
+          drag.finalT = nextT;
+          drag.tx = nextL - drag.origL;
+          drag.ty = nextT - drag.origT;
+
+          if (!drag.rafId) {
+            drag.rafId = requestAnimationFrame(() => {
+              if (!drag) return;
+              drag.rafId = 0;
+              element.style.transform = `translate3d(${drag.tx.toFixed(1)}px, ${drag.ty.toFixed(1)}px, 0)`;
+            });
+          }
+        };
+
+        const cleanupListeners = () => {
+          window.removeEventListener('pointermove', onWindowMove);
+          window.removeEventListener('pointerup', onWindowEnd);
+          window.removeEventListener('pointercancel', onWindowEnd);
+        };
+
+        function onWindowEnd(e) {
+          if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+          const d = drag;
+          drag = null;
+          if (d.rafId) cancelAnimationFrame(d.rafId);
+          cleanupListeners();
+          try {
+            if (e && element.hasPointerCapture && element.hasPointerCapture(e.pointerId)) {
+              element.releasePointerCapture(e.pointerId);
+            }
+          } catch {}
+          element.classList.remove('is-dragging');
+          element.style.transition = '';
+
+          if (d.moved) {
+            element.style.left = `${d.finalL.toFixed(1)}px`;
+            element.style.top = `${d.finalT.toFixed(1)}px`;
+            element.style.transform = 'none';
+            if (typeof options.onCommit === 'function') options.onCommit(d.finalL, d.finalT);
+            setTimeout(() => {
+              suppressClick = false;
+            }, 0);
+          } else {
+            suppressClick = false;
+          }
+        }
+
+        element.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target && e.target.closest && e.target.closest(IGNORE)) return;
+          const container = typeof options.getContainer === 'function' ? options.getContainer() : element.parentElement;
+          if (!container) return;
+
+          e.stopPropagation();
+          if (drag) onWindowEnd();
+
+          const cRect = container.getBoundingClientRect();
+          const eRect = element.getBoundingClientRect();
+          const origL = Number.isFinite(eRect.left - cRect.left) ? eRect.left - cRect.left : MARGIN;
+          const origT = Number.isFinite(eRect.top - cRect.top) ? eRect.top - cRect.top : MARGIN;
+
+          let bounds;
+          if (typeof options.getBounds === 'function') {
+            bounds = options.getBounds(cRect, eRect);
+          } else {
+            bounds = {
+              minX: MARGIN,
+              maxX: Math.max(MARGIN, cRect.width - eRect.width - MARGIN),
+              minY: MARGIN,
+              maxY: Math.max(MARGIN, cRect.height - eRect.height - MARGIN),
+            };
+          }
+
+          drag = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origL,
+            origT,
+            minX: bounds.minX,
+            maxX: bounds.maxX,
+            minY: bounds.minY,
+            maxY: bounds.maxY,
+            finalL: origL,
+            finalT: origT,
+            tx: 0,
+            ty: 0,
+            moved: false,
+            rafId: 0,
+          };
+
+          try {
+            element.setPointerCapture(e.pointerId);
+          } catch {}
+          window.addEventListener('pointermove', onWindowMove, { passive: false });
+          window.addEventListener('pointerup', onWindowEnd);
+          window.addEventListener('pointercancel', onWindowEnd);
+        });
+
+        element.addEventListener(
+          'click',
+          (e) => {
+            if (!suppressClick) return;
+            suppressClick = false;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          },
+          true
+        );
+
+        return {
+          isDragging: () => Boolean(drag && drag.moved),
+        };
+      }
+
       return {
         state,
         on,
@@ -1289,6 +1472,7 @@
         setTab,
         setDarkMode,
         setNotebookExpanded,
+        enableSmoothDrag,
         initShell,
         inicio: null,
         motor3d: null,

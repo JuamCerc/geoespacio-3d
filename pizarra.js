@@ -5562,25 +5562,49 @@
             id: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
             pRect,
+            pillW: 72,
+            pillH: 34,
             moved: false,
             panel,
             edge: st.toolbarDock || 'top',
             dragPill: null,
             ghost: null,
+            rafId: 0,
           };
+          try { handleEl.setPointerCapture(e.pointerId); } catch {}
+          window.addEventListener('pointermove', onWindowMove, { passive: false });
+          window.addEventListener('pointerup', onWindowEnd);
+          window.addEventListener('pointercancel', onWindowEnd);
         });
 
-        handleEl.addEventListener('pointermove', (e) => {
+        const applyDragFrame = () => {
+          if (!drag) return;
+          drag.rafId = 0;
+          const pw = drag.pRect.width || 1;
+          const ph = drag.pRect.height || 1;
+          const relX = Math.max(12, Math.min(pw - 12, drag.lastX - drag.pRect.left));
+          const relY = Math.max(12, Math.min(ph - 12, drag.lastY - drag.pRect.top));
+          const tx = Math.max(6, Math.min(pw - drag.pillW - 6, relX - drag.pillW / 2));
+          const ty = Math.max(6, Math.min(ph - drag.pillH - 6, relY - drag.pillH / 2));
+          drag.dragPill.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          drag.edge = computeClosestEdge(relX, relY, pw, ph);
+          positionGhost(drag.ghost, drag.edge, pw, ph);
+        };
+
+        const onWindowMove = (e) => {
           if (!drag || drag.id !== e.pointerId) return;
+          drag.lastX = e.clientX;
+          drag.lastY = e.clientY;
           const dx = e.clientX - drag.startX;
           const dy = e.clientY - drag.startY;
           if (!drag.moved) {
-            if (Math.hypot(dx, dy) < 6) return;
+            if (Math.hypot(dx, dy) < 5) return;
             drag.moved = true;
             suppressClick = true;
             handleEl.style.cursor = 'grabbing';
-            try { handleEl.setPointerCapture(e.pointerId); } catch {}
             if (st.openPopover !== null) {
               st.openPopover = null;
               updateToolbarUI();
@@ -5590,37 +5614,39 @@
             drag.ghost = els.ghost;
             const dot = drag.dragPill.querySelector('[data-nb-drag-dot]');
             if (dot) dot.style.background = resolveColor(st.colorId);
+            drag.dragPill.classList.add('is-dragging');
             drag.dragPill.style.display = 'inline-flex';
+            drag.pillW = drag.dragPill.offsetWidth || 72;
+            drag.pillH = drag.dragPill.offsetHeight || 34;
             drag.ghost.style.display = 'block';
             dom.toolbarWrap.style.opacity = '0';
             dom.toolbarWrap.style.pointerEvents = 'none';
           }
           e.preventDefault();
           e.stopPropagation();
-          const pw = drag.pRect.width || 1;
-          const ph = drag.pRect.height || 1;
-          const relX = Math.max(12, Math.min(pw - 12, e.clientX - drag.pRect.left));
-          const relY = Math.max(12, Math.min(ph - 12, e.clientY - drag.pRect.top));
-          const pillW = drag.dragPill.offsetWidth || 72;
-          const pillH = drag.dragPill.offsetHeight || 34;
-          const tx = Math.max(6, Math.min(pw - pillW - 6, relX - pillW / 2));
-          const ty = Math.max(6, Math.min(ph - pillH - 6, relY - pillH / 2));
-          drag.dragPill.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
-          drag.edge = computeClosestEdge(relX, relY, pw, ph);
-          positionGhost(drag.ghost, drag.edge, pw, ph);
-        });
+          if (!drag.rafId) {
+            drag.rafId = requestAnimationFrame(applyDragFrame);
+          }
+        };
 
-        const endDrag = (e) => {
+        const onWindowEnd = (e) => {
           if (!drag || (e && e.pointerId !== undefined && drag.id !== e.pointerId)) return;
           const d = drag;
           drag = null;
+          window.removeEventListener('pointermove', onWindowMove);
+          window.removeEventListener('pointerup', onWindowEnd);
+          window.removeEventListener('pointercancel', onWindowEnd);
+          if (d.rafId) cancelAnimationFrame(d.rafId);
           handleEl.style.cursor = 'grab';
           try {
             if (e && handleEl.hasPointerCapture && handleEl.hasPointerCapture(e.pointerId)) {
               handleEl.releasePointerCapture(e.pointerId);
             }
           } catch {}
-          if (d.dragPill) d.dragPill.style.display = 'none';
+          if (d.dragPill) {
+            d.dragPill.classList.remove('is-dragging');
+            d.dragPill.style.display = 'none';
+          }
           if (d.ghost) d.ghost.style.display = 'none';
           dom.toolbarWrap.style.opacity = '';
           dom.toolbarWrap.style.pointerEvents = '';
@@ -5637,9 +5663,6 @@
           }
         };
 
-        handleEl.addEventListener('pointerup', endDrag);
-        handleEl.addEventListener('pointercancel', endDrag);
-        handleEl.addEventListener('lostpointercapture', endDrag);
         handleEl.addEventListener('click', (e) => {
           if (!suppressClick) return;
           suppressClick = false;
