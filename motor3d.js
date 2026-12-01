@@ -5784,9 +5784,14 @@
 
     if (!st.hideBaseSolid) {
       for (const fLbl of formulaExtraLabels) {
+        if (fLbl && fLbl.smart) {
+          const liveTxt = formatSmartLabelText(fLbl.smart, Boolean(st.symbolicMode));
+          fLbl.parts = [{ text: liveTxt }];
+        }
         const fTxt = (fLbl.parts && fLbl.parts[0] && fLbl.parts[0].text) || '';
         list.push({
           ...fLbl,
+          _sourceRef: fLbl,
           source: fLbl.source || 'formula',
           kind: fLbl.kind || inferFormulaLabelKind(fTxt),
         });
@@ -5833,6 +5838,9 @@
         const sp = document.createElement('span');
         sp.textContent = formatCleanSubscripts(part.text);
         sp.style.color = item.color;
+        if (idx === 0 && item._sourceRef && item._sourceRef.smart) {
+          item._sourceRef._spanEl = sp;
+        }
         if (part.edit) {
           sp.style.cursor = 'pointer';
           sp.style.textDecoration = 'underline dotted';
@@ -8597,6 +8605,7 @@
  if (st.formulaSceneMode) {
  buildFormulaScene(formulaLastPayload || {}, st.formulaSceneMode);
  }
+ refreshSmartLabelsMode();
  rebuildSizeLabels();
  if (wasHidden) updateUI();
  else updateFormulaFloatCard();
@@ -12071,6 +12080,651 @@
   }
 
 
+
+  /* ==================== CAJA DE HERRAMIENTAS 3D PARA SÓLIDOS CURVOS Y ETIQUETAS DUALES ==================== */
+
+  function _ensureTHREE() {
+    if (!THREE && typeof window !== 'undefined' && window.THREE) {
+      THREE = window.THREE;
+    }
+    return THREE;
+  }
+
+  function _toVec3(pt) {
+    if (!_ensureTHREE()) return { x: 0, y: 0, z: 0 };
+    if (pt && typeof pt === 'object') {
+      if (Array.isArray(pt)) {
+        const x = Number.isFinite(pt[0]) ? pt[0] : 0;
+        const y = Number.isFinite(pt[1]) ? pt[1] : 0;
+        const z = Number.isFinite(pt[2]) ? pt[2] : 0;
+        return new THREE.Vector3(x, y, z);
+      }
+      const x = Number.isFinite(pt.x) ? pt.x : 0;
+      const y = Number.isFinite(pt.y) ? pt.y : 0;
+      const z = Number.isFinite(pt.z) ? pt.z : 0;
+      return new THREE.Vector3(x, y, z);
+    }
+    return new THREE.Vector3(0, 0, 0);
+  }
+
+  function _sanitizeLoopPoints(points, dedupeClosed = false) {
+    if (!Array.isArray(points)) return [];
+    const out = [];
+    for (let i = 0; i < points.length; i++) {
+      if (points[i] == null) continue;
+      const v = _toVec3(points[i]);
+      if (out.length === 0 || out[out.length - 1].distanceToSquared(v) > 1e-10) {
+        out.push(v);
+      }
+    }
+    if (dedupeClosed && out.length > 2 && out[0].distanceToSquared(out[out.length - 1]) <= 1e-10) {
+      out.pop();
+    }
+    return out;
+  }
+
+  function _getThemePalette() {
+    const dark = Boolean(GeoApp.state && GeoApp.state.darkMode);
+    return {
+      dark,
+      blue: dark ? 0x38bdf8 : 0x2563eb,
+      blueEdge: dark ? 0x93c5fd : 0x1d4ed8,
+      amber: dark ? 0xf59e0b : 0xd97706,
+      emerald: dark ? 0x10b981 : 0x059669,
+      rose: dark ? 0xf43f5e : 0xe11d48,
+      muted: dark ? 0x94a3b8 : 0x64748b,
+      cssBlue: dark ? '#7dd3fc' : '#1d4ed8',
+      cssMuted: dark ? '#cbd5e1' : '#475569',
+    };
+  }
+
+  function _registerFormulaExtra(obj, opts = {}) {
+    if (!obj) return obj;
+    const target = opts.group || formulaExtrasGroup;
+    if (target && typeof target.add === 'function' && obj.parent !== target) {
+      target.add(obj);
+    }
+    return obj;
+  }
+
+  function _resampleClosedLoop(pts, targetCount) {
+    if (!pts.length || pts.length === targetCount) return pts;
+    const n = pts.length;
+    const cum = [0];
+    for (let i = 0; i < n; i++) {
+      cum.push(cum[i] + pts[i].distanceTo(pts[(i + 1) % n]));
+    }
+    const total = cum[n] || 1;
+    const out = [];
+    let seg = 0;
+    for (let k = 0; k < targetCount; k++) {
+      const targetDist = (k / targetCount) * total;
+      while (seg < n - 1 && cum[seg + 1] < targetDist) seg++;
+      const segLen = cum[seg + 1] - cum[seg];
+      const t = segLen > 1e-9 ? (targetDist - cum[seg]) / segLen : 0;
+      const a = pts[seg];
+      const b = pts[(seg + 1) % n];
+      out.push(new THREE.Vector3().lerpVectors(a, b, Math.max(0, Math.min(1, t))));
+    }
+    return out;
+  }
+
+  function _triangulateLoop3D(pts) {
+    const n = pts.length;
+    if (n < 3) return [];
+    const centroid = new THREE.Vector3();
+    for (let i = 0; i < n; i++) centroid.add(pts[i]);
+    centroid.divideScalar(n);
+
+    // Normal de Newell para bucles planos u oblicuos arbitrarios
+    const normal = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      normal.x += (curr.y - next.y) * (curr.z + next.z);
+      normal.y += (curr.z - next.z) * (curr.x + next.x);
+      normal.z += (curr.x - next.x) * (curr.y + next.y);
+    }
+    if (normal.lengthSq() < 1e-10) return [];
+    normal.normalize();
+
+    const ref = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const uAxis = new THREE.Vector3().crossVectors(ref, normal).normalize();
+    const vAxis = new THREE.Vector3().crossVectors(normal, uAxis).normalize();
+
+    if (THREE.ShapeUtils && typeof THREE.ShapeUtils.triangulateShape === 'function') {
+      const pts2D = pts.map((p) => {
+        const d = new THREE.Vector3().subVectors(p, centroid);
+        return new THREE.Vector2(d.dot(uAxis), d.dot(vAxis));
+      });
+      const tris = THREE.ShapeUtils.triangulateShape(pts2D, []);
+      if (Array.isArray(tris) && tris.length > 0) return tris;
+    }
+
+    const fan = [];
+    for (let i = 1; i < n - 1; i++) fan.push([0, i, i + 1]);
+    return fan;
+  }
+
+  /**
+   * Dibuja una curva 3D suave y continua (64-96 segmentos) sin esferas intermedias.
+   */
+  function addSmoothCurve3D(points, opts = {}) {
+    if (!_ensureTHREE()) return null;
+    const closed = Boolean(opts.closed);
+    const rawPts = _sanitizeLoopPoints(points, closed);
+    if (rawPts.length < 2) return null;
+
+    const pal = _getThemePalette();
+    const color = opts.color !== undefined ? opts.color : pal.blueEdge;
+    const dashed = Boolean(opts.dashed);
+    const segs = Math.max(64, Math.min(96, Math.round(Number(opts.segments) || 72)));
+    const shouldSmooth = opts.smooth !== false && rawPts.length >= 3 && rawPts.length < 64 && !opts.polygonal;
+
+    let finalPts = rawPts;
+    if (shouldSmooth && THREE.CatmullRomCurve3) {
+      const curve = new THREE.CatmullRomCurve3(rawPts, closed, 'centripetal', 0.35);
+      finalPts = curve.getPoints(segs);
+    }
+
+    if (dashed) {
+      const linePts = closed ? [...finalPts, finalPts[0].clone()] : finalPts;
+      const geo = new THREE.BufferGeometry().setFromPoints(linePts);
+      const mat = new THREE.LineDashedMaterial({
+        color,
+        dashSize: Number.isFinite(opts.dashSize) ? opts.dashSize : 0.14,
+        gapSize: Number.isFinite(opts.gapSize) ? opts.gapSize : 0.09,
+        transparent: true,
+        opacity: Number.isFinite(opts.opacity) ? opts.opacity : 0.92,
+      });
+      const line = new THREE.Line(geo, mat);
+      if (typeof line.computeLineDistances === 'function') line.computeLineDistances();
+      line.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+      line.userData.isEdgeLine = true;
+      return _registerFormulaExtra(line, opts);
+    }
+
+    const useTube = Boolean(opts.tube || (Number.isFinite(opts.radius) && opts.radius > 0 && opts.mode !== 'line'));
+    if (useTube && THREE.CatmullRomCurve3 && THREE.TubeGeometry) {
+      const radius = Math.min(0.028, Math.max(0.006, Number.isFinite(opts.radius) ? opts.radius : 0.02));
+      const curvePts = closed ? _sanitizeLoopPoints(finalPts, true) : finalPts;
+      if (curvePts.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(curvePts, closed, 'centripetal', 0.25);
+        const tubSegs = Math.max(64, Math.min(96, Number.isFinite(opts.segments) ? Math.round(opts.segments) : 72));
+        const geo = new THREE.TubeGeometry(curve, tubSegs, radius, 8, closed);
+        const mat = new THREE.MeshBasicMaterial({
+          color,
+          transparent: Number.isFinite(opts.opacity) && opts.opacity < 1,
+          opacity: Number.isFinite(opts.opacity) ? opts.opacity : 1,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 10;
+        mesh.userData.isEdgeLine = true;
+        return _registerFormulaExtra(mesh, opts);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry().setFromPoints(finalPts);
+    const mat = new THREE.LineBasicMaterial({
+      color,
+      transparent: Number.isFinite(opts.opacity) && opts.opacity < 1,
+      opacity: Number.isFinite(opts.opacity) ? opts.opacity : 0.96,
+    });
+    const lineObj = closed ? new THREE.LineLoop(geo, mat) : new THREE.Line(geo, mat);
+    lineObj.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 11;
+    lineObj.userData.isEdgeLine = true;
+    return _registerFormulaExtra(lineObj, opts);
+  }
+
+  /**
+   * Dibuja una circunferencia o elipse 3D en cualquier plano u orientación (64-96 segmentos, sin bolitas).
+   */
+  function addSmoothEllipse3D(center, axisU, axisV, opts = {}) {
+    if (!_ensureTHREE()) return null;
+    const c = _toVec3(center);
+    const u = _toVec3(axisU);
+    const v = _toVec3(axisV);
+    if (u.lengthSq() < 1e-12 && v.lengthSq() < 1e-12) return null;
+
+    const startA = Number.isFinite(opts.startAngle) ? opts.startAngle : 0;
+    const sweep = Number.isFinite(opts.sweep)
+      ? opts.sweep
+      : (Number.isFinite(opts.endAngle) ? opts.endAngle - startA : Math.PI * 2);
+    const isFull = Math.abs(Math.abs(sweep) - Math.PI * 2) <= 1e-4;
+    const closed = opts.closed !== undefined ? Boolean(opts.closed) : isFull;
+    const segs = Math.max(64, Math.min(96, Math.round(Number(opts.segments) || 72)));
+
+    const pts = [];
+    const steps = closed ? segs : segs;
+    for (let i = 0; i < (closed ? steps : steps + 1); i++) {
+      const t = i / steps;
+      const ang = startA + sweep * t;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      pts.push(new THREE.Vector3(
+        c.x + u.x * ca + v.x * sa,
+        c.y + u.y * ca + v.y * sa,
+        c.z + u.z * ca + v.z * sa
+      ));
+    }
+
+    if (Number.isFinite(opts.fillOpacity) && opts.fillOpacity > 0.005 && closed) {
+      const grp = new THREE.Group();
+      addCurvedSection3D(pts, {
+        color: opts.fillColor !== undefined ? opts.fillColor : opts.color,
+        edgeColor: opts.color,
+        opacity: opts.fillOpacity,
+        edgeRadius: opts.radius,
+        tube: opts.tube,
+        dashed: opts.dashed,
+        renderOrder: opts.renderOrder,
+        group: grp,
+      });
+      return _registerFormulaExtra(grp, opts);
+    }
+
+    return addSmoothCurve3D(pts, { ...opts, closed, smooth: false });
+  }
+
+  /**
+   * Construye un sólido volumétrico cerrado entre dos contornos 3D ordenados (tapas + pared + contornos).
+   */
+  function addLoftedSolid3D(bottomLoop, topLoop, opts = {}) {
+    if (!_ensureTHREE()) return null;
+    let bot = _sanitizeLoopPoints(bottomLoop, true);
+    let top = _sanitizeLoopPoints(topLoop, true);
+    if (bot.length < 3 || top.length < 3) return null;
+
+    if (bot.length !== top.length) {
+      const targetN = Math.max(bot.length, top.length);
+      bot = _resampleClosedLoop(bot, targetN);
+      top = _resampleClosedLoop(top, targetN);
+    }
+
+    const n = bot.length;
+    const pal = _getThemePalette();
+    const wallColor = opts.color !== undefined ? opts.color : pal.blue;
+    const edgeColor = opts.edgeColor !== undefined ? opts.edgeColor : pal.blueEdge;
+    const wallOpacity = Number.isFinite(opts.opacity)
+      ? Math.max(0.05, Math.min(0.95, opts.opacity))
+      : 0.28;
+    const capOpacity = Number.isFinite(opts.capOpacity)
+      ? opts.capOpacity
+      : Math.min(0.42, wallOpacity + 0.06);
+
+    const group = new THREE.Group();
+    const isSmooth = opts.smoothNormals !== undefined ? Boolean(opts.smoothNormals) : n >= 16;
+
+    // a) Malla lateral cerrada y continua
+    const positions = new Float32Array(n * 2 * 3);
+    for (let i = 0; i < n; i++) {
+      positions[i * 3] = bot[i].x;
+      positions[i * 3 + 1] = bot[i].y;
+      positions[i * 3 + 2] = bot[i].z;
+      const ti = n + i;
+      positions[ti * 3] = top[i].x;
+      positions[ti * 3 + 1] = top[i].y;
+      positions[ti * 3 + 2] = top[i].z;
+    }
+    const indices = [];
+    for (let i = 0; i < n; i++) {
+      const next = (i + 1) % n;
+      const b0 = i;
+      const b1 = next;
+      const t0 = n + i;
+      const t1 = n + next;
+      indices.push(b0, b1, t1);
+      indices.push(b0, t1, t0);
+    }
+
+    const wallGeo = new THREE.BufferGeometry();
+    wallGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    wallGeo.setIndex(indices);
+    wallGeo.computeVertexNormals();
+
+    const wallMat = new THREE.MeshPhysicalMaterial({
+      color: wallColor,
+      transparent: true,
+      opacity: wallOpacity,
+      roughness: Number.isFinite(opts.roughness) ? opts.roughness : 0.26,
+      metalness: Number.isFinite(opts.metalness) ? opts.metalness : 0.05,
+      clearcoat: 0.12,
+      flatShading: !isSmooth,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+    const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+    wallMesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 2;
+    wallMesh.userData.hideOnCleanCapture = true;
+    group.add(wallMesh);
+
+    // b) Tapas inferior y superior trianguladas con sutil contraste de tono
+    const capBaseCol = opts.capColor !== undefined
+      ? new THREE.Color(opts.capColor)
+      : new THREE.Color(wallColor).offsetHSL(0, 0, pal.dark ? 0.06 : -0.05);
+
+    const buildCap = (loopPts, flipWinding) => {
+      const tris = _triangulateLoop3D(loopPts);
+      if (!tris.length) return;
+      const capPos = new Float32Array(loopPts.length * 3);
+      for (let i = 0; i < loopPts.length; i++) {
+        capPos[i * 3] = loopPts[i].x;
+        capPos[i * 3 + 1] = loopPts[i].y;
+        capPos[i * 3 + 2] = loopPts[i].z;
+      }
+      const capIdx = [];
+      for (let i = 0; i < tris.length; i++) {
+        const [a, b, c] = tris[i];
+        if (flipWinding) capIdx.push(a, c, b);
+        else capIdx.push(a, b, c);
+      }
+      const capGeo = new THREE.BufferGeometry();
+      capGeo.setAttribute('position', new THREE.BufferAttribute(capPos, 3));
+      capGeo.setIndex(capIdx);
+      capGeo.computeVertexNormals();
+      const capMat = new THREE.MeshPhysicalMaterial({
+        color: capBaseCol,
+        transparent: true,
+        opacity: capOpacity,
+        roughness: 0.28,
+        metalness: 0.04,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: 2,
+        polygonOffsetUnits: 2,
+      });
+      const capMesh = new THREE.Mesh(capGeo, capMat);
+      capMesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder + 1 : 3;
+      capMesh.userData.hideOnCleanCapture = true;
+      group.add(capMesh);
+    };
+
+    if (opts.capBottom !== false) buildCap(bot, true);
+    if (opts.capTop !== false) buildCap(top, false);
+
+    // c) Contornos limpios superior, inferior y aristas/generatrices protagonistas
+    const showEdges = opts.showEdges !== false;
+    if (showEdges) {
+      const curveOpts = {
+        color: edgeColor,
+        closed: true,
+        smooth: false,
+        tube: Boolean(opts.tube),
+        radius: Number.isFinite(opts.edgeRadius) ? opts.edgeRadius : 0.02,
+        renderOrder: 11,
+        group,
+      };
+      addSmoothCurve3D(bot, curveOpts);
+      addSmoothCurve3D(top, curveOpts);
+
+      if (n <= 16) {
+        for (let i = 0; i < n; i++) {
+          if (bot[i].distanceToSquared(top[i]) > 1e-8) {
+            addSmoothCurve3D([bot[i], top[i]], { ...curveOpts, closed: false });
+          }
+        }
+      } else {
+        const genIndices = Array.isArray(opts.generatrices)
+          ? opts.generatrices
+          : [0, Math.floor(n / 2)];
+        for (const gi of genIndices) {
+          const idx = ((gi % n) + n) % n;
+          if (bot[idx].distanceToSquared(top[idx]) > 1e-8) {
+            addSmoothCurve3D([bot[idx], top[idx]], {
+              ...curveOpts,
+              closed: false,
+              opacity: 0.72,
+              radius: Math.min(0.016, curveOpts.radius),
+            });
+          }
+        }
+      }
+    }
+
+    return _registerFormulaExtra(group, opts);
+  }
+
+  /**
+   * Dibuja una sección plana o inclinada translúcida con borde continuo nítido y sin z-fighting.
+   */
+  function addCurvedSection3D(loopPoints, opts = {}) {
+    if (!_ensureTHREE()) return null;
+    const pts = _sanitizeLoopPoints(loopPoints, true);
+    if (pts.length < 3) return null;
+
+    const pal = _getThemePalette();
+    const fillColor = opts.color !== undefined ? opts.color : pal.amber;
+    const edgeColor = opts.edgeColor !== undefined ? opts.edgeColor : fillColor;
+    const opacity = Number.isFinite(opts.opacity) ? opts.opacity : 0.32;
+
+    const group = new THREE.Group();
+    const tris = _triangulateLoop3D(pts);
+    if (tris.length > 0) {
+      const pos = new Float32Array(pts.length * 3);
+      for (let i = 0; i < pts.length; i++) {
+        pos[i * 3] = pts[i].x;
+        pos[i * 3 + 1] = pts[i].y;
+        pos[i * 3 + 2] = pts[i].z;
+      }
+      const idx = [];
+      for (let i = 0; i < tris.length; i++) {
+        idx.push(tris[i][0], tris[i][1], tris[i][2]);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: fillColor,
+        transparent: true,
+        opacity,
+        roughness: 0.25,
+        metalness: 0.04,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 5;
+      mesh.userData.hideOnCleanCapture = true;
+      group.add(mesh);
+    }
+
+    if (opts.showBorder !== false) {
+      addSmoothCurve3D(pts, {
+        color: edgeColor,
+        closed: true,
+        smooth: false,
+        dashed: Boolean(opts.dashed),
+        tube: Boolean(opts.tube),
+        radius: Number.isFinite(opts.edgeRadius) ? opts.edgeRadius : 0.022,
+        renderOrder: Number.isFinite(opts.renderOrder) ? opts.renderOrder + 7 : 12,
+        group,
+      });
+    }
+
+    return _registerFormulaExtra(group, opts);
+  }
+
+  /**
+   * Construye una superficie paramétrica suave desde una rejilla (u, v) -> Vector3.
+   */
+  function addCurvedPatch3D(gridRows, opts = {}) {
+    if (!_ensureTHREE() || !Array.isArray(gridRows) || gridRows.length < 2) return null;
+    const rows = gridRows.map((r) => (Array.isArray(r) ? r.map(_toVec3) : []));
+    const numRows = rows.length;
+    const numCols = rows[0].length;
+    if (numCols < 2 || rows.some((r) => r.length !== numCols)) return null;
+
+    const pal = _getThemePalette();
+    const color = opts.color !== undefined ? opts.color : pal.blue;
+    const edgeColor = opts.edgeColor !== undefined ? opts.edgeColor : pal.blueEdge;
+    const opacity = Number.isFinite(opts.opacity) ? opts.opacity : 0.30;
+
+    const positions = new Float32Array(numRows * numCols * 3);
+    for (let r = 0; r < numRows; r++) {
+      for (let c = 0; c < numCols; c++) {
+        const idx = (r * numCols + c) * 3;
+        const p = rows[r][c];
+        positions[idx] = p.x;
+        positions[idx + 1] = p.y;
+        positions[idx + 2] = p.z;
+      }
+    }
+
+    const indices = [];
+    for (let r = 0; r < numRows - 1; r++) {
+      for (let c = 0; c < numCols - 1; c++) {
+        const a = r * numCols + c;
+        const b = a + 1;
+        const d = (r + 1) * numCols + c;
+        const e = d + 1;
+        indices.push(a, b, e);
+        indices.push(a, e, d);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const mat = new THREE.MeshPhysicalMaterial({
+      color,
+      transparent: true,
+      opacity,
+      roughness: Number.isFinite(opts.roughness) ? opts.roughness : 0.25,
+      metalness: Number.isFinite(opts.metalness) ? opts.metalness : 0.05,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+
+    const group = new THREE.Group();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = Number.isFinite(opts.renderOrder) ? opts.renderOrder : 3;
+    mesh.userData.hideOnCleanCapture = true;
+    group.add(mesh);
+
+    if (opts.showBorder !== false) {
+      const borderOpts = {
+        color: edgeColor,
+        closed: false,
+        smooth: false,
+        tube: Boolean(opts.tube),
+        radius: Number.isFinite(opts.edgeRadius) ? opts.edgeRadius : 0.018,
+        opacity: 0.85,
+        renderOrder: 11,
+        group,
+      };
+      addSmoothCurve3D(rows[0], borderOpts);
+      addSmoothCurve3D(rows[numRows - 1], borderOpts);
+      addSmoothCurve3D(rows.map((r) => r[0]), borderOpts);
+      addSmoothCurve3D(rows.map((r) => r[numCols - 1]), borderOpts);
+    }
+
+    return _registerFormulaExtra(group, opts);
+  }
+
+  function formatSmartNumber(val) {
+    if (typeof val === 'string') return val;
+    if (!Number.isFinite(val)) return '0';
+    const rounded = Math.round(val * 100) / 100;
+    const clean = Math.abs(rounded) < 1e-9 ? 0 : Number(rounded.toFixed(2));
+    return String(clean);
+  }
+
+  function formatSmartLabelText(smart, isSymbolic) {
+    const symStr = formatCleanSubscripts(String((smart && smart.sym) ?? ''));
+    if (isSymbolic) return symStr;
+    const rawNum = smart && typeof smart.num === 'function' ? smart.num(st.params) : (smart ? smart.num : null);
+    if (rawNum === null || rawNum === undefined || (typeof rawNum === 'number' && !Number.isFinite(rawNum))) {
+      return symStr;
+    }
+    const valStr = typeof rawNum === 'number' ? formatSmartNumber(rawNum) : String(rawNum);
+    const unitStr = smart && smart.unit ? String(smart.unit) : '';
+    return symStr ? `${symStr} = ${valStr}${unitStr}` : `${valStr}${unitStr}`;
+  }
+
+  function refreshSmartLabelsMode() {
+    const isSym = Boolean(st.symbolicMode);
+    for (let i = 0; i < formulaExtraLabels.length; i++) {
+      const item = formulaExtraLabels[i];
+      if (!item || !item.smart) continue;
+      const nextText = formatSmartLabelText(item.smart, isSym);
+      if (Array.isArray(item.parts) && item.parts[0]) {
+        item.parts[0].text = nextText;
+      } else {
+        item.parts = [{ text: nextText }];
+      }
+      if (item._spanEl) {
+        item._spanEl.textContent = nextText;
+      }
+    }
+  }
+
+  /**
+   * Crea una etiqueta 3D anclada con soporte dual abc | 123 y línea guía discreta opcional.
+   */
+  function addSmartLabel(pos3D, opts = {}) {
+    const pal = _getThemePalette();
+    const posVec = _toVec3(pos3D);
+    const hasAnchor = opts.anchor3D !== undefined && opts.anchor3D !== null;
+    const anchorVec = hasAnchor ? _toVec3(opts.anchor3D) : null;
+
+    const sym = opts.sym !== undefined ? opts.sym : '';
+    const num = opts.num !== undefined ? opts.num : null;
+    const unit = opts.unit !== undefined ? opts.unit : '';
+    const role = opts.role || null;
+    const cssColor = opts.color || pal.cssBlue;
+
+    const smart = { sym, num, unit, role };
+    const text = formatSmartLabelText(smart, Boolean(st.symbolicMode));
+
+    let kind = null;
+    if (role === 'angle' || String(unit).includes('°')) kind = 'angle';
+    else if (role === 'areavol' || role === 'area' || role === 'volume' || role === 'section' || role === 'face') kind = 'areavol';
+    else if (role === 'point' || role === 'vertex') kind = 'vertex';
+    else if (role === 'measure') kind = 'measure';
+    else kind = inferFormulaLabelKind(text);
+
+    if (THREE && formulaExtrasGroup && anchorVec && posVec.distanceTo(anchorVec) > 0.04) {
+      const guideColor = opts.guideColor !== undefined ? opts.guideColor : (opts.colorHex !== undefined ? opts.colorHex : pal.muted);
+      const guideGeo = new THREE.BufferGeometry().setFromPoints([anchorVec, posVec]);
+      const guideMat = new THREE.LineBasicMaterial({
+        color: guideColor,
+        transparent: true,
+        opacity: 0.45,
+      });
+      const guideLine = new THREE.Line(guideGeo, guideMat);
+      guideLine.renderOrder = 9;
+      guideLine.userData.isEdgeLine = true;
+      _registerFormulaExtra(guideLine, opts);
+    }
+
+    const entry = {
+      id: `fx-lbl-${formulaExtraLabels.length}`,
+      pos: [posVec.x, posVec.y, posVec.z],
+      anchor: anchorVec ? [anchorVec.x, anchorVec.y, anchorVec.z] : null,
+      color: cssColor,
+      source: 'formula',
+      kind,
+      smart,
+      parts: [{ text }],
+      _spanEl: null,
+    };
+    formulaExtraLabels.push(entry);
+    return entry;
+  }
 
     function buildFormulaScene(payload = {}, explicitMode = null) {
     if (!THREE || !formulaExtrasGroup) return null;
@@ -21216,5 +21870,15 @@
     syncFromExercise,
     jumpToFormula,
     resize: resizeRenderer,
+    _formulaPrimitives: {
+      addSmoothCurve3D,
+      addSmoothEllipse3D,
+      addLoftedSolid3D,
+      addCurvedSection3D,
+      addCurvedPatch3D,
+      addSmartLabel,
+      refreshSmartLabelsMode,
+      disposeObject3D,
+    },
   };
   })();
