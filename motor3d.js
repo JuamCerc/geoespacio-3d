@@ -14587,7 +14587,7 @@
       addTick(B, N, 2, COL.cyan, 0.16); addTick(N, C, 2, COL.cyan, 0.16);
       addTick(A, P, 3, COL.amber, 0.16); addTick(P, C, 3, COL.amber, 0.16);
       const dB = angDeg(B, A, C), dO = angDeg(O, A, C);
-      addArc2(B, A, C, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'B', num: dB });
+      addArc2(B, A, C, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: '∠B', num: dB });
       addArc2(O, A, C, { radius: 0.5, color: COL.rose, colorCss: CSS.rose, sym: '2B', num: dO, doubleArc: true });
       addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [0, 0.26, 0.04]); addPt(C, 'C');
       addPt(O, 'O', COL.rose, CSS.rose, [0.22, 0.1, 0.04]);
@@ -14596,6 +14596,11 @@
       addPt(P, 'P', COL.rose, CSS.rose);
       return true;
     };
+
+    if (renderFolder0102(cfg) || renderFolder0304(cfg)) {
+      groundCurrentSceneOnGrid();
+      return mode;
+    }
 
     /* ---------- 0. BLOQUE 3: CARPETAS 7 Y 8 (PROPORCIONALIDAD, SEMEJANZA Y RELACIONES MÉTRICAS) ---------- */
     const renderMetricasAreas78 = (gk) => {
@@ -17356,115 +17361,6 @@
       };
 
       switch (gk) {
-        case 'gp_notable_8_82':
-        case 'gp_notable_14_76': {
-          const is8 = gk === 'gp_notable_8_82';
-          const degA = is8 ? 8 : 14;
-          const degB = 90 - degA;
-          const bRatio = is8 ? 7 : 4;
-          const bw = 4.6, bh = bw / bRatio;
-          const C = [-bw * 0.5, -0.7, 0], A = [bw * 0.5, -0.7, 0], B = [-bw * 0.5, -0.7 + bh, 0];
-          addPoly([C, A, B], COL.blue, COL.blueEdge, 0.18, 0.034);
-          addRightSq(C, A, B, 0.2, COL.emerald);
-          addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], degA, { symbolicText: `${degA}°`, radius: 0.95, color: COL.rose, colorCss: CSS.rose });
-          addAng(B, [C[0] - B[0], C[1] - B[1], 0], [A[0] - B[0], A[1] - B[1], 0], degB, { symbolicText: `${degB}°`, radius: 0.42, color: COL.amber, colorCss: CSS.amber });
-          addLbl([C[0] - 0.28, (C[1] + B[1]) * 0.5, 0.04], 'k', CSS.amber);
-          addLbl([0, C[1] - 0.32, 0.04], is8 ? '7k' : '4k', CSS.cyan);
-          addLbl(midOff(A, B, 0.34, -1), is8 ? '5k√2' : 'k√17', CSS.rose);
-          return true;
-        }
-
-        case 'gp_isosceles_30_120': {
-          const a = pval('a', 4);
-          const sc = 2.5 / Math.max(a, 1e-3);
-          const L = a * sc;
-          const halfBase = L * Math.cos(PI / 6), h = L * Math.sin(PI / 6);
-          const A = [-halfBase, -0.6, 0], C = [halfBase, -0.6, 0], B = [0, -0.6 + h, 0];
-          addPoly([A, B, C], COL.cyan, COL.blueEdge, 0.18, 0.034);
-          drawEqualTick(A, B, 1, COL.emerald, 0.2);
-          drawEqualTick(B, C, 1, COL.emerald, 0.2);
-          addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], 30, { symbolicText: '30°', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
-          addAng(C, [B[0] - C[0], B[1] - C[1], 0], [A[0] - C[0], A[1] - C[1], 0], 30, { symbolicText: '30°', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
-          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], 120, { symbolicText: '120°', radius: 0.48, color: COL.rose, colorCss: CSS.rose });
-          drawVarLabel(midOff(A, B, 0.32, 1), 'a', a, CSS.blue);
-          drawVarLabel(midOff(B, C, 0.32, 1), 'a', a, CSS.blue);
-          drawVarLabel([0, A[1] - 0.34, 0.04], 'a√3', a * Math.sqrt(3), CSS.rose);
-          return true;
-        }
-
-        case 'gp_tangencia_in_excirculo': {
-          let a = pval('a', 5), b = pval('b', 6), c = pval('c', 7);
-          if (a + b <= c * 1.05) c = (a + b) * 0.92;
-          const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.95, 0.95);
-          const sinA = Math.sqrt(Math.max(1e-4, 1 - cosA * cosA));
-          const sc = 2.4 / Math.max(a, b, c, 1e-3);
-          const A = [-1.8, -0.9, 0];
-          const C = [A[0] + b * sc, A[1], 0];
-          const B = [A[0] + c * cosA * sc, A[1] + c * sinA * sc, 0];
-          const per = a + b + c, s = per * 0.5;
-          const area = Math.sqrt(Math.max(1e-4, s * (s - a) * (s - b) * (s - c)));
-          const rIn = (area / s) * sc, ra = (area / Math.max(0.2, s - a)) * sc;
-          const I = [(a * A[0] + b * B[0] + c * C[0]) / per, (a * A[1] + b * B[1] + c * C[1]) / per, 0];
-          const Ea = [(-a * A[0] + b * B[0] + c * C[0]) / Math.max(0.2, b + c - a), (-a * A[1] + b * B[1] + c * C[1]) / Math.max(0.2, b + c - a), 0];
-          const uAB = u2(A, B);
-          const ATlen = (s - a) * sc, APlen = s * sc;
-          const T = [A[0] + uAB[0] * ATlen, A[1] + uAB[1] * ATlen, 0];
-          const P = [A[0] + uAB[0] * APlen, A[1] + uAB[1] * APlen, 0];
-          const Pac = [A[0] + APlen, A[1], 0];
-          addCircle2D(I[0], I[1], rIn, COL.emerald, COL.emerald, 0.14, 0.024);
-          addCircle2D(Ea[0], Ea[1], ra, COL.amber, COL.amber, 0.12, 0.024);
-          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.14, 0.032);
-          addSeg(B, P, COL.muted, 0.022, true);
-          addSeg(C, Pac, COL.muted, 0.022, true);
-          addSeg(I, T, COL.emerald, 0.026, true);
-          addSeg(Ea, P, COL.amber, 0.026, true);
-          addRightSq(T, I, A, 0.16, COL.emerald);
-          addRightSq(P, Ea, A, 0.16, COL.amber);
-          addDot(T, COL.emerald, 0.075);
-          addDot(P, COL.rose, 0.08);
-          addLbl([A[0] - 0.25, A[1] - 0.2, 0.04], 'A', CSS.blue);
-          addLbl([B[0] - 0.22, B[1] + 0.2, 0.04], 'B', CSS.blue);
-          addLbl([C[0] + 0.1, C[1] - 0.25, 0.04], 'C', CSS.blue);
-          addLbl([T[0] - 0.25, T[1] + 0.12, 0.04], 'T', CSS.emerald);
-          addLbl([P[0] - 0.25, P[1] + 0.15, 0.04], 'P', CSS.rose);
-          drawVarLabel(midOff(A, T, 0.34, 1), 'AT = p - a', s - a, CSS.emerald);
-          drawVarLabel(midOff(A, P, 0.72, 1), 'AP = p', s, CSS.rose);
-          return true;
-        }
-
-        case 'gp_circuncentro_triangulo_mediano': {
-          const A = [-2.0, -0.9, 0], C = [2.0, -0.9, 0], B = [-0.4, 1.85, 0];
-          const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
-          const ux = ((A[0] ** 2 + A[1] ** 2) * (B[1] - C[1]) + (B[0] ** 2 + B[1] ** 2) * (C[1] - A[1]) + (C[0] ** 2 + C[1] ** 2) * (A[1] - B[1])) / (d || 1);
-          const uy = ((A[0] ** 2 + A[1] ** 2) * (C[0] - B[0]) + (B[0] ** 2 + B[1] ** 2) * (A[0] - C[0]) + (C[0] ** 2 + C[1] ** 2) * (B[0] - A[0])) / (d || 1);
-          const O = [ux, uy, 0];
-          const R = Math.hypot(A[0] - O[0], A[1] - O[1]);
-          const M = lerp2(A, B, 0.5), N = lerp2(B, C, 0.5), P = lerp2(A, C, 0.5);
-          addCircle2D(O[0], O[1], R, COL.cyan, COL.cyan, 0.08, 0.024);
-          addPoly([A, B, C], COL.blue, COL.blueEdge, 0.1, 0.032);
-          addPoly([M, N, P], COL.amber, COL.rose, 0.25, 0.028);
-          addSeg(O, A, COL.emerald, 0.026, true);
-          addSeg(O, C, COL.emerald, 0.026, true);
-          addDot(O, COL.rose, 0.085);
-          drawEqualTick(A, M, 1, COL.emerald, 0.16);
-          drawEqualTick(M, B, 1, COL.emerald, 0.16);
-          drawEqualTick(B, N, 2, COL.cyan, 0.16);
-          drawEqualTick(N, C, 2, COL.cyan, 0.16);
-          drawEqualTick(A, P, 3, COL.amber, 0.16);
-          drawEqualTick(P, C, 3, COL.amber, 0.16);
-          const degB = angDeg2(B, A, C), degO = angDeg2(O, A, C);
-          addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], degB, { symbolicText: 'B', radius: 0.45, color: COL.amber, colorCss: CSS.amber });
-          addAng(O, [A[0] - O[0], A[1] - O[1], 0], [C[0] - O[0], C[1] - O[1], 0], degO, { symbolicText: '2B', radius: 0.52, color: COL.rose, colorCss: CSS.rose });
-          addLbl([A[0] - 0.25, A[1] - 0.18, 0.04], 'A', CSS.blue);
-          addLbl([B[0], B[1] + 0.26, 0.04], 'B', CSS.blue);
-          addLbl([C[0] + 0.25, C[1] - 0.18, 0.04], 'C', CSS.blue);
-          addLbl([O[0] + 0.2, O[1] + 0.12, 0.04], 'O', CSS.rose);
-          addLbl([M[0] - 0.25, M[1] + 0.1, 0.04], 'M', CSS.rose);
-          addLbl([N[0] + 0.25, N[1] + 0.1, 0.04], 'N', CSS.rose);
-          addLbl([P[0], P[1] - 0.26, 0.04], 'P', CSS.rose);
-          return true;
-        }
-
         case 'gp_posiciones_dos_circunferencias': {
           let R = pval('R', 5), r = pval('r', 3);
           if (R <= r) R = r + 1.5;
@@ -18548,12 +18444,10 @@
       return false;
     };
 
-    const handledF0102 = renderFolder0102(cfg);
-    const handledF0304 = handledF0102 ? false : renderFolder0304(cfg);
-    const handledEJ = (handledF0102 || handledF0304) ? false : renderEjerciciosBase(titleLow, cfg.graphKey);
+    const handledEJ = renderEjerciciosBase(titleLow, cfg.graphKey);
 
     /* ---------- 1. SEGMENTOS Y PROPORCIONALIDAD ---------- */
-    if (handledMA || handledES || handledTP3A || handledEJ || handledF0102 || handledF0304) {
+    if (handledMA || handledES || handledTP3A || handledEJ) {
       // Escena dedicada renderizada
     } else if (mode === 'seg_basico') {
       const y0 = 1.2;
