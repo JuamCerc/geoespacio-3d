@@ -11964,6 +11964,15 @@
       'tp2-06': 'cuad_04_trap_isosceles',
       'tp2-07': 'cuad_05_trap_rectangulo',
       'tp2-08': 'cuad_06_paralelogramos',
+      'ejercicios-46': 'cuad_07_suma_360',
+      'ejercicios-47': 'cuad_08_mediana_trapecio',
+      'ejercicios-48': 'cuad_09_consecutivos_par',
+      'ejercicios-49': 'cuad_10_seg_diagonales',
+      'ejercicios-50': 'cuad_11_bis_consecutivas',
+      'ejercicios-51': 'cuad_12_bis_opuestas',
+      'ejercicios-52': 'cuad_13_varignon',
+      'ejercicios-53': 'cuad_14_inscriptible',
+      'ejercicios-54': 'cuad_15_euler',
     };
     if (id && idMap[id]) return idMap[id];
 
@@ -11995,7 +12004,7 @@
     }
 
     // Carpeta 06: Cuadriláteros
-    if (catLow.includes('cuadrilatero') || gk === 'cuadrilatero' || gk === 'trapecio' || /inscriptible|varignon|euler para cuadrilateros/.test(titleLow)) {
+    if (catLow.includes('cuadrilatero') || gk === 'cuadrilatero' || gk === 'trapecio' || /inscriptible|varignon|euler para cuadrilateros|bisectrices interiores consecutivas|bisectrices interiores opuestas/.test(titleLow)) {
       if (/trapezoide asimetrico/.test(titleLow)) return 'cuad_01_asimetrico';
       if (/trapezoide simetrico|deltoide/.test(titleLow)) return 'cuad_02_simetrico';
       if (/conjugados en el trapecio/.test(titleLow)) return 'cuad_03_trap_conjugados';
@@ -14809,6 +14818,29 @@
         const u = u2d(V, P), v = u2d(V, Q);
         return (Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1)) * 180) / PI;
       };
+      const intersect2D = (p1, p2, p3, p4) => {
+        const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
+        const x3 = p3[0], y3 = p3[1], x4 = p4[0], y4 = p4[1];
+        const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+        if (Math.abs(den) < 1e-7) return null;
+        const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+        return [x1 + t * (x2 - x1), y1 + t * (y2 - y1), 0];
+      };
+      const addArcTick = (V, P1, P2, rad = 0.52, count = 1, col = COL.amber) => {
+        const u = u2d(V, P1), v = u2d(V, P2);
+        const a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+        let delta = ((a2 - a1 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        const midA = a1 + delta * 0.5;
+        const span = 0.075;
+        const gap = 0.05;
+        for (let k = 0; k < count; k++) {
+          const ang = midA + (k - (count - 1) * 0.5) * gap;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const pA = [V[0] + (rad - span) * ca, V[1] + (rad - span) * sa, 0.016];
+          const pB = [V[0] + (rad + span) * ca, V[1] + (rad + span) * sa, 0.016];
+          addStraightLoop3D([pA, pB], { color: col, radius: 0.014, closed: false });
+        }
+      };
       const midOff2 = (A, B, off, side = 1) => {
         const u = u2d(A, B);
         return [(A[0] + B[0]) * 0.5 - u[1] * off * side, (A[1] + B[1]) * 0.5 + u[0] * off * side, 0.04];
@@ -15130,21 +15162,21 @@
 
       /* ===== CARPETA 06: CUADRILÁTEROS ===== */
       if (fKey === 'cuad_01_asimetrico' || fKey === 'cuad_07_suma_360') {
-        const A = [-2.5, 0.4, 0], B = [-1.7, 2.9, 0], C = [1.9, 3.2, 0], D = [2.6, 0.5, 0];
+        const A = [-2.6, 0.4, 0], B = [-1.9, 2.7, 0], C = [1.6, 3.3, 0], D = [2.7, 0.6, 0];
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
         addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
         addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
         const dA = angDeg(A, D, B), dB = angDeg(B, A, C), dC = angDeg(C, B, D), dD = angDeg(D, C, A);
-        addArc2(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-        addArc2(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
-        addArc2(C, B, D, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dC });
-        addArc2(D, C, A, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dD, doubleArc: true });
-        addSmartLabel([0, 3.7, 0.04], { sym: 'α + β + θ + ω = 360°', num: '360°', role: 'angle', color: CSS.emerald });
+        addInteriorAngleArc(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+        addInteriorAngleArc(C, B, D, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dC });
+        addInteriorAngleArc(D, C, A, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dD, doubleArc: true });
+        addSmartLabel([0, 3.78, 0.04], { sym: 'α + β + θ + ω = 360°', num: '360°', role: 'angle', color: CSS.emerald });
         return true;
       }
 
       if (fKey === 'cuad_02_simetrico') {
-        const A = [0, 3.55, 0], B = [-1.75, 1.95, 0], C = [0, 0.35, 0], D = [1.75, 1.95, 0], O = [0, 1.95, 0];
+        const A = [0, 3.7, 0], B = [-1.65, 2.35, 0], C = [0, 0.35, 0], D = [1.65, 2.35, 0], O = [0, 2.35, 0];
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
         addSeg(A, C, COL.emerald, 0.026, true);
         addSeg(B, D, COL.cyan, 0.026, true);
@@ -15152,11 +15184,13 @@
         addTick(A, B, 1, COL.amber, 0.18); addTick(A, D, 1, COL.amber, 0.18);
         addTick(B, C, 2, COL.rose, 0.18); addTick(C, D, 2, COL.rose, 0.18);
         const halfA = angDeg(A, B, C);
-        addArc2(A, B, C, { radius: 0.55, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
-        addArc2(A, C, D, { radius: 0.65, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
+        addInteriorAngleArc(A, B, C, { radius: 0.56, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
+        addInteriorAngleArc(A, C, D, { radius: 0.66, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: halfA });
+        addArcTick(A, B, C, 0.56, 1, COL.amber);
+        addArcTick(A, C, D, 0.66, 1, COL.amber);
         addPt(A, 'A', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(B, 'B', COL.amber, CSS.amber, [-0.28, 0, 0.04]);
         addPt(C, 'C', COL.amber, CSS.amber, [0, -0.32, 0.04]); addPt(D, 'D', COL.amber, CSS.amber, [0.28, 0, 0.04]);
-        addSmartLabel([0, 4.05, 0.04], { sym: 'AB = AD,  BC = CD,  AC ⊥ BD', num: null, role: 'point', color: CSS.emerald });
+        addSmartLabel([0, 4.18, 0.04], { sym: 'AB = AD,  BC = CD,  AC ⊥ BD', num: null, role: 'point', color: CSS.emerald });
         return true;
       }
 
@@ -15174,49 +15208,67 @@
           addSmartLabel([0, 3.35, 0.04], { sym: 'm∠A = m∠B = 90°', num: null, role: 'point', color: CSS.emerald });
           return true;
         }
-        const A = [-2.5, 0.4, 0], B = [-1.4, 2.8, 0], C = [1.4, 2.8, 0], D = [2.5, 0.4, 0];
+        if (fKey === 'cuad_04_trap_isosceles') {
+          const A = [-2.5, 0.4, 0], B = [-1.4, 2.8, 0], C = [1.4, 2.8, 0], D = [2.5, 0.4, 0];
+          addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
+          drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5);
+          drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
+          addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+          addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
+          const dA = angDeg(A, D, B), dB = 180 - dA;
+          addTick(A, B, 1, COL.rose, 0.18); addTick(C, D, 1, COL.rose, 0.18);
+          addSeg(A, C, COL.cyan, 0.024, true); addSeg(B, D, COL.cyan, 0.024, true);
+          addInteriorAngleArc(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addInteriorAngleArc(D, C, A, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+          addInteriorAngleArc(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+          addInteriorAngleArc(C, B, D, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+          addSmartLabel([0, 3.35, 0.04], { sym: 'AB = CD,  AC = BD', num: null, role: 'point', color: CSS.emerald });
+          return true;
+        }
+        // cuad_03_trap_conjugados (trapecio escaleno)
+        const A = [-2.5, 0.4, 0], B = [-1.7, 2.8, 0], C = [1.0, 2.8, 0], D = [2.5, 0.4, 0];
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
         drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5);
         drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
         addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
         addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
         const dA = angDeg(A, D, B), dB = 180 - dA;
-        if (fKey === 'cuad_04_trap_isosceles') {
-          addTick(A, B, 1, COL.rose, 0.18); addTick(C, D, 1, COL.rose, 0.18);
-          addSeg(A, C, COL.cyan, 0.024, true); addSeg(B, D, COL.cyan, 0.024, true);
-          addArc2(A, D, B, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-          addArc2(D, C, A, { radius: 0.48, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-          addArc2(B, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
-          addArc2(C, B, D, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
-          addSmartLabel([0, 3.35, 0.04], { sym: 'AB = CD,  AC = BD', num: null, role: 'point', color: CSS.emerald });
-        } else {
-          addArc2(A, D, B, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-          addArc2(B, A, C, { radius: 0.5, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
-          addArc2(D, C, A, { radius: 0.5, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dA });
-          addArc2(C, B, D, { radius: 0.5, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dB, doubleArc: true });
-          addSmartLabel([0, 3.35, 0.04], { sym: 'α + β = 180°,  θ + ω = 180°', num: `${fmtExact(dA)}° + ${fmtExact(dB)}° = 180°`, role: 'angle', color: CSS.emerald });
-        }
+        const dD = angDeg(D, C, A), dC = 180 - dD;
+        addInteriorAngleArc(A, D, B, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(B, A, C, { radius: 0.5, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+        addInteriorAngleArc(D, C, A, { radius: 0.5, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dD });
+        addInteriorAngleArc(C, B, D, { radius: 0.5, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dC, doubleArc: true });
+        addSmartLabel([0, 3.35, 0.04], { sym: 'α + β = 180°,  θ + ω = 180°', num: `${fmtExact(dA)}° + ${fmtExact(dB)}° = 180°`, role: 'angle', color: CSS.emerald });
         return true;
       }
 
       if (fKey === 'cuad_06_paralelogramos') {
-        // Grilla 2x2 limpia: Romboide, Rectángulo, Rombo, Cuadrado
+        // Grilla 2x2 limpia y bien espaciada: Romboide, Rectángulo, Rombo, Cuadrado
         const cells = [
-          { name: 'Romboide', pts: [[-3.3, 2.3, 0], [-2.8, 3.5, 0], [-0.9, 3.5, 0], [-1.4, 2.3, 0]], col: COL.blue },
-          { name: 'Rectángulo', pts: [[1.0, 2.3, 0], [1.0, 3.5, 0], [3.2, 3.5, 0], [3.2, 2.3, 0]], col: COL.cyan, rect: true },
-          { name: 'Rombo', pts: [[-2.1, 0.2, 0], [-3.1, 0.9, 0], [-2.1, 1.6, 0], [-1.1, 0.9, 0]], col: COL.amber, rombo: true },
-          { name: 'Cuadrado', pts: [[1.4, 0.2, 0], [1.4, 1.6, 0], [2.8, 1.6, 0], [2.8, 0.2, 0]], col: COL.emerald, rect: true, rombo: true },
+          { name: 'Romboide', pts: [[-3.4, 2.35, 0], [-2.85, 3.55, 0], [-0.85, 3.55, 0], [-1.4, 2.35, 0]], col: COL.blue, par: true },
+          { name: 'Rectángulo', pts: [[1.05, 2.35, 0], [1.05, 3.55, 0], [3.25, 3.55, 0], [3.25, 2.35, 0]], col: COL.cyan, par: true, rect: true },
+          { name: 'Rombo', pts: [[-2.15, 0.15, 0], [-3.15, 0.85, 0], [-2.15, 1.55, 0], [-1.15, 0.85, 0]], col: COL.amber, rombo: true },
+          { name: 'Cuadrado', pts: [[1.45, 0.15, 0], [1.45, 1.55, 0], [2.85, 1.55, 0], [2.85, 0.15, 0]], col: COL.emerald, rect: true, rombo: true },
         ];
         cells.forEach((c) => {
           addPolyClean(c.pts, c.col, c.col, 0.14, 0.026);
-          if (c.rect) addRightSq(c.pts[0], c.pts[1], c.pts[3], 0.18, COL.emerald);
+          addSeg(c.pts[0], c.pts[2], COL.muted, 0.016, true);
+          addSeg(c.pts[1], c.pts[3], COL.muted, 0.016, true);
+          if (c.par) {
+            addTick(c.pts[0], c.pts[1], 1, COL.amber, 0.13); addTick(c.pts[2], c.pts[3], 1, COL.amber, 0.13);
+            addTick(c.pts[1], c.pts[2], 2, COL.rose, 0.13); addTick(c.pts[3], c.pts[0], 2, COL.rose, 0.13);
+          }
+          if (c.rect) {
+            addRightSq(c.pts[0], c.pts[1], c.pts[3], 0.18, COL.emerald);
+            addRightSq(c.pts[2], c.pts[3], c.pts[1], 0.18, COL.emerald);
+          }
           if (c.rombo) {
             c.pts.forEach((pt, idx) => addTick(pt, c.pts[(idx + 1) % 4], 1, COL.rose, 0.14));
-            addSeg(c.pts[0], c.pts[2], COL.muted, 0.016, true);
-            addSeg(c.pts[1], c.pts[3], COL.muted, 0.016, true);
+            const O = intersect2D(c.pts[0], c.pts[2], c.pts[1], c.pts[3]);
+            if (O) addRightSq(O, c.pts[0], c.pts[1], 0.15, COL.emerald);
           }
           const cx = (c.pts[0][0] + c.pts[2][0]) * 0.5;
-          addSmartLabel([cx, c.pts[1][1] + 0.24, 0.04], { sym: c.name, num: null, role: 'point', color: CSS.blue });
+          addSmartLabel([cx, Math.max(c.pts[1][1], c.pts[2][1]) + 0.24, 0.04], { sym: c.name, num: null, role: 'point', color: CSS.blue });
         });
         return true;
       }
@@ -15243,6 +15295,8 @@
         } else {
           const M = lerp2d(A, C, 0.5), N = lerp2d(Bpt, D, 0.5);
           addSeg(A, C, COL.cyan, 0.022, true); addSeg(Bpt, D, COL.cyan, 0.022, true);
+          addTick(A, M, 1, COL.cyan, 0.14); addTick(M, C, 1, COL.cyan, 0.14);
+          addTick(Bpt, N, 2, COL.violet, 0.14); addTick(N, D, 2, COL.violet, 0.14);
           addStraightLoop3D([M, N], { color: COL.rose, radius: 0.04, closed: false });
           addPt(M, 'M', COL.rose, CSS.rose, [-0.24, 0.16, 0.04]); addPt(N, 'N', COL.rose, CSS.rose, [0.24, 0.16, 0.04]);
           addSmartLabel([0, M[1] - 0.3, 0.04], { sym: 'x = (B-b)/2', num: (B - b) * 0.5, role: 'measure', color: CSS.rose });
@@ -15255,52 +15309,82 @@
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.14);
         drawParallelMark(B, C, 1, COL.emerald, 0.15, 0.5); drawParallelMark(A, D, 1, COL.emerald, 0.15, 0.5);
         drawParallelMark(A, B, 2, COL.cyan, 0.15, 0.5); drawParallelMark(D, C, 2, COL.cyan, 0.15, 0.5);
+        addTick(A, B, 1, COL.amber, 0.16); addTick(C, D, 1, COL.amber, 0.16);
+        addTick(B, C, 2, COL.rose, 0.16); addTick(A, D, 2, COL.rose, 0.16);
         addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
         addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D');
         const dA = angDeg(A, D, B), dB = 180 - dA;
-        addArc2(A, D, B, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-        addArc2(B, A, C, { radius: 0.52, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
+        addInteriorAngleArc(A, D, B, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(B, A, C, { radius: 0.52, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dB, doubleArc: true });
         addSmartLabel([0, 3.35, 0.04], { sym: 'α + β = 180°,  AB=CD, BC=AD', num: `${fmtExact(dA)}° + ${fmtExact(dB)}° = 180°`, role: 'angle', color: CSS.emerald });
         return true;
       }
 
-      if (fKey === 'cuad_11_bis_consecutivas' || fKey === 'cuad_12_bis_opuestas') {
-        const A = [-2.5, 0.4, 0], B = [2.5, 0.4, 0], C = [1.8, 3.2, 0], D = [-2.0, 2.9, 0];
-        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.12);
-        addPt(A, 'A'); addPt(B, 'B'); addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]); addPt(D, 'D', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
-        if (fKey === 'cuad_11_bis_consecutivas') {
-          const uAB = u2d(A, B), uAD = u2d(A, D), uBA = u2d(B, A), uBC = u2d(B, C);
-          const P = intersect2D(A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0], B, [B[0] + uBA[0] + uBC[0], B[1] + uBA[1] + uBC[1], 0]) || [0, 1.8, 0];
-          addStraightLoop3D([A, P, B], { color: COL.rose, radius: 0.03, closed: false });
-          addPt(P, 'P', COL.rose, CSS.rose, [0, 0.26, 0.04]);
-          const dD = angDeg(D, A, C), dC = angDeg(C, D, B), dX = (dD + dC) * 0.5;
-          const tA = angDeg(A, D, B) * 0.5, wB = angDeg(B, C, A) * 0.5;
-          addInteriorAngleArc(D, A, C, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'α', num: dD });
-          addInteriorAngleArc(C, D, B, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dC });
-          addInteriorAngleArc(A, D, P, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA, doubleArc: true });
-          addInteriorAngleArc(A, P, B, { radius: 0.64, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA, doubleArc: true });
-          addInteriorAngleArc(B, C, P, { radius: 0.52, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wB, doubleArc: true });
-          addInteriorAngleArc(B, P, A, { radius: 0.64, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wB, doubleArc: true });
-          addInteriorAngleArc(P, A, B, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX });
-        } else {
-          const uAB = u2d(A, B), uAD = u2d(A, D), uCB = u2d(C, B), uCD = u2d(C, D);
-          const P = intersect2D(A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0], C, [C[0] + uCB[0] + uCD[0], C[1] + uCB[1] + uCD[1], 0]) || [0, 1.8, 0];
-          const Cext = [P[0] + (P[0] - C[0]) * 0.35, P[1] + (P[1] - C[1]) * 0.35, 0];
-          addStraightLoop3D([A, P, C], { color: COL.rose, radius: 0.03, closed: false });
-          addSeg(P, Cext, COL.rose, 0.024, true);
-          addPt(P, 'P', COL.rose, CSS.rose, [0.22, -0.22, 0.04]);
-          const dB = angDeg(B, A, C), dD = angDeg(D, A, C), dX = Math.abs(dB - dD) * 0.5;
-          const tA = angDeg(A, D, B) * 0.5, wC = angDeg(C, D, B) * 0.5;
-          addInteriorAngleArc(B, A, C, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'α', num: dB });
-          addInteriorAngleArc(D, A, C, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dD });
-          addInteriorAngleArc(A, D, P, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA, doubleArc: true });
-          addInteriorAngleArc(A, P, B, { radius: 0.62, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA, doubleArc: true });
-          addInteriorAngleArc(C, D, P, { radius: 0.5, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wC, doubleArc: true });
-          addInteriorAngleArc(C, P, B, { radius: 0.62, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wC, doubleArc: true });
-          const uPA = u2d(P, A), uPC = u2d(P, C);
-          const targetRayC = (uPA[0] * uPC[0] + uPA[1] * uPC[1]) >= 0 ? C : Cext;
-          addInteriorAngleArc(P, A, targetRayC, { radius: 0.5, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX });
-        }
+      if (fKey === 'cuad_11_bis_consecutivas') {
+        const A = [-2.6, 0.35, 0], B = [2.4, 0.65, 0], C = [1.9, 3.25, 0], D = [-1.75, 2.75, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.13);
+        addPt(A, 'A', COL.amber, CSS.amber, [-0.24, -0.22, 0.04]);
+        addPt(B, 'B', COL.amber, CSS.amber, [0.24, -0.22, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]);
+        addPt(D, 'D', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        const uAB = u2d(A, B), uAD = u2d(A, D), uBA = u2d(B, A), uBC = u2d(B, C);
+        const P = intersect2D(
+          A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0],
+          B, [B[0] + uBA[0] + uBC[0], B[1] + uBA[1] + uBC[1], 0]
+        ) || [0.14, 2.41, 0];
+        addStraightLoop3D([A, P, B], { color: COL.rose, radius: 0.032, closed: false });
+        addPt(P, 'P', COL.rose, CSS.rose, [0, 0.26, 0.04]);
+        const dAlpha = angDeg(D, A, C), dBeta = angDeg(C, D, B), dX = (dAlpha + dBeta) * 0.5;
+        const tA = angDeg(A, D, B) * 0.5, wB = angDeg(B, C, A) * 0.5;
+        addInteriorAngleArc(D, A, C, { radius: 0.46, color: COL.emerald, colorCss: CSS.emerald, sym: 'α', num: dAlpha });
+        addInteriorAngleArc(C, D, B, { radius: 0.46, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dBeta });
+        addInteriorAngleArc(A, D, P, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA });
+        addInteriorAngleArc(A, P, B, { radius: 0.64, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA });
+        addArcTick(A, D, P, 0.52, 1, COL.amber);
+        addArcTick(A, P, B, 0.64, 1, COL.amber);
+        addInteriorAngleArc(B, C, P, { radius: 0.52, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wB });
+        addInteriorAngleArc(B, P, A, { radius: 0.64, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wB });
+        addArcTick(B, C, P, 0.52, 2, COL.violet);
+        addArcTick(B, P, A, 0.64, 2, COL.violet);
+        addInteriorAngleArc(P, A, B, { radius: 0.48, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX });
+        addSmartLabel([0, 3.72, 0.04], { sym: 'x = (α + β)/2', num: `${fmtExact(dX)}° = (${fmtExact(dAlpha)}° + ${fmtExact(dBeta)}°)/2`, role: 'angle', color: CSS.rose });
+        return true;
+      }
+
+      if (fKey === 'cuad_12_bis_opuestas') {
+        const A = [-2.6, 0.5, 0], B = [2.5, 0.35, 0], C = [1.5, 3.3, 0], D = [-1.1, 2.7, 0];
+        addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.13);
+        addPt(A, 'A', COL.amber, CSS.amber, [-0.24, -0.22, 0.04]);
+        addPt(B, 'B', COL.amber, CSS.amber, [0.24, -0.22, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.24, 0.2, 0.04]);
+        addPt(D, 'D', COL.amber, CSS.amber, [-0.24, 0.2, 0.04]);
+        const uAB = u2d(A, B), uAD = u2d(A, D), uCB = u2d(C, B), uCD = u2d(C, D);
+        const P = intersect2D(
+          A, [A[0] + uAB[0] + uAD[0], A[1] + uAB[1] + uAD[1], 0],
+          C, [C[0] + uCB[0] + uCD[0], C[1] + uCB[1] + uCD[1], 0]
+        ) || [0.95, 2.31, 0];
+        const uPC = u2d(P, C);
+        const Cext = [P[0] - uPC[0] * 1.15, P[1] - uPC[1] * 1.15, 0];
+        addStraightLoop3D([A, P], { color: COL.rose, radius: 0.032, closed: false });
+        addStraightLoop3D([C, P], { color: COL.rose, radius: 0.032, closed: false });
+        addSeg(P, Cext, COL.rose, 0.024, true);
+        addPt(P, 'P', COL.rose, CSS.rose, [0.22, -0.22, 0.04]);
+        const dAlpha = angDeg(B, A, C), dBeta = angDeg(D, A, C), dX = Math.abs(dAlpha - dBeta) * 0.5;
+        const tA = angDeg(A, D, B) * 0.5, wC = angDeg(C, D, B) * 0.5;
+        addInteriorAngleArc(B, A, C, { radius: 0.48, color: COL.emerald, colorCss: CSS.emerald, sym: 'α', num: dAlpha });
+        addInteriorAngleArc(D, A, C, { radius: 0.44, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dBeta });
+        addInteriorAngleArc(A, D, P, { radius: 0.5, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA });
+        addInteriorAngleArc(A, P, B, { radius: 0.62, color: COL.amber, colorCss: CSS.amber, sym: 'θ', num: tA });
+        addArcTick(A, D, P, 0.5, 1, COL.amber);
+        addArcTick(A, P, B, 0.62, 1, COL.amber);
+        addInteriorAngleArc(C, D, P, { radius: 0.5, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wC });
+        addInteriorAngleArc(C, P, B, { radius: 0.62, color: COL.violet, colorCss: CSS.violet, sym: 'ω', num: wC });
+        addArcTick(C, D, P, 0.5, 2, COL.violet);
+        addArcTick(C, P, B, 0.62, 2, COL.violet);
+        const uPA = u2d(P, A);
+        const targetRayC = (uPA[0] * uPC[0] + uPA[1] * uPC[1]) >= 0 ? C : Cext;
+        addInteriorAngleArc(P, A, targetRayC, { radius: 0.52, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX });
+        addSmartLabel([0, 3.76, 0.04], { sym: 'x = |α − β|/2', num: `${fmtExact(dX)}° = |${fmtExact(dAlpha)}° − ${fmtExact(dBeta)}°|/2`, role: 'angle', color: CSS.rose });
         return true;
       }
 
@@ -15309,6 +15393,10 @@
         const M = lerp2d(A, B, 0.5), N = lerp2d(B, C, 0.5), P = lerp2d(C, D, 0.5), Q = lerp2d(D, A, 0.5);
         addPolyClean([A, B, C, D], COL.blue, COL.blueEdge, 0.1);
         addSeg(A, C, COL.muted, 0.02, true); addSeg(B, D, COL.muted, 0.02, true);
+        addTick(A, M, 1, COL.amber, 0.14); addTick(M, B, 1, COL.amber, 0.14);
+        addTick(B, N, 2, COL.cyan, 0.14); addTick(N, C, 2, COL.cyan, 0.14);
+        addTick(C, P, 1, COL.emerald, 0.14); addTick(P, D, 1, COL.emerald, 0.14);
+        addTick(D, Q, 2, COL.violet, 0.14); addTick(Q, A, 2, COL.violet, 0.14);
         addPolyClean([M, N, P, Q], COL.rose, COL.rose, 0.2, 0.03);
         addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.24, 0.2, 0.04]);
         addPt(C, 'C', COL.blueEdge, CSS.blue, [0.24, 0.2, 0.04]); addPt(D, 'D');
@@ -15329,9 +15417,9 @@
         addPt(A, 'A'); addPt(B, 'B', COL.blueEdge, CSS.blue, [-0.22, 0.22, 0.04]);
         addPt(C, 'C', COL.blueEdge, CSS.blue, [0.24, 0.2, 0.04]); addPt(D, 'D');
         const dA = angDeg(A, D, B), dC = 180 - dA, dReb = angDeg(A, C, B);
-        addArc2(A, D, B, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-        addArc2(C, B, D, { radius: 0.45, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dC, doubleArc: true });
-        addArc2(A, C, B, { radius: 0.65, color: COL.rose, colorCss: CSS.rose, sym: 'θ', num: dReb });
+        addInteriorAngleArc(A, D, B, { radius: 0.45, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
+        addInteriorAngleArc(C, B, D, { radius: 0.45, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dC, doubleArc: true });
+        addInteriorAngleArc(A, C, B, { radius: 0.65, color: COL.rose, colorCss: CSS.rose, sym: 'θ', num: dReb });
         addInteriorAngleArc(D, C, B, { radius: 0.65, color: COL.rose, colorCss: CSS.rose, sym: 'ω', num: dReb });
         addSmartLabel([0, 4.6, 0.04], { sym: 'α + β = 180°,  θ = ω', num: `${fmtExact(dA)}° + ${fmtExact(dC)}° = 180°`, role: 'angle', color: CSS.emerald });
         return true;
@@ -15352,8 +15440,14 @@
       const aL = d(A, B), bL = d(B, C), cL = d(C, D), dL = d(D, A), d1 = d(A, C), d2 = d(B, D), xL = d(M, N);
       const lhs = aL * aL + bL * bL + cL * cL + dL * dL;
       const rhs = d1 * d1 + d2 * d2 + 4 * xL * xL;
+      addSmartLabel(midOff2(A, B, 0.28, 1), { sym: 'a', num: aL, role: 'measure', color: CSS.blue });
+      addSmartLabel(midOff2(B, C, 0.26, 1), { sym: 'b', num: bL, role: 'measure', color: CSS.blue });
+      addSmartLabel(midOff2(C, D, 0.28, 1), { sym: 'c', num: cL, role: 'measure', color: CSS.blue });
+      addSmartLabel(midOff2(D, A, 0.28, 1), { sym: 'd', num: dL, role: 'measure', color: CSS.blue });
+      addSmartLabel(lerp2d(A, C, 0.3), { sym: 'd₁', num: d1, role: 'measure', color: CSS.cyan });
+      addSmartLabel(lerp2d(B, D, 0.72), { sym: 'd₂', num: d2, role: 'measure', color: CSS.violet });
       addSmartLabel(midOff2(M, N, 0.28, 1), { sym: 'x', num: xL, role: 'measure', color: CSS.rose });
-      addSmartLabel([0, 3.72, 0.04], { sym: 'a²+b²+c²+d² = d₁²+d₂²+4x²', num: `${fmtExact(lhs)} = ${fmtExact(rhs)}`, role: 'measure', color: CSS.emerald });
+      addSmartLabel([0, 3.76, 0.04], { sym: 'a²+b²+c²+d² = d₁²+d₂²+4x²', num: `${fmtExact(lhs)} = ${fmtExact(rhs)}`, role: 'measure', color: CSS.emerald });
       return true;
     };
 
