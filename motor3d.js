@@ -11489,6 +11489,7 @@
     'trapecio_aux', 'cuad_especial', 'poligono_diag', 'estrella_poligono',
     'poligono_convexo', 'poligono_triangulacion', 'trapezoide_asimetrico',
     'trapezoide_simetrico', 'trapecio_conjugados', 'trapecio_isosceles', 'trapecio_rectangulo', 'paralelogramos_cuadro',
+    'cuad_paralelogramo', 'circ_inscriptible_cond',
   ]);
 
 
@@ -11671,6 +11672,15 @@
       gk === 'triangulo_rectangulo';
 
     // 1. Prioridad estricta de escenas especializadas
+    if (gk === 'cuadrilatero' && /suma de angulos internos/.test(titleLow)) {
+      return 'trapezoide_asimetrico';
+    }
+    if (gk === 'cuadrilatero' && /angulos consecutivos/.test(titleLow)) {
+      return 'cuad_paralelogramo';
+    }
+    if (/condicion de cuadrilatero inscriptible|cuadrilatero inscriptible/.test(titleLow)) {
+      return 'circ_inscriptible_cond';
+    }
     if (
       (gk === 'cuadrilatero' && /bisectri|varignon|euler/.test(titleLow)) ||
       /varignon|euler para cuadrilatero|euler.*cuadrilatero/.test(titleLow) ||
@@ -13609,27 +13619,79 @@
       }
     } else if (mode === 'circ_inscriptible_rebote') {
       const R = 2.4;
-      const O = [0, R, 0];
       addCircle2D(0, R, R, COL.blue, COL.blueEdge, 0.08, 0.028);
-      const A = [R * Math.cos(215 * PI / 180), R + R * Math.sin(215 * PI / 180), 0];
-      const B = [R * Math.cos(125 * PI / 180), R + R * Math.sin(125 * PI / 180), 0];
-      const C = [R * Math.cos(35 * PI / 180), R + R * Math.sin(35 * PI / 180), 0];
-      const D = [R * Math.cos(-25 * PI / 180), R + R * Math.sin(-25 * PI / 180), 0];
+      const A = [R * Math.cos((210 * PI) / 180), R + R * Math.sin((210 * PI) / 180), 0];
+      const B = [R * Math.cos((135 * PI) / 180), R + R * Math.sin((135 * PI) / 180), 0];
+      const C = [R * Math.cos((40 * PI) / 180), R + R * Math.sin((40 * PI) / 180), 0];
+      const D = [R * Math.cos((-20 * PI) / 180), R + R * Math.sin((-20 * PI) / 180), 0];
       addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.16, 0.036);
       addSeg(A, C, COL.amber, 0.032, true);
       addSeg(B, D, COL.amber, 0.032, true);
       const dirAD = [D[0] - A[0], D[1] - A[1], 0];
-      const Pext = [D[0] + dirAD[0] * 0.48, D[1] + dirAD[1] * 0.48, 0];
+      const dLen = Math.hypot(dirAD[0], dirAD[1]) || 1;
+      const Pext = [D[0] + (dirAD[0] / dLen) * 1.65, D[1] + (dirAD[1] / dLen) * 1.65, 0];
       addSeg(D, Pext, COL.rose, 0.032, true);
       [A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.075));
-      addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], 30, { symbolicText: 'α', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
-      addAng(D, [C[0] - D[0], C[1] - D[1], 0], [B[0] - D[0], B[1] - D[1], 0], 30, { symbolicText: 'α', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
-      addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], 90, { symbolicText: 'θ', radius: 0.52, color: COL.cyan, colorCss: CSS.cyan });
-      addAng(D, [Pext[0] - D[0], Pext[1] - D[1], 0], [C[0] - D[0], C[1] - D[1], 0], 90, { symbolicText: 'θ', radius: 0.52, color: COL.rose, colorCss: CSS.rose });
+      addDot(Pext, COL.rose, 0.068);
+      const angBetween = (V, P1, P2) => {
+        const ax = P1[0] - V[0], ay = P1[1] - V[1];
+        const bx = P2[0] - V[0], by = P2[1] - V[1];
+        const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+        return (Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb)))) * 180) / PI;
+      };
+      const degAlpha = angBetween(A, B, C);
+      const degTheta = angBetween(B, A, C);
+      addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], degAlpha, {
+        symbolicText: 'α', radius: 0.65, color: COL.amber, colorCss: CSS.amber, forceArc: true,
+      });
+      addAng(D, [C[0] - D[0], C[1] - D[1], 0], [B[0] - D[0], B[1] - D[1], 0], degAlpha, {
+        symbolicText: 'α', radius: 0.65, color: COL.amber, colorCss: CSS.amber, forceArc: true,
+      });
+      addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], degTheta, {
+        symbolicText: 'θ', radius: 0.54, color: COL.cyan, colorCss: CSS.cyan, forceArc: true,
+      });
+      addAng(D, [Pext[0] - D[0], Pext[1] - D[1], 0], [C[0] - D[0], C[1] - D[1], 0], degTheta, {
+        symbolicText: 'θ', radius: 0.54, color: COL.rose, colorCss: CSS.rose, forceArc: true,
+      });
       addLbl([A[0] - 0.25, A[1] - 0.16, 0.04], 'A', CSS.blue);
       addLbl([B[0] - 0.16, B[1] + 0.26, 0.04], 'B', CSS.cyan);
       addLbl([C[0] + 0.24, C[1] + 0.18, 0.04], 'C', CSS.blue);
       addLbl([D[0] + 0.24, D[1] - 0.2, 0.04], 'D', CSS.rose);
+      addLbl([Pext[0] + 0.22, Pext[1] - 0.16, 0.04], 'P', CSS.rose);
+    } else if (mode === 'circ_inscriptible_cond') {
+      const R = 2.4;
+      addCircle2D(0, R, R, COL.blue, COL.blueEdge, 0.08, 0.028);
+      const A = [R * Math.cos((210 * PI) / 180), R + R * Math.sin((210 * PI) / 180), 0];
+      const B = [R * Math.cos((135 * PI) / 180), R + R * Math.sin((135 * PI) / 180), 0];
+      const C = [R * Math.cos((40 * PI) / 180), R + R * Math.sin((40 * PI) / 180), 0];
+      const D = [R * Math.cos((-20 * PI) / 180), R + R * Math.sin((-20 * PI) / 180), 0];
+      addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.16, 0.036);
+      addSeg(A, C, COL.emerald, 0.028, true);
+      addSeg(B, D, COL.emerald, 0.028, true);
+      [A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.075));
+      const angBetween = (V, P1, P2) => {
+        const ax = P1[0] - V[0], ay = P1[1] - V[1];
+        const bx = P2[0] - V[0], by = P2[1] - V[1];
+        const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1;
+        return (Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb)))) * 180) / PI;
+      };
+      addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], angBetween(B, A, C), {
+        symbolicText: 'α', radius: 0.54, color: COL.amber, colorCss: CSS.amber, forceArc: true,
+      });
+      addAng(D, [C[0] - D[0], C[1] - D[1], 0], [A[0] - D[0], A[1] - D[1], 0], angBetween(D, C, A), {
+        symbolicText: 'β', radius: 0.54, color: COL.cyan, colorCss: CSS.cyan, forceArc: true,
+      });
+      addAng(A, [C[0] - A[0], C[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], angBetween(A, C, B), {
+        symbolicText: 'θ', radius: 0.68, color: COL.emerald, colorCss: CSS.emerald, forceArc: true,
+      });
+      addAng(D, [C[0] - D[0], C[1] - D[1], 0], [B[0] - D[0], B[1] - D[1], 0], angBetween(D, C, B), {
+        symbolicText: 'ω', radius: 0.68, color: COL.rose, colorCss: CSS.rose, forceArc: true,
+      });
+      addLbl([A[0] - 0.25, A[1] - 0.16, 0.04], 'A', CSS.blue);
+      addLbl([B[0] - 0.16, B[1] + 0.26, 0.04], 'B', CSS.amber);
+      addLbl([C[0] + 0.24, C[1] + 0.18, 0.04], 'C', CSS.blue);
+      addLbl([D[0] + 0.24, D[1] - 0.2, 0.04], 'D', CSS.cyan);
+      addLbl([0, 2 * R + 0.36, 0.04], 'α + β = 180°   |   θ = ω', CSS.emerald);
     } else if (mode === 'trapezoide_simetrico') {
       const A = [0, 4.4, 0], C = [0, 0, 0], B = [-2.0, 2.7, 0], D = [2.0, 2.7, 0], H = [0, 2.7, 0];
       addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
@@ -13639,55 +13701,67 @@
       addTick(B, C, 2, COL.rose, 0.18); addTick(D, C, 2, COL.rose, 0.18);
       addTick(B, H, 3, COL.cyan, 0.14); addTick(H, D, 3, COL.cyan, 0.14);
       addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: 0.35 });
-      addAng(A, [B[0] - A[0], B[1] - A[1], 0], [0, -1, 0], 49, { symbolicText: 'α', radius: 0.58, color: COL.amber, colorCss: CSS.amber });
-      addAng(A, [0, -1, 0], [D[0] - A[0], D[1] - A[1], 0], 49, { symbolicText: 'α', radius: 0.68, color: COL.amber, colorCss: CSS.amber });
+      const degSemi = (Math.atan2(2.0, 1.7) * 180) / PI;
+      addAng(A, [B[0] - A[0], B[1] - A[1], 0], [0, -1, 0], degSemi, { symbolicText: 'α', radius: 0.62, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(A, [0, -1, 0], [D[0] - A[0], D[1] - A[1], 0], degSemi, { symbolicText: 'α', radius: 0.62, color: COL.amber, colorCss: CSS.amber, forceArc: true });
       [A, B, C, D, H].forEach((pt) => addDot(pt, COL.amber, 0.07));
       addLbl([0, 4.7, 0.04], 'A', CSS.amber);
       addLbl([B[0] - 0.28, B[1], 0.04], 'B', CSS.blue);
       addLbl([0, -0.3, 0.04], 'C', CSS.blue);
       addLbl([D[0] + 0.28, D[1], 0.04], 'D', CSS.blue);
-      addLbl([0.24, 2.9, 0.04], '90°', CSS.emerald);
     } else if (mode === 'trapecio_conjugados') {
-      const A = [-3.0, 0, 0], Bv = [3.0, 0, 0], C = [1.6, 2.8, 0], D = [-1.8, 2.8, 0];
+      const A = [-3.0, 0, 0], Bv = [-1.8, 2.8, 0], C = [1.6, 2.8, 0], D = [3.0, 0, 0];
       addPoly([A, Bv, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
-      drawParallelMark(D, C, 1, COL.emerald, 0.18, 0.5);
-      drawParallelMark(A, Bv, 1, COL.emerald, 0.18, 0.5);
-      addAng(A, [1, 0, 0], [D[0] - A[0], D[1] - A[1], 0], 66, { symbolicText: 'α', radius: 0.6, color: COL.amber, colorCss: CSS.amber });
-      addAng(D, [A[0] - D[0], A[1] - D[1], 0], [1, 0, 0], 114, { symbolicText: 'β', radius: 0.6, color: COL.cyan, colorCss: CSS.cyan });
-      addAng(Bv, [-1, 0, 0], [C[0] - Bv[0], C[1] - Bv[1], 0], 63, { symbolicText: 'θ', radius: 0.6, color: COL.emerald, colorCss: CSS.emerald });
-      addAng(C, [-1, 0, 0], [Bv[0] - C[0], Bv[1] - C[1], 0], 117, { symbolicText: 'ω', radius: 0.6, color: COL.rose, colorCss: CSS.rose });
+      drawParallelMark(Bv, C, 1, COL.emerald, 0.18, 0.5);
+      drawParallelMark(A, D, 1, COL.emerald, 0.18, 0.5);
+      addAng(A, [1, 0, 0], [Bv[0] - A[0], Bv[1] - A[1], 0], 67, { symbolicText: 'α', radius: 0.6, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(Bv, [A[0] - Bv[0], A[1] - Bv[1], 0], [1, 0, 0], 113, { symbolicText: 'β', radius: 0.6, color: COL.cyan, colorCss: CSS.cyan, forceArc: true });
+      addAng(D, [-1, 0, 0], [C[0] - D[0], C[1] - D[1], 0], 63, { symbolicText: 'θ', radius: 0.6, color: COL.emerald, colorCss: CSS.emerald, forceArc: true });
+      addAng(C, [-1, 0, 0], [D[0] - C[0], D[1] - C[1], 0], 117, { symbolicText: 'ω', radius: 0.6, color: COL.rose, colorCss: CSS.rose, forceArc: true });
       [A, Bv, C, D].forEach((pt) => addDot(pt, COL.amber, 0.07));
-      addLbl([0, 3.18, 0.04], 'α + β = 180°   |   θ + ω = 180°', CSS.emerald);
+      addLbl([A[0] - 0.26, -0.22, 0.04], 'A', CSS.blue);
+      addLbl([Bv[0] - 0.24, Bv[1] + 0.24, 0.04], 'B', CSS.blue);
+      addLbl([C[0] + 0.24, C[1] + 0.24, 0.04], 'C', CSS.blue);
+      addLbl([D[0] + 0.26, -0.22, 0.04], 'D', CSS.blue);
+      addLbl([0, 3.22, 0.04], 'α + β = 180°   |   θ + ω = 180°', CSS.emerald);
     } else if (mode === 'trapecio_isosceles') {
-      const A = [-3.0, 0, 0], Bv = [3.0, 0, 0], C = [1.7, 2.7, 0], D = [-1.7, 2.7, 0];
+      const A = [-3.0, 0, 0], Bv = [-1.7, 2.7, 0], C = [1.7, 2.7, 0], D = [3.0, 0, 0];
       addPoly([A, Bv, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
-      drawParallelMark(D, C, 1, COL.emerald, 0.18, 0.5);
-      drawParallelMark(A, Bv, 1, COL.emerald, 0.18, 0.5);
-      addTick(A, D, 1, COL.amber, 0.18); addTick(Bv, C, 1, COL.amber, 0.18);
+      drawParallelMark(Bv, C, 1, COL.emerald, 0.18, 0.5);
+      drawParallelMark(A, D, 1, COL.emerald, 0.18, 0.5);
+      addTick(A, Bv, 1, COL.amber, 0.18); addTick(C, D, 1, COL.amber, 0.18);
       addSeg(A, C, COL.cyan, 0.026, true);
       addSeg(Bv, D, COL.cyan, 0.026, true);
-      addAng(A, [1, 0, 0], [D[0] - A[0], D[1] - A[1], 0], 64, { symbolicText: 'α', radius: 0.58, color: COL.amber, colorCss: CSS.amber });
-      addAng(Bv, [-1, 0, 0], [C[0] - Bv[0], C[1] - Bv[1], 0], 64, { symbolicText: 'α', radius: 0.58, color: COL.amber, colorCss: CSS.amber });
-      addAng(D, [A[0] - D[0], A[1] - D[1], 0], [1, 0, 0], 116, { symbolicText: 'β', radius: 0.58, color: COL.cyan, colorCss: CSS.cyan });
-      addAng(C, [-1, 0, 0], [Bv[0] - C[0], Bv[1] - C[1], 0], 116, { symbolicText: 'β', radius: 0.58, color: COL.cyan, colorCss: CSS.cyan });
+      const degBase = (Math.atan2(2.7, 1.3) * 180) / PI;
+      addAng(A, [1, 0, 0], [Bv[0] - A[0], Bv[1] - A[1], 0], degBase, { symbolicText: 'α', radius: 0.58, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(D, [-1, 0, 0], [C[0] - D[0], C[1] - D[1], 0], degBase, { symbolicText: 'α', radius: 0.58, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(Bv, [A[0] - Bv[0], A[1] - Bv[1], 0], [1, 0, 0], 180 - degBase, { symbolicText: 'β', radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, forceArc: true });
+      addAng(C, [-1, 0, 0], [D[0] - C[0], D[1] - C[1], 0], 180 - degBase, { symbolicText: 'β', radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, forceArc: true });
       [A, Bv, C, D].forEach((pt) => addDot(pt, COL.amber, 0.07));
-      addLbl([0, 3.12, 0.04], 'AC = BD  (diagonales iguales)', CSS.cyan);
+      addLbl([A[0] - 0.28, -0.22, 0.04], 'A', CSS.blue);
+      addLbl([Bv[0] - 0.24, Bv[1] + 0.24, 0.04], 'B', CSS.blue);
+      addLbl([C[0] + 0.24, C[1] + 0.24, 0.04], 'C', CSS.blue);
+      addLbl([D[0] + 0.28, -0.22, 0.04], 'D', CSS.blue);
+      addLbl([0, 3.16, 0.04], 'AC = BD  (diagonales iguales)', CSS.cyan);
       addLbl([0, -0.35, 0.04], 'B', CSS.blue);
-      addLbl([0, 2.42, 0.04], 'b', CSS.blue);
+      addLbl([0, 2.38, 0.04], 'b', CSS.blue);
     } else if (mode === 'trapecio_rectangulo') {
-      const A = [-2.5, 0, 0], Bv = [2.8, 0, 0], C = [1.4, 2.7, 0], D = [-2.5, 2.7, 0];
+      const A = [-2.5, 0, 0], Bv = [-2.5, 2.7, 0], C = [1.4, 2.7, 0], D = [2.8, 0, 0];
       addPoly([A, Bv, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
-      drawParallelMark(D, C, 1, COL.emerald, 0.18, 0.5);
-      drawParallelMark(A, Bv, 1, COL.emerald, 0.18, 0.5);
+      drawParallelMark(Bv, C, 1, COL.emerald, 0.18, 0.5);
+      drawParallelMark(A, D, 1, COL.emerald, 0.18, 0.5);
       addAng(A, [1, 0, 0], [0, 1, 0], 90, { radius: 0.42 });
-      addAng(D, [1, 0, 0], [0, -1, 0], 90, { radius: 0.42 });
+      addAng(Bv, [1, 0, 0], [0, -1, 0], 90, { radius: 0.42 });
       const H = [C[0], 0, 0];
       addSeg(C, H, COL.emerald, 0.026, true);
-      addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: 0.35 });
+      addAng(H, [-1, 0, 0], [0, 1, 0], 90, { radius: 0.35 });
       [A, Bv, C, D, H].forEach((pt) => addDot(pt, COL.amber, 0.07));
+      addLbl([A[0] - 0.28, -0.22, 0.04], 'A', CSS.blue);
+      addLbl([Bv[0] - 0.28, Bv[1] + 0.22, 0.04], 'B', CSS.blue);
+      addLbl([C[0] + 0.24, C[1] + 0.22, 0.04], 'C', CSS.blue);
+      addLbl([D[0] + 0.28, -0.22, 0.04], 'D', CSS.blue);
       addLbl([A[0] - 0.38, 1.35, 0.04], 'h', CSS.emerald);
-      addLbl([C[0] + 0.28, 1.35, 0.04], 'h', CSS.emerald);
-      addLbl([0, -0.35, 0.04], 'B', CSS.blue);
+      addLbl([0.15, -0.35, 0.04], 'B', CSS.blue);
       addLbl([-0.55, 3.05, 0.04], 'b', CSS.blue);
     } else if (mode === 'paralelogramos_cuadro') {
       const cards = [
@@ -13712,6 +13786,10 @@
           addAng(A, [1, 0, 0], [0, 1, 0], 90, { radius: 0.25 });
           addAng(B, [-1, 0, 0], [0, 1, 0], 90, { radius: 0.25 });
           addSeg(A, C, COL.cyan, 0.022, true); addSeg(B, D, COL.cyan, 0.022, true);
+          addLbl([A[0] - 0.2, A[1] - 0.16, 0.04], 'A', CSS.blue);
+          addLbl([B[0] + 0.2, B[1] - 0.16, 0.04], 'B', CSS.blue);
+          addLbl([C[0] + 0.2, C[1] + 0.18, 0.04], 'C', CSS.blue);
+          addLbl([D[0] - 0.2, D[1] + 0.18, 0.04], 'D', CSS.blue);
           addLbl([ox, oy - 0.28, 0.04], 'AC = BD (90°)', CSS.cyan);
         } else if (c.kind === 'rombo') {
           const A = [ox, oy + 1.7, 0], B = [ox + 1.4, oy + 0.85, 0], C = [ox, oy, 0], D = [ox - 1.4, oy + 0.85, 0], H = [ox, oy + 0.85, 0];
@@ -13719,6 +13797,10 @@
           [ [A, B], [B, C], [C, D], [D, A] ].forEach(([p1, p2]) => addTick(p1, p2, 1, COL.amber, 0.12));
           addSeg(A, C, COL.emerald, 0.024, true); addSeg(B, D, COL.emerald, 0.024, true);
           addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: 0.22 });
+          addLbl([A[0], A[1] + 0.2, 0.04], 'A', CSS.blue);
+          addLbl([B[0] + 0.22, B[1], 0.04], 'B', CSS.blue);
+          addLbl([C[0] + 0.2, C[1] - 0.14, 0.04], 'C', CSS.blue);
+          addLbl([D[0] - 0.22, D[1], 0.04], 'D', CSS.blue);
           addLbl([ox, oy - 0.3, 0.04], 'Lados =, diag. ⊥', CSS.emerald);
         } else {
           const A = [ox - 0.9, oy, 0], B = [ox + 0.9, oy, 0], C = [ox + 0.9, oy + 1.8, 0], D = [ox - 0.9, oy + 1.8, 0], H = [ox, oy + 0.9, 0];
@@ -13727,6 +13809,10 @@
           addAng(A, [1, 0, 0], [0, 1, 0], 90, { radius: 0.25 });
           addSeg(A, C, COL.emerald, 0.024, true); addSeg(B, D, COL.emerald, 0.024, true);
           addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: 0.22 });
+          addLbl([A[0] - 0.2, A[1] - 0.16, 0.04], 'A', CSS.blue);
+          addLbl([B[0] + 0.2, B[1] - 0.16, 0.04], 'B', CSS.blue);
+          addLbl([C[0] + 0.2, C[1] + 0.18, 0.04], 'C', CSS.blue);
+          addLbl([D[0] - 0.2, D[1] + 0.18, 0.04], 'D', CSS.blue);
           addLbl([ox, oy - 0.3, 0.04], '90° + Lados = + diag. ⊥', CSS.amber);
         }
       }
@@ -13775,11 +13861,36 @@
       const A = [-2.6, 0, 0], B = [2.4, 0.4, 0], C = [1.5, 3.0, 0], D = [-1.6, 2.3, 0];
       addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
       [A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.072));
-      addAng(A, [B[0] - A[0], B[1] - A[1], 0], [D[0] - A[0], D[1] - A[1], 0], 58, { symbolicText: 'α', radius: 0.55, color: COL.amber, colorCss: CSS.amber });
-      addAng(B, [C[0] - B[0], C[1] - B[1], 0], [A[0] - B[0], A[1] - B[1], 0], 102, { symbolicText: 'β', radius: 0.52, color: COL.cyan, colorCss: CSS.cyan });
-      addAng(C, [D[0] - C[0], D[1] - C[1], 0], [B[0] - C[0], B[1] - C[1], 0], 86, { symbolicText: 'θ', radius: 0.52, color: COL.emerald, colorCss: CSS.emerald });
-      addAng(D, [A[0] - D[0], A[1] - D[1], 0], [C[0] - D[0], C[1] - D[1], 0], 114, { symbolicText: 'ω', radius: 0.52, color: COL.rose, colorCss: CSS.rose });
-      addLbl([0, 3.45, 0.04], 'Sin lados paralelos  |  α + β + θ + ω = 360°', CSS.emerald);
+      addLbl([A[0] - 0.28, A[1] - 0.22, 0.04], 'A', CSS.blue);
+      addLbl([B[0] + 0.28, B[1] - 0.22, 0.04], 'B', CSS.blue);
+      addLbl([C[0] + 0.26, C[1] + 0.24, 0.04], 'C', CSS.blue);
+      addLbl([D[0] - 0.28, D[1] + 0.24, 0.04], 'D', CSS.blue);
+      addAng(A, [B[0] - A[0], B[1] - A[1], 0], [D[0] - A[0], D[1] - A[1], 0], 58, { symbolicText: 'α', radius: 0.55, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(B, [C[0] - B[0], C[1] - B[1], 0], [A[0] - B[0], A[1] - B[1], 0], 102, { symbolicText: 'β', radius: 0.52, color: COL.cyan, colorCss: CSS.cyan, forceArc: true });
+      addAng(C, [D[0] - C[0], D[1] - C[1], 0], [B[0] - C[0], B[1] - C[1], 0], 86, { symbolicText: 'θ', radius: 0.52, color: COL.emerald, colorCss: CSS.emerald, forceArc: true });
+      addAng(D, [A[0] - D[0], A[1] - D[1], 0], [C[0] - D[0], C[1] - D[1], 0], 114, { symbolicText: 'ω', radius: 0.52, color: COL.rose, colorCss: CSS.rose, forceArc: true });
+      const topTxt = /suma de angulos internos/.test(titleLow)
+        ? 'α + β + θ + ω = 360°'
+        : 'Sin lados paralelos  |  α + β + θ + ω = 360°';
+      addLbl([0, 3.45, 0.04], topTxt, CSS.emerald);
+    } else if (mode === 'cuad_paralelogramo') {
+      const A = [-2.8, 0, 0], B = [-1.6, 2.6, 0], C = [2.8, 2.6, 0], D = [1.6, 0, 0];
+      addPoly([A, B, C, D], COL.blue, COL.blueEdge, 0.18, 0.036);
+      drawParallelMark(A, D, 1, COL.emerald, 0.16, 0.5);
+      drawParallelMark(B, C, 1, COL.emerald, 0.16, 0.5);
+      drawParallelMark(A, B, 2, COL.cyan, 0.14, 0.5);
+      drawParallelMark(D, C, 2, COL.cyan, 0.14, 0.5);
+      addTick(A, B, 1, COL.amber, 0.16); addTick(D, C, 1, COL.amber, 0.16);
+      addTick(B, C, 2, COL.rose, 0.16); addTick(A, D, 2, COL.rose, 0.16);
+      const degA = (Math.atan2(2.6, 1.2) * 180) / PI;
+      addAng(A, [D[0] - A[0], D[1] - A[1], 0], [B[0] - A[0], B[1] - A[1], 0], degA, { symbolicText: 'α', radius: 0.56, color: COL.amber, colorCss: CSS.amber, forceArc: true });
+      addAng(B, [A[0] - B[0], A[1] - B[1], 0], [C[0] - B[0], C[1] - B[1], 0], 180 - degA, { symbolicText: 'β', radius: 0.56, color: COL.cyan, colorCss: CSS.cyan, forceArc: true });
+      [A, B, C, D].forEach((pt) => addDot(pt, COL.amber, 0.072));
+      addLbl([A[0] - 0.28, A[1] - 0.22, 0.04], 'A', CSS.blue);
+      addLbl([B[0] - 0.26, B[1] + 0.24, 0.04], 'B', CSS.blue);
+      addLbl([C[0] + 0.26, C[1] + 0.24, 0.04], 'C', CSS.blue);
+      addLbl([D[0] + 0.28, D[1] - 0.22, 0.04], 'D', CSS.blue);
+      addLbl([0.3, 3.1, 0.04], 'α + β = 180°  |  AB = CD, BC = AD', CSS.emerald);
 
         /* ---------- 5. POLÍGONOS, CUADRILÁTEROS Y ÁREAS ---------- */
     } else if (mode === 'trapecio_aux') {
@@ -13789,14 +13900,14 @@
       const A = [-B / 2, 0, 0], Bv = [B / 2, 0, 0], C = [b / 2, hT, 0], D = [-b / 2, hT, 0];
       const M = [(A[0] + D[0]) / 2, hT / 2, 0], N = [(Bv[0] + C[0]) / 2, hT / 2, 0];
       const Pq = [(A[0] + C[0]) / 2, hT / 2, 0], Qq = [(Bv[0] + D[0]) / 2, hT / 2, 0];
-      const H = [D[0], 0, 0];
-      const a1 = angSym(0, 'α');
       const isMidDiag = /segmento entre puntos medios de diagonales/.test(titleLow);
       const isCruceDiag = /cruce de diagonales/.test(titleLow);
 
       addPoly([A, Bv, C, D], COL.blue, COL.blueEdge, 0.16, 0.036);
-      addSeg(A, C, COL.cyan, 0.024, true);
-      addSeg(Bv, D, COL.cyan, 0.024, true);
+      if (isCruceDiag || isMidDiag) {
+        addSeg(A, C, COL.cyan, 0.024, true);
+        addSeg(Bv, D, COL.cyan, 0.024, true);
+      }
       addLbl([A[0] - 0.26, -0.22, 0.04], 'A', CSS.blue);
       addLbl([Bv[0] + 0.26, -0.22, 0.04], 'B', CSS.blue);
       addLbl([C[0] + 0.24, hT + 0.22, 0.04], 'C', CSS.blue);
@@ -13825,23 +13936,15 @@
         addLbl([Qq[0] + 0.22, hT / 2 - 0.26, 0.04], 'Q', CSS.rose);
         addLbl([0, hT / 2 + 0.3, 0.04], sym ? 'x' : `x=${fmtExact((B - b) / 2)}`, CSS.rose, 'measure');
       } else {
-        addSeg(M, N, COL.amber, 0.034, true);
+        addSeg(M, N, COL.rose, 0.046);
         drawParallelMark(D, C, 1, COL.emerald, 0.16, 0.72);
         drawParallelMark(M, N, 1, COL.emerald, 0.16, 0.75);
         drawParallelMark(A, Bv, 1, COL.emerald, 0.16, 0.72);
-        addSeg(Pq, Qq, COL.rose, 0.042);
-        addSeg(D, H, COL.emerald, 0.028, true);
-        [M, N, Pq, Qq, H].forEach((pt, idx) => addDot(pt, idx >= 2 && idx <= 3 ? COL.rose : COL.emerald, 0.07));
+        addDot(M, COL.rose, 0.08);
+        addDot(N, COL.rose, 0.08);
         addTick(A, M, 1, COL.emerald, 0.18); addTick(M, D, 1, COL.emerald, 0.18);
         addTick(Bv, N, 2, COL.cyan, 0.18); addTick(N, C, 2, COL.cyan, 0.18);
-
-        addAng(H, [1, 0, 0], [0, 1, 0], 90, { radius: Math.min(b, hT) * 0.24 });
-        const degBase = (Math.atan2(hT, Math.max(0.05, (B - b) / 2)) * 180) / PI;
-        addAng(A, [1, 0, 0], [D[0] - A[0], D[1] - A[1], 0], degBase, {
-          editableKey: 'alpha', label: a1, symbolicText: a1, minDeg: 15, maxDeg: 88, radius: Math.min(B, hT) * 0.26,
-        });
-        addLbl([H[0] - 0.36, hT * 0.5, 0.04], lblVal('h', hT), CSS.emerald);
-        addLbl([N[0] + 0.45, hT * 0.5, 0.04], lblVal('m', (B + b) / 2), CSS.amber);
+        addLbl([0, hT * 0.5 + 0.28, 0.04], lblVal('m', (B + b) / 2), CSS.rose);
       }
     } else if (mode === 'poligono_diag') {
 
@@ -16146,9 +16249,9 @@
           addDot(pt, COL.amber, 0.08);
           addLbl([pt[0] + ox, pt[1] + oy, 0.04], nm, CSS.amber);
         });
-        drawVarLabel([0, 1.5, 0.04], 'A_MNPQ', areaQuad / 2, CSS.amber, { symText: 'A_MNPQ = ½ A_ABCD', unit: ' u²' });
+        drawVarLabel([0, 1.5, 0.04], '2pMNPQ', areaQuad / 2, CSS.amber, { symText: '2pMNPQ = AC + BD', unit: ' u²' });
       } else if (isEulerQ) {
-        const A = [-2.5, 0.1, 0], B = [2.4, 0, 0], C = [2.2, 3.35, 0], D = [-1.4, 2.35, 0];
+        const A = [-2.6, 0, 0], B = [2.6, 0.2, 0], C = [0.8, 3.5, 0], D = [-2.2, 1.8, 0];
         const M = mid2D(A, C), N = mid2D(B, D);
         const a = segL(A, B), b = segL(B, C), c = segL(C, D), d = segL(D, A);
         const d1 = segL(A, C), d2 = segL(B, D), xLen = segL(M, N);
@@ -16157,23 +16260,25 @@
         addSeg(A, C, COL.cyan, 0.026, true);
         addSeg(B, D, COL.violet, 0.026, true);
         addSeg(M, N, COL.rose, 0.046);
+        drawEqualTick(A, M, 1, COL.cyan, 0.14); drawEqualTick(M, C, 1, COL.cyan, 0.14);
+        drawEqualTick(B, N, 2, COL.violet, 0.14); drawEqualTick(N, D, 2, COL.violet, 0.14);
         addDot(M, COL.rose, 0.085);
         addDot(N, COL.rose, 0.085);
 
         [[A, 'A', -0.28, -0.22], [B, 'B', 0.28, -0.22], [C, 'C', 0.28, 0.24], [D, 'D', -0.28, 0.24]].forEach(([pt, nm, ox, oy]) => {
           addLbl([pt[0] + ox, pt[1] + oy, 0.04], nm, CSS.blue);
         });
-        addLbl([M[0] - 0.26, M[1] + 0.22, 0.04], 'M', CSS.rose);
-        addLbl([N[0] + 0.26, N[1] - 0.22, 0.04], 'N', CSS.rose);
+        addLbl([M[0] - 0.28, M[1] + 0.24, 0.04], 'M', CSS.rose);
+        addLbl([N[0] + 0.28, N[1] - 0.24, 0.04], 'N', CSS.rose);
 
-        drawVarLabel([(A[0] + B[0]) / 2, -0.32, 0.04], 'a', a, CSS.blue);
+        drawVarLabel([(A[0] + B[0]) / 2, -0.28, 0.04], 'a', a, CSS.blue);
         drawVarLabel([(B[0] + C[0]) / 2 + 0.36, (B[1] + C[1]) / 2, 0.04], 'b', b, CSS.blue);
-        drawVarLabel([(C[0] + D[0]) / 2, (C[1] + D[1]) / 2 + 0.32, 0.04], 'c', c, CSS.blue);
-        drawVarLabel([(D[0] + A[0]) / 2 - 0.36, (D[1] + A[1]) / 2 + 0.1, 0.04], 'd', d, CSS.blue);
-        drawVarLabel([M[0] - 0.95, M[1] - 0.52, 0.04], 'd₁', d1, CSS.cyan, { cands: ['d₁', 'AC', 'm'] });
-        drawVarLabel([N[0] + 0.72, N[1] - 0.45, 0.04], 'd₂', d2, CSS.violet, { cands: ['d₂', 'BD', 'n'] });
-        drawVarLabel([(M[0] + N[0]) / 2 + 0.16, (M[1] + N[1]) / 2 + 0.24, 0.04], 'x', xLen, CSS.rose, { cands: ['x', 'MN'] });
-        addLbl([0.2, 3.75, 0.04], sym ? 'a² + b² + c² + d² = d₁² + d₂² + 4x²' : `MN = ${fmtExact(xLen)}`, CSS.emerald);
+        drawVarLabel([(C[0] + D[0]) / 2 - 0.1, (C[1] + D[1]) / 2 + 0.32, 0.04], 'c', c, CSS.blue);
+        drawVarLabel([(D[0] + A[0]) / 2 - 0.36, (D[1] + A[1]) / 2 + 0.06, 0.04], 'd', d, CSS.blue);
+        drawVarLabel([M[0] - 0.85, M[1] - 0.56, 0.04], 'd₁', d1, CSS.cyan, { cands: ['d₁', 'AC', 'm'] });
+        drawVarLabel([N[0] + 0.85, N[1] - 0.42, 0.04], 'd₂', d2, CSS.violet, { cands: ['d₂', 'BD', 'n'] });
+        drawVarLabel([(M[0] + N[0]) / 2 + 0.18, (M[1] + N[1]) / 2 + 0.26, 0.04], 'x', xLen, CSS.rose, { cands: ['x', 'MN'] });
+        addLbl([0, 3.92, 0.04], sym ? 'a² + b² + c² + d² = d₁² + d₂² + 4x²' : `MN = ${fmtExact(xLen)}`, CSS.emerald);
       } else if (isConsec) {
         const A = [-2.5, 0, 0], B = [2.5, 0, 0], C = [1.8, 3.35, 0], D = [-2.1, 2.75, 0];
         const uAB = unit2D(A, B), uAD = unit2D(A, D);

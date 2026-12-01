@@ -109,7 +109,7 @@
       graphKey: 'trapecio',
       sceneMode: 'trapecio_rectangulo',
       params: { a: 5.3, a2: 3.9, h: 2.7 },
-      tex: 'm\\angle A = m\\angle D = 90^\\circ, \\qquad AB = h',
+      tex: 'm\\angle A = m\\angle B = 90^\\circ, \\qquad AB = h',
       explanation: 'Un trapecio rectángulo tiene un lado no paralelo perpendicular a ambas bases, por lo que posee dos ángulos rectos (90°) consecutivos y ese lado lateral mide igual que la altura del trapecio. Donde h = altura, B = base mayor, b = base menor.',
       proof: 'Como BC ∥ AD y AB ⊥ AD, la perpendicularidad se transmite a la base paralela BC (AB ⊥ BC), formando un rectángulo al bajar la altura desde C y un triángulo rectángulo lateral de catetos h y (B − b).',
       tips: 'Traza siempre la altura desde el vértice superior oblicuo: descompondrás el trapecio rectángulo en un rectángulo y un triángulo rectángulo.'
