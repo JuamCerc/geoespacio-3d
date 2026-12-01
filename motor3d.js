@@ -12345,7 +12345,7 @@
     ) {
       return 'relacion_areas';
     }
-    if (intent.hasTrig && !/sector|corona|poligono|esfera|cilindro|cono|prisma|piramide/.test(titleLow)) {
+    if (intent.hasTrig && !/sector|segmento circular|corona|poligono|esfera|cilindro|cono|prisma|piramide/.test(titleLow)) {
       return 'trig_triangulo';
     }
 
@@ -13505,7 +13505,10 @@
     };
 
     const addAng = (vertex, dirA, dirB, deg, opts = {}) => {
-      formulaExtraAngles.push({ vertex, dirA, dirB, deg, opts: { zLift: formulaSceneIsPlanar ? zL : 0, ...opts } });
+      const vClone = Array.isArray(vertex)
+        ? [vertex[0] || 0, vertex[1] || 0, vertex[2] || 0]
+        : (vertex && typeof vertex.clone === 'function' ? [vertex.x || 0, vertex.y || 0, vertex.z || 0] : vertex);
+      formulaExtraAngles.push({ vertex: vClone, dirA, dirB, deg, opts: { zLift: formulaSceneIsPlanar ? zL : 0, ...opts } });
     };
 
     const addQuote = (p1, p2, offY, text, colorHex = COL.muted, colorCss = CSS.blue, kind = null) => {
@@ -16611,7 +16614,7 @@
           const xeVal = Math.sqrt(Math.max(0.05, mVal * nVal - a * b));
           const uAC = u2(A, C);
           const lenAC = Math.hypot(C[0] - A[0], C[1] - A[1]);
-          const E = [C[0] + uAC[0] * lenAC * Math.min(nVal / Math.max(0.2, c), 1.3), C[1], 0];
+          const E = [C[0] + uAC[0] * lenAC * (nVal / Math.max(0.2, c)), C[1], 0];
           const uAB = u2(A, B);
           const Bext = [B[0] + uAB[0] * 1.1, B[1] + uAB[1] * 1.1, 0];
           addPoly([A, B, C], COL.blue, COL.blueEdge, 0.15, 0.034);
@@ -17610,7 +17613,7 @@
           [[rOct, cy, 0], [-rOct, cy, 0], [0, cy + rOct, 0], [0, cy - rOct, 0], [0, cy, rOct], [0, cy, -rOct]].forEach((pt) => addDot(pt, COL.rose, 0.075));
           drawVarLabel([av * 0.62, cy - av * 0.5, av * 0.5], 'a_cubo', a, CSS.blue);
           drawVarLabel([rOct * 0.55, cy + rOct * 0.55, 0.2], 'a_oct', a / Math.SQRT2, CSS.rose);
-          addLbl([-av * 0.65, cy + av * 0.62, 0], 'C* = V, V* = C', CSS.amber);
+          addLbl([-av * 0.65, cy + av * 0.62, 0], 'Dual', CSS.amber);
           return true;
         }
 
@@ -17720,7 +17723,7 @@
           addSmartLabel(mid3(B[1], T[1], 0.34, 0, 0.06), { sym: 'b', num: b, anchor3D: mid3(B[1], T[1]), color: CSS.blue, role: 'measure' });
           addSmartLabel(mid3(B[2], T[2], 0.32, 0, -0.2), { sym: 'c', num: c, anchor3D: mid3(B[2], T[2]), color: CSS.blue, role: 'measure' });
           addSmartLabel([-0.1, y0 + 0.04, 0.23], { sym: 'A_B', num: ab, unit: ' u²', color: CSS.blue, role: 'areavol' });
-          addSmartLabel([SR[1][0] + 0.42, SR[1][1], SR[1][2]], { sym: 'A_SR', num: ab * 0.94, unit: ' u²', anchor3D: SR[1], color: CSS.amber, role: 'areavol' });
+          addSmartLabel([SR[1][0] + 0.54, SR[1][1] + 0.36, SR[1][2]], { sym: 'A_SR', num: ab * 0.94, unit: ' u²', anchor3D: SR[1], color: CSS.amber, role: 'areavol' });
           addSmartLabel([centroid[0] + 0.45, centroid[1] + 0.35, centroid[2] + 0.55], { sym: 'V', num: vol, unit: ' u³', anchor3D: centroid, color: CSS.violet, role: 'areavol' });
           return true;
         }
@@ -17908,7 +17911,7 @@
           }));
           devMesh.position.set(devX, devY, 0);
           g.add(devMesh);
-          addAng([devX, devY, 0], [Math.cos(-radDev * 0.5), Math.sin(-radDev * 0.5), 0], [Math.cos(radDev * 0.5), Math.sin(radDev * 0.5), 0], thetaDeg, { symbolicText: 'θ', radius: 0.48, color: COL.rose, colorCss: CSS.rose });
+          addAng([devX, devY, 0], [Math.cos(-radDev * 0.5), Math.sin(-radDev * 0.5), 0], [Math.cos(radDev * 0.5), Math.sin(radDev * 0.5), 0], thetaDeg, { symbolicText: 'θ', radius: 0.48, color: COL.rose, colorCss: CSS.rose, directed: true, normal: [0, 0, 1] });
           drawVarLabel([cx + Rv * 0.5, y0 - 0.28, 0.2], 'R', R, CSS.blue);
           drawVarLabel([cx + rv * 0.5, y0 + hv + 0.26, 0.2], 'r', r, CSS.cyan);
           drawVarLabel([cx + rv - 0.28, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
@@ -18342,7 +18345,7 @@
           addSmartLabel([-1.4, c1[1] + 0.25, 1.25], { sym: 'V₁', num: v1, unit: ' u³', anchor3D: c1, color: CSS.violet, role: 'areavol' });
 
           addSmartLabel(mid3(B2[0], T2apex, -0.28, 0, 0), { sym: 'a', num: a, anchor3D: mid3(B2[0], T2apex), color: CSS.rose, role: 'measure' });
-          addLbl([1.85, y0 + 0.06, -0.05], 'b = c = 0', CSS.emerald, 'measure');
+          addLbl([1.85, y0 + 0.06, -0.05], 'b, c = 0', CSS.emerald, 'measure');
           addSmartLabel([1.4, c2[1] + 0.25, 1.25], { sym: 'V₂', num: v2, unit: ' u³', anchor3D: c2, color: CSS.emerald, role: 'areavol' });
           return true;
         }
@@ -19558,7 +19561,7 @@
         addSmartLabel(mid3(B[1], T[1], 0.4, 0, 0), { sym: 'a_L', num: aL, anchor3D: mid3(B[1], T[1]), color: CSS.blue, role: 'measure' });
         addSmartLabel(mid3(T[0], Hf, -0.34, 0, 0), { sym: 'h', num: hParam, anchor3D: mid3(T[0], Hf), color: CSS.rose, role: 'measure' });
         addSmartLabel([-0.3, y0 + 0.04, 0], { sym: 'A_B', num: ab, unit: ' u²', color: CSS.blue, role: 'areavol' });
-        addSmartLabel([SR[1][0] + 0.48, SR[1][1], SR[1][2]], { sym: 'A_SR', num: asr, unit: ' u²', anchor3D: SR[1], color: CSS.amber, role: 'areavol' });
+        addSmartLabel([SR[1][0] + 0.56, SR[1][1] + 0.36, SR[1][2]], { sym: 'A_SR', num: asr, unit: ' u²', anchor3D: SR[1], color: CSS.amber, role: 'areavol' });
         addSmartLabel([M[0] - 0.55, M[1] + 0.45, 1.15], { sym: 'V', num: vol, unit: ' u³', anchor3D: M, color: CSS.violet, role: 'areavol' });
         return true;
       }
@@ -19757,7 +19760,7 @@
           sec.position.set(dxS, dyS, 0); g.add(sec);
           addSeg([dxS, dyS, 0], [dxS + rs * Math.cos(-radDev * 0.5), dyS + rs * Math.sin(-radDev * 0.5), 0], COL.amber, 0.028);
           addSeg([dxS, dyS, 0], [dxS + rs * Math.cos(radDev * 0.5), dyS + rs * Math.sin(radDev * 0.5), 0], COL.amber, 0.028);
-          addAng([dxS, dyS, 0], [Math.cos(-radDev * 0.5), Math.sin(-radDev * 0.5), 0], [Math.cos(radDev * 0.5), Math.sin(radDev * 0.5), 0], thetaDeg, { symbolicText: 'θ', radius: 0.45, color: COL.rose, colorCss: CSS.rose });
+          addAng([dxS, dyS, 0], [Math.cos(-radDev * 0.5), Math.sin(-radDev * 0.5), 0], [Math.cos(radDev * 0.5), Math.sin(radDev * 0.5), 0], thetaDeg, { symbolicText: 'θ', radius: 0.45, color: COL.rose, colorCss: CSS.rose, directed: true, normal: [0, 0, 1] });
         }
         return true;
       }
@@ -20991,7 +20994,7 @@
       }
       addLbl(
         [0, O[1] + R + 0.68, 0.04],
-        isCondInscr ? `${a1} + ${a2} = 180° · θ = ω` : isPtol ? 'x·y = a·c + b·d' : `${a1} + ${a2} = 180°`,
+        isCondInscr ? `${a1} + ${a2} = 180° · θ = ω` : isPtol ? 'x, y' : `${a1} + ${a2} = 180°`,
         CSS.emerald,
         isCondInscr ? 'angle' : null
       );
@@ -22538,7 +22541,7 @@
             addLbl([0, s + 0.34, 0], sym ? 'Cara (C)' : 'C = 6 caras', CSS.amber);
       addLbl([half + 0.56, half, half + 0.25], sym ? 'Arista (A)' : 'A = 12 aristas', CSS.emerald);
       addLbl([-half - 0.52, s + 0.24, half + 0.25], sym ? 'Vértice (V)' : 'V = 8 vértices', CSS.rose);
-      addLbl([0, -0.38, half + 0.4], sym ? 'C + V = A + 2' : '6 + 8 = 12 + 2', CSS.blue);
+      addLbl([0, -0.38, half + 0.4], sym ? 'C, V, A' : 'C=6, V=8, A=12', CSS.blue);
 
     /* ---------- 8. ESCENAS COMPLEMENTARIAS (PLANAS Y 3D) ---------- */
     } else if (mode === 'ang_bisectriz') {
@@ -22905,7 +22908,7 @@
         drawVarLabel([(A[0] + C[0]) / 2 + 0.16, (A[1] + C[1]) / 2 - 0.2, 0.04], 'a', a, CSS.blue);
         drawVarLabel([(B[0] + C[0]) / 2 - 0.16, (B[1] + C[1]) / 2 - 0.2, 0.04], 'b', b, CSS.blue);
         drawVarLabel([0, -0.34, 0.04], 'c', c, CSS.blue);
-        addLbl([0, rc + 0.95, 0.04], sym ? 'S₁ + S₂ = S△' : `S₁+S₂=${fmtExact(areaTri)} u²`, CSS.amber);
+        addLbl([0, rc + 0.95, 0.04], sym ? 'S₁, S₂' : `S₁+S₂=${fmtExact(areaTri)} u²`, CSS.amber);
 
       } else {
         // Por defecto: triángulo general con ángulos interiores α, β, θ y lados a, b, c
@@ -23951,7 +23954,7 @@
         drawVarLabel([(B[0] + C[0]) / 2 + 0.34, (B[1] + C[1]) / 2 + 0.14, 0.04], 'a', sA, CSS.blue);
         drawVarLabel([(A[0] + C[0]) / 2 - 0.36, (A[1] + C[1]) / 2 + 0.1, 0.04], 'b', sB, CSS.blue);
              drawVarLabel([(A[0] + B[0]) / 2, A[1] - 0.32, 0.04], 'c', sC, CSS.blue);
-        addLbl([0, R * 2 + 0.42, 0.04], sym ? 'S = p·r = abc/(4R)' : `R=${fmtExact(R)} · r=${fmtExact(rIn)}`, CSS.emerald);
+        addLbl([0, R * 2 + 0.42, 0.04], sym ? 'R, r' : `R=${fmtExact(R)} · r=${fmtExact(rIn)}`, CSS.emerald);
       }
     } else if (mode === 'circ_ext_tangentes') {
       const R = clamp(p.r || 2.1, 1.3, 3.6);
@@ -24107,7 +24110,7 @@
           addDot(pt, COL.amber, 0.08);
           addLbl([pt[0] + ox, pt[1] + oy, 0.04], nm, CSS.amber);
         });
-        drawVarLabel([0, 1.5, 0.04], '2pMNPQ', areaQuad / 2, CSS.amber, { symText: '2pMNPQ = AC + BD', unit: ' u²' });
+        drawVarLabel([0, 1.5, 0.04], '2pMNPQ', areaQuad / 2, CSS.amber, { symText: 'S_MNPQ', unit: ' u²' });
       } else if (isEulerQ) {
         const A = [-2.6, 0, 0], B = [2.6, 0.2, 0], C = [0.8, 3.5, 0], D = [-2.2, 1.8, 0];
         const M = mid2D(A, C), N = mid2D(B, D);
