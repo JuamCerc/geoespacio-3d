@@ -14100,6 +14100,382 @@
           drawVarLabel([0, cy - rv - 1.02, 0], 'V_toro', 2 * PI * PI * R * r * r, CSS.emerald, { unit: ' u³' });
           return true;
         }
+
+        // ==================== AMPLIACIÓN BLOQUE 4 (te-24 a te-38) ====================
+        case 'es_tales_espacio': {
+          const a = pval('a', 3), b = pval('b', 4.5), c = pval('c', 4);
+          const d = Number.isFinite(p.d) && p.d > 0 ? p.d : (c * b) / Math.max(0.2, a);
+          const r = clamp(a / Math.max(0.2, a + b), 0.25, 0.75);
+          const y1 = 1.65, y3 = -1.25, y2 = y1 + (y3 - y1) * r;
+          [y1, y2, y3].forEach((y, i) => {
+            addPlane3D([[-2.5, y, -1.5], [2.5, y, -1.5], [2.5, y, 1.5], [-2.5, y, 1.5]], [COL.blue, COL.emerald, COL.cyan][i], COL.blueEdge, 0.14, 0.02);
+            addLbl([-2.65, y + 0.15, 1.4], ['P₁', 'P₂', 'P₃'][i], CSS.blue);
+          });
+          const A = [-1.5, y1, 0.5], C = [-0.7, y3, -0.6], B = lerp3(A, C, r);
+          const D = [0.7, y1, -0.4], F = [1.65, y3, 0.65], E = lerp3(D, F, r);
+          addSeg(A, B, COL.amber, 0.038);
+          addSeg(B, C, COL.rose, 0.038);
+          addSeg(D, E, COL.emerald, 0.038);
+          addSeg(E, F, COL.cyan, 0.038);
+          [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D'], [E, 'E'], [F, 'F']].forEach(([pt, nm]) => {
+            addDot(pt, COL.amber, 0.08);
+            addLbl([pt[0] - 0.24, pt[1] + 0.18, pt[2]], nm, CSS.amber);
+          });
+          drawVarLabel(mid3(A, B, -0.38, 0, 0), 'AB', a, CSS.amber);
+          drawVarLabel(mid3(B, C, -0.38, 0, 0), 'BC', b, CSS.rose);
+          drawVarLabel(mid3(D, E, 0.38, 0, 0), 'DE', c, CSS.emerald);
+          drawVarLabel(mid3(E, F, 0.38, 0, 0), 'EF', d, CSS.cyan);
+          return true;
+        }
+
+        case 'es_rectas_alabeadas': {
+          const d = pval('d', 3), deg = clamp(pval('angle', 50), 20, 85);
+          const rad = deg * (PI / 180);
+          const y1 = -0.65, y2 = 1.05;
+          const M = [0, y1, 0], N = [0, y2, 0];
+          const L1a = [-2.2, y1, 0], L1b = [2.2, y1, 0];
+          const dx2 = 2.1 * Math.cos(rad), dz2 = 2.1 * Math.sin(rad);
+          const L2a = [-dx2, y2, -dz2], L2b = [dx2, y2, dz2];
+          const L2pa = [-dx2, y1, -dz2], L2pb = [dx2, y1, dz2];
+          addPlane3D([[-2.4, y1, -1.7], [2.4, y1, -1.7], [2.4, y1, 1.7], [-2.4, y1, 1.7]], COL.blue, COL.muted, 0.12, 0.018);
+          addSeg(L1a, L1b, COL.blueEdge, 0.036);
+          addSeg(L2a, L2b, COL.cyan, 0.036);
+          addSeg(L2pa, L2pb, COL.amber, 0.026, true);
+          addSeg(M, N, COL.rose, 0.04);
+          addRightSq3D(M, N, L1b, 0.24, COL.emerald);
+          addRightSq3D(N, M, L2b, 0.24, COL.emerald);
+          addDot(M, COL.amber, 0.085);
+          addDot(N, COL.rose, 0.085);
+          addAng(M, [1, 0, 0], [Math.cos(rad), 0, Math.sin(rad)], deg, { symbolicText: 'θ', radius: 0.72, color: COL.amber, colorCss: CSS.amber });
+          addLbl([2.25, y1 + 0.18, 0], 'L₁', CSS.blue);
+          addLbl([dx2 + 0.18, y2 + 0.18, dz2], 'L₂', CSS.cyan);
+          addLbl([dx2 + 0.18, y1 + 0.16, dz2], "L₂'", CSS.amber);
+          addLbl([-0.24, y1 - 0.2, 0.15], 'M (O)', CSS.amber);
+          addLbl([-0.22, y2 + 0.22, 0], 'N', CSS.rose);
+          drawVarLabel([0.28, (y1 + y2) * 0.5, 0], 'd', d, CSS.rose);
+          return true;
+        }
+
+        case 'es_triedro_trirrectangulo': {
+          const a = pval('a', 3), b = pval('b', 4), c = pval('c', 6);
+          const sc = 2.8 / Math.max(a, b, c, 1e-3);
+          const av = a * sc, bv = b * sc, cv = c * sc;
+          const O = [-0.95, -0.85, -0.75];
+          const A = [O[0] + av, O[1], O[2]], B = [O[0], O[1] + bv, O[2]], C = [O[0], O[1], O[2] + cv];
+          addPlane3D([O, A, B], COL.blue, COL.blueEdge, 0.14, 0.028);
+          addPlane3D([O, B, C], COL.cyan, COL.blueEdge, 0.14, 0.028);
+          addPlane3D([O, C, A], COL.emerald, COL.blueEdge, 0.14, 0.028);
+          addPlane3D([A, B, C], COL.amber, COL.rose, 0.24, 0.032);
+          addRightSq3D(O, A, B, 0.22, COL.emerald);
+          addRightSq3D(O, B, C, 0.22, COL.emerald);
+          addRightSq3D(O, C, A, 0.22, COL.emerald);
+          const invH2 = 1 / (a * a) + 1 / (b * b) + 1 / (c * c);
+          const hVal = 1 / Math.sqrt(Math.max(1e-6, invH2));
+          const invH2v = 1 / (av * av) + 1 / (bv * bv) + 1 / (cv * cv);
+          const hv2 = 1 / invH2v;
+          const H = [O[0] + hv2 / av, O[1] + hv2 / bv, O[2] + hv2 / cv];
+          addSeg(O, H, COL.rose, 0.036, true);
+          addRightSq3D(H, O, B, 0.18, COL.rose);
+          addDot(O, COL.amber, 0.085);
+          addDot(H, COL.rose, 0.075);
+          const sAOB = (a * b) * 0.5, sBOC = (b * c) * 0.5, sCOA = (c * a) * 0.5;
+          const sABC = Math.hypot(sAOB, sBOC, sCOA);
+          addLbl([O[0] - 0.22, O[1] - 0.18, O[2]], 'O', CSS.amber);
+          drawVarLabel(mid3(O, A, 0, -0.25, 0), 'a', a, CSS.blue);
+          drawVarLabel(mid3(O, B, -0.28, 0, 0), 'b', b, CSS.cyan);
+          drawVarLabel(mid3(O, C, -0.22, -0.18, 0.15), 'c', c, CSS.emerald);
+          drawVarLabel(mid3(O, H, 0.25, 0.12, 0.15), 'h', hVal, CSS.rose);
+          drawVarLabel([(A[0] + B[0] + C[0]) / 3 + 0.2, (A[1] + B[1] + C[1]) / 3 + 0.2, (A[2] + B[2] + C[2]) / 3], 'S_ABC', sABC, CSS.amber, { unit: ' u²' });
+          drawVarLabel([(O[0] + A[0] + B[0]) / 3, (O[1] + A[1] + B[1]) / 3, O[2] - 0.12], 'S_AOB', sAOB, CSS.blue);
+          drawVarLabel([O[0] - 0.15, (O[1] + B[1] + C[1]) / 3, (O[2] + B[2] + C[2]) / 3], 'S_BOC', sBOC, CSS.cyan);
+          drawVarLabel([(O[0] + C[0] + A[0]) / 3, O[1] - 0.12, (O[2] + C[2] + A[2]) / 3], 'S_COA', sCOA, CSS.emerald);
+          return true;
+        }
+
+        case 'es_cubo_secciones_notables': {
+          const a = pval('a', 4);
+          const av = 2.4, h = av * 0.5, cy = 0.2;
+          addSolidMeshAndEdges(new THREE.BoxGeometry(av, av, av), COL.blue, COL.blueEdge, 0.1, [0, cy, 0]);
+          const T1 = [h, cy - h, h], T2 = [h, cy + h, -h], T3 = [-h, cy + h, h];
+          addPlane3D([T1, T2, T3], COL.amber, COL.amber, 0.28, 0.034);
+          const H1 = [0, cy - h, h], H2 = [h, cy - h, 0], H3 = [h, cy, -h];
+          const H4 = [0, cy + h, -h], H5 = [-h, cy + h, 0], H6 = [-h, cy, h];
+          addPlane3D([H1, H2, H3, H4, H5, H6], COL.rose, COL.rose, 0.28, 0.034);
+          drawVarLabel([h + 0.28, cy - h, 0], 'a', a, CSS.blue);
+          drawVarLabel(mid3(T1, T3, -0.3, 0.25, 0.2), 'L_△', a * Math.SQRT2, CSS.amber);
+          drawVarLabel([0.35, cy + 0.45, 0.2], 'A_△', (a * a * Math.sqrt(3)) * 0.5, CSS.amber, { unit: ' u²' });
+          drawVarLabel(mid3(H1, H2, 0.25, -0.22, 0.2), 'L_hex', (a * Math.SQRT2) * 0.5, CSS.rose);
+          drawVarLabel([-0.2, cy - 0.15, 0], 'A_hex', (3 * a * a * Math.sqrt(3)) * 0.25, CSS.rose, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_octaedro_diedro_caras': {
+          const a = pval('a', 4);
+          const R = 1.9, cy = 0.2;
+          const Vtop = [0, cy + R, 0], Vbot = [0, cy - R, 0];
+          const P1 = [R, cy, 0], P2 = [0, cy, R], P3 = [-R, cy, 0], P4 = [0, cy, -R];
+          addPlane3D([Vtop, P1, P2], COL.amber, COL.rose, 0.3, 0.034);
+          addPlane3D([Vbot, P1, P2], COL.cyan, COL.rose, 0.3, 0.034);
+          [[Vtop, P2, P3], [Vtop, P3, P4], [Vtop, P4, P1], [Vbot, P2, P3], [Vbot, P3, P4], [Vbot, P4, P1]].forEach((f) =>
+            addPlane3D(f, COL.blue, COL.blueEdge, 0.12, 0.024)
+          );
+          const M = mid3(P1, P2);
+          addSeg(Vtop, M, COL.rose, 0.032, true);
+          addSeg(Vbot, M, COL.rose, 0.032, true);
+          addAng(M, [Vtop[0] - M[0], Vtop[1] - M[1], Vtop[2] - M[2]], [Vbot[0] - M[0], Vbot[1] - M[1], Vbot[2] - M[2]], 109.47, { symbolicText: 'θ', radius: 0.45, color: COL.rose, colorCss: CSS.rose });
+          const F1 = [(P3[0] + P4[0] + Vtop[0]) / 3, (P3[1] + P4[1] + Vtop[1]) / 3, (P3[2] + P4[2] + Vtop[2]) / 3];
+          const F2 = [(P1[0] + P2[0] + Vbot[0]) / 3, (P1[1] + P2[1] + Vbot[1]) / 3, (P1[2] + P2[2] + Vbot[2]) / 3];
+          addSeg(F1, F2, COL.emerald, 0.034, true);
+          drawVarLabel(mid3(P1, P2, 0.25, 0, 0.25), 'a', a, CSS.blue);
+          drawVarLabel(mid3(F1, F2, -0.35, 0.25, 0), 'd_caras', (a * Math.sqrt(6)) / 3, CSS.emerald);
+          drawVarLabel([0.22, cy - 0.25, 0], 'r', (a * Math.sqrt(6)) / 6, CSS.emerald);
+          return true;
+        }
+
+        case 'es_prisma_regular_casos': {
+          const a = pval('a', 4), h = pval('h', 6);
+          const hv = 2.2, y0 = -0.9;
+          [[-2.0, 3, COL.blue], [0.0, 4, COL.cyan], [2.0, 6, COL.emerald]].forEach(([cx, n, col]) => {
+            const rv = 0.72;
+            const bot = [], top = [];
+            for (let i = 0; i < n; i++) {
+              const ang = (i / n) * PI * 2 + PI / n;
+              bot.push([cx + rv * Math.cos(ang), y0, rv * Math.sin(ang)]);
+              top.push([cx + rv * Math.cos(ang), y0 + hv, rv * Math.sin(ang)]);
+            }
+            addPlane3D(bot, col, COL.blueEdge, 0.22, 0.024);
+            addPlane3D(top, col, COL.blueEdge, 0.22, 0.024);
+            for (let i = 0; i < n; i++) addSeg(bot[i], top[i], COL.blueEdge, 0.024);
+          });
+          drawVarLabel([-2.0, y0 - 0.35, 0.7], 'a', a, CSS.blue);
+          drawVarLabel([2.85, y0 + hv * 0.5, 0], 'h', h, CSS.rose);
+          addLbl([-2.0, y0 + hv + 0.35, 0], 'n = 3 (A_B, A_L, V)', CSS.blue);
+          addLbl([0.0, y0 + hv + 0.35, 0], 'n = 4 (A_B, A_L, V)', CSS.cyan);
+          addLbl([2.0, y0 + hv + 0.35, 0], 'n = 6 (A_B, A_L, V)', CSS.emerald);
+          return true;
+        }
+
+        case 'es_ortoedro_identidades': {
+          const a = pval('a', 3), b = pval('b', 4), c = pval('c', 5);
+          const sc = 2.8 / Math.max(a, b, c, 1e-3);
+          const av = clamp(a * sc, 1.3, 2.8), bv = clamp(b * sc, 1.3, 2.4), cv = clamp(c * sc, 1.3, 2.5);
+          const x0 = -av * 0.5, x1 = av * 0.5, y0 = -cv * 0.5 + 0.2, y1 = cv * 0.5 + 0.2, z0 = -bv * 0.5, z1 = bv * 0.5;
+          addSolidMeshAndEdges(new THREE.BoxGeometry(av, cv, bv), COL.blue, COL.blueEdge, 0.1, [0, 0.2, 0]);
+          addPlane3D([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], COL.amber, COL.amber, 0.22, 0.022);
+          addPlane3D([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], COL.emerald, COL.emerald, 0.22, 0.022);
+          addPlane3D([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], COL.cyan, COL.cyan, 0.22, 0.022);
+          addSeg([x0, y0, z0], [x1, y1, z1], COL.rose, 0.04);
+          addSeg([x0, y0, z0], [x1, y0, z1], COL.muted, 0.022, true);
+          const dVal = Math.hypot(a, b, c);
+          drawVarLabel([0, y0 - 0.25, z1 + 0.15], 'a', a, CSS.blue);
+          drawVarLabel([x1 + 0.25, y0 - 0.15, 0], 'b', b, CSS.emerald);
+          drawVarLabel([x0 - 0.28, (y0 + y1) * 0.5, z1], 'c', c, CSS.cyan);
+          drawVarLabel([0.2, (y0 + y1) * 0.5 + 0.18, 0.1], 'd', dVal, CSS.rose);
+          drawVarLabel([0, (y0 + y1) * 0.5, z1 + 0.1], 'S₁', a * c, CSS.amber);
+          drawVarLabel([x1 + 0.1, (y0 + y1) * 0.5, 0], 'S₂', b * c, CSS.emerald);
+          drawVarLabel([0, y1 + 0.2, 0], 'S₃', a * b, CSS.cyan);
+          drawVarLabel([0, y0 - 0.65, 0], 'V', a * b * c, CSS.violet, { unit: ' u³' });
+          drawVarLabel([0, y0 - 1.0, 0], 'A_T', 2 * (a * b + b * c + a * c), CSS.amber, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_tronco_prisma_cuadrangular': {
+          const a = pval('a', 3), b = pval('b', 4), c = pval('c', 6);
+          const d = Math.max(0.5, a + c - b);
+          const sc = 2.6 / Math.max(a, b, c, d, 1e-3);
+          const y0 = -1.0;
+          const B = [[-1.3, y0, 1.0], [1.3, y0, 1.0], [1.5, y0, -1.0], [-1.1, y0, -1.0]];
+          const hs = [a * sc, b * sc, c * sc, d * sc];
+          const T = B.map((pt, i) => [pt[0], y0 + hs[i], pt[2]]);
+          addPlane3D(B, COL.blue, COL.blueEdge, 0.2, 0.028);
+          addPlane3D(T, COL.cyan, COL.rose, 0.24, 0.032);
+          [0, 2].forEach((i) => addSeg(B[i], T[i], COL.rose, 0.036));
+          [1, 3].forEach((i) => addSeg(B[i], T[i], COL.amber, 0.036));
+          drawVarLabel(mid3(B[0], T[0], -0.28, 0, 0.15), 'a', a, CSS.rose);
+          drawVarLabel(mid3(B[1], T[1], 0.28, 0, 0.15), 'b', b, CSS.amber);
+          drawVarLabel(mid3(B[2], T[2], 0.28, 0, -0.15), 'c', c, CSS.rose);
+          drawVarLabel(mid3(B[3], T[3], -0.28, 0, -0.15), 'd', d, CSS.amber);
+          addLbl([0, y0 - 0.3, 1.15], 'A_B', CSS.blue);
+          addLbl([0, y0 + Math.max(...hs) + 0.35, 0], 'V = A_B · (a + c)/2', CSS.emerald);
+          return true;
+        }
+
+        case 'es_tronco_prisma_arista_nula': {
+          const a = pval('a', 6), b = pval('b', 4);
+          const sc = 2.4 / Math.max(a, b, 1e-3);
+          const y0 = -1.0;
+          const B1 = [[-2.3, y0, 0.9], [-0.5, y0, 0.9], [-1.4, y0, -1.0]];
+          const T1 = [[-2.3, y0 + a * sc, 0.9], [-0.5, y0 + b * sc, 0.9], [-1.4, y0, -1.0]];
+          addPlane3D(B1, COL.blue, COL.blueEdge, 0.2, 0.026);
+          addPlane3D(T1, COL.amber, COL.rose, 0.24, 0.03);
+          addSeg(B1[0], T1[0], COL.rose, 0.036);
+          addSeg(B1[1], T1[1], COL.cyan, 0.036);
+          const B2 = [[0.5, y0, 0.9], [2.3, y0, 0.9], [1.4, y0, -1.0]];
+          const T2apex = [0.5, y0 + a * sc, 0.9];
+          addPlane3D(B2, COL.blue, COL.blueEdge, 0.2, 0.026);
+          addPlane3D([B2[1], B2[2], T2apex], COL.emerald, COL.emerald, 0.24, 0.03);
+          addSeg(B2[0], T2apex, COL.rose, 0.036);
+          addSeg(B2[1], T2apex, COL.blueEdge, 0.026);
+          addSeg(B2[2], T2apex, COL.blueEdge, 0.026);
+          drawVarLabel(mid3(B1[0], T1[0], -0.28, 0, 0), 'a', a, CSS.rose);
+          drawVarLabel(mid3(B1[1], T1[1], 0.28, 0, 0), 'b', b, CSS.cyan);
+          addLbl([-1.4, y0 - 0.28, -1.1], 'c = 0', CSS.amber);
+          drawVarLabel(mid3(B2[0], T2apex, -0.26, 0, 0), 'a', a, CSS.rose);
+          addLbl([1.6, y0 - 0.28, 0.1], 'b = c = 0', CSS.emerald);
+          addLbl([0, y0 - 0.65, 0], 'A_B · (a + b)/3  |  A_B · a/3', CSS.violet);
+          return true;
+        }
+
+        case 'es_paralelepipedo_oblicuo': {
+          const aL = pval('h', 5), deg = clamp(pval('angle', 60), 25, 80);
+          const rad = deg * (PI / 180);
+          const hVal = aL * Math.sin(rad);
+          const lv = 2.4, dx = lv * Math.cos(rad), hv = lv * Math.sin(rad), y0 = -1.0;
+          const B = [[-1.6, y0, 0.85], [0.5, y0, 0.85], [0.8, y0, -0.85], [-1.3, y0, -0.85]];
+          const T = B.map(pt => [pt[0] + dx, y0 + hv, pt[2]]);
+          addPlane3D(B, COL.blue, COL.blueEdge, 0.22, 0.028);
+          addPlane3D(T, COL.cyan, COL.blueEdge, 0.22, 0.028);
+          for (let i = 0; i < 4; i++) addSeg(B[i], T[i], COL.blueEdge, 0.03);
+          const Hfoot = [T[1][0], y0, T[1][2]];
+          addSeg(B[1], Hfoot, COL.muted, 0.022, true);
+          addSeg(T[1], Hfoot, COL.rose, 0.034, true);
+          addRightSq3D(Hfoot, T[1], B[1], 0.2, COL.emerald);
+          addAng(B[1], [1, 0, 0], [T[1][0] - B[1][0], T[1][1] - B[1][1], 0], deg, { symbolicText: 'α', radius: 0.55, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel(mid3(B[1], T[1], -0.25, 0.2, 0), 'a_L', aL, CSS.blue);
+          drawVarLabel(mid3(T[1], Hfoot, 0.3, 0, 0), 'h', hVal, CSS.rose);
+          addLbl([-0.5, y0 - 0.3, 1.0], 'A_B', CSS.blue);
+          addLbl([0, y0 - 0.65, 0], 'V = A_B · a_L · sen α', CSS.emerald);
+          return true;
+        }
+
+        case 'es_cilindro_desarrollo_helice': {
+          const r = pval('r', 2.5), h = pval('h', 6);
+          const rv = 1.05, hv = 2.4, cx = -1.45, y0 = -1.0;
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, rv, hv, 40, 1, false), COL.blue, COL.blueEdge, 0.16, [cx, y0 + hv * 0.5, 0]);
+          const nPts = 56;
+          for (let i = 0; i < nPts; i++) {
+            const t1 = (i / nPts) * PI * 2, t2 = ((i + 1) / nPts) * PI * 2;
+            const p1 = [cx + rv * Math.cos(t1), y0 + hv * (i / nPts), rv * Math.sin(t1)];
+            const p2 = [cx + rv * Math.cos(t2), y0 + hv * ((i + 1) / nPts), rv * Math.sin(t2)];
+            addSeg(p1, p2, COL.rose, 0.032);
+          }
+          const W = 2.6, D1 = [0.15, y0, 0], D2 = [0.15 + W, y0, 0], D3 = [0.15 + W, y0 + hv, 0], D4 = [0.15, y0 + hv, 0];
+          addPlane3D([D1, D2, D3, D4], COL.emerald, COL.emerald, 0.22, 0.028);
+          addSeg(D1, D3, COL.rose, 0.036, true);
+          const Lmin = Math.hypot(2 * PI * r, h);
+          drawVarLabel([cx + rv * 0.5, y0 - 0.28, 0.2], 'r', r, CSS.blue);
+          drawVarLabel([D2[0] + 0.3, y0 + hv * 0.5, 0], 'h', h, CSS.emerald);
+          drawVarLabel([(D1[0] + D2[0]) * 0.5, y0 - 0.3, 0], '2πr', 2 * PI * r, CSS.emerald);
+          drawVarLabel(mid3(D1, D3, -0.25, 0.22, 0), 'L_mín', Lmin, CSS.rose);
+          drawVarLabel([(D1[0] + D2[0]) * 0.5, y0 + hv + 0.3, 0], 'A_L', 2 * PI * r * h, CSS.amber, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_cuna_cilindrica': {
+          const r = pval('r', 3), h = pval('h', 5);
+          const rv = 1.65, hv = 2.2, y0 = -0.9;
+          const nS = 28;
+          const basePts = [], topPts = [];
+          for (let i = 0; i <= nS; i++) {
+            const ang = (i / nS) * PI;
+            const x = rv * Math.cos(ang), z = rv * Math.sin(ang);
+            basePts.push([x, y0, z]);
+            topPts.push([x, y0 + hv * Math.sin(ang), z]);
+          }
+          const wallPts = [], wallTris = [];
+          for (let i = 0; i <= nS; i++) { wallPts.push(basePts[i]); wallPts.push(topPts[i]); }
+          for (let i = 0; i < nS; i++) {
+            const b0 = i * 2, t0 = i * 2 + 1, b1 = (i + 1) * 2, t1 = (i + 1) * 2 + 1;
+            wallTris.push([b0, b1, t1], [b0, t1, t0]);
+          }
+          const wallMesh = new THREE.Mesh(
+            buildIndexedGeometry(THREE, wallPts, wallTris),
+            new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+          );
+          wallMesh.renderOrder = 2;
+          g.add(wallMesh);
+          addPlane3D(basePts, COL.blue, COL.blueEdge, 0.22, 0.026);
+          addPlane3D(topPts, COL.amber, COL.rose, 0.28, 0.032);
+          const O = [0, y0, 0], F = [0, y0, rv], Tmax = [0, y0 + hv, rv];
+          addSeg(F, Tmax, COL.rose, 0.036);
+          addRightSq3D(F, Tmax, O, 0.2, COL.emerald);
+          drawVarLabel([rv * 0.5, y0 - 0.28, 0], 'r', r, CSS.blue);
+          drawVarLabel([0.28, y0 + hv * 0.5, rv], 'h', h, CSS.rose);
+          drawVarLabel([-0.9, y0 + hv * 0.55, rv * 0.6], 'A_L', 2 * r * h, CSS.cyan, { unit: ' u²' });
+          drawVarLabel([0, y0 - 0.68, 0], 'V', (2 / 3) * r * r * h, CSS.amber, { unit: ' u³' });
+          return true;
+        }
+
+        case 'es_tronco_cilindro_nula': {
+          const r = pval('r', 3), gM = pval('a', 6), deg = clamp(pval('angle', 45), 20, 70);
+          const rv = 1.35, hv = 2.5, y0 = -1.0, nS = 36;
+          const bot = [], top = [];
+          for (let i = 0; i < nS; i++) {
+            const ang = (i / nS) * PI * 2;
+            const x = rv * Math.cos(ang), z = rv * Math.sin(ang);
+            const tFrac = (1 + Math.cos(ang)) * 0.5;
+            bot.push([x, y0, z]);
+            top.push([x, y0 + hv * tFrac, z]);
+          }
+          addPlane3D(bot, COL.blue, COL.blueEdge, 0.22, 0.026);
+          addPlane3D(top, COL.amber, COL.rose, 0.28, 0.032);
+          addSeg(bot[0], top[0], COL.rose, 0.038);
+          addSeg([0, y0, 0], [0, y0 + hv * 0.5, 0], COL.emerald, 0.032, true);
+          const Pzero = bot[nS / 2];
+          addAng(Pzero, [1, 0, 0], [top[0][0] - Pzero[0], top[0][1] - Pzero[1], 0], deg, { symbolicText: 'θ', radius: 0.65, color: COL.amber, colorCss: CSS.amber });
+          drawVarLabel([rv * 0.5, y0 - 0.26, 0.15], 'r', r, CSS.blue);
+          drawVarLabel([rv + 0.34, y0 + hv * 0.5, 0], 'g_M', gM, CSS.rose);
+          addLbl([Pzero[0] - 0.42, y0 + 0.16, 0], 'g_m = 0', CSS.cyan);
+          drawVarLabel([-0.26, y0 + hv * 0.28, 0], 'e', gM * 0.5, CSS.emerald);
+          drawVarLabel([0, y0 + hv * 0.68, 0], 'A_elipse', (PI * r * r) / Math.cos(deg * PI / 180), CSS.amber, { unit: ' u²' });
+          drawVarLabel([0, y0 - 0.68, 0], 'V', PI * r * r * gM * 0.5, CSS.violet, { unit: ' u³' });
+          return true;
+        }
+
+        case 'es_cilindro_hueco': {
+          let R = pval('R', 5), r = pval('r', 3);
+          if (R <= r) R = r + 1.5;
+          const h = pval('h', 6);
+          const Rv = 1.65, rv = clamp((r / R) * Rv, 0.45, Rv - 0.35), hv = 2.4, cy = 0.15;
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(Rv, Rv, hv, 48, 1, true), COL.blue, COL.blueEdge, 0.16, [0, cy, 0]);
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(rv, rv, hv, 40, 1, true), COL.amber, COL.rose, 0.22, [0, cy, 0]);
+          [cy + hv * 0.5, cy - hv * 0.5].forEach((yy) => {
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(rv, Rv, 48),
+              new THREE.MeshBasicMaterial({ color: COL.cyan, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+            );
+            ring.position.set(0, yy, 0);
+            ring.rotation.x = PI * 0.5;
+            g.add(ring);
+          });
+          drawVarLabel([Rv * 0.65, cy + hv * 0.5 + 0.24, 0.15], 'R', R, CSS.blue);
+          drawVarLabel([rv * 0.5, cy + hv * 0.5 + 0.24, -0.15], 'r', r, CSS.rose);
+          drawVarLabel([Rv + 0.32, cy, 0], 'h', h, CSS.emerald);
+          drawVarLabel([0, cy - hv * 0.5 - 0.45, 0], 'V', PI * (R * R - r * r) * h, CSS.cyan, { unit: ' u³' });
+          drawVarLabel([0, cy - hv * 0.5 - 0.82, 0], 'A_T', 2 * PI * (R + r) * (h + R - r), CSS.amber, { unit: ' u²' });
+          return true;
+        }
+
+        case 'es_cilindro_seccion_paralela': {
+          const R = pval('R', 5), d = clamp(pval('d', 3), 0.3, R - 0.3), h = pval('h', 6);
+          const Rv = 1.65, dv = (d / R) * Rv, hv = 2.4, y0 = -0.95;
+          const halfC = Math.sqrt(Math.max(0.05, Rv * Rv - dv * dv));
+          addSolidMeshAndEdges(new THREE.CylinderGeometry(Rv, Rv, hv, 48, 1, false), COL.blue, COL.blueEdge, 0.14, [0, y0 + hv * 0.5, 0]);
+          const S1 = [-halfC, y0, dv], S2 = [halfC, y0, dv], S3 = [halfC, y0 + hv, dv], S4 = [-halfC, y0 + hv, dv];
+          addPlane3D([S1, S2, S3, S4], COL.amber, COL.rose, 0.3, 0.034);
+          const O = [0, y0, 0], M = [0, y0, dv];
+          addSeg([0, y0, 0], [0, y0 + hv, 0], COL.muted, 0.022, true);
+          addSeg(O, M, COL.emerald, 0.032, true);
+          addSeg(O, S2, COL.cyan, 0.028);
+          addRightSq3D(M, O, S2, 0.18, COL.emerald);
+          const cVal = 2 * Math.sqrt(Math.max(0.01, R * R - d * d));
+          drawVarLabel(mid3(O, S2, 0.25, -0.22, 0), 'R', R, CSS.cyan);
+          drawVarLabel(mid3(O, M, -0.22, -0.18, 0), 'd', d, CSS.emerald);
+          drawVarLabel([halfC + 0.32, y0 + hv * 0.5, dv], 'h', h, CSS.rose);
+          drawVarLabel([0, y0 - 0.28, dv + 0.15], 'c', cVal, CSS.rose);
+          drawVarLabel([0, y0 + hv * 0.55, dv + 0.1], 'A_sec', cVal * h, CSS.amber, { unit: ' u²' });
+          return true;
+        }
       }
       return false;
     };
