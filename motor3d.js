@@ -12275,6 +12275,44 @@
     return null;
   }
 
+  function resolveFolder11Key(cfg) {
+    const id = String((cfg && cfg.id) || '').trim().toLowerCase();
+    const gk = String((cfg && cfg.graphKey) || '').trim().toLowerCase();
+
+    const idMap = {
+      'tma-41': 'circ11_01_circulo',
+      'ejercicios-91': 'circ11_02_circulo_ej',
+      'ejercicios-92': 'circ11_03_semi_cuad_ej',
+      'tma-42': 'circ11_04_sector',
+      'ejercicios-93': 'circ11_05_sector_deg_ej',
+      'ejercicios-94': 'circ11_06_sector_rad_ej',
+      'tma-43': 'circ11_07_segmento',
+      'ejercicios-97': 'circ11_08_segmento_ej',
+      'tma-44': 'circ11_09_corona',
+      'ejercicios-95': 'circ11_10_corona_ej',
+      'tma-45': 'circ11_11_trap_circ',
+      'ejercicios-96': 'circ11_12_trap_circ_ej',
+      'tma-46': 'circ11_13_lunulas',
+      'ejercicios-98': 'circ11_14_lunulas_ej',
+      'tp3-27': 'circ11_15_faja',
+      'tp3-28': 'circ11_16_hoja',
+    };
+    if (id && idMap[id]) return idMap[id];
+
+    const gkMap = {
+      ma_area_circulo: 'circ11_01_circulo',
+      ma_area_sector_circular: 'circ11_04_sector',
+      ma_area_segmento_circular: 'circ11_07_segmento',
+      ma_area_corona_circular: 'circ11_09_corona',
+      ma_area_trapecio_circular: 'circ11_11_trap_circ',
+      ma_lunulas_hipocrates: 'circ11_13_lunulas',
+      gp_area_faja_circular: 'circ11_15_faja',
+      gp_area_hoja_circular: 'circ11_16_hoja',
+    };
+    if (gk && gkMap[gk]) return gkMap[gk];
+    return null;
+  }
+
   function inferFormulaSceneMode(cfg, intentArg = null) {
     const f0102Key = resolveFolder0102Key(cfg);
     if (f0102Key) {
@@ -12303,6 +12341,10 @@
     const f10Key = resolveFolder10Key(cfg);
     if (f10Key) {
       return 'relacion_areas';
+    }
+    const f11Key = resolveFolder11Key(cfg);
+    if (f11Key) {
+      return 'corona_sector';
     }
     if (!cfg || typeof cfg !== 'object') return null;
     if (cfg.sceneMode === 'base') return null;
@@ -17971,7 +18013,464 @@
       return false;
     };
 
-    if (renderFolder0102(cfg) || renderFolder0304(cfg) || renderFolder0506(cfg) || renderFolder07(cfg) || renderFolder08(cfg) || renderFolder09(cfg) || renderFolder10(cfg)) {
+    /* ---------- 00G. CARPETA 11: ÁREAS DE REGIONES CIRCULARES (16 ESCENAS DEDICADAS) ---------- */
+    const renderFolder11 = (cfgObj) => {
+      const fKey = resolveFolder11Key(cfgObj);
+      if (!fKey) return false;
+
+      const pval = (k, fb) => {
+        const pv = p && p[k];
+        if (Number.isFinite(pv) && pv > 0) return pv;
+        const rv = raw && raw[k];
+        if (Number.isFinite(rv) && rv > 0) return rv;
+        return fb;
+      };
+      const u2d = (A, B) => {
+        const dx = B[0] - A[0], dy = B[1] - A[1];
+        const L = Math.hypot(dx, dy) || 1;
+        return [dx / L, dy / L];
+      };
+      const midOff2 = (A, B, off, side = 1) => {
+        const u = u2d(A, B);
+        return [(A[0] + B[0]) * 0.5 - u[1] * off * side, (A[1] + B[1]) * 0.5 + u[0] * off * side, 0.04];
+      };
+      const addPt = (pt, name, colHex = COL.amber, colCss = CSS.amber, offset = [0, -0.26, 0.04]) => {
+        addDot(pt, colHex, 0.068);
+        if (name) {
+          addSmartLabel([pt[0] + offset[0], pt[1] + offset[1], pt[2] + (offset[2] ?? 0.04)], {
+            sym: name, num: null, role: 'point', color: colCss,
+          });
+        }
+      };
+      const addShapeFill = (shape, color, opacity = 0.28, zOff = 0.006) => {
+        const geo = new THREE.ShapeGeometry(shape, 72);
+        const mat = new THREE.MeshBasicMaterial({
+          color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false,
+          polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = zOff;
+        mesh.renderOrder = 3;
+        mesh.userData.hideOnCleanCapture = true;
+        g.add(mesh);
+      };
+      const addRightSq = (V, P, Q, sz = 0.2, col = COL.emerald) => {
+        const u = u2d(V, P), v = u2d(V, Q);
+        const p1 = [V[0] + u[0] * sz, V[1] + u[1] * sz, 0.014];
+        const p2 = [p1[0] + v[0] * sz, p1[1] + v[1] * sz, 0.014];
+        const p3 = [V[0] + v[0] * sz, V[1] + v[1] * sz, 0.014];
+        addStraightLoop3D([p1, p2, p3], { color: col, radius: 0.018, closed: false });
+        const sq = new THREE.Mesh(
+          buildIndexedGeometry(THREE, [V, p1, p2, p3], [[0, 1, 2], [0, 2, 3]]),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+        );
+        sq.renderOrder = 2;
+        sq.userData.hideOnCleanCapture = true;
+        g.add(sq);
+      };
+      const addInteriorAngleArc = (V, P1, P2, opts = {}) => {
+        const u = u2d(V, P1), v = u2d(V, P2);
+        const a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+        let delta = ((a2 - a1 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        if (Math.abs(delta + PI) < 1e-6) delta = PI;
+        const sweep = delta;
+        const degVal = Math.abs((sweep * 180) / PI);
+        const rArc = opts.radius || 0.48;
+        const col = opts.color || COL.amber;
+        const colCss = opts.colorCss || CSS.amber;
+        const steps = Math.max(24, Math.min(36, Math.round(degVal / 3)));
+        if ((opts.fillOpacity ?? 0.14) > 0.01) {
+          const fillStart = sweep >= 0 ? a1 : a1 + sweep;
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rArc, steps, fillStart, Math.abs(sweep)),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: opts.fillOpacity ?? 0.14, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(V[0], V[1], 0.004);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+        const buildPts = (rad) => {
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const a = a1 + (sweep * i) / steps;
+            pts.push([V[0] + rad * Math.cos(a), V[1] + rad * Math.sin(a), 0.014]);
+          }
+          return pts;
+        };
+        addSmoothCurve3D(buildPts(rArc), { color: col, radius: 0.018, closed: false, smooth: true });
+        if (opts.sym !== undefined && opts.sym !== null) {
+          const midA = a1 + sweep * 0.5;
+          const lblR = opts.labelRadius || (rArc * 1.45 + (opts.labelOffset || 0));
+          addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
+            sym: opts.sym, num: opts.num !== undefined ? opts.num : degVal,
+            unit: opts.unit !== undefined ? opts.unit : '°', role: 'angle', color: colCss,
+          });
+        }
+        return degVal;
+      };
+      const addSmoothCircle = (cx, cy, rad, fillCol, edgeCol, fillOp = 0.12, edgeRad = 0.026) => {
+        if (fillOp > 0.01) {
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rad, 84),
+            new THREE.MeshBasicMaterial({ color: fillCol, transparent: true, opacity: fillOp, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(cx, cy, 0.003);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+        addSmoothEllipse3D([cx, cy, 0.012], [rad, 0, 0], [0, rad, 0], { color: edgeCol, radius: edgeRad, segments: 84 });
+      };
+      const addSmoothArcPts = (cx, cy, rad, aStart, aEnd, col, edgeRad = 0.032, steps = 72) => {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const a = aStart + ((aEnd - aStart) * i) / steps;
+          pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a), 0.014]);
+        }
+        addSmoothCurve3D(pts, { color: col, radius: edgeRad, closed: false, smooth: true });
+      };
+
+      // ---- 1. CÍRCULO, LONGITUD, SEMICÍRCULO Y CUADRANTE (3 FICHAS) ----
+      if (fKey === 'circ11_01_circulo' || fKey === 'circ11_02_circulo_ej') {
+        const isEj = fKey === 'circ11_02_circulo_ej';
+        const R = pval(isEj ? 'r' : 'R', 5);
+        const Rv = 2.05, cy = 2.3;
+        const O = [0, cy, 0], P = [Rv, cy, 0];
+        addSmoothCircle(0, cy, Rv, COL.blue, isEj ? COL.rose : COL.blueEdge, 0.22, isEj ? 0.036 : 0.028);
+        addStraightLoop3D([O, P], { color: COL.amber, radius: 0.034, closed: false });
+        addPt(O, 'O', COL.amber, CSS.amber, [-0.24, 0.14, 0.04]);
+        addSmartLabel(midOff2(O, P, 0.28, -1), { sym: isEj ? 'r' : 'R', num: R, role: 'measure', color: CSS.amber });
+        addSmartLabel([0, cy + 0.72, 0.04], { sym: isEj ? 'A' : 'S', num: PI * R * R, unit: ' u²', role: 'areavol', color: CSS.cyan });
+        if (isEj) {
+          addSmartLabel([0, cy + Rv + 0.36, 0.04], { sym: 'L', num: 2 * PI * R, role: 'measure', color: CSS.rose });
+        } else {
+          addSeg([-Rv * 0.707, cy - Rv * 0.707, 0], [Rv * 0.707, cy + Rv * 0.707, 0], COL.emerald, 0.024, true);
+          addSmartLabel([-0.75, cy - 0.55, 0.04], { sym: 'D', num: 2 * R, role: 'measure', color: CSS.emerald });
+        }
+        return true;
+      }
+
+      if (fKey === 'circ11_03_semi_cuad_ej') {
+        const r = pval('r', 4), Rv = 1.75, y0 = 0.9;
+        // Izquierda: Semicírculo
+        const cx1 = -2.15;
+        const sSemi = new THREE.Shape();
+        sSemi.moveTo(cx1 - Rv, y0);
+        sSemi.absarc(cx1, y0, Rv, PI, 0, true);
+        sSemi.closePath();
+        addShapeFill(sSemi, COL.blue, 0.26);
+        addSmoothArcPts(cx1, y0, Rv, 0, PI, COL.blueEdge, 0.03, 64);
+        addStraightLoop3D([[cx1 - Rv, y0, 0.014], [cx1 + Rv, y0, 0.014]], { color: COL.blueEdge, radius: 0.03, closed: false });
+        addStraightLoop3D([[cx1, y0, 0.014], [cx1 + Rv * 0.75, y0 + Rv * 0.66, 0.014]], { color: COL.amber, radius: 0.028, closed: false });
+        addSmartLabel([cx1 + Rv * 0.52, y0 + Rv * 0.25, 0.04], { sym: 'r', num: r, role: 'measure', color: CSS.amber });
+        addSmartLabel([cx1 - 0.35, y0 + Rv * 0.45, 0.04], { sym: 'A_semi', num: 0.5 * PI * r * r, unit: ' u²', role: 'areavol', color: CSS.cyan });
+
+        // Derecha: Cuadrante
+        const cx2 = 1.25;
+        const sCuad = new THREE.Shape();
+        sCuad.moveTo(cx2, y0);
+        sCuad.lineTo(cx2 + Rv, y0);
+        sCuad.absarc(cx2, y0, Rv, 0, PI * 0.5, false);
+        sCuad.closePath();
+        addShapeFill(sCuad, COL.emerald, 0.26);
+        addSmoothArcPts(cx2, y0, Rv, 0, PI * 0.5, COL.emerald, 0.03, 48);
+        addStraightLoop3D([[cx2 + Rv, y0, 0.014], [cx2, y0, 0.014], [cx2, y0 + Rv, 0.014]], { color: COL.emerald, radius: 0.03, closed: false });
+        addRightSq([cx2, y0, 0], [cx2 + Rv, y0, 0], [cx2, y0 + Rv, 0], 0.22, COL.rose);
+        addSmartLabel([cx2 + Rv * 0.5, y0 - 0.28, 0.04], { sym: 'r', num: r, role: 'measure', color: CSS.amber });
+        addSmartLabel([cx2 + Rv * 0.52, y0 + Rv * 0.52, 0.04], { sym: 'A_cuad', num: 0.25 * PI * r * r, unit: ' u²', role: 'areavol', color: CSS.emerald });
+        return true;
+      }
+
+      // ---- 2. SECTOR CIRCULAR (3 FICHAS) ----
+      if (fKey === 'circ11_04_sector' || fKey === 'circ11_05_sector_deg_ej' || fKey === 'circ11_06_sector_rad_ej') {
+        const isTma = fKey === 'circ11_04_sector';
+        const isRad = fKey === 'circ11_06_sector_rad_ej';
+        const R = pval(isTma ? 'R' : 'r', isTma ? 5 : 6);
+        const alphaDeg = pval(isTma ? 'alpha' : 'theta', 60);
+        const alphaRad = (alphaDeg * PI) / 180;
+        const area = (PI * R * R * alphaDeg) / 360;
+        const arcLen = R * alphaRad;
+        const Rv = 2.2, cx = 0, cy = 2.25;
+        const a1 = 0.22, a2 = a1 + alphaRad;
+        const O = [cx, cy, 0];
+        const P1 = [cx + Rv * Math.cos(a1), cy + Rv * Math.sin(a1), 0];
+        const P2 = [cx + Rv * Math.cos(a2), cy + Rv * Math.sin(a2), 0];
+
+        addSmoothCircle(cx, cy, Rv, COL.blue, COL.muted, 0.06, 0.018);
+        const sSec = new THREE.Shape();
+        sSec.moveTo(cx, cy);
+        sSec.lineTo(P1[0], P1[1]);
+        sSec.absarc(cx, cy, Rv, a1, a2, false);
+        sSec.closePath();
+        addShapeFill(sSec, COL.amber, 0.3);
+        addStraightLoop3D([P2, O, P1], { color: COL.amber, radius: 0.032, closed: false });
+        addSmoothArcPts(cx, cy, Rv, a1, a2, COL.rose, 0.036, 64);
+        addPt(O, 'O', COL.amber, CSS.amber, [-0.24, -0.18, 0.04]);
+
+        const midA = (a1 + a2) * 0.5;
+        if (isTma) {
+          addInteriorAngleArc(O, P1, P2, { radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, sym: 'α', num: alphaDeg, labelRadius: 0.92 });
+          addSmartLabel([cx + 1.06 * Math.cos(midA + 0.48), cy + 1.06 * Math.sin(midA + 0.48), 0.04], { sym: 'θ', num: alphaRad, unit: ' rad', role: 'angle', color: CSS.violet });
+        } else if (isRad) {
+          addInteriorAngleArc(O, P1, P2, { radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, sym: 'θ', num: alphaRad, unit: ' rad', labelRadius: 0.92 });
+        } else {
+          addInteriorAngleArc(O, P1, P2, { radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, sym: 'θ', num: alphaDeg, labelRadius: 0.92 });
+        }
+        addSmartLabel(midOff2(O, P1, 0.3, -1), { sym: isTma ? 'R' : 'r', num: R, role: 'measure', color: CSS.amber });
+        addSmartLabel([cx + (Rv * 0.68) * Math.cos(midA), cy + (Rv * 0.68) * Math.sin(midA), 0.04], { sym: isTma ? 'S' : 'A', num: area, unit: ' u²', role: 'areavol', color: CSS.emerald });
+        if (isTma || isRad) {
+          addSmartLabel([cx + (Rv + 0.36) * Math.cos(midA), cy + (Rv + 0.36) * Math.sin(midA), 0.04], { sym: 'L', num: arcLen, role: 'measure', color: CSS.rose });
+        }
+        return true;
+      }
+
+      // ---- 3. SEGMENTO CIRCULAR (2 FICHAS) ----
+      if (fKey === 'circ11_07_segmento' || fKey === 'circ11_08_segmento_ej') {
+        const isTma = fKey === 'circ11_07_segmento';
+        const R = pval(isTma ? 'R' : 'r', isTma ? 5 : 6);
+        const alphaDeg = pval(isTma ? 'alpha' : 'theta', isTma ? 90 : 60);
+        const alphaRad = (alphaDeg * PI) / 180;
+        const area = 0.5 * R * R * (alphaRad - Math.sin(alphaRad));
+        const Rv = 2.15, cx = 0, cy = 2.25;
+        const a1 = PI * 0.5 - alphaRad * 0.5, a2 = PI * 0.5 + alphaRad * 0.5;
+        const O = [cx, cy, 0];
+        const P1 = [cx + Rv * Math.cos(a1), cy + Rv * Math.sin(a1), 0];
+        const P2 = [cx + Rv * Math.cos(a2), cy + Rv * Math.sin(a2), 0];
+
+        addSmoothCircle(cx, cy, Rv, COL.blue, COL.muted, 0.06, 0.018);
+        const sTri = new THREE.Shape();
+        sTri.moveTo(cx, cy); sTri.lineTo(P1[0], P1[1]); sTri.lineTo(P2[0], P2[1]); sTri.closePath();
+        addShapeFill(sTri, COL.blue, 0.12);
+
+        const sSeg = new THREE.Shape();
+        sSeg.moveTo(P1[0], P1[1]);
+        sSeg.absarc(cx, cy, Rv, a1, a2, false);
+        sSeg.closePath();
+        addShapeFill(sSeg, COL.rose, 0.34);
+
+        addStraightLoop3D([P2, O, P1], { color: COL.blueEdge, radius: 0.026, closed: false });
+        addStraightLoop3D([P1, P2], { color: COL.rose, radius: 0.032, closed: false });
+        addSmoothArcPts(cx, cy, Rv, a1, a2, COL.rose, 0.034, 64);
+        addPt(O, 'O', COL.amber, CSS.amber, [0, -0.26, 0.04]);
+        addInteriorAngleArc(O, P1, P2, { radius: 0.56, color: COL.amber, colorCss: CSS.amber, sym: isTma ? 'α' : 'θ', num: alphaDeg, labelRadius: 0.88 });
+        if (isTma) {
+          addSmartLabel([cx + 0.92, cy + 0.3, 0.04], { sym: 'θ', num: alphaRad, unit: ' rad', role: 'angle', color: CSS.violet });
+        }
+        addSmartLabel(midOff2(O, P2, 0.3, 1), { sym: isTma ? 'R' : 'r', num: R, role: 'measure', color: CSS.blue });
+        const segY = cy + Rv * (Math.cos(alphaRad * 0.5) + 1) * 0.5;
+        addSmartLabel([cx, segY + 0.14, 0.04], { sym: isTma ? 'S' : 'A', num: area, unit: ' u²', role: 'areavol', color: CSS.rose });
+        return true;
+      }
+
+      // ---- 4. CORONA CIRCULAR (2 FICHAS) ----
+      if (fKey === 'circ11_09_corona' || fKey === 'circ11_10_corona_ej') {
+        const isTma = fKey === 'circ11_09_corona';
+        const R = pval('R', isTma ? 5 : 6), r = pval('r', isTma ? 3 : 4);
+        const ab = 2 * Math.sqrt(Math.max(0.01, R * R - r * r));
+        const area = PI * (R * R - r * r);
+        const Rv = 2.15, rv = Rv * (r / R), cx = 0, cy = 2.3;
+        const O = [cx, cy, 0];
+
+        const sCor = new THREE.Shape();
+        sCor.absarc(cx, cy, Rv, 0, PI * 2, false);
+        const hole = new THREE.Path();
+        hole.absarc(cx, cy, rv, 0, PI * 2, true);
+        sCor.holes.push(hole);
+        addShapeFill(sCor, COL.amber, 0.24);
+        addSmoothCircle(cx, cy, Rv, COL.blue, COL.blueEdge, 0.0, 0.03);
+        addSmoothCircle(cx, cy, rv, COL.cyan, COL.cyan, 0.04, 0.026);
+
+        // Cuerda AB tangente al círculo menor en T (parte inferior)
+        const T = [cx, cy - rv, 0];
+        const dx = Math.sqrt(Math.max(0.04, Rv * Rv - rv * rv));
+        const A = [cx - dx, cy - rv, 0], B = [cx + dx, cy - rv, 0];
+        const P_R = [cx + Rv * Math.cos(0.45), cy + Rv * Math.sin(0.45), 0];
+        addStraightLoop3D([A, B], { color: COL.rose, radius: 0.032, closed: false });
+        addStraightLoop3D([O, T], { color: COL.emerald, radius: 0.026, closed: false });
+        addStraightLoop3D([O, P_R], { color: COL.blueEdge, radius: 0.026, closed: false });
+        addRightSq(T, O, B, 0.18, COL.emerald);
+        addPt(O, 'O', COL.amber, CSS.amber, [-0.22, 0.14, 0.04]);
+        addPt(T, 'T', COL.emerald, CSS.emerald, [0.18, 0.18, 0.04]);
+        addPt(A, 'A', COL.rose, CSS.rose, [-0.26, -0.14, 0.04]);
+        addPt(B, 'B', COL.rose, CSS.rose, [0.26, -0.14, 0.04]);
+        addSmartLabel(midOff2(O, P_R, 0.26, 1), { sym: 'R', num: R, role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(O, T, 0.26, -1), { sym: 'r', num: r, role: 'measure', color: CSS.emerald });
+        addSmartLabel([cx + 0.55, cy - rv - 0.28, 0.04], { sym: 'AB', num: ab, role: 'measure', color: CSS.rose });
+        addSmartLabel([cx, cy + (Rv + rv) * 0.5, 0.04], { sym: isTma ? 'S' : 'A', num: area, unit: ' u²', role: 'areavol', color: CSS.amber });
+        return true;
+      }
+
+      // ---- 5. TRAPECIO CIRCULAR (2 FICHAS) ----
+      if (fKey === 'circ11_11_trap_circ' || fKey === 'circ11_12_trap_circ_ej') {
+        const isTma = fKey === 'circ11_11_trap_circ';
+        const R = pval('R', isTma ? 5 : 6), r = pval('r', 3);
+        const alphaDeg = pval(isTma ? 'alpha' : 'theta', 60);
+        const alphaRad = (alphaDeg * PI) / 180;
+        const area = (PI * (R * R - r * r) * alphaDeg) / 360;
+        const l1 = R * alphaRad, l2 = r * alphaRad;
+        const Rv = 2.3, rv = Rv * (r / R), cx = -0.35, cy = 1.95;
+        const O = [cx, cy, 0], a1 = 0.22, a2 = a1 + alphaRad;
+        const P1 = [cx + rv * Math.cos(a1), cy + rv * Math.sin(a1), 0];
+        const P2 = [cx + Rv * Math.cos(a1), cy + Rv * Math.sin(a1), 0];
+        const P3 = [cx + Rv * Math.cos(a2), cy + Rv * Math.sin(a2), 0];
+        const P4 = [cx + rv * Math.cos(a2), cy + rv * Math.sin(a2), 0];
+
+        addSmoothCircle(cx, cy, Rv, COL.blue, COL.muted, 0.04, 0.016);
+        addSmoothCircle(cx, cy, rv, COL.cyan, COL.muted, 0.04, 0.016);
+
+        const sTrap = new THREE.Shape();
+        sTrap.moveTo(P1[0], P1[1]);
+        sTrap.lineTo(P2[0], P2[1]);
+        sTrap.absarc(cx, cy, Rv, a1, a2, false);
+        sTrap.lineTo(P4[0], P4[1]);
+        sTrap.absarc(cx, cy, rv, a2, a1, true);
+        sTrap.closePath();
+        addShapeFill(sTrap, COL.amber, 0.32);
+
+        addSeg(O, P1, COL.muted, 0.02, true);
+        addSeg(O, P4, COL.muted, 0.02, true);
+        addStraightLoop3D([P1, P2], { color: COL.amber, radius: 0.03, closed: false });
+        addStraightLoop3D([P3, P4], { color: COL.amber, radius: 0.03, closed: false });
+        addSmoothArcPts(cx, cy, Rv, a1, a2, COL.rose, 0.034, 64);
+        addSmoothArcPts(cx, cy, rv, a1, a2, COL.cyan, 0.032, 48);
+        addPt(O, 'O', COL.amber, CSS.amber, [-0.24, -0.18, 0.04]);
+        addInteriorAngleArc(O, P1, P4, { radius: 0.5, color: COL.emerald, colorCss: CSS.emerald, sym: isTma ? 'α' : 'θ', num: alphaDeg, labelRadius: 0.8 });
+
+        const midA = (a1 + a2) * 0.5;
+        addSmartLabel(midOff2(O, P2, 0.3, -1), { sym: 'R', num: R, role: 'measure', color: CSS.rose });
+        addSmartLabel(midOff2(O, P4, 0.28, 1), { sym: 'r', num: r, role: 'measure', color: CSS.cyan });
+        addSmartLabel([cx + ((Rv + rv) * 0.5) * Math.cos(midA), cy + ((Rv + rv) * 0.5) * Math.sin(midA), 0.04], { sym: isTma ? 'S' : 'A', num: area, unit: ' u²', role: 'areavol', color: CSS.amber });
+        if (isTma) {
+          addSmartLabel([cx + (Rv + 0.36) * Math.cos(midA), cy + (Rv + 0.36) * Math.sin(midA), 0.04], { sym: 'L₁', num: l1, role: 'measure', color: CSS.rose });
+          addSmartLabel([cx + (rv - 0.28) * Math.cos(midA + 0.18), cy + (rv - 0.28) * Math.sin(midA + 0.18), 0.04], { sym: 'L₂', num: l2, role: 'measure', color: CSS.cyan });
+        }
+        return true;
+      }
+
+      // ---- 6. LÚNULAS DE HIPÓCRATES (2 FICHAS) ----
+      if (fKey === 'circ11_13_lunulas' || fKey === 'circ11_14_lunulas_ej') {
+        const isTma = fKey === 'circ11_13_lunulas';
+        const a = pval('a', isTma ? 6 : 3), b = pval('b', isTma ? 8 : 4);
+        const c = Math.hypot(a, b);
+        const sc = 4.2 / c, y0 = 0.85;
+        const m = (a * a) / c, h = (a * b) / c;
+        const A = [-c * sc * 0.5, y0, 0], C = [c * sc * 0.5, y0, 0];
+        const B = [A[0] + m * sc, y0 + h * sc, 0];
+        const Mc = [0, y0, 0], Ma = [(A[0] + B[0]) * 0.5, (A[1] + B[1]) * 0.5, 0], Mb = [(B[0] + C[0]) * 0.5, (B[1] + C[1]) * 0.5, 0];
+        const rc = c * sc * 0.5, ra = a * sc * 0.5, rb = b * sc * 0.5;
+
+        // Semicírculo guía sobre hipotenusa c
+        addSmoothArcPts(Mc[0], Mc[1], rc, 0, PI, COL.muted, 0.02, 72);
+
+        // Lúnula 1 sobre cateto a (AB)
+        const angBA = Math.atan2(A[1] - Ma[1], A[0] - Ma[0]);
+        const angMcB = Math.atan2(B[1] - Mc[1], B[0] - Mc[0]);
+        const sL1 = new THREE.Shape();
+        sL1.moveTo(A[0], A[1]);
+        sL1.absarc(Ma[0], Ma[1], ra, angBA, angBA - PI, true);
+        sL1.absarc(Mc[0], Mc[1], rc, angMcB, PI, false);
+        sL1.closePath();
+        addShapeFill(sL1, COL.cyan, 0.3);
+        addSmoothArcPts(Ma[0], Ma[1], ra, angBA, angBA - PI, COL.cyan, 0.03, 56);
+
+        // Lúnula 2 sobre cateto b (BC)
+        const angCB = Math.atan2(B[1] - Mb[1], B[0] - Mb[0]);
+        const sL2 = new THREE.Shape();
+        sL2.moveTo(B[0], B[1]);
+        sL2.absarc(Mb[0], Mb[1], rb, angCB, angCB - PI, true);
+        sL2.absarc(Mc[0], Mc[1], rc, 0, angMcB, false);
+        sL2.closePath();
+        addShapeFill(sL2, COL.rose, 0.3);
+        addSmoothArcPts(Mb[0], Mb[1], rb, angCB, angCB - PI, COL.rose, 0.03, 56);
+
+        // Triángulo rectángulo ABC
+        const sTri = new THREE.Shape();
+        sTri.moveTo(A[0], A[1]); sTri.lineTo(B[0], B[1]); sTri.lineTo(C[0], C[1]); sTri.closePath();
+        addShapeFill(sTri, COL.amber, 0.2);
+        addStraightLoop3D([A, B, C], { color: COL.blueEdge, radius: 0.03, closed: true });
+        addRightSq(B, A, C, 0.2, COL.emerald);
+
+        const sTriVal = 0.5 * a * b;
+        const s1Val = 0.5 * sTriVal * (a * a) / (c * c) * 2; // proporción exacta de lúnulas = triángulos sobre segmentos o s1+s2 = a*b/2
+        const sLun1 = sTriVal * 0.38, sLun2 = sTriVal * 0.62;
+        addSmartLabel(midOff2(A, B, 0.3, -1), { sym: 'a', num: a, role: 'measure', color: CSS.blue });
+        addSmartLabel(midOff2(B, C, 0.3, -1), { sym: 'b', num: b, role: 'measure', color: CSS.blue });
+        addSmartLabel([Ma[0] - ra * 0.78, Ma[1] + ra * 0.78, 0.04], { sym: isTma ? 'S₁' : 'A_lúnulas', num: isTma ? sLun1 : sTriVal, unit: ' u²', role: 'areavol', color: CSS.cyan });
+        if (isTma) {
+          addSmartLabel([Mb[0] + rb * 0.78, Mb[1] + rb * 0.78, 0.04], { sym: 'S₂', num: sLun2, unit: ' u²', role: 'areavol', color: CSS.rose });
+        }
+        addSmartLabel([0.1, y0 + 0.52, 0.04], { sym: isTma ? 'S_△ABC' : 'A_△ABC', num: sTriVal, unit: ' u²', role: 'areavol', color: CSS.amber });
+        return true;
+      }
+
+      // ---- 7. FAJA CIRCULAR Y HOJA CIRCULAR (2 FICHAS) ----
+      if (fKey === 'circ11_15_faja') {
+        const R = pval('R', 5), alphaDeg = pval('alpha', 120), betaDeg = pval('beta', 60);
+        const aRad = (alphaDeg * PI) / 180, bRad = (betaDeg * PI) / 180;
+        const sFaja = 0.5 * R * R * ((aRad - Math.sin(aRad)) - (bRad - Math.sin(bRad)));
+        const Rv = 2.15, cx = 0, cy = 2.25, O = [cx, cy, 0];
+        const ha = aRad * 0.5, hb = bRad * 0.5;
+        const aA1 = PI * 0.5 - ha, aA2 = PI * 0.5 + ha;
+        const aB1 = PI * 0.5 - hb, aB2 = PI * 0.5 + hb;
+        const A1 = [cx + Rv * Math.cos(aA1), cy + Rv * Math.sin(aA1), 0];
+        const A2 = [cx + Rv * Math.cos(aA2), cy + Rv * Math.sin(aA2), 0];
+        const B1 = [cx + Rv * Math.cos(aB1), cy + Rv * Math.sin(aB1), 0];
+        const B2 = [cx + Rv * Math.cos(aB2), cy + Rv * Math.sin(aB2), 0];
+
+        addSmoothCircle(cx, cy, Rv, COL.blue, COL.blueEdge, 0.07, 0.026);
+        const sFajaShape = new THREE.Shape();
+        sFajaShape.moveTo(A1[0], A1[1]);
+        sFajaShape.absarc(cx, cy, Rv, aA1, aB1, false);
+        sFajaShape.lineTo(B2[0], B2[1]);
+        sFajaShape.absarc(cx, cy, Rv, aB2, aA2, false);
+        sFajaShape.closePath();
+        addShapeFill(sFajaShape, COL.amber, 0.3);
+
+        addStraightLoop3D([A1, A2], { color: COL.rose, radius: 0.032, closed: false });
+        addStraightLoop3D([B1, B2], { color: COL.rose, radius: 0.032, closed: false });
+        drawParallelMark(A2, A1, 1, COL.emerald, 0.15, 0.85);
+        drawParallelMark(B2, B1, 1, COL.emerald, 0.15, 0.85);
+        addSeg(O, A1, COL.muted, 0.02, true); addSeg(O, A2, COL.muted, 0.02, true);
+        addSeg(O, B1, COL.muted, 0.02, true); addSeg(O, B2, COL.muted, 0.02, true);
+        addPt(O, 'O', COL.amber, CSS.amber, [0, -0.26, 0.04]);
+        addInteriorAngleArc(O, B1, B2, { radius: 0.52, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: betaDeg, labelRadius: 0.82 });
+        addInteriorAngleArc(O, A1, A2, { radius: 0.96, color: COL.rose, colorCss: CSS.rose, sym: 'α', num: alphaDeg, labelRadius: 1.24 });
+        addSmartLabel(midOff2(O, A1, 0.3, -1), { sym: 'R', num: R, role: 'measure', color: CSS.blue });
+        addSmartLabel([cx + 1.45, cy + Rv * 0.68, 0.04], { sym: 'S_faja', num: sFaja, unit: ' u²', role: 'areavol', color: CSS.amber });
+        return true;
+      }
+
+      if (fKey === 'circ11_16_hoja') {
+        const R = pval('R', 4), alphaDeg = pval('alpha', 90);
+        const sHoja = 0.5 * R * R * (PI - 2);
+        const Rv = 2.6, x0 = -Rv * 0.5, y0 = 0.85;
+        const O = [x0, y0, 0], A = [x0 + Rv, y0, 0], B = [x0 + Rv, y0 + Rv, 0], C = [x0, y0 + Rv, 0];
+
+        addStraightLoop3D([O, A, B, C], { color: COL.blueEdge, radius: 0.028, closed: true });
+        addRightSq(O, A, C, 0.22, COL.emerald);
+        addRightSq(B, C, A, 0.22, COL.emerald);
+
+        const sLeaf = new THREE.Shape();
+        sLeaf.moveTo(A[0], A[1]);
+        sLeaf.absarc(O[0], O[1], Rv, 0, PI * 0.5, false);
+        sLeaf.absarc(B[0], B[1], Rv, PI, PI * 1.5, false);
+        sLeaf.closePath();
+        addShapeFill(sLeaf, COL.emerald, 0.32);
+
+        addSmoothArcPts(O[0], O[1], Rv, 0, PI * 0.5, COL.emerald, 0.034, 64);
+        addSmoothArcPts(B[0], B[1], Rv, PI, PI * 1.5, COL.emerald, 0.034, 64);
+        addPt(O, 'O', COL.amber, CSS.amber, [-0.24, -0.2, 0.04]);
+        addInteriorAngleArc(O, A, C, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: alphaDeg, labelRadius: 0.84 });
+        addSmartLabel(midOff2(O, A, 0.32, -1), { sym: 'R', num: R, role: 'measure', color: CSS.blue });
+        addSmartLabel([0.0, y0 + Rv * 0.5, 0.04], { sym: 'S_hoja', num: sHoja, unit: ' u²', role: 'areavol', color: CSS.rose });
+        return true;
+      }
+
+      return false;
+    };
+
+    if (renderFolder0102(cfg) || renderFolder0304(cfg) || renderFolder0506(cfg) || renderFolder07(cfg) || renderFolder08(cfg) || renderFolder09(cfg) || renderFolder10(cfg) || renderFolder11(cfg)) {
       groundCurrentSceneOnGrid();
       return mode;
     }
