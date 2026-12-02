@@ -18392,8 +18392,10 @@
         addRightSq(B, A, C, 0.2, COL.emerald);
 
         const sTriVal = 0.5 * a * b;
-        const s1Val = 0.5 * sTriVal * (a * a) / (c * c) * 2; // proporción exacta de lúnulas = triángulos sobre segmentos o s1+s2 = a*b/2
-        const sLun1 = sTriVal * 0.38, sLun2 = sTriVal * 0.62;
+        const alpha = Math.atan2(a, b);
+        const beta = Math.atan2(b, a);
+        const sLun1 = (PI * a * a) / 8 - (c * c * alpha) / 4 + (a * b) / 4;
+        const sLun2 = (PI * b * b) / 8 - (c * c * beta) / 4 + (a * b) / 4;
         addSmartLabel(midOff2(A, B, 0.3, -1), { sym: 'a', num: a, role: 'measure', color: CSS.blue });
         addSmartLabel(midOff2(B, C, 0.3, -1), { sym: 'b', num: b, role: 'measure', color: CSS.blue });
         addSmartLabel([Ma[0] - ra * 0.78, Ma[1] + ra * 0.78, 0.04], { sym: isTma ? 'S₁' : 'A_lúnulas', num: isTma ? sLun1 : sTriVal, unit: ' u²', role: 'areavol', color: CSS.cyan });
