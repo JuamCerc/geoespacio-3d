@@ -11880,6 +11880,8 @@
       'tp3-03': 'not_30_120',
       'tp3-04': 'lin_14_tangencia_in_ex',
       'tp3-05': 'lin_15_circuncentro_mediano',
+      'ejercicios-32': 'lin_09_bis_int_ext',
+      'ejercicios-35': 'lin_12_alt_bis',
     };
     if (id && idMap[id]) return idMap[id];
     if (gk === 'gp_notable_8_82') return 'not_8_82';
@@ -14161,7 +14163,10 @@
 
     /* ---------- 00B. CARPETAS 03 Y 04: TRIÁNGULOS, NOTABLES, LÍNEAS NOTABLES Y CONGRUENCIA (35 ESCENAS) ---------- */
     const renderFolder0304 = (cfgObj) => {
-      const fKey = resolveFolder0304Key(cfgObj);
+      const fId = String((cfgObj && cfgObj.id) || '').trim().toLowerCase();
+      const fKey = fId === 'ejercicios-32'
+        ? 'lin_09_bis_int_ext'
+        : (fId === 'ejercicios-35' ? 'lin_12_alt_bis' : resolveFolder0304Key(cfgObj));
       if (!fKey) return false;
 
       const u2d = (A, B) => {
@@ -14258,6 +14263,59 @@
         if (opts.sym !== undefined && opts.sym !== null) {
           const midA = a1 + sweep * 0.5;
           const lblR = rArc + (opts.doubleArc ? 0.34 : 0.28) + (opts.labelOffset || 0);
+          addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
+            sym: opts.sym,
+            num: opts.num !== undefined ? opts.num : degVal,
+            unit: opts.unit !== undefined ? opts.unit : '°',
+            role: 'angle',
+            color: colCss,
+          });
+        }
+        return degVal;
+      };
+      const addInteriorAngleArc = (V, P1, P2, opts = {}) => {
+        const u = u2d(V, P1), v = u2d(V, P2);
+        const a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
+        let delta = ((a2 - a1 + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
+        if (Math.abs(delta + PI) < 1e-6) delta = PI;
+        let sweep = delta;
+        if (opts.reflex && Math.abs(sweep) < PI) {
+          sweep = sweep > 0 ? sweep - 2 * PI : sweep + 2 * PI;
+        }
+        const degVal = Math.abs((sweep * 180) / PI);
+        const rArc = opts.radius || 0.5;
+        const col = opts.color || COL.amber;
+        const colCss = opts.colorCss || CSS.amber;
+        const steps = Math.max(24, Math.min(32, Math.round(degVal / 4)));
+
+        if ((opts.fillOpacity ?? 0.14) > 0.01) {
+          const fillStart = sweep >= 0 ? a1 : a1 + sweep;
+          const fillLen = Math.abs(sweep);
+          const fill = new THREE.Mesh(
+            new THREE.CircleGeometry(rArc, steps, fillStart, fillLen),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: opts.fillOpacity ?? 0.14, side: THREE.DoubleSide, depthWrite: false })
+          );
+          fill.position.set(V[0], V[1], 0.004);
+          fill.renderOrder = 1;
+          fill.userData.hideOnCleanCapture = true;
+          g.add(fill);
+        }
+
+        const buildPts = (rad) => {
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const a = a1 + (sweep * i) / steps;
+            pts.push([V[0] + rad * Math.cos(a), V[1] + rad * Math.sin(a), 0.014]);
+          }
+          return pts;
+        };
+        addSmoothCurve3D(buildPts(rArc), { color: col, radius: 0.018, closed: false, smooth: true });
+        if (opts.doubleArc) {
+          addSmoothCurve3D(buildPts(rArc + 0.068), { color: col, radius: 0.016, closed: false, smooth: true });
+        }
+        if (opts.sym !== undefined && opts.sym !== null) {
+          const midA = a1 + sweep * 0.5;
+          const lblR = opts.labelRadius || (rArc * 1.45 + (opts.doubleArc ? 0.08 : 0) + (opts.labelOffset || 0));
           addSmartLabel([V[0] + lblR * Math.cos(midA), V[1] + lblR * Math.sin(midA), 0.04], {
             sym: opts.sym,
             num: opts.num !== undefined ? opts.num : degVal,
@@ -14660,20 +14718,40 @@
         return true;
       }
 
-      if (fKey === 'lin_09_bis_int_ext') {
-        const A = [-2.5, 0.5, 0], B = [-0.8, 3.1, 0], C = [0.6, 0.5, 0], Cext = [3.6, 0.5, 0];
-        const uAB = u2d(A, B), uAC = [1, 0], uBC = u2d(B, C);
+      if (fId === 'ejercicios-32' || fKey === 'lin_09_bis_int_ext') {
+        // Triángulo escaleno ABC sobre base horizontal AC con θ = m∠B = 64°, ∠A = 56° (α = 28°), ∠C = 60° (β = 60°)
+        const degA = 56, degC = 60;
+        const radA = (degA * PI) / 180, radC = (degC * PI) / 180;
+        const baseLen = 3.2;
+        const lenAB = (baseLen * Math.sin(radC)) / Math.sin(PI - radA - radC);
+        const A = [-2.6, 0.5, 0];
+        const C = [A[0] + baseLen, 0.5, 0];
+        const B = [A[0] + lenAB * Math.cos(radA), A[1] + lenAB * Math.sin(radA), 0];
+        const D = [C[0] + 2.6, 0.5, 0];
+        const uAB = u2d(A, B), uAC = [1, 0], uCB = u2d(C, B);
         const dirA = [uAB[0] + uAC[0], uAB[1] + uAC[1]];
-        const dirC = [uBC[0] + 1, uBC[1]]; // bisector of exterior angle at C
-        const D = intersect2D(A, [A[0] + dirA[0], A[1] + dirA[1], 0], C, [C[0] + dirC[0], C[1] + dirC[1], 0]) || [2.8, 2.3, 0];
+        const dirC = [uCB[0] + 1, uCB[1]]; // bisectriz exterior de ∠BCD (entre CB y CD)
+        const E = intersect2D(A, [A[0] + dirA[0], A[1] + dirA[1], 0], C, [C[0] + dirC[0], C[1] + dirC[1], 0]) || [2.02, 2.96, 0];
+
         addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.14);
-        addSeg(C, Cext, COL.muted, 0.022, true);
-        addStraightLoop3D([A, D, C], { color: COL.rose, radius: 0.03, closed: false });
-        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C'); addPt(D, 'D', COL.rose, CSS.rose, [0.24, 0.18, 0.04]);
-        const dB = angDeg(B, A, C), dX = dB * 0.5;
-        addArc2(B, A, C, { radius: 0.52, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dB });
-        addArc2(D, C, A, { radius: 0.52, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX, doubleArc: true });
-        addSmartLabel([0.5, 3.65, 0.04], { sym: 'x = θ/2', num: `${fmtExact(dX)}° = ${fmtExact(dB)}°/2`, role: 'angle', color: CSS.rose });
+        addSeg(C, D, COL.muted, 0.022, true);
+        addStraightLoop3D([A, E, C], { color: COL.rose, radius: 0.032, closed: false });
+        addPt(A, 'A', COL.amber, CSS.amber, [-0.24, -0.24, 0.04]);
+        addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0, -0.28, 0.04]);
+        addPt(D, 'D', COL.muted, CSS.muted, [0.22, -0.22, 0.04]);
+        addPt(E, 'E', COL.rose, CSS.rose, [0.26, 0.18, 0.04]);
+
+        const dTheta = angDeg(B, A, C);
+        const dAlpha = angDeg(A, C, E);
+        const dBeta = angDeg(C, D, E);
+        const dX = dTheta * 0.5;
+        addInteriorAngleArc(B, A, C, { radius: 0.52, color: COL.emerald, colorCss: CSS.emerald, sym: 'θ', num: dTheta, labelRadius: 0.84 });
+        addInteriorAngleArc(A, C, E, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dAlpha, labelRadius: 0.86 });
+        addInteriorAngleArc(A, E, B, { radius: 0.62, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dAlpha, labelRadius: 0.98 });
+        addInteriorAngleArc(C, D, E, { radius: 0.48, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dBeta, doubleArc: true, labelRadius: 0.84 });
+        addInteriorAngleArc(C, E, B, { radius: 0.58, color: COL.cyan, colorCss: CSS.cyan, sym: 'β', num: dBeta, doubleArc: true, labelRadius: 0.96 });
+        addInteriorAngleArc(E, A, C, { radius: 0.54, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX, doubleArc: true, labelRadius: 0.94 });
         return true;
       }
 
@@ -14727,22 +14805,37 @@
         return true;
       }
 
-      if (fKey === 'lin_12_alt_bis') {
-        const A = [-2.6, 0.4, 0], B = [-1.2, 3.1, 0], C = [2.7, 0.4, 0];
-        const H = [B[0], 0.4, 0];
+      if (fId === 'ejercicios-35' || fKey === 'lin_12_alt_bis') {
+        // Triángulo marcadamente escaleno: α = m∠A = 74°, β = m∠C = 24°, m∠B = 82° => x = |α - β|/2 = 25°
+        const degA = 74, degC = 24;
+        const radA = (degA * PI) / 180, radC = (degC * PI) / 180;
+        const A = [-2.2, 0.4, 0], C = [3.2, 0.4, 0];
+        const baseLen = C[0] - A[0];
+        const hLen = baseLen / (1 / Math.tan(radA) + 1 / Math.tan(radC));
+        const hx = A[0] + hLen / Math.tan(radA);
+        const B = [hx, 0.4 + hLen, 0];
+        const H = [hx, 0.4, 0];
         const cL = Math.hypot(B[0] - A[0], B[1] - A[1]), aL = Math.hypot(C[0] - B[0], C[1] - B[1]);
         const D = lerp2d(A, C, cL / (cL + aL));
+
         addPolyClean([A, B, C], COL.blue, COL.blueEdge, 0.12);
         addSeg(B, H, COL.cyan, 0.026, true);
-        addStraightLoop3D([B, D], { color: COL.amber, radius: 0.03, closed: false });
-        addRightSq(H, B, C, 0.2, COL.cyan);
-        addPt(A, 'A'); addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]); addPt(C, 'C');
-        addPt(H, 'H', COL.cyan, CSS.cyan); addPt(D, 'D', COL.amber, CSS.amber);
-        const dA = angDeg(A, C, B), dC = angDeg(C, B, A), dX = Math.abs(dA - dC) * 0.5;
-        addArc2(A, C, B, { radius: 0.52, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA });
-        addArc2(C, B, A, { radius: 0.52, color: COL.emerald, colorCss: CSS.emerald, sym: 'β', num: dC });
-        addArc2(B, H, D, { radius: 0.85, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX, doubleArc: true });
-        addSmartLabel([0.2, 3.68, 0.04], { sym: 'x = |α - β|/2', num: `${fmtExact(dX)}° = |${fmtExact(dA)}° - ${fmtExact(dC)}°|/2`, role: 'angle', color: CSS.rose });
+        addStraightLoop3D([B, D], { color: COL.amber, radius: 0.032, closed: false });
+        addRightSq(H, B, C, 0.22, COL.cyan);
+        addPt(A, 'A', COL.amber, CSS.amber, [-0.22, -0.26, 0.04]);
+        addPt(B, 'B', COL.amber, CSS.amber, [0, 0.28, 0.04]);
+        addPt(C, 'C', COL.amber, CSS.amber, [0.22, -0.26, 0.04]);
+        addPt(H, 'H', COL.cyan, CSS.cyan, [-0.1, -0.28, 0.04]);
+        addPt(D, 'D', COL.amber, CSS.amber, [0.1, -0.28, 0.04]);
+
+        const dA = angDeg(A, C, B), dC = angDeg(C, B, A);
+        const halfB = angDeg(B, A, D);
+        const dX = Math.abs(dA - dC) * 0.5;
+        addInteriorAngleArc(A, C, B, { radius: 0.46, color: COL.amber, colorCss: CSS.amber, sym: 'α', num: dA, labelRadius: 0.78 });
+        addInteriorAngleArc(C, B, A, { radius: 0.62, color: COL.emerald, colorCss: CSS.emerald, sym: 'β', num: dC, labelRadius: 0.96 });
+        addInteriorAngleArc(B, H, D, { radius: 0.50, color: COL.rose, colorCss: CSS.rose, sym: 'x', num: dX, labelRadius: 0.80 });
+        addInteriorAngleArc(B, A, D, { radius: 1.08, color: COL.violet, colorCss: CSS.violet, sym: 'φ', num: halfB, doubleArc: true, fillOpacity: 0.08, labelRadius: 1.44 });
+        addInteriorAngleArc(B, D, C, { radius: 1.08, color: COL.violet, colorCss: CSS.violet, sym: 'φ', num: halfB, doubleArc: true, fillOpacity: 0.08, labelRadius: 1.44 });
         return true;
       }
 
