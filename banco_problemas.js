@@ -312,7 +312,7 @@
     validateProblem,
   };
 
-  // Memoria circular anti-repetición (tplId|targetId|clueMode)
+  // Memoria circular anti-repetición (tplId|targetId)
   const RECENT_LIMIT = 24;
   const recentKeys = [];
 
@@ -321,18 +321,12 @@
     if (recentKeys.length > RECENT_LIMIT) recentKeys.shift();
   }
 
-  function pickFreshCombo(tpl, assignedLevel) {
-    const allowedClues =
-      assignedLevel === 'esencial'
-        ? ['directo']
-        : tpl.clueModes || ['razon', 'exceso', 'fraccion', 'equivalencia'];
+  function pickFreshCombo(tpl) {
     const targets = tpl.targets || ['main'];
-    const all = [];
-    for (const targetId of targets) {
-      for (const clueMode of allowedClues) {
-        all.push({ targetId, clueMode, key: `${tpl.tplId}|${targetId}|${clueMode}` });
-      }
-    }
+    const all = targets.map((targetId) => ({
+      targetId,
+      key: `${tpl.tplId}|${targetId}`,
+    }));
     const fresh = all.filter((c) => !recentKeys.includes(c.key));
     if (fresh.length) return pickOne(fresh);
     all.sort((a, b) => recentKeys.indexOf(a.key) - recentKeys.indexOf(b.key));
@@ -554,10 +548,11 @@
           };
         }
 
-        const x = randInt(8, 22);
         const p = randInt(2, 4);
-        const q = randInt(2, 5);
+        const q = randInt(2, 4);
         const r = randInt(1, p + q - 1);
+        const maxCoef = Math.max(p, q, r, p + q - r);
+        const x = randInt(10, Math.floor(85 / maxCoef));
         const theta = (p + q - r) * x;
         const opt = buildSmartOptions({
           correctTex: String(x),
@@ -679,7 +674,7 @@
             title: 'Segmento en hipotenusa de triángulo rectángulo',
             graphKey: 'triangulo_rect',
             params: { a: am + 4, b: nc + 4, c: am + nc + mn },
-            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), se ubican los puntos $M$ y $N$ sobre la hipotenusa $AC$ (en el orden $A, M, N, C$) de modo que $m\\angle MBN = 45^\\circ$. Si $AM = ${am}\\text{ cm}$ y $NC = ${nc}\\text{ cm}$, calcula $MN$.`,
+            prompt: `En un triángulo rectángulo isósceles $ABC$ (recto en $B$, con $AB = BC$), se ubican los puntos $M$ y $N$ sobre la hipotenusa $AC$ (en el orden $A, M, N, C$) de modo que $m\\angle MBN = 45^\\circ$. Si $AM = ${am}\\text{ cm}$ y $NC = ${nc}\\text{ cm}$, calcula $MN$.`,
             answerNum: mn,
             answerRaw: String(mn),
             steps: [
@@ -1184,7 +1179,7 @@
           const ab = randInt(5, 16);
           const cd = randInt(4, 15);
           const bc = ab + cd;
-          const ad = bc + randInt(4, 14);
+          const ad = bc + randInt(2, Math.max(2, bc - 2));
           const med = (ad + bc) / 2;
           const opt = buildSmartOptions({
             correctTex: String(bc),
@@ -1516,7 +1511,7 @@
           return {
             title: 'Secantes exteriores y cruce de cuerdas',
             params: { r: 5 },
-            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PDC$ a una circunferencia ($A$ entre $P$ y $B$; $D$ entre $P$ y $C$) formando un ángulo $\\angle BPC = ${alpha}^\\circ$. Si el arco $\\widehat{AD}$ mide $${cd}^\\circ$, calcula la medida del ángulo obtuso o agudo $\\theta$ formado al cortarse las cuerdas $AC$ y $BD$ (frente a los arcos $\\widehat{BC}$ y $\\widehat{AD}$).`,
+            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PDC$ a una circunferencia ($A$ entre $P$ y $B$; $D$ entre $P$ y $C$) formando un ángulo $\\angle BPC = ${alpha}^\\circ$. Si el arco $\\widehat{AD}$ mide $${cd}^\\circ$, calcula la medida del ángulo $\\theta$ formado al cortarse las cuerdas $AC$ y $BD$ frente a los arcos $\\widehat{BC}$ y $\\widehat{AD}$.`,
             answerNum: theta,
             answerRaw: String(theta),
             steps: [
@@ -1872,9 +1867,9 @@
             correctRaw: ansRaw,
             correctNum: ansNum,
             distractors: [
-              { tex: `${coefR3}(\\sqrt{3} - \\pi)`, raw: `${coefR3}(√3 - π)`, num: coefR3 * (Math.sqrt(3) - Math.PI) },
-              { tex: `${coef}(2\\sqrt{3} - 2\\pi)`, raw: `${coef}(2√3 - 2π)`, num: coef * (2 * Math.sqrt(3) - 2 * Math.PI) },
-              { tex: `${coefR3}(2\\sqrt{3} - \\pi)`, raw: `${coefR3}(2√3 - π)`, num: coefR3 * (2 * Math.sqrt(3) - Math.PI) },
+              { tex: `${2 * coef}(2\\sqrt{3} - \\pi)`, raw: `${2 * coef}(2√3 - π)`, num: 2 * coef * (2 * Math.sqrt(3) - Math.PI) },
+              { tex: `${coef}(3\\sqrt{3} - \\pi)`, raw: `${coef}(3√3 - π)`, num: coef * (3 * Math.sqrt(3) - Math.PI) },
+              { tex: `${coef}(4\\sqrt{3} - \\pi)`, raw: `${coef}(4√3 - π)`, num: coef * (4 * Math.sqrt(3) - Math.PI) },
             ],
             unit: 'cm²',
           });
@@ -2947,7 +2942,7 @@
             unit: 'cm²',
             tex: 'A = k\\cdot 2\\pi r L',
             params: { r, h: L },
-            prompt: `Un rodillo cilíndrico de pintor tiene $${r}\\text{ cm}$ de radio y $${L}\\text{ cm}$ de largo. Si da exactamente $${numTurns}$ vueltas completas sin resbalar sobre una pared, ¿qué área exacta cubre?`,
+            prompt: `Un rodillo cilíndrico de pintor tiene $${r}\\text{ cm}$ de radio y $${L}\\text{ cm}$ de largo. Si da exactamente $${numTurns}$ ${half ? 'vueltas' : 'vueltas completas'} sin resbalar sobre una pared, ¿qué área exacta cubre?`,
             answerNum: coef * Math.PI,
             answerRaw: ansRaw,
             steps: [
@@ -3070,14 +3065,17 @@
         const vCoef = r * r * h;
         const ansTex = formatPi(vCoef, 1);
         const ansRaw = `${vCoef}π`;
+        const sk = sCoef * k;
+        const g4 = gcd(sk, 4);
+        const g3 = gcd(sk, 3);
         const opt = buildSmartOptions({
           correctTex: ansTex,
           correctRaw: ansRaw,
           correctNum: vCoef * Math.PI,
           distractors: [
-            { tex: formatPi(sCoef * k, 1), raw: `${sCoef * k}π`, num: sCoef * k * Math.PI },
-            { tex: formatPi(Math.round((sCoef * k) / 4), 1), raw: `${Math.round((sCoef * k) / 4)}π`, num: Math.round((sCoef * k) / 4) * Math.PI },
             { tex: formatPi(2 * vCoef, 1), raw: `${2 * vCoef}π`, num: 2 * vCoef * Math.PI },
+            { tex: formatPi(sk, 4), raw: g4 === 4 ? `${sk / 4}π` : `${sk / g4}π/${4 / g4}`, num: (sk / 4) * Math.PI },
+            { tex: formatPi(sk, 3), raw: g3 === 3 ? `${sk / 3}π` : `${sk / g3}π/${3 / g3}`, num: (sk / 3) * Math.PI },
           ],
           unit: 'cm³',
         });

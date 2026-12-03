@@ -114,25 +114,26 @@
       candidates = filtered;
     }
 
-    const pickCombo = bank.pickFreshCombo || ((tpl, lvl) => ({
-      targetId: pickOne(tpl.targets || ['main']),
-      clueMode: lvl === 'esencial' ? 'directo' : pickOne(tpl.clueModes || ['razon', 'exceso', 'fraccion', 'equivalencia']),
-      key: `${tpl.tplId}|main|directo`,
-    }));
+    const pickCombo = bank.pickFreshCombo || ((tpl) => {
+      const targetId = pickOne(tpl.targets || ['main']);
+      return {
+        targetId,
+        key: `${tpl.tplId}|${targetId}`,
+      };
+    });
 
     let finalProb = null;
     for (let attempt = 0; attempt < 12; attempt++) {
       const tpl = pickOne(candidates);
       const assignedLevel = lNorm !== 'todos' && tpl.levels.includes(lNorm) ? lNorm : pickOne(tpl.levels);
       const isDeco = assignedLevel === 'deco' ? true : Math.random() < 0.35;
-      const combo = pickCombo(tpl, assignedLevel);
+      const combo = pickCombo(tpl);
       if (attempt === 0) bank.rememberKey?.(combo.key);
 
       const built = tpl.build({
         level: assignedLevel,
         isDeco,
         targetId: combo.targetId,
-        clueMode: combo.clueMode,
       });
 
       const candidate = {

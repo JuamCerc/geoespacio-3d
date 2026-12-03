@@ -822,6 +822,24 @@
     ensurePanel();
     render();
     simulacroInitialized = true;
+
+    GeoApp.on?.('layoutChange', (layout) => {
+      if (!layout || state.phase !== 'active') return;
+      if (layout.activeTab !== 'exercises') {
+        if (!state.paused) pause();
+      } else {
+        const btnSim = document.getElementById('ex-subtab-simulacro');
+        const simPanel = document.getElementById('ex-simulacro-panel');
+        const isSimSubtab =
+          btnSim?.getAttribute('aria-selected') === 'true' ||
+          Boolean(simPanel && !simPanel.classList.contains('hidden'));
+        if (isSimSubtab && state.paused) {
+          resumeIfPaused();
+        }
+      }
+    });
+
+    window.addEventListener('beforeunload', stopTimer);
   }
 
   GeoApp.simulacro = {
