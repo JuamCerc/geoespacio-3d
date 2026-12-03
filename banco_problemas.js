@@ -265,17 +265,6 @@
     };
   }
 
-  function buildOptions(correctVal, rawDistractors, unit) {
-    const cStr = String(correctVal);
-    return buildSmartOptions({
-      correctTex: normalizeSymbolicToTex(cStr),
-      correctRaw: cStr,
-      correctNum: parseNumericExpr(cStr),
-      distractors: rawDistractors,
-      unit,
-    });
-  }
-
   function validateProblem(prob) {
     if (!prob || typeof prob !== 'object') return false;
     if (typeof prob.prompt !== 'string' || !prob.prompt.trim()) return false;
@@ -320,145 +309,10 @@
     formatWithUnit,
     formatTexWithUnit,
     buildSmartOptions,
-    buildOptions,
     validateProblem,
   };
 
-  // 1. Traductor compacto de datos a relaciones matemáticas (clueMode)
-  function unitSuffix(unit) {
-    if (!unit) return '';
-    return unit === '°' ? '°' : ` ${unit}`;
-  }
-
-  function describeScalar(name, val, unit, clueMode) {
-    const u = unitSuffix(unit);
-    if (clueMode === 'directo') {
-      return { text: `${name} mide ${val}${u}`, hint: '' };
-    }
-    if (clueMode === 'equivalencia' && (unit === 'm' || unit === 'cm')) {
-      const pick = pickOne([0, 1, 2]);
-      if (pick === 0) {
-        return {
-          text: `${name} equivale al lado de un cuadrado de ${val * val} ${unit}² de área`,
-          hint: `Despeje: √${val * val} = ${val} ${unit}. `,
-        };
-      }
-      if (pick === 1) {
-        return {
-          text: `${name} coincide con el lado de un triángulo equilátero de ${3 * val} ${unit} de perímetro`,
-          hint: `Despeje: ${3 * val}/3 = ${val} ${unit}. `,
-        };
-      }
-      return {
-        text: `${name} es igual al lado de un cuadrado de ${4 * val} ${unit} de perímetro`,
-        hint: `Despeje: ${4 * val}/4 = ${val} ${unit}. `,
-      };
-    }
-    if (clueMode === 'fraccion') {
-      if (val % 3 === 0) {
-        const ref = (val * 4) / 3;
-        return {
-          text: `${name} representa el 75% de una medida de ${ref}${u}`,
-          hint: `Despeje: 75% de ${ref} = ${val}${u}. `,
-        };
-      }
-      if (val % 2 === 0) {
-        const ref = (val * 5) / 2;
-        return {
-          text: `${name} representa los 2/5 de ${ref}${u}`,
-          hint: `Despeje: (2/5)×${ref} = ${val}${u}. `,
-        };
-      }
-    }
-    const extra = pickOne([2, 3, 4]);
-    return {
-      text: `el doble de ${name} menos ${extra}${u} equivale a ${2 * val - extra}${u}`,
-      hint: `Despeje: 2x − ${extra} = ${2 * val - extra} → ${name} = ${val}${u}. `,
-    };
-  }
-
-  function describeRelation(name1, v1, name2, v2, unit, clueMode) {
-    const u = unitSuffix(unit);
-    if (clueMode === 'directo' || v1 === v2) {
-      return { text: `${name1} mide ${v1}${u} y ${name2} mide ${v2}${u}`, hint: '' };
-    }
-    const hi = v1 > v2 ? { n: name1, v: v1 } : { n: name2, v: v2 };
-    const lo = v1 > v2 ? { n: name2, v: v2 } : { n: name1, v: v1 };
-    const sum = v1 + v2;
-
-    if (clueMode === 'razon') {
-      const g = gcd(v1, v2);
-      const p = v1 / g;
-      const q = v2 / g;
-      return {
-        text: `${name1} y ${name2} están en relación de ${p} a ${q} y juntos suman ${sum}${u}`,
-        hint: `Proporción ${p}:${q}: (${p}+${q})k = ${sum} → k = ${g} (${name1} = ${v1}${u}, ${name2} = ${v2}${u}). `,
-      };
-    }
-
-    if (clueMode === 'exceso') {
-      const diff = hi.v - lo.v;
-      const k = 2 * lo.v - hi.v;
-      if (k > 0 && Math.random() < 0.45) {
-        return {
-          text: `${hi.n} mide el doble de ${lo.n} menos ${k}${u}, y entre ambos suman ${sum}${u}`,
-          hint: `Ecuación: x + (2x − ${k}) = ${sum} → ${lo.n} = ${lo.v}${u}, ${hi.n} = ${hi.v}${u}. `,
-        };
-      }
-      return {
-        text: `${hi.n} excede a ${lo.n} en ${diff}${u} y su suma es ${sum}${u}`,
-        hint: `Ecuación: x + (x + ${diff}) = ${sum} → ${lo.n} = ${lo.v}${u}, ${hi.n} = ${hi.v}${u}. `,
-      };
-    }
-
-    if (clueMode === 'fraccion') {
-      const g = gcd(lo.v, hi.v);
-      const p = lo.v / g;
-      const q = hi.v / g;
-      if ((100 * lo.v) % hi.v === 0) {
-        const pct = (100 * lo.v) / hi.v;
-        return {
-          text: `${hi.n} mide ${hi.v}${u} y ${lo.n} representa el ${pct}% de ${hi.n}`,
-          hint: `Porcentaje: ${pct}% de ${hi.v} = ${lo.v}${u}. `,
-        };
-      }
-      return {
-        text: `${hi.n} mide ${hi.v}${u} y ${lo.n} equivale a los ${p}/${q} de ${hi.n}`,
-        hint: `Fracción: (${p}/${q})×${hi.v} = ${lo.v}${u}. `,
-      };
-    }
-
-    // equivalencia
-    const eq = describeScalar(name1, v1, unit, 'equivalencia');
-    return {
-      text: `${eq.text}, mientras que ${name2} mide ${v2}${u}`,
-      hint: eq.hint,
-    };
-  }
-
-  // 2. Banco modular de contextos humanos (DECO y Académico Normal)
-  const STORY_BANK = {
-    personas: [
-      'Una arquitecta',
-      'Un carpintero',
-      'Un topógrafo',
-      'Una ingeniera civil',
-      'Un diseñador',
-      'Una paisajista',
-      'Un maestro de obra',
-    ],
-    vias: ['una avenida recta', 'un camino recto', 'una tubería recta', 'una vereda recta'],
-    terrenos: ['un jardín', 'un patio', 'una terraza', 'una losa deportiva'],
-    piezas: ['un marco metálico', 'un cartel de madera', 'una estructura triangular'],
-    plazas: ['una plaza', 'una glorieta', 'un parque circular'],
-    talleres: ['Un taller', 'Una fábrica', 'Una empresa de envases'],
-  };
-
-  function storyText(isDeco, decoTxt, normalTxt) {
-    return isDeco ? decoTxt : normalTxt;
-  }
-
-  // 4. Memoria circular anti-repetición (tplId|targetId|clueMode)
+  // Memoria circular anti-repetición (tplId|targetId|clueMode)
   const RECENT_LIMIT = 24;
   const recentKeys = [];
 
@@ -2077,617 +1931,1466 @@
         };
       },
     },
-    // 15. Geometría del Espacio · Prisma cuadrangular
+    // ==================== 6. GEOMETRÍA DEL ESPACIO (10 plantillas PUCP) ====================
+    // 1. Hexaedro regular (cubo): centro-vértice, triángulo de diagonales y octaedro conjugado
     {
-      tplId: 'esp_prisma_tanque',
+      tplId: 'pucp_esp_cubo_octaedro',
       topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['falta', 'area_tot', 'costo_lat'],
-      title: 'Prisma recto de base cuadrada',
-      graphKey: 'prisma',
-      unit: 'm³',
-      tex: 'V = a^2 h,\\; A_T = 2a^2 + 4ah',
-      build({ isDeco, targetId, clueMode }) {
-        const [a, h] = pickOne([[4, 5], [6, 5], [4, 10], [5, 4], [5, 8], [6, 10]]);
-        const vol = a * a * h;
-        const rel = describeRelation('la arista básica', a, 'la altura', h, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} supervisa un tanque prismático de base cuadrada donde ${rel.text}.`,
-          `En un prisma recto de base cuadrada, ${rel.text}.`
-        );
-
-        if (targetId === 'area_tot') {
-          const areaT = 2 * a * a + 4 * a * h;
-          const opt = buildOptions(areaT, [4 * a * h, a * a + 4 * a * h, vol], 'm²');
-          return {
-            title: 'Área total de un prisma recto',
-            unit: 'm²',
-            tex: 'A_T = 2a^2 + 4ah',
-            params: { n: 4, a, h },
-            prompt: `${lead} ¿Cuál es su área total exterior (incluyendo bases)?`,
-            answerNum: areaT,
-            answerRaw: String(areaT),
-            hint: `${rel.hint}Bases: 2(${a}²) = ${2 * a * a} m². Lateral: 4(${a})(${h}) = ${4 * a * h} m². Total = ${areaT} m².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'costo_lat') {
-          const price = pickOne([10, 15, 20]);
-          const aLat = 4 * a * h;
-          const ans = aLat * price;
-          const opt = buildOptions(ans, [(aLat + a * a) * price, (aLat / 2) * price, vol * price], 'S/');
-          return {
-            title: 'Pintado lateral de reservorio prismático',
-            unit: 'S/',
-            tex: 'A_L = 4ah',
-            params: { n: 4, a, h },
-            prompt: `${lead} Si impermeabilizar sus 4 paredes laterales cuesta S/ ${price} por m², ¿cuál es el gasto total?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}Área lateral = 4(${a})(${h}) = ${aLat} m². Costo = ${aLat}×${price} = S/ ${ans}.`,
-            ...opt,
-          };
-        }
-
-        const pct = pickOne([60, 75, 80]);
-        const filled = (vol * pct) / 100;
-        const ans = vol - filled;
-        const opt = buildOptions(ans, [vol / 2, filled, vol], 'm³');
-        return {
-          title: 'Reservorio prismático y agua faltante',
-          tex: 'V_{\\text{falta}} = a^2 h(1 - p)',
-          params: { n: 4, a, h },
-          prompt: `${lead} Si actualmente está lleno al ${pct}%, ¿cuántos m³ de agua faltan para completarlo?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}Volumen = ${a}²×${h} = ${vol} m³. Falta el ${100 - pct}%: ${vol}×${(100 - pct) / 100} = ${ans} m³.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 16. Geometría del Espacio · Cilindro
-    {
-      tplId: 'esp_cilindro_lote',
-      topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['vol_lote', 'etiqueta', 'area_tot'],
-      title: 'Cilindro circular recto',
-      graphKey: 'cilindro',
-      unit: 'cm³',
-      tex: 'V = \\pi r^2 h,\\; A_L = 2\\pi rh',
-      build({ isDeco, targetId, clueMode }) {
-        const r = pickOne([3, 4, 5, 6]);
-        const h = pickOne([4, 5, 6, 8, 10].filter((v) => v !== r));
-        const qty = pickOne([2, 3, 4, 5]);
-        const rel = describeRelation('el radio', r, 'la altura', h, 'cm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.talleres)} produce envases cilíndricos donde ${rel.text}.`,
-          `En un cilindro circular recto, ${rel.text}.`
-        );
-
-        if (targetId === 'etiqueta') {
-          const k = isDeco ? qty : 1;
-          const coef = k * 2 * r * h;
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${k * r * h}π`, `${k * r * r * h}π`, `${2 * coef}π`], 'cm²');
-          return {
-            title: k > 1 ? 'Etiquetas para lote cilíndrico' : 'Área lateral del cilindro',
-            unit: 'cm²',
-            tex: 'A_L = k\\cdot 2\\pi rh',
-            params: { r, h },
-            prompt: `${lead} ¿Cuántos cm² exactos de etiqueta cubren la cara lateral de ${k > 1 ? `${k} envases` : 'un envase'}?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}1 cilindro = 2π(${r})(${h}) = ${2 * r * h}π cm²${k > 1 ? ` → ×${k} = ${ansStr} cm²` : ''}.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'area_tot') {
-          const coef = 2 * r * (r + h);
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${2 * r * h}π`, `${r * (r + h)}π`, `${r * r * h}π`], 'cm²');
-          return {
-            title: 'Área total de un cilindro cerrado',
-            unit: 'cm²',
-            tex: 'A_T = 2\\pi r(r + h)',
-            params: { r, h },
-            prompt: `${lead} ¿Cuál es el área total exacta (lateral más tapas) de un envase?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}A_T = 2π(${r})(${r} + ${h}) = ${ansStr} cm².`,
-            ...opt,
-          };
-        }
-
-        const v1 = r * r * h;
-        const vTot = qty * v1;
-        const ansStr = `${vTot}π`;
-        const opt = buildOptions(ansStr, [`${v1}π`, `${qty * 2 * r * h}π`, `${2 * vTot}π`], 'cm³');
-        return {
-          title: 'Volumen total de envases cilíndricos',
-          params: { r, h },
-          prompt: `${lead} Si una caja contiene ${qty} envases idénticos, ¿cuál es su volumen exacto combinado?`,
-          answerNum: vTot * Math.PI,
-          answerRaw: ansStr,
-          hint: `${rel.hint}1 cilindro = π(${r}²)(${h}) = ${v1}π cm³ → ${qty} envases = ${ansStr} cm³.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 17. Geometría del Espacio · Cono circular
-    {
-      tplId: 'esp_cono_lateral',
-      topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['lat_lote', 'vol_cono', 'area_tot'],
-      title: 'Cono circular: generatriz, área y volumen',
-      graphKey: 'cono',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['dist_centro_vertice', 'triangulo_diagonales', 'octaedro_conjugado'],
+      title: 'Hexaedro regular y octaedro conjugado',
+      graphKey: 'cubo',
       unit: 'cm²',
-      tex: 'g = \\sqrt{r^2 + h^2},\\; A_L = \\pi rg',
-      build({ isDeco, targetId, clueMode }) {
-        const [r, h, g] = pickOne([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
-        const rel = describeRelation('el radio de la base', r, 'la altura', h, 'cm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.talleres)} confecciona pantallas cónicas donde ${rel.text}.`,
-          `En un cono circular recto, ${rel.text}.`
-        );
-
-        if (targetId === 'vol_cono') {
-          const coef = (r * r * h) / 3;
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${r * r * h}π`, `${r * g}π`, `${2 * coef}π`], 'cm³');
-          return {
-            title: 'Volumen de un cono recto',
-            unit: 'cm³',
-            tex: 'V = \\frac{\\pi r^2 h}{3}',
-            params: { r, h },
-            prompt: `${lead} ¿Cuál es el volumen exacto de un cono?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}V = π(${r}²)(${h})/3 = ${ansStr} cm³.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'area_tot') {
-          const coef = r * (r + g);
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${r * g}π`, `${r * (r + h)}π`, `${2 * r * g}π`], 'cm²');
-          return {
-            title: 'Área total de un cono con base',
-            tex: 'g = \\sqrt{r^2+h^2},\\; A_T = \\pi r(r+g)',
-            params: { r, h },
-            prompt: `${lead} Calcula el área total exacta de un cono cerrado.`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}Generatriz g = √(${r}²+${h}²) = ${g} cm. A_T = π(${r})(${r}+${g}) = ${ansStr} cm².`,
-            ...opt,
-          };
-        }
-
-        const qty = pickOne([2, 3, 4]);
-        const ansCoef = qty * r * g;
-        const ansStr = `${ansCoef}π`;
-        const opt = buildOptions(ansStr, [`${r * g}π`, `${qty * r * h}π`, `${2 * ansCoef}π`], 'cm²');
-        return {
-          title: 'Área lateral de pantallas cónicas',
-          params: { r, h },
-          prompt: `${lead} ¿Cuántos cm² exactos de material se requieren para la superficie lateral de ${qty} conos sin base?`,
-          answerNum: ansCoef * Math.PI,
-          answerRaw: ansStr,
-          hint: `${rel.hint}g = √(${r}²+${h}²) = ${g} cm. 1 cono = ${r * g}π cm² → ${qty} conos = ${ansStr} cm².`,
-          ...opt,
-        };
-      },
-    },
-
-    // 18. Geometría del Espacio · Pirámide cuadrangular regular
-    {
-      tplId: 'esp_piramide_revestimiento',
-      topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado', 'deco'],
-      targets: ['costo_lat', 'area_tot', 'vol'],
-      title: 'Pirámide cuadrangular regular',
-      graphKey: 'piramide',
-      unit: 'S/',
-      tex: 'ap = \\sqrt{h^2 + (a/2)^2},\\; A_L = 2a\\cdot ap',
-      build({ isDeco, targetId, clueMode }) {
-        const [apb, h, ap] = pickOne([[3, 4, 5], [6, 8, 10], [5, 12, 13]]);
-        const a = 2 * apb;
-        const aLat = 2 * a * ap;
-        const rel = describeRelation('la arista básica', a, 'la altura', h, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} diseña el techo de un mirador como pirámide cuadrangular regular donde ${rel.text}.`,
-          `En una pirámide cuadrangular regular, ${rel.text}.`
-        );
-
-        if (targetId === 'vol') {
-          const vol = (a * a * h) / 3;
-          const opt = buildOptions(vol, [a * a * h, aLat, Math.round(vol / 2)], 'm³');
-          return {
-            title: 'Volumen de una pirámide cuadrangular',
-            unit: 'm³',
-            tex: 'V = \\frac{a^2 h}{3}',
-            params: { n: 4, a, h },
-            prompt: `${lead} Calcula su volumen exacto.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            hint: `${rel.hint}V = (${a}² × ${h})/3 = ${vol} m³.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'area_tot') {
-          const areaT = aLat + a * a;
-          const opt = buildOptions(areaT, [aLat, 2 * a * h + a * a, areaT + a * a], 'm²');
-          return {
-            title: 'Área total de una pirámide regular',
-            unit: 'm²',
-            tex: 'A_T = a^2 + 2a\\cdot ap',
-            params: { n: 4, a, h },
-            prompt: `${lead} Halla su área total (base más caras laterales).`,
-            answerNum: areaT,
-            answerRaw: String(areaT),
-            hint: `${rel.hint}ap = √(${h}² + ${apb}²) = ${ap} m → A_L = ${aLat} m². Más base (${a * a} m²) = ${areaT} m².`,
-            ...opt,
-          };
-        }
-
-        const price = pickOne([10, 15, 20]);
-        const ans = aLat * price;
-        const opt = buildOptions(ans, [2 * a * h * price, (aLat + a * a) * price, 2 * ans], 'S/');
-        return {
-          title: 'Techo piramidal y costo lateral',
-          params: { n: 4, a, h },
-          prompt: `${lead} Si revestir sus 4 caras triangulares cuesta S/ ${price} por m², ¿cuál es el costo total?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}ap = √(${h}² + ${apb}²) = ${ap} m → A_L = 2(${a})(${ap}) = ${aLat} m². Costo = ${aLat}×${price} = S/ ${ans}.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 19. Geometría del Espacio · Esfera inscrita en cubo
-    {
-      tplId: 'esp_esfera_en_cubos',
-      topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['vol_lote', 'area_sup', 'vol_vacio'],
-      title: 'Esfera inscrita en cubo',
-      graphKey: 'esfera',
-      unit: 'cm³',
-      tex: 'r = \\frac{a}{2},\\; V = \\frac{4}{3}\\pi r^3,\\; A = 4\\pi r^2',
-      build({ isDeco, targetId, clueMode }) {
-        const r = pickOne([3, 6]);
-        const a = 2 * r;
-        const k = pickOne([2, 3, 4, 5]);
-        const sc = describeScalar('la arista de la caja cúbica', a, 'cm', clueMode);
-        const v1 = (4 * r * r * r) / 3;
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.talleres)} embala esferas sólidas exactas dentro de cajas cúbicas donde ${sc.text}.`,
-          `Una esfera está inscrita en un cubo donde ${sc.text}.`
-        );
-
-        if (targetId === 'area_sup') {
-          const coef = k * 4 * r * r;
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${4 * r * r}π`, `${k * 2 * r * r}π`, `${2 * coef}π`], 'cm²');
-          return {
-            title: 'Área superficial de esferas inscritas',
+      tex: 'd = \\frac{a\\sqrt{6}}{2},\\; S = \\frac{a^2\\sqrt{3}}{2},\\; V_{\\text{oct}} = \\frac{a^3}{6}',
+      build({ targetId }) {
+        if (targetId === 'triangulo_diagonales') {
+          const k = randInt(2, 9);
+          const a = 2 * k;
+          const coef = 2 * k * k;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${a * a}\\sqrt{3}`, raw: `${a * a}√3`, num: a * a * Math.sqrt(3) },
+              { tex: `${k * k}\\sqrt{3}`, raw: `${k * k}√3`, num: k * k * Math.sqrt(3) },
+              { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
+            ],
             unit: 'cm²',
-            tex: 'A = k\\cdot 4\\pi r^2',
-            params: { r },
-            prompt: `${lead} ¿Cuál es el área superficial exacta de ${k} esferas juntas?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${sc.hint}Radio r = ${a}/2 = ${r} cm. 1 esfera = 4π(${r}²) = ${4 * r * r}π cm² → ${k} esferas = ${ansStr} cm².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'vol_vacio') {
-          const cubeV = a * a * a;
-          const ansStr = `${cubeV} - ${v1}π`;
-          const opt = buildOptions(ansStr, [`${cubeV} - ${4 * r * r}π`, `${cubeV} - ${v1 / 2}π`, `${a * a} - ${r * r}π`], 'cm³');
+          });
           return {
-            title: 'Espacio vacío entre cubo y esfera inscrita',
-            tex: 'V_{\\text{libre}} = a^3 - \\frac{4}{3}\\pi r^3',
-            params: { r },
-            prompt: `${lead} ¿Qué volumen exacto queda libre dentro de una caja alrededor de la esfera?`,
-            answerNum: cubeV - v1 * Math.PI,
-            answerRaw: ansStr,
-            hint: `${sc.hint}Cubo = ${a}³ = ${cubeV} cm³; esfera (r = ${r} cm) = ${v1}π cm³. Libre = (${ansStr}) cm³.`,
-            ...opt,
-          };
-        }
-
-        const vTot = k * v1;
-        const ansStr = `${vTot}π`;
-        const opt = buildOptions(ansStr, [`${v1}π`, `${vTot / 2}π`, `${3 * vTot}π`], 'cm³');
-        return {
-          title: 'Volumen combinado de esferas inscritas',
-          params: { r },
-          prompt: `${lead} Halla el volumen exacto combinado de ${k} esferas.`,
-          answerNum: vTot * Math.PI,
-          answerRaw: ansStr,
-          hint: `${sc.hint}r = ${a}/2 = ${r} cm → V₁ = (4/3)π(${r}³) = ${v1}π cm³ → ${k} esferas = ${ansStr} cm³.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 20. [NUEVA] Geometría del Espacio · Tronco de Cono y Tronco de Pirámide
-    {
-      tplId: 'esp_tronco_solido',
-      topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado', 'deco'],
-      targets: ['tronco_cono', 'tronco_pir_vol', 'tronco_pir_lat'],
-      title: 'Tronco de cono y tronco de pirámide',
-      graphKey: 'tronco_cono',
-      unit: 'cm³',
-      tex: 'V = \\frac{\\pi h}{3}(R^2+r^2+Rr)',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'tronco_cono') {
-          const [R, r] = pickOne([[4, 2], [5, 2], [6, 3], [5, 3], [6, 2], [7, 3]]);
-          const h = pickOne([3, 6, 9]);
-          const coef = (h / 3) * (R * R + r * r + R * r);
-          const ansStr = `${coef}π`;
-          const rel = describeRelation('el radio mayor R', R, 'el radio menor r', r, 'cm', clueMode);
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.talleres)} fabrica una maceta con forma de tronco de cono de ${h} cm de altura donde ${rel.text}.`,
-            `Un tronco de cono recto mide ${h} cm de altura y ${rel.text}.`
-          );
-          const opt = buildOptions(ansStr, [`${(h / 3) * (R * R + r * r)}π`, `${h * (R * R + r * r)}π`, `${2 * coef}π`], 'cm³');
-          return {
-            title: 'Volumen de un tronco de cono',
-            graphKey: 'tronco_cono',
-            params: { r: R, r2: r, h },
-            prompt: `${lead} ¿Cuál es su volumen exacto?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}V = (π·${h}/3)(${R}² + ${r}² + ${R}·${r}) = ${ansStr} cm³.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'tronco_pir_lat') {
-          const [da, h, ap] = pickOne([[3, 4, 5], [6, 8, 10]]);
-          const a2 = pickOne([2, 4, 6]);
-          const a = a2 + 2 * da;
-          const aLat = 2 * (a + a2) * ap;
-          const rel = describeRelation('la arista inferior', a, 'la arista superior', a2, 'm', clueMode);
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} reviste una tolva en forma de tronco de pirámide cuadrangular regular de ${h} m de altura donde ${rel.text}.`,
-            `Un tronco de pirámide cuadrangular regular tiene ${h} m de altura y ${rel.text}.`
-          );
-          const opt = buildOptions(aLat, [2 * (a + a2) * h, (a + a2) * ap, aLat + a * a], 'm²');
-          return {
-            title: 'Área lateral de tronco de pirámide',
-            graphKey: 'tronco_piramide',
-            unit: 'm²',
-            tex: 'ap = \\sqrt{h^2 + \\left(\\frac{a-a_2}{2}\\right)^2},\\; A_L = 2(a+a_2)ap',
-            params: { n: 4, a, a2, h },
-            prompt: `${lead} ¿Cuál es su área lateral?`,
-            answerNum: aLat,
-            answerRaw: String(aLat),
-            hint: `${rel.hint}Diferencia media = (${a}−${a2})/2 = ${da} m → ap = √(${h}²+${da}²) = ${ap} m. A_L = 2(${a}+${a2})(${ap}) = ${aLat} m².`,
-            ...opt,
-          };
-        }
-
-        const [a, a2] = pickOne([[6, 3], [8, 4], [6, 2], [9, 3], [8, 2]]);
-        const h = pickOne([3, 6, 9]);
-        const vol = (h / 3) * (a * a + a2 * a2 + a * a2);
-        const rel = describeRelation('la arista de la base mayor', a, 'la arista de la base menor', a2, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `Un pedestal con forma de tronco de pirámide cuadrangular regular tiene ${h} m de altura y ${rel.text}.`,
-          `En un tronco de pirámide cuadrangular regular de ${h} m de altura, ${rel.text}.`
-        );
-        const opt = buildOptions(vol, [(h / 3) * (a * a + a2 * a2), h * (a * a + a2 * a2), vol + a * a], 'm³');
-        return {
-          title: 'Volumen de un tronco de pirámide',
-          graphKey: 'tronco_piramide',
-          unit: 'm³',
-          tex: 'V = \\frac{h}{3}(a^2 + a_2^2 + a\\cdot a_2)',
-          params: { n: 4, a, a2, h },
-          prompt: `${lead} Calcula su volumen exacto.`,
-          answerNum: vol,
-          answerRaw: String(vol),
-          hint: `${rel.hint}B₁ = ${a * a}, B₂ = ${a2 * a2}, √(B₁B₂) = ${a * a2}. V = (${h}/3)(${a * a + a2 * a2 + a * a2}) = ${vol} m³.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 21. [NUEVA] Geometría del Espacio · Prisma hexagonal, Dodecaedro e Icosaedro
-    {
-      tplId: 'esp_hex_poliedros',
-      topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado', 'deco'],
-      targets: ['prisma_hex', 'dodecaedro', 'icosaedro'],
-      title: 'Prisma hexagonal y poliedros regulares',
-      graphKey: 'prisma',
-      unit: 'cm³',
-      tex: 'V_{\\text{hex}} = \\frac{3a^2\\sqrt{3}}{2}h,\\; C + V = A + 2',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'dodecaedro') {
-          const a = pickOne([3, 4, 5, 6, 8]);
-          const sc = describeScalar('cada arista', a, 'cm', clueMode);
-          const total = 30 * a;
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} arma con alambre el esqueleto de un dodecaedro regular (12 caras y 20 vértices) donde ${sc.text}.`,
-            `En un dodecaedro regular de 12 caras y 20 vértices, ${sc.text}.`
-          );
-          const opt = buildOptions(total, [20 * a, 12 * a, 32 * a], 'cm');
-          return {
-            title: 'Dodecaedro regular y Teorema de Euler',
-            graphKey: 'dodecaedro',
-            unit: 'cm',
-            tex: 'C + V = A + 2,\\; L = A\\cdot a',
-            params: { a },
-            prompt: `${lead} Usando el teorema de Euler, ¿cuántos cm de alambre se necesitan para todas sus aristas?`,
-            answerNum: total,
-            answerRaw: String(total),
-            hint: `${sc.hint}Por Euler: 12 + 20 = A + 2 → A = 30 aristas. Longitud = 30×${a} = ${total} cm.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'icosaedro') {
-          const a = pickOne([2, 4, 6]);
-          const sc = describeScalar('la arista del icosaedro regular', a, 'cm', clueMode);
-          const coef = 5 * a * a;
-          const ansStr = `${coef}√3`;
-          const lead = storyText(
-            isDeco,
-            `Se fabrica una lámpara con forma de icosaedro regular (20 caras triangulares equiláteras) donde ${sc.text}.`,
-            `En un icosaedro regular (20 caras equiláteras), ${sc.text}.`
-          );
-          const opt = buildOptions(ansStr, [`${20 * a * a}√3`, `${10 * a * a}√3`, `${2 * a * a}√3`], 'cm²');
-          return {
-            title: 'Icosaedro regular · Área total',
-            graphKey: 'icosaedro',
+            title: 'Área del triángulo de tres vértices no consecutivos',
+            graphKey: 'cubo',
             unit: 'cm²',
-            tex: 'A_T = 20\\cdot\\frac{a^2\\sqrt{3}}{4} = 5a^2\\sqrt{3}',
+            tex: 'S = \\frac{(a\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{2}',
             params: { a },
-            prompt: `${lead} ¿Cuál es su área superficial exacta?`,
+            prompt: `En un hexaedro regular cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo formado al unir tres vértices no consecutivos dos a dos.`,
             answerNum: coef * Math.sqrt(3),
-            answerRaw: ansStr,
-            hint: `${sc.hint}20 caras equiláteras: A_T = 5(${a}²)√3 = ${ansStr} cm².`,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'Cada lado del triángulo es la diagonal de una cara cuadrada del cubo:', tex: `L = a\\sqrt{2} = ${a}\\sqrt{2}\\text{ cm}` },
+              { text: 'Como los tres lados son iguales, el triángulo es equilátero y su área es:', tex: `S = \\frac{L^2\\sqrt{3}}{4} = \\frac{(${a}\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{${2 * a * a}\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `Triángulo equilátero de lado ${a}√2 cm → S = (${a}²√3)/2 = ${ansRaw} cm².`,
             ...opt,
           };
         }
 
-        const a = pickOne([2, 4, 6]);
-        const h = pickOne([5, 7, 8, 10].filter((v) => v !== a));
-        const coef = ((3 * a * a) / 2) * h;
-        const ansStr = `${coef}√3`;
-        const rel = describeRelation('la arista básica', a, 'la altura', h, 'cm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.talleres)} produce un estuche con forma de prisma hexagonal regular donde ${rel.text}.`,
-          `En un prisma hexagonal regular recto, ${rel.text}.`
-        );
-        const opt = buildOptions(ansStr, [`${(3 * a * a) / 2}√3`, `${a * a * h}√3`, `${2 * coef}√3`], 'cm³');
-        return {
-          title: 'Volumen de un prisma hexagonal regular',
-          graphKey: 'prisma',
-          tex: 'V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
-          params: { n: 6, a, h },
-          prompt: `${lead} Calcula su volumen exacto.`,
-          answerNum: coef * Math.sqrt(3),
-          answerRaw: ansStr,
-          hint: `${rel.hint}Área base = (3×${a}²√3)/2 = ${(3 * a * a) / 2}√3 cm². Volumen = ${(3 * a * a) / 2}√3 × ${h} = ${ansStr} cm³.`,
-          ...opt,
-        };
-      },
-    },
+        if (targetId === 'octaedro_conjugado') {
+          const askVol = Math.random() < 0.5;
+          if (askVol) {
+            const k = randInt(1, 4);
+            const a = 6 * k;
+            const vol = (a * a * a) / 6;
+            const opt = buildSmartOptions({
+              correctTex: String(vol),
+              correctRaw: String(vol),
+              correctNum: vol,
+              distractors: [
+                { tex: String((a * a * a) / 3), raw: String((a * a * a) / 3), num: (a * a * a) / 3 },
+                { tex: String((a * a * a) / 2), raw: String((a * a * a) / 2), num: (a * a * a) / 2 },
+                { tex: String((a * a * a) / 12), raw: String((a * a * a) / 12), num: (a * a * a) / 12 },
+              ],
+              unit: 'cm³',
+            });
+            return {
+              title: 'Volumen del octaedro conjugado inscrito en un cubo',
+              graphKey: 'octaedro',
+              unit: 'cm³',
+              tex: 'V_{\\text{oct}} = \\frac{a^3}{6}',
+              params: { a },
+              prompt: `Al unir los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista se forma un octaedro regular inscrito. Calcula el volumen de dicho octaedro.`,
+              answerNum: vol,
+              answerRaw: String(vol),
+              steps: [
+                { text: 'La arista del octaedro inscrito une los centros de dos caras adyacentes del cubo:', tex: `l = \\frac{a\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
+                { text: 'El volumen del octaedro regular en función de su arista $l$ (o de $a$) es:', tex: `V_{\\text{oct}} = \\frac{l^3\\sqrt{2}}{3} = \\frac{a^3}{6} = \\frac{${a}^3}{6} = ${vol}\\text{ cm}^3` },
+              ],
+              hint: `Octaedro inscrito en cubo de arista ${a} cm: V = a³/6 = ${vol} cm³.`,
+              ...opt,
+            };
+          }
 
-    // 22. Geometría del Espacio · Tetraedro, Octaedro y Cubo
-    {
-      tplId: 'esp_platonicos_raices',
-      topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['tetraedro', 'octaedro', 'cubo'],
-      title: 'Sólidos platónicos con raíces exactas',
-      graphKey: 'tetraedro',
-      unit: 'cm²',
-      tex: 'A_{\\text{tet}} = a^2\\sqrt{3},\\; A_{\\text{oct}} = 2a^2\\sqrt{3},\\; D_{\\text{cubo}} = a\\sqrt{3}',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'tetraedro') {
-          const a = pickOne([4, 6, 8]);
-          const k = isDeco ? pickOne([2, 3]) : 1;
-          const sc =
-            clueMode === 'directo'
-              ? { text: `cada arista mide ${a} cm`, hint: '' }
-              : { text: `la suma de sus 6 aristas es ${6 * a} cm`, hint: `Arista a = ${6 * a}/6 = ${a} cm. ` };
-          const coef = k * a * a;
-          const ansStr = `${coef}√3`;
-          const opt = buildOptions(ansStr, [`${a * a}√3`, `${(k * a * a) / 4}√3`, `${2 * coef}√3`], 'cm²');
-          return {
-            title: 'Tetraedro regular · Área total',
-            graphKey: 'tetraedro',
+          const a = randInt(3, 12);
+          const coef = a * a;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${2 * coef}\\sqrt{3}`, raw: `${2 * coef}√3`, num: 2 * coef * Math.sqrt(3) },
+              { tex: formatFrac(coef, 2) + '\\sqrt{3}', raw: `${coef / 2}√3`, num: (coef / 2) * Math.sqrt(3) },
+              { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
+            ],
             unit: 'cm²',
-            tex: 'A_T = k\\cdot a^2\\sqrt{3}',
-            params: { a },
-            prompt: storyText(
-              isDeco,
-              `Un artesano barniza ${k} esculturas iguales en forma de tetraedro regular donde ${sc.text} en cada una. ¿Cuál es el área total exacta?`,
-              `En un tetraedro regular, ${sc.text}. Calcula su área total exacta.`
-            ),
-            answerNum: coef * Math.sqrt(3),
-            answerRaw: ansStr,
-            hint: `${sc.hint}Área de 1 tetraedro = ${a}²√3 = ${a * a}√3 cm²${k > 1 ? ` → ×${k} = ${ansStr} cm²` : ''}.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'octaedro') {
-          const a = pickOne([2, 3, 4, 5]);
-          const k = isDeco ? pickOne([2, 3]) : 1;
-          const sc =
-            clueMode === 'directo'
-              ? { text: `cada arista mide ${a} cm`, hint: '' }
-              : { text: `sus 12 aristas suman ${12 * a} cm`, hint: `Arista a = ${12 * a}/12 = ${a} cm. ` };
-          const coef = 2 * k * a * a;
-          const ansStr = `${coef}√3`;
-          const opt = buildOptions(ansStr, [`${2 * a * a}√3`, `${k * a * a}√3`, `${2 * coef}√3`], 'cm²');
+          });
           return {
-            title: 'Octaedro regular · Área superficial',
+            title: 'Área total del octaedro conjugado inscrito',
             graphKey: 'octaedro',
             unit: 'cm²',
-            tex: 'A_T = k\\cdot 2a^2\\sqrt{3}',
+            tex: 'l = \\frac{a\\sqrt{2}}{2},\\; A_{\\text{oct}} = 2l^2\\sqrt{3} = a^2\\sqrt{3}',
             params: { a },
-            prompt: storyText(
-              isDeco,
-              `Se tallan ${k} cristales iguales con forma de octaedro regular donde ${sc.text} por pieza. ¿Cuál es el área total exacta?`,
-              `En un octaedro regular, ${sc.text}. Halla su área superficial exacta.`
-            ),
+            prompt: `Un octaedro regular tiene sus vértices en los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista. Halla el área total exacta del octaedro.`,
             answerNum: coef * Math.sqrt(3),
-            answerRaw: ansStr,
-            hint: `${sc.hint}Área de 1 octaedro = 2(${a}²)√3 = ${2 * a * a}√3 cm²${k > 1 ? ` → ×${k} = ${ansStr} cm²` : ''}.`,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'La arista $l$ del octaedro inscrito mide la mitad de la diagonal de una cara del cubo:', tex: `l = \\frac{a\\sqrt{2}}{2} \\implies l^2 = \\frac{a^2}{2}` },
+              { text: 'Sustituimos en el área total de las $8$ caras equiláteras del octaedro:', tex: `A_{\\text{oct}} = 2l^2\\sqrt{3} = 2\\left(\\frac{${a}^2}{2}\\right)\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `l = a√2/2 → A = 2l²√3 = a²√3 = ${ansRaw} cm².`,
             ...opt,
           };
         }
 
-        const a = pickOne([4, 6, 8, 10]);
-        const k = isDeco ? pickOne([2, 3]) : 1;
+        const k = randInt(2, 7);
+        const a = 2 * k;
+        const dTex = `${k}\\sqrt{6}`;
+        const askVol = Math.random() < 0.5;
+        if (askVol) {
+          const vol = a * a * a;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
+              { tex: String(k * k * k * 6), raw: String(k * k * k * 6), num: k * k * k * 6 },
+              { tex: String(vol / 2), raw: String(vol / 2), num: vol / 2 },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Hexaedro regular: distancia centro-vértice opuesto',
+            graphKey: 'cubo',
+            unit: 'cm³',
+            tex: 'd = \\frac{a\\sqrt{6}}{2},\\; V = a^3',
+            params: { a },
+            prompt: `En un cubo, la distancia desde el centro de una cara hasta un vértice de la cara opuesta mide $${dTex}\\text{ cm}$. Calcula el volumen del cubo.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            steps: [
+              { text: 'Por el teorema de Pitágoras en el espacio, con catetos $a$ y la semidiagonal de la cara $\\frac{a\\sqrt{2}}{2}$:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2} \\implies d = \\frac{a\\sqrt{6}}{2}` },
+              { text: `Igualamos con el dato $${dTex}\\text{ cm}$ para hallar la arista $a$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+              { text: 'Calculamos el volumen del cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
+            ],
+            hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → V = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
         const areaT = 6 * a * a;
-        const sc =
-          clueMode === 'directo'
-            ? { text: `su arista mide ${a} cm`, hint: '' }
-            : { text: `su área total exterior es ${areaT} cm²`, hint: `6a² = ${areaT} → a = ${a} cm. ` };
-        const coef = k * a;
-        const ansStr = `${coef}√3`;
-        const opt = buildOptions(ansStr, [`${a}√3`, `${coef}√2`, `${2 * coef}√3`], 'cm');
+        const opt = buildSmartOptions({
+          correctTex: String(areaT),
+          correctRaw: String(areaT),
+          correctNum: areaT,
+          distractors: [
+            { tex: String(4 * a * a), raw: String(4 * a * a), num: 4 * a * a },
+            { tex: String(a * a * a), raw: String(a * a * a), num: a * a * a },
+            { tex: String(36 * k * k), raw: String(36 * k * k), num: 36 * k * k },
+          ],
+          unit: 'cm²',
+        });
         return {
-          title: 'Cubo · Diagonal espacial',
+          title: 'Hexaedro regular: área total desde centro-vértice',
           graphKey: 'cubo',
-          unit: 'cm',
-          tex: 'D = k\\cdot a\\sqrt{3}',
+          unit: 'cm²',
+          tex: 'd = \\frac{a\\sqrt{6}}{2},\\; A_T = 6a^2',
           params: { a },
-          prompt: storyText(
-            isDeco,
-            `Se colocan tensores por la diagonal espacial interna de ${k} módulos cúbicos iguales donde ${sc.text} en cada uno. ¿Cuál es la longitud exacta total?`,
-            `En un cubo, ${sc.text}. Halla la longitud exacta de su diagonal espacial.`
-          ),
-          answerNum: coef * Math.sqrt(3),
-          answerRaw: ansStr,
-          hint: `${sc.hint}Diagonal de 1 cubo = ${a}√3 cm${k > 1 ? ` → en ${k} cubos = ${ansStr} cm` : ''}.`,
+          prompt: `En un hexaedro regular, la distancia del centro de una cara a un vértice de la cara opuesta es $${dTex}\\text{ cm}$. Halla el área total del hexaedro.`,
+          answerNum: areaT,
+          answerRaw: String(areaT),
+          steps: [
+            { text: 'La distancia entre el centro de una cara y un vértice opuesto cumple:', tex: `d = \\sqrt{a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{6}}{2}` },
+            { text: 'Despejamos la arista $a$:', tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+            { text: 'Calculamos el área total de las $6$ caras:', tex: `A_T = 6a^2 = 6(${a})^2 = ${areaT}\\text{ cm}^2` },
+          ],
+          hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → A_T = 6(${a}²) = ${areaT} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 2. Tetraedro regular, octaedro regular y Teorema de Euler
+    {
+      tplId: 'pucp_esp_tetra_octa_euler',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['tetra_aristas_opuestas', 'octa_diagonal', 'euler_caras'],
+      title: 'Tetraedro, octaedro y Teorema de Euler',
+      graphKey: 'tetraedro',
+      unit: 'cm³',
+      tex: 'd_{\\text{op}} = \\frac{a\\sqrt{2}}{2},\\; V_{\\text{oct}} = \\frac{D^3}{6},\\; C + V = A + 2',
+      build({ isDeco, targetId }) {
+        if (targetId === 'octa_diagonal') {
+          const k = randInt(1, 4);
+          const D = 6 * k;
+          const vol = (D * D * D) / 6;
+          const aApprox = Math.max(2, Math.round(D / Math.SQRT2));
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String((D * D * D) / 3), raw: String((D * D * D) / 3), num: (D * D * D) / 3 },
+              { tex: String((D * D * D) / 2), raw: String((D * D * D) / 2), num: (D * D * D) / 2 },
+              { tex: String(D * D), raw: String(D * D), num: D * D },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del octaedro regular dada su diagonal',
+            graphKey: 'octaedro',
+            unit: 'cm³',
+            tex: 'D = a\\sqrt{2},\\; V = \\frac{D^3}{6}',
+            params: { a: aApprox },
+            prompt: isDeco
+              ? `Un cristal tallado con forma de octaedro regular tiene una diagonal principal de $${D}\\text{ cm}$ entre vértices opuestos. Determina su volumen.`
+              : `En un octaedro regular, la distancia entre dos vértices opuestos es $${D}\\text{ cm}$. Calcula su volumen.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            steps: [
+              { text: 'La diagonal del octaedro regular une dos vértices opuestos y mide $D = a\\sqrt{2}$, descomponiendo el sólido en dos pirámides cuadrangulares de base $a^2$ y altura $\\frac{D}{2}$:' },
+              { text: 'Expresamos el volumen directamente en función de $D$ ($a^2 = \\frac{D^2}{2}$):', tex: `V = 2 \\cdot \\frac{1}{3} a^2 \\left(\\frac{D}{2}\\right) = \\frac{D^3}{6}` },
+              { text: 'Sustituimos $D = ' + D + '$:', tex: `V = \\frac{${D}^3}{6} = ${vol}\\text{ cm}^3` },
+            ],
+            hint: `V = D³/6 = ${D}³/6 = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'euler_caras') {
+          const c3 = 2 * randInt(2, 6);
+          const c4 = randInt(2, 6);
+          const c5 = 2 * randInt(1, 4);
+          const C = c3 + c4 + c5;
+          const A = (3 * c3 + 4 * c4 + 5 * c5) / 2;
+          const V = A + 2 - C;
+          const askV = Math.random() < 0.5;
+
+          if (askV) {
+            const opt = buildSmartOptions({
+              correctTex: String(V),
+              correctRaw: String(V),
+              correctNum: V,
+              distractors: [
+                { tex: String(A), raw: String(A), num: A },
+                { tex: String(A - C - 2), raw: String(A - C - 2), num: Math.max(1, A - C - 2) },
+                { tex: String(2 * A + 2 - C), raw: String(2 * A + 2 - C), num: 2 * A + 2 - C },
+              ],
+              unit: '',
+            });
+            return {
+              title: 'Teorema de Euler en poliedro convexo',
+              graphKey: 'dodecaedro',
+              unit: '',
+              tex: 'A = \\frac{\\sum k\\,c_k}{2},\\; C + V = A + 2',
+              params: { a: 4 },
+              prompt: `Un poliedro convexo está limitado por $${c3}$ regiones triangulares, $${c4}$ cuadrangulares y $${c5}$ pentagonales. ¿Cuántos vértices posee dicho poliedro?`,
+              answerNum: V,
+              answerRaw: String(V),
+              steps: [
+                { text: 'Calculamos el número total de caras $C$:', tex: `C = ${c3} + ${c4} + ${c5} = ${C}` },
+                { text: 'Hallamos el número de aristas $A$ (cada arista es compartida por $2$ caras):', tex: `A = \\frac{3(${c3}) + 4(${c4}) + 5(${c5})}{2} = \\frac{${2 * A}}{2} = ${A}` },
+                { text: 'Aplicamos el Teorema de Euler ($C + V = A + 2$):', tex: `V = ${A} + 2 - ${C} = ${V}` },
+              ],
+              hint: `C = ${C}, A = ${A} → V = A + 2 − C = ${V}.`,
+              ...opt,
+            };
+          }
+
+          const opt = buildSmartOptions({
+            correctTex: String(c5),
+            correctRaw: String(c5),
+            correctNum: c5,
+            distractors: [
+              { tex: String(c5 + 2), raw: String(c5 + 2), num: c5 + 2 },
+              { tex: String(Math.max(1, c5 - 2)), raw: String(Math.max(1, c5 - 2)), num: Math.max(1, c5 - 2) },
+              { tex: String(c3 + c4), raw: String(c3 + c4), num: c3 + c4 },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Cálculo de caras faltantes por Euler',
+            graphKey: 'dodecaedro',
+            unit: '',
+            tex: 'C + V = A + 2,\\; 2A = 3c_3 + 4c_4 + 5c_5',
+            params: { a: 4 },
+            prompt: `Un poliedro convexo tiene $${V}$ vértices y sus caras son $${c3}$ triángulos, $${c4}$ cuadriláteros y $x$ pentágonos. Determina el valor de $x$.`,
+            answerNum: c5,
+            answerRaw: String(c5),
+            steps: [
+              { text: 'Expresamos el total de caras $C$ y aristas $A$ en términos de $x$:', tex: `C = ${c3 + c4} + x,\\quad A = \\frac{3(${c3}) + 4(${c4}) + 5x}{2} = \\frac{${3 * c3 + 4 * c4} + 5x}{2}` },
+              { text: 'Reemplazamos en el Teorema de Euler ($C + V = A + 2$):', tex: `(${c3 + c4} + x) + ${V} = \\frac{${3 * c3 + 4 * c4} + 5x}{2} + 2` },
+              { text: 'Multiplicamos por $2$ y despejamos $x$:', tex: `${2 * (c3 + c4 + V)} + 2x = ${3 * c3 + 4 * c4 + 4} + 5x \\implies 3x = ${3 * c5} \\implies x = ${c5}` },
+            ],
+            hint: `C = ${c3 + c4}+x, A = (${3 * c3 + 4 * c4}+5x)/2 en C+V=A+2 → x = ${c5}.`,
+            ...opt,
+          };
+        }
+
+        const k = randInt(1, 4);
+        const a = 6 * k;
+        const dTex = `${3 * k}\\sqrt{2}`;
+        const coef = 18 * k * k * k;
+        const ansTex = `${coef}\\sqrt{2}`;
+        const ansRaw = `${coef}√2`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: coef * Math.sqrt(2),
+          distractors: [
+            { tex: `${coef * 2}\\sqrt{2}`, raw: `${coef * 2}√2`, num: coef * 2 * Math.sqrt(2) },
+            { tex: `${Math.round(coef / 2)}\\sqrt{2}`, raw: `${Math.round(coef / 2)}√2`, num: (coef / 2) * Math.sqrt(2) },
+            { tex: `${coef}\\sqrt{3}`, raw: `${coef}√3`, num: coef * Math.sqrt(3) },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Tetraedro regular: distancia entre aristas opuestas',
+          graphKey: 'tetraedro',
+          unit: 'cm³',
+          tex: 'd = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{a^3\\sqrt{2}}{12}',
+          params: { a },
+          prompt: `En un tetraedro regular, la distancia entre dos aristas opuestas mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
+          answerNum: coef * Math.sqrt(2),
+          answerRaw: ansRaw,
+          steps: [
+            { text: 'La menor distancia entre dos aristas opuestas (cruzadas) de un tetraedro regular de arista $a$ es:', tex: `d = \\frac{a\\sqrt{2}}{2}` },
+            { text: `Igualamos con $${dTex}\\text{ cm}$ para hallar la arista $a$:`, tex: `\\frac{a\\sqrt{2}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+            { text: 'Calculamos el volumen del tetraedro regular:', tex: `V = \\frac{a^3\\sqrt{2}}{12} = \\frac{${a}^3\\sqrt{2}}{12} = ${ansTex}\\text{ cm}^3` },
+          ],
+          hint: `d = a√2/2 = ${3 * k}√2 → a = ${a} cm → V = a³√2/12 = ${ansRaw} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 3. Paralelepípedo rectangular (rectoedro)
+    {
+      tplId: 'pucp_esp_rectoedro',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['razon_pitagorica', 'tres_diagonales_caras', 'aristas_pa'],
+      title: 'Paralelepípedo rectangular (rectoedro)',
+      graphKey: 'prisma',
+      unit: 'cm³',
+      tex: 'D^2 = a^2 + b^2 + c^2,\\; A_T = 2(ab + bc + ac)',
+      build({ targetId }) {
+        if (targetId === 'tres_diagonales_caras') {
+          const a = randInt(2, 6);
+          const b = randInt(a + 1, 8);
+          const c = randInt(b + 1, 10);
+          const s1 = a * a + b * b;
+          const s2 = b * b + c * c;
+          const s3 = a * a + c * c;
+          const d1 = simplifySqrt(s1);
+          const d2 = simplifySqrt(s2);
+          const d3 = simplifySqrt(s3);
+          const vol = a * b * c;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
+              { tex: String(a * a + b * b + c * c), raw: String(a * a + b * b + c * c), num: a * a + b * b + c * c },
+              { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen de rectoedro dadas tres diagonales de caras',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'd_1^2 = a^2+b^2,\\; d_2^2 = b^2+c^2,\\; d_3^2 = a^2+c^2',
+            params: { n: 4, a: Math.round((a + b) / 2), h: c },
+            prompt: `Las diagonales de las tres caras distintas de un paralelepípedo rectangular miden $${d1.tex}\\text{ cm}$, $${d2.tex}\\text{ cm}$ y $${d3.tex}\\text{ cm}$. Calcula su volumen.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            steps: [
+              { text: 'Elevamos al cuadrado cada diagonal de cara:', tex: `a^2+b^2 = ${s1},\\quad b^2+c^2 = ${s2},\\quad a^2+c^2 = ${s3}` },
+              { text: 'Sumamos las tres ecuaciones y dividimos entre $2$:', tex: `a^2+b^2+c^2 = \\frac{${s1}+${s2}+${s3}}{2} = ${a * a + b * b + c * c}` },
+              { text: 'Restando cada ecuación obtenemos $a = ' + a + '$, $b = ' + b + '$, $c = ' + c + '$, por lo que:', tex: `V = a\\cdot b\\cdot c = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            ],
+            hint: `a²+b²+c² = ${a * a + b * b + c * c} → a=${a}, b=${b}, c=${c} → V = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'aristas_pa') {
+          const x = randInt(5, 11);
+          const r = randInt(1, Math.min(4, x - 3));
+          const a = x - r;
+          const b = x;
+          const c = x + r;
+          const sumEdges = 12 * x;
+          const areaT = 2 * (3 * x * x - r * r);
+          const vol = a * b * c;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(x * x * x), raw: String(x * x * x), num: x * x * x },
+              { tex: String(areaT), raw: String(areaT), num: areaT },
+              { tex: String(vol + r * r), raw: String(vol + r * r), num: vol + r * r },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Paralelepípedo con aristas en progresión aritmética',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'a = x-r,\\; b = x,\\; c = x+r',
+            params: { n: 4, a: b, h: c },
+            prompt: `Las tres dimensiones de un paralelepípedo rectangular están en progresión aritmética. Si la suma de todas sus $12$ aristas es $${sumEdges}\\text{ cm}$ y su área total es $${areaT}\\text{ cm}^2$, halla su volumen.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            steps: [
+              { text: 'Sean las dimensiones $x - r$, $x$ y $x + r$. De la suma de las $12$ aristas:', tex: `4[(x-r) + x + (x+r)] = ${sumEdges} \\implies 12x = ${sumEdges} \\implies x = ${x}\\text{ cm}` },
+              { text: 'Usamos el área total $A_T = 2(ab + bc + ac)$ para hallar la razón $r$:', tex: `2(3x^2 - r^2) = ${areaT} \\implies 3(${x})^2 - r^2 = ${areaT / 2} \\implies r = ${r}\\text{ cm}` },
+              { text: `Las aristas miden $${a}$, $${b}$ y $${c}\\text{ cm}$; luego el volumen es:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            ],
+            hint: `12x = ${sumEdges} → x = ${x}; 3x² − r² = ${areaT / 2} → r = ${r} → V = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        const [p, q, r, d0] = pickOne([
+          [1, 2, 2, 3],
+          [2, 3, 6, 7],
+          [3, 4, 12, 13],
+          [1, 4, 8, 9],
+          [2, 6, 9, 11],
+        ]);
+        const k = randInt(2, 5);
+        const a = p * k;
+        const b = q * k;
+        const c = r * k;
+        const D = d0 * k;
+        const askArea = Math.random() < 0.5;
+        if (askArea) {
+          const areaT = 2 * (a * b + b * c + a * c);
+          const opt = buildSmartOptions({
+            correctTex: String(areaT),
+            correctRaw: String(areaT),
+            correctNum: areaT,
+            distractors: [
+              { tex: String(a * b * c), raw: String(a * b * c), num: a * b * c },
+              { tex: String(areaT / 2), raw: String(areaT / 2), num: areaT / 2 },
+              { tex: String(D * D), raw: String(D * D), num: D * D },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área total de rectoedro con diagonal espacial',
+            graphKey: 'prisma',
+            unit: 'cm²',
+            tex: 'D = \\sqrt{a^2+b^2+c^2},\\; A_T = 2(ab+bc+ac)',
+            params: { n: 4, a: Math.round((a + b) / 2), h: c },
+            prompt: `Las tres dimensiones de un paralelepípedo rectangular están en la razón $${p}:${q}:${r}$. Si su diagonal espacial mide $${D}\\text{ cm}$, calcula su área total.`,
+            answerNum: areaT,
+            answerRaw: String(areaT),
+            steps: [
+              { text: `Expresamos las aristas como $${p}k$, $${q}k$ y $${r}k$ y aplicamos la fórmula de la diagonal:`, tex: `(${p}k)^2 + (${q}k)^2 + (${r}k)^2 = ${D}^2 \\implies ${d0 * d0}k^2 = ${D * D} \\implies k = ${k}` },
+              { text: `Las aristas miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$. Calculamos el área total:`, tex: `A_T = 2(${a}\\cdot${b} + ${b}\\cdot${c} + ${a}\\cdot${c}) = ${areaT}\\text{ cm}^2` },
+            ],
+            hint: `(${p}²+${q}²+${r}²)k² = ${D}² → k = ${k} → A_T = ${areaT} cm².`,
+            ...opt,
+          };
+        }
+
+        const vol = a * b * c;
+        const opt = buildSmartOptions({
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
+          distractors: [
+            { tex: String(2 * (a * b + b * c + a * c)), raw: String(2 * (a * b + b * c + a * c)), num: 2 * (a * b + b * c + a * c) },
+            { tex: String(p * q * r), raw: String(p * q * r), num: p * q * r },
+            { tex: String(vol / k), raw: String(vol / k), num: vol / k },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Volumen de rectoedro por razón pitagórica espacial',
+          graphKey: 'prisma',
+          unit: 'cm³',
+          tex: 'D = k\\sqrt{p^2+q^2+r^2},\\; V = abc',
+          params: { n: 4, a: Math.round((a + b) / 2), h: c },
+          prompt: `En un rectoedro, sus tres dimensiones son proporcionales a $${p}$, $${q}$ y $${r}$. Si su diagonal mide $${D}\\text{ cm}$, determina su volumen.`,
+          answerNum: vol,
+          answerRaw: String(vol),
+          steps: [
+            { text: `Sea $k$ la constante de proporcionalidad; la diagonal cumple:`, tex: `D = k\\sqrt{${p}^2 + ${q}^2 + ${r}^2} = ${d0}k = ${D} \\implies k = ${k}` },
+            { text: `Las dimensiones son $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$, luego:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+          ],
+          hint: `D = ${d0}k = ${D} → k = ${k} → V = ${a}·${b}·${c} = ${vol} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 4. Prismas regulares, desarrollos laterales y depósitos DECO
+    {
+      tplId: 'pucp_esp_prisma_desarrollo_deco',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['desarrollo_triangular', 'desarrollo_hexagonal', 'deposito_deco'],
+      title: 'Prismas regulares, desarrollos y depósitos DECO',
+      graphKey: 'prisma',
+      unit: 'cm³',
+      tex: 'D_{\\text{lat}} = \\sqrt{P_{\\text{base}}^2 + h^2},\\; 1\\text{ L} = 1000\\text{ cm}^3',
+      build({ targetId }) {
+        if (targetId === 'desarrollo_triangular') {
+          const [p, q, r] = pickOne([
+            [6, 8, 10],
+            [12, 5, 13],
+            [18, 24, 30],
+          ]);
+          const k = randInt(1, 3);
+          const perim = p * k;
+          const a = perim / 3;
+          const h = q * k;
+          const D = r * k;
+          const coef = (a * a * h) / 4;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${a * a * h}\\sqrt{3}`, raw: `${a * a * h}√3`, num: a * a * h * Math.sqrt(3) },
+              { tex: `${Math.round(coef / 2)}\\sqrt{3}`, raw: `${Math.round(coef / 2)}√3`, num: (coef / 2) * Math.sqrt(3) },
+              { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Prisma triangular regular desde su desarrollo lateral',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'P_{\\text{base}} = 3a,\\; V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
+            params: { n: 3, a, h },
+            prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de $${h}\\text{ cm}$ de altura cuya diagonal mide $${D}\\text{ cm}$. Calcula el volumen exacto del prisma.`,
+            answerNum: coef * Math.sqrt(3),
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'La base del rectángulo de desarrollo es el perímetro de la base triangular ($3a$):', tex: `3a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { text: 'Calculamos el volumen del prisma multiplicando el área del triángulo equilátero por la altura $h$:', tex: `V = \\frac{${a}^2\\sqrt{3}}{4}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            ],
+            hint: `Perímetro = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'desarrollo_hexagonal') {
+          const [p, q, r] = pickOne([
+            [12, 5, 13],
+            [12, 16, 20],
+            [24, 7, 25],
+          ]);
+          const k = randInt(1, 2);
+          const perim = p * k;
+          const a = perim / 6;
+          const h = q * k;
+          const D = r * k;
+          const coef = ((3 * a * a) / 2) * h;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${a * a * h}\\sqrt{3}`, raw: `${a * a * h}√3`, num: a * a * h * Math.sqrt(3) },
+              { tex: `${2 * coef}\\sqrt{3}`, raw: `${2 * coef}√3`, num: 2 * coef * Math.sqrt(3) },
+              { tex: `${(3 * a * a) / 2}\\sqrt{3}`, raw: `${(3 * a * a) / 2}√3`, num: ((3 * a * a) / 2) * Math.sqrt(3) },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Prisma hexagonal regular desde su desarrollo lateral',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'P_{\\text{base}} = 6a,\\; V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
+            params: { n: 6, a, h },
+            prompt: `Al desarrollar la superficie lateral de un prisma hexagonal regular se obtiene un rectángulo de $${h}\\text{ cm}$ de altura y $${D}\\text{ cm}$ de diagonal. Determina el volumen exacto del prisma.`,
+            answerNum: coef * Math.sqrt(3),
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'Hallamos el perímetro de la base hexagonal ($6a$) mediante Pitágoras:', tex: `6a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { text: 'Calculamos el volumen del prisma hexagonal regular:', tex: `V = \\frac{3(${a})^2\\sqrt{3}}{2}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            ],
+            hint: `6a = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
+            ...opt,
+          };
+        }
+
+        const [a, b, hAgua] = pickOne([
+          [25, 40, 12],
+          [20, 50, 14],
+          [25, 20, 16],
+          [40, 50, 15],
+          [20, 25, 18],
+          [50, 50, 12],
+        ]);
+        const mult = randInt(1, 3);
+        const hW = hAgua + mult * 2;
+        const freeH = randInt(4, 14);
+        const H = hW + freeH;
+        const litros = (a * b * hW) / 1000;
+        const opt = buildSmartOptions({
+          correctTex: String(freeH),
+          correctRaw: String(freeH),
+          correctNum: freeH,
+          distractors: [
+            { tex: String(hW), raw: String(hW), num: hW },
+            { tex: String(H - Math.round(litros)), raw: String(H - Math.round(litros)), num: Math.max(1, H - Math.round(litros)) },
+            { tex: String(freeH + 5), raw: String(freeH + 5), num: freeH + 5 },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Altura libre al borde en vasija prismática (DECO)',
+          graphKey: 'prisma',
+          unit: 'cm',
+          tex: 'V = a\\cdot b\\cdot h_{\\text{agua}},\\; 1\\text{ L} = 1000\\text{ cm}^3',
+          params: { n: 4, a: Math.round((a + b) / 2), h: H },
+          prompt: `Un acuario rectangular de $${a}\\text{ cm}$ de ancho, $${b}\\text{ cm}$ de largo y $${H}\\text{ cm}$ de altura contiene exactamente $${litros}\\text{ litros}$ de agua. ¿A cuántos centímetros del borde superior llega el nivel del agua?`,
+          answerNum: freeH,
+          answerRaw: String(freeH),
+          steps: [
+            { text: 'Convertimos el volumen de agua a $\\text{cm}^3$ ($1\\text{ L} = 1000\\text{ cm}^3$):', tex: `V_{\\text{agua}} = ${litros} \\times 1000 = ${litros * 1000}\\text{ cm}^3` },
+            { text: 'Hallamos la altura que alcanza el agua dentro del acuario:', tex: `h_{\\text{agua}} = \\frac{${litros * 1000}}{${a}\\cdot${b}} = ${hW}\\text{ cm}` },
+            { text: 'Restamos de la altura total para obtener la distancia al borde:', tex: `h_{\\text{libre}} = ${H} - ${hW} = ${freeH}\\text{ cm}` },
+          ],
+          hint: `V = ${litros * 1000} cm³ → h_agua = ${hW} cm → libre = ${H} − ${hW} = ${freeH} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 5. Pirámide regular métrica y sólida inscrito
+    {
+      tplId: 'pucp_esp_piramide_metrica',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['piramide_terna', 'piramide_equilatera', 'piramide_en_ortoedro'],
+      title: 'Pirámide regular métrica',
+      graphKey: 'piramide',
+      unit: 'cm²',
+      tex: 'ap^2 = h^2 + \\left(\\frac{a}{2}\\right)^2,\\; V = \\frac{a^2 h}{3}',
+      build({ targetId }) {
+        if (targetId === 'piramide_equilatera') {
+          const askVol = Math.random() < 0.5;
+          if (askVol) {
+            const k = randInt(1, 4);
+            const a = 6 * k;
+            const coef = 36 * k * k * k;
+            const ansTex = `${coef}\\sqrt{2}`;
+            const ansRaw = `${coef}√2`;
+            const opt = buildSmartOptions({
+              correctTex: ansTex,
+              correctRaw: ansRaw,
+              correctNum: coef * Math.sqrt(2),
+              distractors: [
+                { tex: `${coef * 3}\\sqrt{2}`, raw: `${coef * 3}√2`, num: coef * 3 * Math.sqrt(2) },
+                { tex: `${coef}\\sqrt{3}`, raw: `${coef}√3`, num: coef * Math.sqrt(3) },
+                { tex: `${Math.round(coef / 2)}\\sqrt{2}`, raw: `${Math.round(coef / 2)}√2`, num: (coef / 2) * Math.sqrt(2) },
+              ],
+              unit: 'cm³',
+            });
+            return {
+              title: 'Pirámide cuadrangular con caras equiláteras (volumen)',
+              graphKey: 'piramide',
+              unit: 'cm³',
+              tex: 'h = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{a^3\\sqrt{2}}{6}',
+              params: { n: 4, a, h: Math.max(2, Math.round(a * Math.SQRT1_2)) },
+              prompt: `Una pirámide cuadrangular regular tiene todas sus caras laterales formadas por triángulos equiláteros de $${a}\\text{ cm}$ de lado. Calcula su volumen exacto.`,
+              answerNum: coef * Math.sqrt(2),
+              answerRaw: ansRaw,
+              steps: [
+                { text: 'La semidiagonal de la base cuadrada es $\\frac{a\\sqrt{2}}{2}$ y la arista lateral mide $a$. Por Pitágoras, la altura es:', tex: `h = \\sqrt{a^2 - \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
+                { text: 'Calculamos el volumen de la pirámide:', tex: `V = \\frac{1}{3} a^2 h = \\frac{${a}^2 \\cdot ${3 * k}\\sqrt{2}}{3} = ${ansTex}\\text{ cm}^3` },
+              ],
+              hint: `h = a√2/2 = ${3 * k}√2 cm → V = a³√2/6 = ${ansRaw} cm³.`,
+              ...opt,
+            };
+          }
+
+          const a = randInt(3, 10);
+          const a2 = a * a;
+          const ansTex = `${a2}(1 + \\sqrt{3})`;
+          const ansRaw = `${a2}(1 + √3)`;
+          const ansNum = a2 * (1 + Math.sqrt(3));
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: ansNum,
+            distractors: [
+              { tex: `${a2}\\sqrt{3}`, raw: `${a2}√3`, num: a2 * Math.sqrt(3) },
+              { tex: `${a2}(2 + \\sqrt{3})`, raw: `${a2}(2 + √3)`, num: a2 * (2 + Math.sqrt(3)) },
+              { tex: `${2 * a2}(1 + \\sqrt{3})`, raw: `${2 * a2}(1 + √3)`, num: 2 * a2 * (1 + Math.sqrt(3)) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Pirámide cuadrangular con caras equiláteras (área)',
+            graphKey: 'piramide',
+            unit: 'cm²',
+            tex: 'A_T = a^2 + 4\\cdot\\frac{a^2\\sqrt{3}}{4} = a^2(1+\\sqrt{3})',
+            params: { n: 4, a, h: Math.max(2, Math.round(a * Math.SQRT1_2)) },
+            prompt: `Calcula el área total exacta de una pirámide cuadrangular regular cuya arista básica mide $${a}\\text{ cm}$ si sus cuatro caras laterales son triángulos equiláteros.`,
+            answerNum: ansNum,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'El área de la base cuadrada es $A_B = a^2 = ' + a2 + '\\text{ cm}^2$.' },
+              { text: 'Las $4$ caras laterales son triángulos equiláteros de lado $a$:', tex: `A_L = 4\\cdot\\frac{a^2\\sqrt{3}}{4} = ${a2}\\sqrt{3}\\text{ cm}^2` },
+              { text: 'Sumamos base y área lateral:', tex: `A_T = ${a2} + ${a2}\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `Base a² = ${a2} más 4 triángulos equiláteros = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'piramide_en_ortoedro') {
+          const a = randInt(4, 10);
+          const b = randInt(4, 10);
+          const h = 3 * randInt(2, 6);
+          const vTotal = a * b * h;
+          const vPir = vTotal / 3;
+          const vRest = 2 * vPir;
+          const opt = buildSmartOptions({
+            correctTex: String(vRest),
+            correctRaw: String(vRest),
+            correctNum: vRest,
+            distractors: [
+              { tex: String(vPir), raw: String(vPir), num: vPir },
+              { tex: String(vTotal), raw: String(vTotal), num: vTotal },
+              { tex: String(vTotal / 2), raw: String(vTotal / 2), num: vTotal / 2 },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Sólido restante al extraer una pirámide de un ortoedro',
+            graphKey: 'piramide',
+            unit: 'cm³',
+            tex: 'V_{\\text{rest}} = V_{\\text{ort}} - \\frac{1}{3}V_{\\text{ort}} = \\frac{2}{3}abh',
+            params: { n: 4, a: Math.round((a + b) / 2), h },
+            prompt: `De un bloque paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se talla y extrae la mayor pirámide posible que comparte la base de $${a}\\times ${b}\\text{ cm}$ y tiene la misma altura. ¿Qué volumen de material queda?`,
+            answerNum: vRest,
+            answerRaw: String(vRest),
+            steps: [
+              { text: 'Calculamos el volumen inicial del ortoedro:', tex: `V_{\\text{ort}} = ${a}\\cdot${b}\\cdot${h} = ${vTotal}\\text{ cm}^3` },
+              { text: 'La pirámide inscrita con igual base y altura tiene un tercio del volumen:', tex: `V_{\\text{pir}} = \\frac{${vTotal}}{3} = ${vPir}\\text{ cm}^3` },
+              { text: 'El volumen restante es:', tex: `V_{\\text{rest}} = ${vTotal} - ${vPir} = ${vRest}\\text{ cm}^3` },
+            ],
+            hint: `V_rest = (2/3)(${a}·${b}·${h}) = ${vRest} cm³.`,
+            ...opt,
+          };
+        }
+
+        const [apb, h0, ap0] = pickOne([
+          [3, 4, 5],
+          [6, 8, 10],
+          [5, 12, 13],
+          [8, 15, 17],
+        ]);
+        const k = randInt(1, 2);
+        const a = 2 * apb * k;
+        const h = h0 * k;
+        const ap = ap0 * k;
+        const vol = (a * a * h) / 3;
+        const aLat = 2 * a * ap;
+        const aTot = a * a + aLat;
+        const askTot = Math.random() < 0.5;
+        const ans = askTot ? aTot : aLat;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [
+            { tex: String(askTot ? aLat : aTot), raw: String(askTot ? aLat : aTot), num: askTot ? aLat : aTot },
+            { tex: String(2 * a * h + (askTot ? a * a : 0)), raw: String(2 * a * h + (askTot ? a * a : 0)), num: 2 * a * h + (askTot ? a * a : 0) },
+            { tex: String(a * ap), raw: String(a * ap), num: a * ap },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: askTot ? 'Área total de pirámide desde su volumen' : 'Área lateral de pirámide desde su volumen',
+          graphKey: 'piramide',
+          unit: 'cm²',
+          tex: 'V = \\frac{a^2h}{3},\\; ap = \\sqrt{h^2 + (a/2)^2}',
+          params: { n: 4, a, h },
+          prompt: `Una pirámide cuadrangular regular tiene $${a}\\text{ cm}$ de arista básica y un volumen de $${vol}\\text{ cm}^3$. Halla su ${askTot ? 'área total' : 'área lateral'}.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          steps: [
+            { text: 'Despejamos la altura $h$ a partir del volumen:', tex: `\\frac{${a}^2\\cdot h}{3} = ${vol} \\implies h = ${h}\\text{ cm}` },
+            { text: 'Calculamos la apotema de la pirámide ($ap$) con la mitad de la arista básica ($a/2 = ' + a / 2 + '$):', tex: `ap = \\sqrt{${h}^2 + ${a / 2}^2} = ${ap}\\text{ cm}` },
+            { text: askTot ? 'Calculamos el área total ($A_T = a^2 + 2a\\cdot ap$):' : 'Calculamos el área lateral ($A_L = 2a\\cdot ap$):', tex: askTot ? `A_T = ${a}^2 + 2(${a})(${ap}) = ${aTot}\\text{ cm}^2` : `A_L = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          ],
+          hint: `h = ${h} cm → ap = ${ap} cm → ${askTot ? `A_T = ${aTot}` : `A_L = ${aLat}`} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 6. Cortes paralelos (semejanza k³) y tronco de pirámide/cono
+    {
+      tplId: 'pucp_esp_cortes_tronco',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['corte_paralelo_k3', 'tronco_piramide_ap', 'tronco_cono_vol'],
+      title: 'Cortes paralelos y troncos de sólidos',
+      graphKey: 'tronco_piramide',
+      unit: 'cm³',
+      tex: '\\frac{V_1}{V} = \\left(\\frac{h_1}{H}\\right)^3,\\; V_{\\text{tronco}} = \\frac{h}{3}(B_1 + B_2 + \\sqrt{B_1 B_2})',
+      build({ targetId }) {
+        if (targetId === 'tronco_piramide_ap') {
+          const [da, h0, ap0] = pickOne([
+            [3, 4, 5],
+            [6, 8, 10],
+            [5, 12, 13],
+          ]);
+          const a2 = 2 * randInt(2, 5);
+          const a = a2 + 2 * da;
+          const aLat = 2 * (a + a2) * ap0;
+          const opt = buildSmartOptions({
+            correctTex: String(aLat),
+            correctRaw: String(aLat),
+            correctNum: aLat,
+            distractors: [
+              { tex: String(2 * (a + a2) * h0), raw: String(2 * (a + a2) * h0), num: 2 * (a + a2) * h0 },
+              { tex: String((a + a2) * ap0), raw: String((a + a2) * ap0), num: (a + a2) * ap0 },
+              { tex: String(aLat + a * a), raw: String(aLat + a * a), num: aLat + a * a },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área lateral de tronco de pirámide regular',
+            graphKey: 'tronco_piramide',
+            unit: 'cm²',
+            tex: 'ap = \\sqrt{h^2 + \\left(\\frac{a-a_2}{2}\\right)^2},\\; A_L = 2(a+a_2)\\,ap',
+            params: { n: 4, a, a2, h: h0 },
+            prompt: `Las bases cuadradas de un tronco de pirámide regular miden $${a}\\text{ cm}$ y $${a2}\\text{ cm}$ de lado, y su altura es $${h0}\\text{ cm}$. Calcula su área lateral.`,
+            answerNum: aLat,
+            answerRaw: String(aLat),
+            steps: [
+              { text: 'Calculamos la proyección horizontal entre las aristas básicas:', tex: `d = \\frac{${a} - ${a2}}{2} = ${da}\\text{ cm}` },
+              { text: 'Hallamos la apotema del tronco por Pitágoras:', tex: `ap = \\sqrt{${h0}^2 + ${da}^2} = ${ap0}\\text{ cm}` },
+              { text: 'Calculamos el área lateral ($4$ trapecios isósceles):', tex: `A_L = 2(${a} + ${a2})(${ap0}) = ${aLat}\\text{ cm}^2` },
+            ],
+            hint: `d = ${da} cm → ap = ${ap0} cm → A_L = 2(${a}+${a2})(${ap0}) = ${aLat} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'tronco_cono_vol') {
+          const [R, r] = pickOne([
+            [5, 2],
+            [6, 3],
+            [7, 3],
+            [8, 4],
+            [9, 3],
+          ]);
+          const h = 3 * randInt(1, 4);
+          const coef = (h / 3) * (R * R + r * r + R * r);
+          const ansTex = formatPi(coef, 1);
+          const ansRaw = `${coef}π`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.PI,
+            distractors: [
+              { tex: formatPi((h / 3) * (R * R + r * r), 1), raw: `${(h / 3) * (R * R + r * r)}π`, num: (h / 3) * (R * R + r * r) * Math.PI },
+              { tex: formatPi(h * (R * R + r * r + R * r), 1), raw: `${h * (R * R + r * r + R * r)}π`, num: h * (R * R + r * r + R * r) * Math.PI },
+              { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen de un tronco de cono recto',
+            graphKey: 'tronco_cono',
+            unit: 'cm³',
+            tex: 'V = \\frac{\\pi h}{3}(R^2 + r^2 + Rr)',
+            params: { r: R, r2: r, h },
+            prompt: `Un tronco de cono circular recto tiene radios de bases $${R}\\text{ cm}$ y $${r}\\text{ cm}$, y una altura de $${h}\\text{ cm}$. Determina su volumen exacto.`,
+            answerNum: coef * Math.PI,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'Aplicamos la fórmula del volumen del tronco de cono:', tex: `V = \\frac{\\pi\\cdot ${h}}{3}\\left(${R}^2 + ${r}^2 + ${R}\\cdot${r}\\right)` },
+              { text: 'Operamos y simplificamos:', tex: `V = ${h / 3}\\pi(${R * R + r * r + R * r}) = ${ansTex}\\text{ cm}^3` },
+            ],
+            hint: `V = (π·${h}/3)(${R}² + ${r}² + ${R}·${r}) = ${ansRaw} cm³.`,
+            ...opt,
+          };
+        }
+
+        const mode = pickOne(['punto_medio', 'triseccion', 'razon']);
+        if (mode === 'triseccion') {
+          const c = randInt(2, 10);
+          const vTotal = 27 * c;
+          const vMid = 7 * c;
+          const vBot = 19 * c;
+          const askBot = Math.random() < 0.5;
+          const ans = askBot ? vBot : vMid;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [
+              { tex: String(askBot ? vMid : vBot), raw: String(askBot ? vMid : vBot), num: askBot ? vMid : vBot },
+              { tex: String(9 * c), raw: String(9 * c), num: 9 * c },
+              { tex: String(c), raw: String(c), num: c },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Trisección de la altura en una pirámide',
+            graphKey: 'tronco_piramide',
+            unit: 'cm³',
+            tex: 'V_1 : V_2 : V_3 = 1 : 7 : 19',
+            params: { n: 4, a: 9, a2: 3, h: 9 },
+            prompt: `Una pirámide de $${vTotal}\\text{ cm}^3$ de volumen se corta mediante dos planos paralelos a la base que trisecan su altura en tres partes iguales. Calcula el volumen del ${askBot ? 'sólido inferior (mayor tronco)' : 'tronco intermedio'}.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            steps: [
+              { text: 'Las alturas desde el vértice están en razón $1:2:3$, por lo que los volúmenes acumulados están en razón $1^3:2^3:3^3 = 1:8:27$.' },
+              { text: 'Los tres sólidos resultantes tienen volúmenes proporcionales a $1$, $8-1=7$ y $27-8=19$:' },
+              { text: `Como $27k = ${vTotal} \\implies k = ${c}$, el volumen pedido es:`, tex: askBot ? `V_{\\text{inf}} = 19(${c}) = ${vBot}\\text{ cm}^3` : `V_{\\text{med}} = 7(${c}) = ${vMid}\\text{ cm}^3` },
+            ],
+            hint: `Razón de trisección 1:7:19 sobre 27k = ${vTotal} → ${ans} cm³.`,
+            ...opt,
+          };
+        }
+
+        const [m, n] = mode === 'punto_medio' ? [1, 1] : pickOne([[1, 2], [2, 1], [2, 3], [3, 2]]);
+        const c = randInt(2, 8);
+        const totCube = (m + n) ** 3;
+        const topCube = m ** 3;
+        const troncoCube = totCube - topCube;
+        const vTotal = totCube * c;
+        const vTop = topCube * c;
+        const vTronco = troncoCube * c;
+        const opt = buildSmartOptions({
+          correctTex: String(vTronco),
+          correctRaw: String(vTronco),
+          correctNum: vTronco,
+          distractors: [
+            { tex: String(vTop), raw: String(vTop), num: vTop },
+            { tex: String(Math.round(vTotal * (1 - (m / (m + n)) ** 2))), raw: String(Math.round(vTotal * (1 - (m / (m + n)) ** 2))), num: Math.round(vTotal * (1 - (m / (m + n)) ** 2)) },
+            { tex: String(Math.round((vTotal * n) / (m + n))), raw: String(Math.round((vTotal * n) / (m + n))), num: Math.round((vTotal * n) / (m + n)) },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Corte paralelo y semejanza de volúmenes',
+          graphKey: 'tronco_cono',
+          unit: 'cm³',
+          tex: '\\frac{V_{\\text{sup}}}{V_{\\text{total}}} = \\left(\\frac{h_1}{H}\\right)^3',
+          params: { r: 6, r2: 3, h: 6 },
+          prompt: `Un cono de $${vTotal}\\text{ cm}^3$ de volumen se corta con un plano paralelo a la base que divide la altura, desde el vértice hacia la base, en la razón $${m}:${n}$. Calcula el volumen del tronco de cono resultante.`,
+          answerNum: vTronco,
+          answerRaw: String(vTronco),
+          steps: [
+            { text: `La razón entre la altura del cono superior y la altura total es $k = \\frac{${m}}{${m} + ${n}} = \\frac{${m}}{${m + n}}$.` },
+            { text: 'Por semejanza de sólidos, el volumen del cono superior es:', tex: `V_{\\text{sup}} = \\left(\\frac{${m}}{${m + n}}\\right)^3 \\cdot ${vTotal} = \\frac{${topCube}}{${totCube}}\\cdot ${vTotal} = ${vTop}\\text{ cm}^3` },
+            { text: 'Restamos del volumen total para hallar el tronco:', tex: `V_{\\text{tronco}} = ${vTotal} - ${vTop} = ${vTronco}\\text{ cm}^3` },
+          ],
+          hint: `k = ${m}/${m + n} → V_sup = (${topCube}/${totCube})·${vTotal} = ${vTop} → V_tronco = ${vTronco} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 7. Cilindros: Principio de Arquímedes y rodillo DECO
+    {
+      tplId: 'pucp_esp_cilindro_arquimedes_deco',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'deco'],
+      targets: ['arquimedes_esferas', 'rodillo_vueltas'],
+      title: 'Cilindro: Arquímedes y rodillo DECO',
+      graphKey: 'cilindro',
+      unit: 'cm',
+      tex: '\\pi R^2\\Delta h = n\\cdot\\frac{4}{3}\\pi r^3,\\; A_{\\text{cub}} = k\\cdot 2\\pi rL',
+      build({ targetId }) {
+        if (targetId === 'rodillo_vueltas') {
+          const r = randInt(3, 8);
+          const L = randInt(15, 35);
+          const turns = pickOne([5, 6, 8, 10, 12, 15]);
+          const half = Math.random() < 0.35;
+          const numTurns = half ? turns + 0.5 : turns;
+          const coef = Math.round(numTurns * 2 * r * L);
+          const ansTex = formatPi(coef, 1);
+          const ansRaw = `${coef}π`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.PI,
+            distractors: [
+              { tex: formatPi(Math.round(numTurns * r * L), 1), raw: `${Math.round(numTurns * r * L)}π`, num: numTurns * r * L * Math.PI },
+              { tex: formatPi(Math.round(numTurns * r * r * L), 1), raw: `${Math.round(numTurns * r * r * L)}π`, num: numTurns * r * r * L * Math.PI },
+              { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área pintada por un rodillo cilíndrico (DECO)',
+            graphKey: 'cilindro',
+            unit: 'cm²',
+            tex: 'A = k\\cdot 2\\pi r L',
+            params: { r, h: L },
+            prompt: `Un rodillo cilíndrico de pintor tiene $${r}\\text{ cm}$ de radio y $${L}\\text{ cm}$ de largo. Si da exactamente $${numTurns}$ vueltas completas sin resbalar sobre una pared, ¿qué área exacta cubre?`,
+            answerNum: coef * Math.PI,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'En cada vuelta completa, el rodillo cubre su área lateral:', tex: `A_{\\text{vuelta}} = 2\\pi r L = 2\\pi(${r})(${L}) = ${2 * r * L}\\pi\\text{ cm}^2` },
+              { text: `Multiplicamos por las $${numTurns}$ vueltas:`, tex: `A_{\\text{total}} = ${numTurns}\\cdot ${2 * r * L}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `1 vuelta = 2π(${r})(${L}) = ${2 * r * L}π cm² → ×${numTurns} = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        const combos = [];
+        for (let r = 2; r <= 6; r++) {
+          for (let R = r + 2; R <= 18; R++) {
+            for (let n = 2; n <= 12; n++) {
+              const num = 4 * n * r * r * r;
+              const den = 3 * R * R;
+              if (num % den === 0) {
+                const dh = num / den;
+                if (dh >= 1 && dh <= 20) combos.push({ r, R, n, dh });
+              }
+            }
+          }
+        }
+        const { r, R, n, dh } = pickOne(combos);
+        const askDiam = Math.random() < 0.4;
+        const ans = askDiam ? 2 * r : r;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [
+            { tex: String(askDiam ? r : 2 * r), raw: String(askDiam ? r : 2 * r), num: askDiam ? r : 2 * r },
+            { tex: String(r + 1), raw: String(r + 1), num: r + 1 },
+            { tex: String(Math.max(1, ans - 1)), raw: String(Math.max(1, ans - 1)), num: Math.max(1, ans - 1) },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Principio de Arquímedes en recipiente cilíndrico',
+          graphKey: 'cilindro',
+          unit: 'cm',
+          tex: '\\pi R^2\\Delta h = n\\cdot\\frac{4}{3}\\pi r^3',
+          params: { r: R, h: Math.max(8, dh * 3) },
+          prompt: `En un recipiente cilíndrico de $${R}\\text{ cm}$ de radio que contiene agua, se sumergen por completo $${n}$ esferas metálicas idénticas, haciendo subir el nivel del agua $${dh}\\text{ cm}$ sin rebalsar. Halla el ${askDiam ? 'diámetro' : 'radio'} de cada esfera.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          steps: [
+            { text: 'El volumen de agua desplazado iguala al volumen total de las $' + n + '$ esferas:', tex: `\\pi(${R})^2(${dh}) = ${n}\\cdot\\frac{4}{3}\\pi r^3` },
+            { text: 'Simplificamos $\\pi$ y despejamos $r^3$:', tex: `r^3 = \\frac{3\\cdot ${R * R}\\cdot ${dh}}{4\\cdot ${n}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+            ...(askDiam ? [{ text: 'El diámetro de cada esfera es el doble del radio:', tex: `d = 2(${r}) = ${2 * r}\\text{ cm}` }] : []),
+          ],
+          hint: `R²·Δh = (4n/3)r³ → r³ = ${r * r * r} → r = ${r} cm${askDiam ? ` → d = ${2 * r} cm` : ''}.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 8. Cilindro analítico PUCP: relación armónica y variación equivalente
+    {
+      tplId: 'pucp_esp_cilindro_analitico',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['armonica_volumen', 'variacion_equivalente'],
+      title: 'Cilindro analítico PUCP',
+      graphKey: 'cilindro',
+      unit: 'cm³',
+      tex: '\\frac{1}{r} + \\frac{1}{h} = \\frac{1}{k} \\implies V = \\frac{S\\cdot k}{2}',
+      build({ targetId }) {
+        if (targetId === 'variacion_equivalente') {
+          const combos = [];
+          for (let h0 = 2; h0 <= 8; h0++) {
+            for (let R = 2 * h0 + 1; R <= 22; R++) {
+              if ((R * R) % h0 === 0) {
+                const d = (R * R) / h0 - 2 * R;
+                if (d >= 2 && d <= 25) combos.push({ h0, R, d });
+              }
+            }
+          }
+          const { h0, R, d } = pickOne(combos);
+          const opt = buildSmartOptions({
+            correctTex: String(R),
+            correctRaw: String(R),
+            correctNum: R,
+            distractors: [
+              { tex: String(2 * h0), raw: String(2 * h0), num: 2 * h0 },
+              { tex: String(R + d), raw: String(R + d), num: R + d },
+              { tex: String(Math.max(2, R - 2)), raw: String(Math.max(2, R - 2)), num: Math.max(2, R - 2) },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Variación equivalente de volumen en un cilindro',
+            graphKey: 'cilindro',
+            unit: 'cm',
+            tex: '(R+d)^2 h_0 = R^2(h_0+d) \\implies R^2 - 2h_0 R - d h_0 = 0',
+            params: { r: R, h: h0 },
+            prompt: `Un cilindro circular recto tiene $${h0}\\text{ cm}$ de altura. Si su radio se aumenta en $${d}\\text{ cm}$, su volumen aumenta en la misma cantidad que si su altura se hubiera aumentado en $${d}\\text{ cm}$. Calcula el radio inicial $R$ del cilindro.`,
+            answerNum: R,
+            answerRaw: String(R),
+            steps: [
+              { text: 'Igualamos los volúmenes obtenidos tras cada incremento:', tex: `\\pi(R + ${d})^2(${h0}) = \\pi R^2(${h0} + ${d})` },
+              { text: 'Simplificamos $\\pi$, desarrollamos y dividimos entre $' + d + '$:', tex: `R^2 - ${2 * h0}R - ${d * h0} = 0` },
+              { text: 'Factorizamos la ecuación cuadrática (tomando la raíz positiva):', tex: `(R - ${R})(R + ${R - 2 * h0 === 0 ? 1 : (d * h0) / R}) = 0 \\implies R = ${R}\\text{ cm}` },
+            ],
+            hint: `R² − ${2 * h0}R − ${d * h0} = 0 → R = ${R} cm.`,
+            ...opt,
+          };
+        }
+
+        const k = randInt(2, 7);
+        const divisors = [];
+        for (let d = 1; d <= k * k; d++) {
+          if ((k * k) % d === 0) divisors.push(d);
+        }
+        const d = pickOne(divisors);
+        const r = k + d;
+        const h = k + (k * k) / d;
+        const sCoef = 2 * r * (r + h);
+        const vCoef = r * r * h;
+        const ansTex = formatPi(vCoef, 1);
+        const ansRaw = `${vCoef}π`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: vCoef * Math.PI,
+          distractors: [
+            { tex: formatPi(sCoef * k, 1), raw: `${sCoef * k}π`, num: sCoef * k * Math.PI },
+            { tex: formatPi(Math.round((sCoef * k) / 4), 1), raw: `${Math.round((sCoef * k) / 4)}π`, num: Math.round((sCoef * k) / 4) * Math.PI },
+            { tex: formatPi(2 * vCoef, 1), raw: `${2 * vCoef}π`, num: 2 * vCoef * Math.PI },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Volumen del cilindro con relación armónica',
+          graphKey: 'cilindro',
+          unit: 'cm³',
+          tex: 'S = 2\\pi r(r+h),\\; \\frac{1}{r}+\\frac{1}{h}=\\frac{1}{k} \\implies V = \\frac{Sk}{2}',
+          params: { r, h },
+          prompt: `En un cilindro circular recto de área total $S = ${sCoef}\\pi\\text{ cm}^2$, su radio $r$ y su altura $h$ verifican $\\frac{1}{r} + \\frac{1}{h} = \\frac{1}{${k}}\\text{ cm}^{-1}$. Calcula el volumen exacto del cilindro.`,
+          answerNum: vCoef * Math.PI,
+          answerRaw: ansRaw,
+          steps: [
+            { text: 'De la condición armónica despejamos $rh$ en función de $r + h$:', tex: `\\frac{r + h}{rh} = \\frac{1}{${k}} \\implies rh = ${k}(r + h)` },
+            { text: 'Relacionamos el área total $S = 2\\pi r(r + h)$ con el volumen $V = \\pi r^2 h$:', tex: `V = \\pi r(rh) = \\pi r\\cdot ${k}(r+h) = \\frac{S\\cdot ${k}}{2}` },
+            { text: 'Reemplazamos $S = ' + sCoef + '\\pi$:', tex: `V = \\frac{${sCoef}\\pi \\cdot ${k}}{2} = ${ansTex}\\text{ cm}^3` },
+          ],
+          hint: `rh = ${k}(r+h) → V = S·${k}/2 = ${ansRaw} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 9. Conos: desarrollo lateral y cilindro inscrito
+    {
+      tplId: 'pucp_esp_cono_desarrollo_inscrito',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['desarrollo_sector', 'cilindro_en_cono'],
+      title: 'Cono desde su desarrollo y sólidos inscritos',
+      graphKey: 'cono',
+      unit: 'cm³',
+      tex: 'r = \\frac{\\theta}{360^\\circ}\\,g,\\; V_{\\text{cil}} = \\frac{3}{8}V_{\\text{cono}}',
+      build({ targetId }) {
+        if (targetId === 'cilindro_en_cono') {
+          const k = randInt(3, 14);
+          const vCono = 8 * k;
+          const vCil = 3 * k;
+          const opt = buildSmartOptions({
+            correctTex: formatPi(vCil, 1),
+            correctRaw: `${vCil}π`,
+            correctNum: vCil * Math.PI,
+            distractors: [
+              { tex: formatPi(4 * k, 1), raw: `${4 * k}π`, num: 4 * k * Math.PI },
+              { tex: formatPi(2 * k, 1), raw: `${2 * k}π`, num: 2 * k * Math.PI },
+              { tex: formatPi(6 * k, 1), raw: `${6 * k}π`, num: 6 * k * Math.PI },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Cilindro inscrito en cono sobre triángulo equilátero',
+            graphKey: 'cono',
+            unit: 'cm³',
+            tex: 'r_{\\text{cil}} = \\frac{R}{2},\\; h_{\\text{cil}} = \\frac{H}{2} \\implies V_{\\text{cil}} = \\frac{3}{8}V_{\\text{cono}}',
+            params: { r: 6, h: 8 },
+            prompt: `Un cilindro circular recto está inscrito en un cono recto de volumen $${vCono}\\pi\\text{ cm}^3$, de modo que la base del cilindro es el círculo inscrito en un triángulo equilátero inscrito en la base del cono. Halla el volumen del cilindro.`,
+            answerNum: vCil * Math.PI,
+            answerRaw: `${vCil}π`,
+            steps: [
+              { text: 'En la base circular de radio $R$, el inradio del triángulo equilátero inscrito mide la mitad del circunradio:', tex: `r_{\\text{cil}} = \\frac{R}{2}` },
+              { text: 'Por semejanza de triángulos en la sección axial del cono, la altura del cilindro es $h_{\\text{cil}} = \\frac{H}{2}$.' },
+              { text: 'Calculamos la razón de volúmenes:', tex: `V_{\\text{cil}} = \\pi\\left(\\frac{R}{2}\\right)^2\\left(\\frac{H}{2}\\right) = \\frac{1}{8}\\pi R^2 H = \\frac{3}{8}V_{\\text{cono}} = \\frac{3}{8}(${vCono}\\pi) = ${vCil}\\pi\\text{ cm}^3` },
+            ],
+            hint: `r_cil = R/2 y h_cil = H/2 → V_cil = (3/8)V_cono = ${vCil}π cm³.`,
+            ...opt,
+          };
+        }
+
+        const spec = pickOne([
+          { theta: 216, gMult: 5, rMult: 3, hMult: 4 },
+          { theta: 288, gMult: 5, rMult: 4, hMult: 3 },
+          { theta: 180, gMult: 2, rMult: 1, hMult: null },
+        ]);
+        const k = randInt(2, 5);
+        const g = spec.gMult * k;
+        const r = spec.rMult * k;
+        if (spec.hMult !== null) {
+          const h = spec.hMult * k;
+          const vCoef = (r * r * h) / 3;
+          const aTotCoef = r * (r + g);
+          const askVol = Math.random() < 0.6 && (r * r * h) % 3 === 0;
+          if (askVol) {
+            const ansTex = formatPi(vCoef, 1);
+            const ansRaw = `${vCoef}π`;
+            const opt = buildSmartOptions({
+              correctTex: ansTex,
+              correctRaw: ansRaw,
+              correctNum: vCoef * Math.PI,
+              distractors: [
+                { tex: formatPi(r * r * h, 1), raw: `${r * r * h}π`, num: r * r * h * Math.PI },
+                { tex: formatPi((r * r * g) / 3, 1), raw: `${Math.round((r * r * g) / 3)}π`, num: ((r * r * g) / 3) * Math.PI },
+                { tex: formatPi(aTotCoef, 1), raw: `${aTotCoef}π`, num: aTotCoef * Math.PI },
+              ],
+              unit: 'cm³',
+            });
+            return {
+              title: 'Volumen de cono desde su desarrollo sectorial',
+              graphKey: 'cono',
+              unit: 'cm³',
+              tex: '2\\pi r = \\frac{\\theta}{360^\\circ}\\cdot 2\\pi g,\\; V = \\frac{\\pi r^2 h}{3}',
+              params: { r, h },
+              prompt: `La superficie lateral de un cono recto se desarrolla en un sector circular de $${g}\\text{ cm}$ de radio y $${spec.theta}^\\circ$ de ángulo central. Calcula el volumen exacto del cono.`,
+              answerNum: vCoef * Math.PI,
+              answerRaw: ansRaw,
+              steps: [
+                { text: 'Igualamos la longitud del arco del sector con el perímetro de la base del cono:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+                { text: 'Con la generatriz $g = ' + g + '$ y el radio $r = ' + r + '$, hallamos la altura $h$:', tex: `h = \\sqrt{${g}^2 - ${r}^2} = ${h}\\text{ cm}` },
+                { text: 'Calculamos el volumen del cono:', tex: `V = \\frac{\\pi(${r})^2(${h})}{3} = ${ansTex}\\text{ cm}^3` },
+              ],
+              hint: `r = (${spec.theta}/360)·${g} = ${r} → h = ${h} → V = ${ansRaw} cm³.`,
+              ...opt,
+            };
+          }
+
+          const ansTex = formatPi(aTotCoef, 1);
+          const ansRaw = `${aTotCoef}π`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: aTotCoef * Math.PI,
+            distractors: [
+              { tex: formatPi(r * g, 1), raw: `${r * g}π`, num: r * g * Math.PI },
+              { tex: formatPi(r * (r + h), 1), raw: `${r * (r + h)}π`, num: r * (r + h) * Math.PI },
+              { tex: formatPi(2 * r * g, 1), raw: `${2 * r * g}π`, num: 2 * r * g * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área total de cono desde su desarrollo sectorial',
+            graphKey: 'cono',
+            unit: 'cm²',
+            tex: 'r = \\frac{\\theta}{360^\\circ}g,\\; A_T = \\pi r(r + g)',
+            params: { r, h },
+            prompt: `Con un sector circular de $${g}\\text{ cm}$ de radio y $${spec.theta}^\\circ$ de ángulo central se construye la superficie lateral de un cono recto. Halla el área total exacta del cono cerrado.`,
+            answerNum: aTotCoef * Math.PI,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'Calculamos el radio de la base del cono:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+              { text: 'Sumamos el área lateral ($\\pi rg$) y el área de la base ($\\pi r^2$):', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `r = ${r} cm → A_T = π(${r})(${r}+${g}) = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        // Semicircle development (theta = 180°, g = 2r, h = r√3)
+        const aTotCoef = r * (r + g);
+        const ansTex = formatPi(aTotCoef, 1);
+        const ansRaw = `${aTotCoef}π`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: aTotCoef * Math.PI,
+          distractors: [
+            { tex: formatPi(r * g, 1), raw: `${r * g}π`, num: r * g * Math.PI },
+            { tex: formatPi(2 * aTotCoef, 1), raw: `${2 * aTotCoef}π`, num: 2 * aTotCoef * Math.PI },
+            { tex: formatPi(g * g, 1), raw: `${g * g}π`, num: g * g * Math.PI },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Cono equilátero desde un semicírculo',
+          graphKey: 'cono',
+          unit: 'cm²',
+          tex: 'r = \\frac{g}{2},\\; A_T = 3\\pi r^2',
+          params: { r, h: Math.max(2, Math.round(r * Math.sqrt(3))) },
+          prompt: `Un semicírculo de $${g}\\text{ cm}$ de radio se enrolla para formar la superficie lateral de un cono circular recto. Determina el área total exacta del cono (incluyendo su base).`,
+          answerNum: aTotCoef * Math.PI,
+          answerRaw: ansRaw,
+          steps: [
+            { text: 'Al ser un semicírculo ($180^\\circ$), el radio de la base es la mitad de la generatriz $g = ' + g + '$:', tex: `r = \\frac{180^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+            { text: 'Calculamos el área total ($A_T = \\pi r(r + g)$):', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+          ],
+          hint: `r = ${g}/2 = ${r} cm → A_T = π(${r})(${r}+${g}) = ${ansRaw} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 10. Esfera: fundición DECO de cuña esférica y secciones paralelas
+    {
+      tplId: 'pucp_esp_esfera_secciones_fundicion',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['fundicion_cuna', 'secciones_paralelas'],
+      title: 'Esfera, secciones paralelas y fundición DECO',
+      graphKey: 'esfera',
+      unit: 'cm³',
+      tex: 'V_{\\text{cuña}} = \\frac{\\theta}{360^\\circ}\\cdot\\frac{4}{3}\\pi R^3,\\; R^2 = x^2 + r_1^2 = (x+d)^2 + r_2^2',
+      build({ targetId }) {
+        if (targetId === 'secciones_paralelas') {
+          const baseTuples = [
+            { r1: 4, r2: 3, x: 3, d: 1, R: 5 },
+            { r1: 8, r2: 6, x: 6, d: 2, R: 10 },
+            { r1: 12, r2: 5, x: 5, d: 7, R: 13 },
+            { r1: 12, r2: 9, x: 9, d: 3, R: 15 },
+            { r1: 24, r2: 20, x: 7, d: 8, R: 25 },
+            { r1: 20, r2: 15, x: 15, d: 5, R: 25 },
+            { r1: 24, r2: 15, x: 7, d: 13, R: 25 },
+          ];
+          const t = pickOne(baseTuples);
+          const k = t.R <= 15 ? randInt(1, 2) : 1;
+          const r1 = t.r1 * k;
+          const r2 = t.r2 * k;
+          const x = t.x * k;
+          const d = t.d * k;
+          const R = t.R * k;
+          const a1 = r1 * r1;
+          const a2 = r2 * r2;
+          const areaSup = 4 * R * R;
+          const opt = buildSmartOptions({
+            correctTex: formatPi(areaSup, 1),
+            correctRaw: `${areaSup}π`,
+            correctNum: areaSup * Math.PI,
+            distractors: [
+              { tex: formatPi(R * R, 1), raw: `${R * R}π`, num: R * R * Math.PI },
+              { tex: formatPi(2 * R * R, 1), raw: `${2 * R * R}π`, num: 2 * R * R * Math.PI },
+              { tex: formatPi(4 * (r1 * r1 + d * d), 1), raw: `${4 * (r1 * r1 + d * d)}π`, num: 4 * (r1 * r1 + d * d) * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Esfera cortada por dos planos paralelos al mismo lado',
+            graphKey: 'esfera',
+            unit: 'cm²',
+            tex: 'R^2 = x^2 + r_1^2 = (x+d)^2 + r_2^2,\\; A = 4\\pi R^2',
+            params: { r: R },
+            prompt: `Una esfera es cortada por dos planos paralelos situados a un mismo lado del centro y distantes $${d}\\text{ cm}$ entre sí. Si las secciones obtenidas tienen áreas de $${a1}\\pi\\text{ cm}^2$ y $${a2}\\pi\\text{ cm}^2$, halla el área de la superficie esférica.`,
+            answerNum: areaSup * Math.PI,
+            answerRaw: `${areaSup}π`,
+            steps: [
+              { text: `De las áreas de las secciones, sus radios son $r_1 = ${r1}\\text{ cm}$ y $r_2 = ${r2}\\text{ cm}$.` },
+              { text: 'Si $x$ es la distancia del centro al plano más cercano:', tex: `x^2 + ${r1}^2 = (x + ${d})^2 + ${r2}^2 \\implies 2(${d})x = ${a1} - ${a2} - ${d * d} \\implies x = ${x}\\text{ cm}` },
+              { text: 'Hallamos $R^2$ y el área de la esfera:', tex: `R^2 = ${x}^2 + ${r1}^2 = ${R * R} \\implies A = 4\\pi R^2 = ${areaSup}\\pi\\text{ cm}^2` },
+            ],
+            hint: `r₁=${r1}, r₂=${r2}, x=${x} → R=${R} cm → A = 4πR² = ${areaSup}π cm².`,
+            ...opt,
+          };
+        }
+
+        const combos = [];
+        for (const theta of [45, 60, 72, 90, 120, 180]) {
+          for (let m = 2; m <= 6; m++) {
+            const num = theta * m * m * m;
+            if (num % 360 === 0) {
+              const N = num / 360;
+              if (N >= 4 && N <= 64) {
+                for (let r = 2; r <= 4; r++) {
+                  combos.push({ theta, m, N, r, R: m * r });
+                }
+              }
+            }
+          }
+        }
+        const { theta, N, r, R } = pickOne(combos);
+        const askArea = Math.random() < 0.5;
+        if (askArea) {
+          const areaCanica = 4 * r * r;
+          const opt = buildSmartOptions({
+            correctTex: formatPi(areaCanica, 1),
+            correctRaw: `${areaCanica}π`,
+            correctNum: areaCanica * Math.PI,
+            distractors: [
+              { tex: formatPi(r * r, 1), raw: `${r * r}π`, num: r * r * Math.PI },
+              { tex: formatPi(2 * areaCanica, 1), raw: `${2 * areaCanica}π`, num: 2 * areaCanica * Math.PI },
+              { tex: formatPi(4 * (r + 1) * (r + 1), 1), raw: `${4 * (r + 1) * (r + 1)}π`, num: 4 * (r + 1) * (r + 1) * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Fundición de cuña esférica en canicas (DECO)',
+            graphKey: 'esfera',
+            unit: 'cm²',
+            tex: '\\frac{\\theta}{360^\\circ}R^3 = N\\,r^3,\\; A = 4\\pi r^2',
+            params: { r: R },
+            prompt: `Un taller funde una cuña esférica maciza de bronce de $${R}\\text{ cm}$ de radio y $${theta}^\\circ$ de ángulo diedro para fabricar $${N}$ canicas esféricas iguales sin desperdicio. ¿Cuál es el área superficial exacta de cada canica?`,
+            answerNum: areaCanica * Math.PI,
+            answerRaw: `${areaCanica}π`,
+            steps: [
+              { text: 'Igualamos el volumen de la cuña esférica con el de las $' + N + '$ canicas de radio $r$:', tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
+              { text: 'Despejamos $r$:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+              { text: 'Calculamos el área superficial de una canica:', tex: `A = 4\\pi(${r})^2 = ${areaCanica}\\pi\\text{ cm}^2` },
+            ],
+            hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm → A = ${areaCanica}π cm².`,
+            ...opt,
+          };
+        }
+
+        const opt = buildSmartOptions({
+          correctTex: String(r),
+          correctRaw: String(r),
+          correctNum: r,
+          distractors: [
+            { tex: String(2 * r), raw: String(2 * r), num: 2 * r },
+            { tex: String(r + 2), raw: String(r + 2), num: r + 2 },
+            { tex: String(Math.max(1, r - 1)), raw: String(Math.max(1, r - 1)), num: Math.max(1, r - 1) },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Radio de canicas al fundir una cuña esférica (DECO)',
+          graphKey: 'esfera',
+          unit: 'cm',
+          tex: '\\frac{\\theta}{360^\\circ}\\cdot\\frac{4}{3}\\pi R^3 = N\\cdot\\frac{4}{3}\\pi r^3',
+          params: { r: R },
+          prompt: `Se funde una pieza metálica con forma de cuña esférica de $${R}\\text{ cm}$ de radio y $${theta}^\\circ$ de ángulo diedro para moldear $${N}$ esferas sólidas idénticas. Calcula el radio de cada esfera obtenida.`,
+          answerNum: r,
+          answerRaw: String(r),
+          steps: [
+            { text: 'Conservando el volumen total del metal:', tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
+            { text: 'Simplificamos $\\frac{4}{3}\\pi$ y extraemos la raíz cúbica:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+          ],
+          hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm.`,
           ...opt,
         };
       },
