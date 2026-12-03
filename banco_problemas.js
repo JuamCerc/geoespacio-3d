@@ -2974,8 +2974,45 @@
       graphKey: 'cubo',
       unit: 'cm²',
       tex: 'd = \\frac{a\\sqrt{6}}{2},\\; S = \\frac{a^2\\sqrt{3}}{2},\\; V_{\\text{oct}} = \\frac{a^3}{6}',
-      build({ targetId }) {
+      build({ level, targetId }) {
         if (targetId === 'triangulo_diagonales') {
+          if (Math.random() < 0.45) {
+            const k = randInt(1, 5);
+            const a = 2 * k;
+            const coef = k * k;
+            const sTex = coef === 1 ? '\\sqrt{3}' : `${coef}\\sqrt{3}`;
+            const vol = a * a * a;
+            const opt = buildSmartOptions({
+              correctTex: String(vol),
+              correctRaw: String(vol),
+              correctNum: vol,
+              distractors: [
+                { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
+                { tex: String(vol * 2), raw: String(vol * 2), num: vol * 2 },
+                { tex: String(Math.max(1, Math.round(vol / 8))), raw: String(Math.max(1, Math.round(vol / 8))), num: Math.max(1, Math.round(vol / 8)) },
+              ],
+              unit: 'cm³',
+            });
+            return {
+              title: 'Cubo desde el triángulo de centros de tres caras',
+              graphKey: 'cubo',
+              unit: 'cm³',
+              tex: 'S_{TOP} = \\frac{a^2\\sqrt{3}}{8},\\; V = a^3',
+              params: { a },
+              ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_triangulo', data: { a: 'a' } } } : {}),
+              prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, se unen los centros $T$, $O$ y $P$ de tres caras concurrentes en un mismo vértice. Si el área del triángulo $TOP$ es $${sTex}\\text{ cm}^2$, calcula el volumen del cubo.`,
+              answerNum: vol,
+              answerRaw: String(vol),
+              steps: [
+                { text: 'Cada lado del triángulo $TOP$ une dos centros de caras adyacentes y mide $\\frac{a\\sqrt{2}}{2}$, por lo que es equilátero:' , tex: `S_{TOP} = \\frac{(a\\sqrt{2}/2)^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8}` },
+                { text: `Igualamos con $${sTex}\\text{ cm}^2$ para hallar la arista $a$:` , tex: `\\frac{a^2}{8} = ${coef} \\implies a = ${a}\\text{ cm}` },
+                { text: 'Calculamos el volumen del cubo:', tex: `V = ${a}^3 = ${vol}\\text{ cm}^3` },
+              ],
+              hint: `S_TOP = a²√3/8 = ${coef}√3 → a = ${a} cm → V = ${vol} cm³.`,
+              ...opt,
+            };
+          }
+
           const k = randInt(2, 9);
           const a = 2 * k;
           const coef = 2 * k * k;
@@ -2998,7 +3035,8 @@
             unit: 'cm²',
             tex: 'S = \\frac{(a\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{2}',
             params: { a },
-            prompt: `En un hexaedro regular cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo formado al unir tres vértices no consecutivos dos a dos.`,
+            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_triangulo', data: { a: `${a} cm` } } } : {}),
+            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$ cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo $\\triangle BEG$ formado al unir tres vértices no consecutivos dos a dos.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
             steps: [
@@ -3078,6 +3116,39 @@
           };
         }
 
+        if (Math.random() < 0.45) {
+          const d = randInt(3, 14);
+          const areaT = 4 * d * d;
+          const opt = buildSmartOptions({
+            correctTex: String(areaT),
+            correctRaw: String(areaT),
+            correctNum: areaT,
+            distractors: [
+              { tex: String(6 * d * d), raw: String(6 * d * d), num: 6 * d * d },
+              { tex: String(2 * d * d), raw: String(2 * d * d), num: 2 * d * d },
+              { tex: String(8 * d * d), raw: String(8 * d * d), num: 8 * d * d },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área total del cubo desde distancia centro-vértice',
+            graphKey: 'cubo',
+            unit: 'cm²',
+            tex: 'd = \\frac{a\\sqrt{6}}{2} \\implies A_T = 6a^2 = 4d^2',
+            params: { a: Math.max(2, Math.round((2 * d) / Math.sqrt(6))) },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${d} cm` } } } : {}),
+            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, $O$ es el centro de la cara $CDHG$ y la distancia $AO$ mide $${d}\\text{ cm}$. Calcula el área total del hexaedro.`,
+            answerNum: areaT,
+            answerRaw: String(areaT),
+            steps: [
+              { text: 'Por Pitágoras en el espacio, la distancia del vértice $A$ al centro $O$ de la cara opuesta cumple:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2}` },
+              { text: 'Despejamos $a^2$ y multiplicamos por $6$ para hallar el área total:', tex: `A_T = 6a^2 = 4d^2 = 4(${d})^2 = ${areaT}\\text{ cm}^2` },
+            ],
+            hint: `d² = 3a²/2 → A_T = 6a² = 4d² = 4(${d}²) = ${areaT} cm².`,
+            ...opt,
+          };
+        }
+
         const k = randInt(2, 7);
         const a = 2 * k;
         const dTex = `${k}\\sqrt{6}`;
@@ -3101,6 +3172,7 @@
             unit: 'cm³',
             tex: 'd = \\frac{a\\sqrt{6}}{2},\\; V = a^3',
             params: { a },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${k}√6 cm` } } } : {}),
             prompt: `En un cubo, la distancia desde el centro de una cara hasta un vértice de la cara opuesta mide $${dTex}\\text{ cm}$. Calcula el volumen del cubo.`,
             answerNum: vol,
             answerRaw: String(vol),
@@ -3132,6 +3204,7 @@
           unit: 'cm²',
           tex: 'd = \\frac{a\\sqrt{6}}{2},\\; A_T = 6a^2',
           params: { a },
+          ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${k}√6 cm` } } } : {}),
           prompt: `En un hexaedro regular, la distancia del centro de una cara a un vértice de la cara opuesta es $${dTex}\\text{ cm}$. Halla el área total del hexaedro.`,
           answerNum: areaT,
           answerRaw: String(areaT),
@@ -3156,7 +3229,7 @@
       graphKey: 'tetraedro',
       unit: 'cm³',
       tex: 'd_{\\text{op}} = \\frac{a\\sqrt{2}}{2},\\; V_{\\text{oct}} = \\frac{D^3}{6},\\; C + V = A + 2',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'octa_diagonal') {
           const k = randInt(1, 4);
           const D = 6 * k;
@@ -3264,6 +3337,41 @@
           };
         }
 
+        if (Math.random() < 0.45) {
+          const k = randInt(1, 5);
+          const d = 3 * k;
+          const vol = (d * d * d) / 3;
+          const aApprox = Math.max(2, Math.round(d * Math.SQRT2));
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(d * d * d), raw: String(d * d * d), num: d * d * d },
+              { tex: String(Math.round((d * d * d) / 6)), raw: String(Math.round((d * d * d) / 6)), num: (d * d * d) / 6 },
+              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Tetraedro regular desde segmento entre puntos medios',
+            graphKey: 'tetraedro',
+            unit: 'cm³',
+            tex: 'PQ = \\frac{a\\sqrt{2}}{2} = d \\implies V = \\frac{d^3}{3}',
+            params: { a: aApprox },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_tetraedro_pq', data: { a: 'a', d: `${d} cm` } } } : {}),
+            prompt: `En un tetraedro regular $A\\text{-}BCD$, $P$ y $Q$ son puntos medios de las aristas opuestas $AB$ y $CD$. Si $PQ = ${d}\\text{ cm}$, calcula el volumen exacto del tetraedro.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            steps: [
+              { text: 'La distancia entre los puntos medios de dos aristas opuestas es $d = \\frac{a\\sqrt{2}}{2} \\implies a = d\\sqrt{2}$.' },
+              { text: 'Sustituimos $a = ' + d + '\\sqrt{2}$ en el volumen $V = \\frac{a^3\\sqrt{2}}{12}$:', tex: `V = \\frac{(${d}\\sqrt{2})^3\\sqrt{2}}{12} = \\frac{${d}^3}{3} = ${vol}\\text{ cm}^3` },
+            ],
+            hint: `a = d√2 → V = d³/3 = ${d}³/3 = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
         const k = randInt(1, 4);
         const a = 6 * k;
         const dTex = `${3 * k}\\sqrt{2}`;
@@ -3287,7 +3395,8 @@
           unit: 'cm³',
           tex: 'd = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{a^3\\sqrt{2}}{12}',
           params: { a },
-          prompt: `En un tetraedro regular, la distancia entre dos aristas opuestas mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
+          ...(level !== 'deco' ? { diagram: { type: 'esp_tetraedro_pq', data: { a: 'a', d: `${3 * k}√2 cm` } } } : {}),
+          prompt: `En un tetraedro regular $A\\text{-}BCD$, la distancia entre dos aristas opuestas (cruzadas) mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
           answerNum: coef * Math.sqrt(2),
           answerRaw: ansRaw,
           steps: [
@@ -3477,7 +3586,7 @@
       graphKey: 'prisma',
       unit: 'cm³',
       tex: 'D_{\\text{lat}} = \\sqrt{P_{\\text{base}}^2 + h^2},\\; 1\\text{ L} = 1000\\text{ cm}^3',
-      build({ targetId }) {
+      build({ level, targetId }) {
         if (targetId === 'desarrollo_triangular') {
           const [p, q, r] = pickOne([
             [6, 8, 10],
@@ -3509,6 +3618,7 @@
             unit: 'cm³',
             tex: 'P_{\\text{base}} = 3a,\\; V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
             params: { n: 3, a, h },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${h} cm`, D: `${D} cm` } } } : {}),
             prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de $${h}\\text{ cm}$ de altura cuya diagonal mide $${D}\\text{ cm}$. Calcula el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
@@ -3552,6 +3662,7 @@
             unit: 'cm³',
             tex: 'P_{\\text{base}} = 6a,\\; V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
             params: { n: 6, a, h },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${h} cm`, D: `${D} cm` } } } : {}),
             prompt: `Al desarrollar la superficie lateral de un prisma hexagonal regular se obtiene un rectángulo de $${h}\\text{ cm}$ de altura y $${D}\\text{ cm}$ de diagonal. Determina el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
@@ -3618,7 +3729,7 @@
       graphKey: 'piramide',
       unit: 'cm²',
       tex: 'ap^2 = h^2 + \\left(\\frac{a}{2}\\right)^2,\\; V = \\frac{a^2 h}{3}',
-      build({ targetId }) {
+      build({ level, targetId }) {
         if (targetId === 'piramide_equilatera') {
           const askVol = Math.random() < 0.5;
           if (askVol) {
@@ -3698,32 +3809,37 @@
           const vTotal = a * b * h;
           const vPir = vTotal / 3;
           const vRest = 2 * vPir;
+          const askPir = Math.random() < 0.4;
+          const ans = askPir ? vPir : vRest;
           const opt = buildSmartOptions({
-            correctTex: String(vRest),
-            correctRaw: String(vRest),
-            correctNum: vRest,
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
             distractors: [
-              { tex: String(vPir), raw: String(vPir), num: vPir },
+              { tex: String(askPir ? vRest : vPir), raw: String(askPir ? vRest : vPir), num: askPir ? vRest : vPir },
               { tex: String(vTotal), raw: String(vTotal), num: vTotal },
               { tex: String(vTotal / 2), raw: String(vTotal / 2), num: vTotal / 2 },
             ],
             unit: 'cm³',
           });
           return {
-            title: 'Sólido restante al extraer una pirámide de un ortoedro',
+            title: askPir ? 'Pirámide inscrita en un ortoedro' : 'Sólido restante al extraer una pirámide de un ortoedro',
             graphKey: 'piramide',
             unit: 'cm³',
-            tex: 'V_{\\text{rest}} = V_{\\text{ort}} - \\frac{1}{3}V_{\\text{ort}} = \\frac{2}{3}abh',
+            tex: askPir ? 'V_{\\text{pir}} = \\frac{1}{3}abh' : 'V_{\\text{rest}} = V_{\\text{ort}} - \\frac{1}{3}V_{\\text{ort}} = \\frac{2}{3}abh',
             params: { n: 4, a: Math.round((a + b) / 2), h },
-            prompt: `De un bloque paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se talla y extrae la mayor pirámide posible que comparte la base de $${a}\\times ${b}\\text{ cm}$ y tiene la misma altura. ¿Qué volumen de material queda?`,
-            answerNum: vRest,
-            answerRaw: String(vRest),
+            ...(level !== 'deco' ? { diagram: { type: 'esp_ortoedro_piramide', data: { a: `${a} cm`, b: `${b} cm`, h: `${h} cm` } } } : {}),
+            prompt: askPir
+              ? `En la figura, dentro de un paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se inscribe una pirámide que comparte una base de $${a}\\times ${b}\\text{ cm}$ y tiene vértice en la cara opuesta. Calcula el volumen de la pirámide.`
+              : `De un bloque paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se talla y extrae la mayor pirámide posible que comparte la base de $${a}\\times ${b}\\text{ cm}$ y tiene la misma altura. ¿Qué volumen de material queda?`,
+            answerNum: ans,
+            answerRaw: String(ans),
             steps: [
               { text: 'Calculamos el volumen inicial del ortoedro:', tex: `V_{\\text{ort}} = ${a}\\cdot${b}\\cdot${h} = ${vTotal}\\text{ cm}^3` },
               { text: 'La pirámide inscrita con igual base y altura tiene un tercio del volumen:', tex: `V_{\\text{pir}} = \\frac{${vTotal}}{3} = ${vPir}\\text{ cm}^3` },
-              { text: 'El volumen restante es:', tex: `V_{\\text{rest}} = ${vTotal} - ${vPir} = ${vRest}\\text{ cm}^3` },
+              ...(askPir ? [] : [{ text: 'El volumen restante es:', tex: `V_{\\text{rest}} = ${vTotal} - ${vPir} = ${vRest}\\text{ cm}^3` }]),
             ],
-            hint: `V_rest = (2/3)(${a}·${b}·${h}) = ${vRest} cm³.`,
+            hint: askPir ? `V_pir = (1/3)(${a}·${b}·${h}) = ${vPir} cm³.` : `V_rest = (2/3)(${a}·${b}·${h}) = ${vRest} cm³.`,
             ...opt,
           };
         }
@@ -4426,6 +4542,166 @@
             { text: 'Simplificamos $\\frac{4}{3}\\pi$ y extraemos la raíz cúbica:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
           ],
           hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 11. Prisma triangular recto con cara lateral cuadrada y punto medio M
+    {
+      tplId: 'pucp_esp_prisma_recto_punto_m',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Prisma triangular recto y punto medio lateral',
+      graphKey: 'prisma',
+      unit: 'cm³',
+      tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
+      build({ level }) {
+        const [ab0, ac0, l0] = pickOne([
+          [6, 8, 10],
+          [12, 16, 20],
+          [10, 24, 26],
+          [16, 30, 34],
+        ]);
+        const k = randInt(1, 2);
+        const ab = ab0 * k;
+        const ac = ac0 * k;
+        const L = l0 * k;
+        const halfL = L / 2;
+        const amTex = `${halfL}\\sqrt{5}`;
+        const vol = (ab * ac * L) / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
+          distractors: [
+            { tex: String(ab * ac * L), raw: String(ab * ac * L), num: ab * ac * L },
+            { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
+            { tex: String(vol + L * L), raw: String(vol + L * L), num: vol + L * L },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Prisma triangular recto con cara cuadrada y punto medio',
+          graphKey: 'prisma',
+          unit: 'cm³',
+          tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
+          params: { n: 3, a: L, h: L },
+          ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${L} cm`, D: `${halfL}√5 cm` } } } : {}),
+          prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $AB = ${ab}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
+          answerNum: vol,
+          answerRaw: String(vol),
+          steps: [
+            { text: 'Sea $M\'$ el punto medio de $BC$. Como $\\triangle ABC$ es rectángulo en $A$, la mediana relativa a la hipotenusa mide $AM\' = \\frac{L}{2}$ y la altura del prisma es $MM\' = L$.' },
+            { text: 'Por Pitágoras en $\\triangle AM\'M$:', tex: `AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
+            { text: `En $\\triangle ABC$ hallamos $AC = \\sqrt{${L}^2 - ${ab}^2} = ${ac}\\text{ cm}$ y calculamos el volumen:`, tex: `V = \\frac{${ab}\\cdot${ac}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
+          ],
+          hint: `AM = L√5/2 → L = ${L}, AC = ${ac} cm → V = (${ab}·${ac}/2)·${L} = ${vol} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 12. Pirámide cuadrangular regular con perpendicular a la apotema
+    {
+      tplId: 'pucp_esp_piramide_ap_perp',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Pirámide regular y proyección sobre la apotema',
+      graphKey: 'piramide',
+      unit: 'cm²',
+      tex: 'A_L = 4(m+n)\\sqrt{n(m+n)}',
+      build({ level }) {
+        const [m0, n0, sqRoot] = pickOne([
+          [3, 1, 2],
+          [8, 1, 3],
+          [5, 4, 6],
+          [12, 4, 8],
+          [7, 9, 12],
+        ]);
+        const k = randInt(1, 2);
+        const m = m0 * k;
+        const n = n0 * k;
+        const ap = m + n;
+        const halfA = sqRoot * k;
+        const a = 2 * halfA;
+        const aLat = 4 * ap * halfA;
+        const hApprox = Math.max(2, Math.round(Math.sqrt(Math.max(1, ap * ap - halfA * halfA))));
+        const opt = buildSmartOptions({
+          correctTex: String(aLat),
+          correctRaw: String(aLat),
+          correctNum: aLat,
+          distractors: [
+            { tex: String(2 * ap * halfA), raw: String(2 * ap * halfA), num: 2 * ap * halfA },
+            { tex: String(aLat + a * a), raw: String(aLat + a * a), num: aLat + a * a },
+            { tex: String(4 * m * halfA), raw: String(4 * m * halfA), num: 4 * m * halfA },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Área lateral de pirámide desde proyección en apotema',
+          graphKey: 'piramide',
+          unit: 'cm²',
+          tex: '\\left(\\frac{a}{2}\\right)^2 = n(m+n),\\; A_L = 2a(m+n)',
+          params: { n: 4, a, h: hApprox },
+          ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_apotema_perp', data: { a: 'a', h: 'VO', ap: `${m}+${n}` } } } : {}),
+          prompt: `En la pirámide cuadrangular regular mostrada de altura $VO$, la perpendicular trazada desde el centro $O$ de la base hacia la apotema de una cara lateral la divide en dos segmentos de longitudes $m = ${m}\\text{ cm}$ (desde el vértice $V$) y $n = ${n}\\text{ cm}$ (hacia la arista básica). Calcula el área lateral de la pirámide.`,
+          answerNum: aLat,
+          answerRaw: String(aLat),
+          steps: [
+            { text: `La apotema de la pirámide mide $ap = ${m} + ${n} = ${ap}\\text{ cm}$. Por relaciones métricas en el triángulo rectángulo $VOH$ ($OH = \\frac{a}{2}$):`, tex: `\\left(\\frac{a}{2}\\right)^2 = ${n}(${m} + ${n}) = ${halfA * halfA} \\implies \\frac{a}{2} = ${halfA}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+            { text: 'Calculamos el área lateral ($4$ caras triangulares):', tex: `A_L = 2a\\cdot ap = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          ],
+          hint: `a/2 = √(${n}·${ap}) = ${halfA} → a = ${a} cm → A_L = 2(${a})(${ap}) = ${aLat} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 13. Pirámide triangular regular inscrita en semiesfera
+    {
+      tplId: 'pucp_esp_piramide_semiesfera',
+      topic: 'Geometría del Espacio',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Pirámide triangular regular inscrita en semiesfera',
+      graphKey: 'piramide',
+      unit: 'cm³',
+      tex: 'V = \\frac{R^3\\sqrt{3}}{4}',
+      build({ level }) {
+        const k = randInt(1, 6);
+        const R = 2 * k;
+        const coef = 2 * k * k * k;
+        const ansTex = `${coef}\\sqrt{3}`;
+        const ansRaw = `${coef}√3`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: coef * Math.sqrt(3),
+          distractors: [
+            { tex: `${3 * coef}\\sqrt{3}`, raw: `${3 * coef}√3`, num: 3 * coef * Math.sqrt(3) },
+            { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: 2 * coef * Math.sqrt(3) },
+            { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Pirámide triangular regular en una semiesfera',
+          graphKey: 'piramide',
+          unit: 'cm³',
+          tex: 'l = R\\sqrt{3},\\; h = R,\\; V = \\frac{R^3\\sqrt{3}}{4}',
+          params: { n: 3, a: Math.max(2, Math.round(R * Math.sqrt(3))), h: R },
+          ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_semiesfera', data: { r: 'h = R', R: `${R} cm` } } } : {}),
+          prompt: `En la figura, una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R = ${R}\\text{ cm}$, de modo que su base equilátera $\\triangle ABC$ está inscrita en el círculo máximo y su vértice $V$ coincide con el polo de la semiesfera. Calcula el volumen exacto de la pirámide.`,
+          answerNum: coef * Math.sqrt(3),
+          answerRaw: ansRaw,
+          steps: [
+            { text: `El lado del triángulo equilátero inscrito en la circunferencia de radio $R = ${R}\\text{ cm}$ es $l = R\\sqrt{3} = ${R}\\sqrt{3}\\text{ cm}$, y su área es:`, tex: `A_B = \\frac{(${R}\\sqrt{3})^2\\sqrt{3}}{4} = ${3 * k * k}\\sqrt{3}\\text{ cm}^2` },
+            { text: `La altura de la pirámide coincide con el radio de la semiesfera ($h = ${R}\\text{ cm}$):`, tex: `V = \\frac{1}{3}A_B\\cdot h = \\frac{1}{3}(${3 * k * k}\\sqrt{3})(${R}) = ${ansTex}\\text{ cm}^3` },
+          ],
+          hint: `A_B = 3R²√3/4 y h = R → V = R³√3/4 = ${ansRaw} cm³.`,
           ...opt,
         };
       },
