@@ -357,7 +357,7 @@
     return all[0];
   }
 
-  // 3. Plantillas multi-objetivo combinables (20 plantillas × 3 metas × 4 clueModes)
+  // 3. Plantillas multi-objetivo PUCP (Geometría Plana y Geometría del Espacio)
   const PROBLEM_TEMPLATES = [
     // ==================== 1. SEGMENTOS Y ÁNGULOS (3 plantillas PUCP) ====================
     {
@@ -497,7 +497,7 @@
             correctTex: String(boc),
             correctRaw: String(boc),
             correctNum: boc,
-            distractors: [a * k, c * k, mon, boc + k],
+            distractors: [a * k, c * k, mon, boc + k, boc + 2 * k, Math.max(2, boc - k)],
             unit: '°',
           });
           return {
@@ -575,6 +575,8 @@
               { tex: formatFrac(z, num), raw: formatFracRaw(z, num), num: z / num },
               { tex: formatFrac(Math.abs(p - q) || 1, z), raw: formatFracRaw(Math.abs(p - q) || 1, z), num: (Math.abs(p - q) || 1) / z },
               { tex: formatFrac(num + 1, z), raw: formatFracRaw(num + 1, z), num: (num + 1) / z },
+              { tex: formatFrac(num + 2, z), raw: formatFracRaw(num + 2, z), num: (num + 2) / z },
+              { tex: formatFrac(num, z + 1), raw: formatFracRaw(num, z + 1), num: num / (z + 1) },
             ],
             unit: '',
           });
@@ -1036,7 +1038,7 @@
           correctTex: String(h2),
           correctRaw: String(h2),
           correctNum: h2,
-          distractors: [Math.round((bc * h1) / ab), h1 + Math.abs(ab - bc), Math.round((ab + bc) / 2), h2 + 2],
+          distractors: [Math.round((bc * h1) / ab), h1 + Math.abs(ab - bc), Math.round((ab + bc) / 2), h2 + 2, h2 + 4, Math.max(1, h2 - 2)],
           unit: 'cm',
         });
         return {
@@ -1797,7 +1799,7 @@
           correctTex: String(mn),
           correctRaw: String(mn),
           correctNum: mn,
-          distractors: [Math.round((ac * p) / (p + q)), ac - mn, Math.round((ac * n) / (m + n)), mn + 2],
+          distractors: [Math.round((ac * p) / (p + q)), ac - mn, Math.round((ac * n) / (m + n)), mn + 2, mn + 4, Math.max(1, mn - 1)],
           unit: 'cm',
         });
         return {
@@ -1857,7 +1859,9 @@
             distractors: [
               { tex: formatFrac(S, 2 * p), raw: formatFracRaw(S, 2 * p), num: S / (2 * p) },
               { tex: formatFrac(2 * S, p), raw: formatFracRaw(2 * S, p), num: (2 * S) / p },
-              { tex: String(k + 1), raw: String(k + 1), num: k + 1 },
+              { tex: formatFrac(3 * S, p), raw: formatFracRaw(3 * S, p), num: (3 * S) / p },
+              { tex: formatFrac(S, 3 * p), raw: formatFracRaw(S, 3 * p), num: S / (3 * p) },
+              { tex: String(Math.max(1, Math.round(S / p) + 2)), raw: String(Math.max(1, Math.round(S / p) + 2)), num: Math.max(1, Math.round(S / p) + 2) },
             ],
             unit: 'cm',
           });
@@ -2058,8 +2062,10 @@
             correctNum: simR.num,
             distractors: [
               { tex: String(rVal * ratio), raw: String(rVal * ratio), num: rVal * ratio },
-              { tex: String(rVal * 2), raw: String(rVal * 2), num: rVal * 2 },
               { tex: simplifySqrt(rVal * ratio).tex, raw: simplifySqrt(rVal * ratio).raw, num: Math.sqrt(rVal * ratio) },
+              { tex: String(rVal + ratio), raw: String(rVal + ratio), num: rVal + ratio },
+              { tex: simplifySqrt(rVal * rVal * (ratio + 2)).tex, raw: simplifySqrt(rVal * rVal * (ratio + 2)).raw, num: Math.sqrt(rVal * rVal * (ratio + 2)) },
+              { tex: String(rVal * (ratio + 1)), raw: String(rVal * (ratio + 1)), num: rVal * (ratio + 1) },
             ],
             unit: 'cm',
           });
@@ -2571,7 +2577,7 @@
             { title: 'Plantear la suma en $\\triangle PRE$', text: 'La suma de los ángulos en $P$ y $R$ equivale a $180^\\circ - m\\angle E = 90^\\circ + \\frac{m\\angle B}{2}$:', tex: `${p}x + ${q}x = 90^\\circ + \\frac{${safeB}^\\circ}{2} = ${safeTotal}^\\circ` },
             { title: 'Despejar $x$', text: `Dividimos $${safeTotal}^\\circ$ entre $${sum}$:`, tex: `${sum}x = ${safeTotal}^\\circ \\implies x = ${safeX}^\\circ` },
           ],
-          tip: 'Si ya conoces $\\angle B$, calcula de frente $90^\\circ + \\frac{\\angle B}{2}$ y iguálalo a la suma de los ángulos en $P$ y $R$.',
+          tip: 'Si ya conoces $\\angle B$, calcula de frente $90^\\circ + \\frac{\\angle B}{2}$ e iguálalo a la suma de los ángulos en $P$ y $R$.',
           hint: `(${p}+${q})x = 90° + ${safeB}°/2 = ${safeTotal}° → x = ${safeX}°.`,
           ...opt,
         };
@@ -2582,33 +2588,78 @@
       tplId: 'pucp_graf_cong_base_media_notable',
       topic: 'Triángulos',
       levels: ['intermedio', 'avanzado'],
-      targets: ['main'],
+      targets: ['hallar_pq', 'hallar_ac'],
       title: 'Base media y triángulo rectángulo notable',
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
       tex: 'QM = \\frac{AC}{2}',
-      build({ level }) {
+      build({ level, targetId }) {
         const cfg = pickOne([
           { p: 37, c: 53, kMult: 6, qmMult: 3, pqMult: 4, rad: 1 },
           { p: 53, c: 37, kMult: 8, qmMult: 4, pqMult: 3, rad: 1 },
-          { p: 30, c: 60, kMult: 4, qmMult: 2, pqMult: 2, rad: 3 },
-          { p: 60, c: 30, kMult: 12, qmMult: 6, pqMult: 2, rad: 3 },
+          { p: 30, c: 60, kMult: 2, qmMult: 1, pqMult: 1, rad: 3 },
+          { p: 60, c: 30, kMult: 6, qmMult: 3, pqMult: 1, rad: 3 },
+          { p: 45, c: 45, kMult: 2, qmMult: 1, pqMult: 1, rad: 1 },
         ]);
-        const k = randInt(1, 4);
+        const k = randInt(1, 10);
         const L = cfg.kMult * k;
         const qm = cfg.qmMult * k;
         const pqCoef = cfg.pqMult * k;
-        const pqTex = cfg.rad === 1 ? String(pqCoef) : `${pqCoef}\\sqrt{3}`;
-        const pqRaw = cfg.rad === 1 ? String(pqCoef) : `${pqCoef}√3`;
-        const pqNum = cfg.rad === 1 ? pqCoef : pqCoef * Math.sqrt(3);
+        const pqSim = simplifySqrt(pqCoef * pqCoef * cfg.rad);
+        const pqTex = pqSim.tex;
+        const pqRaw = pqSim.raw;
+        const pqNum = pqSim.num;
+
+        if (targetId === 'hallar_ac') {
+          const opt = buildSmartOptions({
+            correctTex: String(L),
+            correctRaw: String(L),
+            correctNum: L,
+            distractors: [
+              { tex: String(qm), raw: String(qm), num: qm },
+              { tex: String(2 * L), raw: String(2 * L), num: 2 * L },
+              { tex: String(L + 2 * k), raw: String(L + 2 * k), num: L + 2 * k },
+              { tex: String(Math.max(1, L - k)), raw: String(Math.max(1, L - k)), num: Math.max(1, L - k) },
+              { tex: String(3 * qm), raw: String(3 * qm), num: 3 * qm },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Base del triángulo usando punto medio y ángulos notables',
+            params: { a: L, b: L + 2, c: L + 4 },
+            ...(level !== 'deco' ? { diagram: { type: 'cong_base_media_notable', data: { m: 'Q', n: `${cfg.p}°`, base: 'AC' } } } : {}),
+            prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $PQ = ${pqTex}\\text{ cm}$, calcula $AC$.`,
+            answerNum: L,
+            answerRaw: String(L),
+            formulasUsed: [
+              { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad AC = 2\\cdot QM', note: 'El segmento $QM$ que une los puntos medios de $AB$ y $BC$ mide exactamente la mitad de $AC$.' },
+              { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite hallar $QM$ desde $PQ$ usando las razones de $30^\\circ\\text{--}60^\\circ$, $37^\\circ\\text{--}53^\\circ$ o $45^\\circ$.' },
+            ],
+            steps: [
+              { title: 'Trazar la base media auxiliar $QM$', text: `Ubicamos $M$ como punto medio de $BC$ y trazamos $QM$. Como $QM \\parallel AC$, trasladamos el ángulo en $C$: $m\\angle QMB = ${cfg.c}^\\circ$.` },
+              { title: 'Formar el triángulo rectángulo $PQM$', text: `En $\\triangle PQM$, como $${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, el ángulo en $Q$ es recto ($m\\angle PQM = 90^\\circ$). Con $PQ = ${pqTex}\\text{ cm}$, por proporciones notables obtenemos:`, tex: `QM = ${qm}\\text{ cm}` },
+              { title: 'Duplicar la base media para hallar $AC$', text: 'Por el teorema de la base media, $AC$ es el doble de $QM$:', tex: `AC = 2\\cdot QM = 2(${qm}) = ${L}\\text{ cm}` },
+            ],
+            tip: 'Si te dan $PQ$ y te piden $AC$, primero halla la base media $QM$ en el triángulo rectángulo notable y al final multiplica por $2$.',
+            hint: `∠PQM = 90° → QM = ${qm} cm → AC = 2·QM = ${L} cm.`,
+            ...opt,
+          };
+        }
+
+        const invRaw = cfg.rad === 1 ? `${qm + 2 * k}` : `${qm}√3`;
+        const invNum = cfg.rad === 1 ? qm + 2 * k : qm * Math.sqrt(3);
+        const oppRaw = cfg.rad === 1 ? `${L + k}` : `${2 * qm}√3`;
+        const oppNum = cfg.rad === 1 ? L + k : 2 * qm * Math.sqrt(3);
         const opt = buildSmartOptions({
           correctTex: pqTex,
           correctRaw: pqRaw,
           correctNum: pqNum,
           distractors: [
-            { tex: String(L / 2), raw: String(L / 2), num: L / 2 },
-            { tex: String(2 * qm), raw: String(2 * qm), num: 2 * qm },
+            { tex: normalizeSymbolicToTex(oppRaw), raw: oppRaw, num: oppNum },
+            { tex: normalizeSymbolicToTex(invRaw), raw: invRaw, num: invNum },
             { tex: String(L), raw: String(L), num: L },
+            { tex: String(L + 3 * k), raw: String(L + 3 * k), num: L + 3 * k },
+            { tex: String(L + 5 * k), raw: String(L + 5 * k), num: L + 5 * k },
           ],
           unit: 'cm',
         });
@@ -2621,14 +2672,14 @@
           answerRaw: pqRaw,
           formulasUsed: [
             { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad QM = \\frac{AC}{2}', note: 'El segmento que une los puntos medios de dos lados mide la mitad del tercer lado y es paralelo a él.' },
-            { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite aplicar proporciones exactas de $30^\\circ\\text{--}60^\\circ$ o $37^\\circ\\text{--}53^\\circ$.' },
+            { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite aplicar proporciones exactas de $30^\\circ\\text{--}60^\\circ$, $37^\\circ\\text{--}53^\\circ$ o $45^\\circ$.' },
           ],
           steps: [
             { title: 'Trazar la base media auxiliar $QM$', text: `Ubicamos $M$ como punto medio de $BC$ y trazamos $QM$. Por base media, $QM \\parallel AC$, su longitud es la mitad de $AC$ y traslada el ángulo $C$:`, tex: `QM = \\frac{${L}}{2} = ${qm}\\text{ cm},\\quad m\\angle QMB = ${cfg.c}^\\circ` },
             { title: 'Descubrir el ángulo recto en $Q$', text: `En el triángulo $PQM$, los ángulos en $P$ y $M$ suman $${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, lo que obliga a que $m\\angle PQM = 90^\\circ$.` },
             { title: 'Aplicar el triángulo notable', text: `En el triángulo rectángulo $PQM$ de ángulos $${cfg.p}^\\circ$ y $${cfg.c}^\\circ$, conocemos el cateto $QM = ${qm}\\text{ cm}$ y despejamos $PQ$:`, tex: `PQ = ${pqTex}\\text{ cm}` },
           ],
-          tip: 'Cuando veas un punto medio aislado y dos ángulos complementarios ($30^\\circ/60^\\circ$ o $37^\\circ/53^\\circ$), traza la base media para fabricar el triángulo rectángulo.',
+          tip: 'Cuando veas un punto medio aislado y dos ángulos complementarios ($30^\\circ/60^\\circ$, $37^\\circ/53^\\circ$ o $45^\\circ/45^\\circ$), traza la base media para fabricar el triángulo rectángulo.',
           hint: `QM = ${L}/2 = ${qm} cm y ∠PQM = 90° → PQ = ${pqRaw} cm.`,
           ...opt,
         };
@@ -3570,8 +3621,10 @@
             correctRaw: String(vol),
             correctNum: vol,
             distractors: [
-              { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
-              { tex: String(k * k * k * 6), raw: String(k * k * k * 6), num: k * k * k * 6 },
+              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
+              { tex: String(Math.round(vol * 1.5)), raw: String(Math.round(vol * 1.5)), num: Math.round(vol * 1.5) },
+              { tex: String(4 * a * a), raw: String(4 * a * a), num: 4 * a * a },
+              { tex: String(a * a), raw: String(a * a), num: a * a },
               { tex: String(vol / 2), raw: String(vol / 2), num: vol / 2 },
             ],
             unit: 'cm³',
@@ -3608,8 +3661,10 @@
           correctNum: areaT,
           distractors: [
             { tex: String(4 * a * a), raw: String(4 * a * a), num: 4 * a * a },
-            { tex: String(a * a * a), raw: String(a * a * a), num: a * a * a },
-            { tex: String(36 * k * k), raw: String(36 * k * k), num: 36 * k * k },
+            { tex: String(8 * a * a), raw: String(8 * a * a), num: 8 * a * a },
+            { tex: String(3 * a * a), raw: String(3 * a * a), num: 3 * a * a },
+            { tex: String(12 * a * a), raw: String(12 * a * a), num: 12 * a * a },
+            { tex: String(2 * a * a), raw: String(2 * a * a), num: 2 * a * a },
           ],
           unit: 'cm²',
         });
@@ -3663,6 +3718,8 @@
               { tex: String((D * D * D) / 3), raw: String((D * D * D) / 3), num: (D * D * D) / 3 },
               { tex: String((D * D * D) / 2), raw: String((D * D * D) / 2), num: (D * D * D) / 2 },
               { tex: String(D * D), raw: String(D * D), num: D * D },
+              { tex: String((D * D * D) / 12), raw: String((D * D * D) / 12), num: (D * D * D) / 12 },
+              { tex: String(2 * vol + D), raw: String(2 * vol + D), num: 2 * vol + D },
             ],
             unit: 'cm³',
           });
@@ -3977,9 +4034,11 @@
             correctRaw: String(areaT),
             correctNum: areaT,
             distractors: [
-              { tex: String(a * b * c), raw: String(a * b * c), num: a * b * c },
               { tex: String(areaT / 2), raw: String(areaT / 2), num: areaT / 2 },
               { tex: String(D * D), raw: String(D * D), num: D * D },
+              { tex: String(2 * areaT), raw: String(2 * areaT), num: 2 * areaT },
+              { tex: String(areaT + 2 * a * b), raw: String(areaT + 2 * a * b), num: areaT + 2 * a * b },
+              { tex: String(Math.max(1, areaT - 2 * a * b)), raw: String(Math.max(1, areaT - 2 * a * b)), num: Math.max(1, areaT - 2 * a * b) },
             ],
             unit: 'cm²',
           });
@@ -4013,9 +4072,11 @@
           correctRaw: String(vol),
           correctNum: vol,
           distractors: [
-            { tex: String(2 * (a * b + b * c + a * c)), raw: String(2 * (a * b + b * c + a * c)), num: 2 * (a * b + b * c + a * c) },
+            { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
+            { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
             { tex: String(p * q * r), raw: String(p * q * r), num: p * q * r },
-            { tex: String(vol / k), raw: String(vol / k), num: vol / k },
+            { tex: String(vol + a * b), raw: String(vol + a * b), num: vol + a * b },
+            { tex: String(Math.max(1, vol - a * b)), raw: String(Math.max(1, vol - a * b)), num: Math.max(1, vol - a * b) },
           ],
           unit: 'cm³',
         });
@@ -4176,6 +4237,8 @@
             { tex: String(hW), raw: String(hW), num: hW },
             { tex: String(Math.max(1, Math.round(H - hW / 2))), raw: String(Math.max(1, Math.round(H - hW / 2))), num: Math.max(1, Math.round(H - hW / 2)) },
             { tex: String(freeH + Math.max(2, Math.round(hW / 3))), raw: String(freeH + Math.max(2, Math.round(hW / 3))), num: freeH + Math.max(2, Math.round(hW / 3)) },
+            { tex: String(H), raw: String(H), num: H },
+            { tex: String(freeH + 3), raw: String(freeH + 3), num: freeH + 3 },
           ],
           unit: 'cm',
         });
@@ -4615,6 +4678,8 @@
               { tex: formatPi(Math.round(numTurns * r * L), 1), raw: `${Math.round(numTurns * r * L)}π`, num: numTurns * r * L * Math.PI },
               { tex: formatPi(Math.round(numTurns * r * r * L), 1), raw: `${Math.round(numTurns * r * r * L)}π`, num: numTurns * r * r * L * Math.PI },
               { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+              { tex: formatPi(coef + 2 * r * L, 1), raw: `${coef + 2 * r * L}π`, num: (coef + 2 * r * L) * Math.PI },
+              { tex: formatPi(Math.max(1, coef - r * L), 1), raw: `${Math.max(1, coef - r * L)}π`, num: Math.max(1, coef - r * L) * Math.PI },
             ],
             unit: 'cm²',
           });
@@ -5107,7 +5172,9 @@
           correctNum: r,
           distractors: [
             { tex: String(2 * r), raw: String(2 * r), num: 2 * r },
-            { tex: String(r + 2), raw: String(r + 2), num: r + 2 },
+            { tex: String(r + 1), raw: String(r + 1), num: r + 1 },
+            { tex: String(r + 3), raw: String(r + 3), num: r + 3 },
+            { tex: String(4 * r), raw: String(4 * r), num: 4 * r },
             { tex: String(Math.max(1, r - 1)), raw: String(Math.max(1, r - 1)), num: Math.max(1, r - 1) },
           ],
           unit: 'cm',
