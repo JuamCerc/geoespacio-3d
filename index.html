@@ -2049,6 +2049,7 @@
   <script src="formulas.js"></script>
   <script src="banco_problemas.js"></script>
   <script src="ejercicios.js"></script>
+  <script src="simulacro.js"></script>
   <script src="motor3d.js"></script>
   <script src="pizarra.js"></script>
   <script src="inicio.js" onerror="window.__geoInicioErr = true;"></script>
@@ -2073,6 +2074,7 @@
       safe('initShell', () => window.GeoApp.initShell());
       const okInicio = startInicio();
       safe('ejercicios', () => window.GeoApp.ejercicios?.init?.());
+      safe('simulacro', () => window.GeoApp.simulacro?.init?.());
       safe('motor3d', () => window.GeoApp.motor3d?.init?.());
       safe('pizarra', () => window.GeoApp.pizarra?.init?.());
       safe('icons', () => window.GeoApp.refreshIcons());

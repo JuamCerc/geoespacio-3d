@@ -1,0 +1,835 @@
+/* ============================================================================
+ * simulacro.js — GeoEspacio 3D
+ * Modo Simulacro con Tiempo estilo Examen de Admisión Talento PUCP.
+ * Reutiliza GeoApp.ejercicios (generateProblem, renderInlineMath) y
+ * GeoApp.problemBank sin duplicar lógica matemática ni renderizado KaTeX.
+ * ============================================================================ */
+
+(function () {
+  const GeoApp = window.GeoApp;
+  if (!GeoApp) return;
+
+  let simulacroInitialized = false;
+  let timerId = null;
+
+  const PRESETS = [
+    { id: 'rapido', label: 'Rápido (5 preg. · 10 min)', count: 5, minutes: 10 },
+    { id: 'pucp', label: 'Práctica PUCP (10 preg. · 20 min)', count: 10, minutes: 20 },
+    { id: 'completo', label: 'Simulacro Geometría (20 preg. · 40 min)', count: 20, minutes: 40 },
+  ];
+
+  const state = {
+    phase: 'config', // 'config' | 'active' | 'results'
+    presetId: 'pucp',
+    topic: 'todos',
+    level: 'todos',
+    questions: [],
+    answers: [], // array of number|null (selected option index)
+    currentIndex: 0,
+    totalSeconds: 20 * 60,
+    remainingSeconds: 20 * 60,
+    elapsedSeconds: 0,
+    paused: false,
+    autoSubmitted: false,
+    reviewFilter: 'all', // 'all' | 'errors'
+    expandedSteps: {}, // { [questionIdx]: boolean }
+  };
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function formatMMSS(sec) {
+    const safe = Math.max(0, Math.floor(Number(sec) || 0));
+    const mm = String(Math.floor(safe / 60)).padStart(2, '0');
+    const ss = String(safe % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function getBank() {
+    return GeoApp.problemBank || {};
+  }
+
+  function renderMath(el, text) {
+    if (!el) return;
+    if (GeoApp.ejercicios && typeof GeoApp.ejercicios.renderInlineMath === 'function') {
+      GeoApp.ejercicios.renderInlineMath(el, text);
+    } else {
+      el.textContent = String(text ?? '');
+    }
+  }
+
+  function buildQuestionBatch(count, topic, level) {
+    const bank = getBank();
+    const templates = Array.isArray(bank.TEMPLATES) ? bank.TEMPLATES : [];
+    const gen = GeoApp.ejercicios?.generateProblem;
+    if (typeof gen !== 'function' || !templates.length) return [];
+
+    const tNorm = String(topic || 'todos').toLowerCase();
+    const lNorm = String(level || 'todos').toLowerCase();
+
+    let matching = templates.filter((t) => {
+      const okTopic = tNorm === 'todos' || t.topic.toLowerCase() === tNorm;
+      const okLevel = lNorm === 'todos' || (Array.isArray(t.levels) && t.levels.includes(lNorm));
+      return okTopic && okLevel;
+    });
+    if (!matching.length && tNorm !== 'todos') {
+      matching = templates.filter((t) => t.topic.toLowerCase() === tNorm);
+    }
+    if (!matching.length) matching = templates;
+
+    const shuffleFn =
+      bank.ENGINE?.shuffle ||
+      ((arr) => {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      });
+
+    let pool = shuffleFn(matching);
+    let poolIdx = 0;
+    let lastTplId = null;
+    const batch = [];
+
+    for (let i = 0; i < count; i++) {
+      if (poolIdx >= pool.length) {
+        pool = shuffleFn(matching);
+        poolIdx = 0;
+      }
+      let tpl = pool[poolIdx];
+      if (matching.length > 1 && tpl.tplId === lastTplId) {
+        const altIdx = pool.findIndex((t, idx) => idx >= poolIdx && t.tplId !== lastTplId);
+        if (altIdx >= 0) {
+          [pool[poolIdx], pool[altIdx]] = [pool[altIdx], pool[poolIdx]];
+          tpl = pool[poolIdx];
+        } else {
+          const anyAlt = matching.find((t) => t.tplId !== lastTplId);
+          if (anyAlt) tpl = anyAlt;
+        }
+      }
+      poolIdx += 1;
+      lastTplId = tpl.tplId;
+      const prob = gen(topic, level, tpl.tplId);
+      if (prob) batch.push(prob);
+    }
+
+    return batch;
+  }
+
+  function computeResults(questions, answers, elapsedSec) {
+    let correct = 0;
+    let incorrect = 0;
+    let blank = 0;
+    const byTopic = new Map();
+
+    questions.forEach((q, idx) => {
+      const topic = q.topic || 'General';
+      if (!byTopic.has(topic)) {
+        byTopic.set(topic, { topic, correct: 0, total: 0 });
+      }
+      const entry = byTopic.get(topic);
+      entry.total += 1;
+
+      const ansIdx = answers[idx];
+      if (ansIdx === null || ansIdx === undefined || !q.options || !q.options[ansIdx]) {
+        blank += 1;
+      } else if (q.options[ansIdx].isCorrect) {
+        correct += 1;
+        entry.correct += 1;
+      } else {
+        incorrect += 1;
+      }
+    });
+
+    const total = questions.length;
+    const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const topicRows = Array.from(byTopic.values()).map((row) => ({
+      ...row,
+      accuracy: row.total > 0 ? Math.round((row.correct / row.total) * 100) : 0,
+    }));
+
+    return {
+      total,
+      correct,
+      incorrect,
+      blank,
+      accuracy,
+      elapsedSeconds: Math.max(0, Math.floor(Number(elapsedSec) || 0)),
+      topicRows,
+    };
+  }
+
+  function startTimer() {
+    stopTimer();
+    timerId = setInterval(() => {
+      if (state.phase !== 'active' || state.paused) return;
+      state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
+      updateTimerDisplay();
+      if (state.remainingSeconds <= 0) {
+        finishExam(true);
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const timerEl = document.getElementById('sim-timer-badge');
+    if (!timerEl) return;
+    const textEl = timerEl.querySelector('[data-sim-timer-text]');
+    if (textEl) textEl.textContent = formatMMSS(state.remainingSeconds);
+    const isLow = state.remainingSeconds < 120;
+    timerEl.classList.toggle('bg-rose-500/15', isLow);
+    timerEl.classList.toggle('border-rose-500/60', isLow);
+    timerEl.classList.toggle('text-rose-500', isLow);
+    timerEl.classList.toggle('bg-slate-200/60', !isLow);
+    timerEl.classList.toggle('dark:bg-slate-800/70', !isLow);
+  }
+
+  function startExam() {
+    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+    const batch = buildQuestionBatch(preset.count, state.topic, state.level);
+    if (!batch.length) return;
+
+    stopTimer();
+    state.questions = batch;
+    state.answers = new Array(batch.length).fill(null);
+    state.currentIndex = 0;
+    state.totalSeconds = preset.minutes * 60;
+    state.remainingSeconds = preset.minutes * 60;
+    state.elapsedSeconds = 0;
+    state.paused = false;
+    state.autoSubmitted = false;
+    state.reviewFilter = 'all';
+    state.expandedSteps = {};
+    state.phase = 'active';
+
+    render();
+    startTimer();
+  }
+
+  function finishExam(auto = false) {
+    if (state.phase !== 'active') return;
+    stopTimer();
+    state.paused = false;
+    state.autoSubmitted = Boolean(auto);
+    state.elapsedSeconds = Math.max(0, state.totalSeconds - state.remainingSeconds);
+    state.phase = 'results';
+    state.reviewFilter = 'all';
+    state.expandedSteps = {};
+    render();
+  }
+
+  function pause() {
+    if (state.phase !== 'active') return;
+    state.paused = true;
+    stopTimer();
+  }
+
+  function resumeIfPaused() {
+    if (state.phase === 'active' && state.paused) {
+      state.paused = false;
+      startTimer();
+      render();
+    }
+  }
+
+  function isRunning() {
+    return state.phase === 'active';
+  }
+
+  function reset() {
+    stopTimer();
+    state.phase = 'config';
+    state.questions = [];
+    state.answers = [];
+    state.currentIndex = 0;
+    state.paused = false;
+    state.autoSubmitted = false;
+    state.reviewFilter = 'all';
+    state.expandedSteps = {};
+    render();
+  }
+
+  function ensurePanel() {
+    const viewEx = document.getElementById('view-exercises');
+    if (!viewEx) return null;
+    let panel = document.getElementById('ex-simulacro-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'ex-simulacro-panel';
+      panel.className = 'hidden max-w-5xl mx-auto p-4 space-y-4';
+      viewEx.appendChild(panel);
+    }
+    return panel;
+  }
+
+  function renderConfig(panel) {
+    const bank = getBank();
+    const topics = Array.isArray(bank.TOPICS) ? bank.TOPICS : [];
+    const levels = bank.LEVELS || {
+      esencial: { label: 'Básico' },
+      intermedio: { label: 'Intermedio PUCP' },
+      avanzado: { label: 'Avanzado PUCP' },
+      deco: { label: 'DECO / Aplicado' },
+    };
+
+    const presetsHtml = PRESETS.map((p) => {
+      const active = p.id === state.presetId;
+      return `
+        <button type="button" data-sim-preset="${p.id}"
+          class="fg-glass fg-interactive text-left p-3.5 rounded-2xl border transition flex flex-col gap-1 ${
+            active
+              ? 'ring-1 ring-sky-400/80 !border-sky-400/80 bg-sky-500/10'
+              : 'border-slate-300/40 dark:border-slate-700/50'
+          }">
+          <span class="text-xs sm:text-sm font-bold leading-snug">${p.label}</span>
+          <span class="text-[11px] opacity-70">${p.count} preguntas · ${p.minutes} minutos</span>
+        </button>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="fg-glass rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200/50 dark:border-slate-700/40">
+          <div class="space-y-1">
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Simulacro con Tiempo · Estilo Talento PUCP</h2>
+            <p class="text-xs sm:text-sm opacity-75 leading-relaxed">
+              Resuelve un examen cronometrado sin pistas ni retroalimentación inmediata. Al finalizar obtendrás tu puntaje, análisis por tema y resolución paso a paso.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider opacity-70">1. Elige la duración del simulacro</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${presetsHtml}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold uppercase tracking-wider opacity-70">2. Tema</span>
+            <select id="sim-topic-select" class="px-3 py-2 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/70 dark:bg-slate-950/60 text-xs sm:text-sm outline-none focus:border-sky-400 transition">
+              <option value="todos">Todos los temas (Mix PUCP)</option>
+              ${topics.map((t) => `<option value="${t}" ${state.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1.5 text-xs">
+            <span class="font-semibold uppercase tracking-wider opacity-70">3. Nivel</span>
+            <select id="sim-level-select" class="px-3 py-2 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/70 dark:bg-slate-950/60 text-xs sm:text-sm outline-none focus:border-sky-400 transition">
+              <option value="todos">Mix PUCP (Balanceado)</option>
+              ${Object.entries(levels)
+                .map(([k, meta]) => `<option value="${k}" ${state.level === k ? 'selected' : ''}>${meta.label || k}</option>`)
+                .join('')}
+            </select>
+          </label>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" id="sim-btn-start"
+            class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Iniciar Simulacro</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll('[data-sim-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.presetId = btn.dataset.simPreset;
+        render();
+      });
+    });
+
+    panel.querySelector('#sim-topic-select')?.addEventListener('change', (e) => {
+      state.topic = e.target.value;
+    });
+
+    panel.querySelector('#sim-level-select')?.addEventListener('change', (e) => {
+      state.level = e.target.value;
+    });
+
+    panel.querySelector('#sim-btn-start')?.addEventListener('click', startExam);
+    GeoApp.refreshIcons?.();
+  }
+
+  function renderActiveExam(panel) {
+    const total = state.questions.length;
+    const idx = Math.max(0, Math.min(total - 1, state.currentIndex));
+    state.currentIndex = idx;
+    const prob = state.questions[idx];
+    if (!prob) {
+      reset();
+      return;
+    }
+
+    const answeredCount = state.answers.filter((a) => a !== null && a !== undefined).length;
+    const isLow = state.remainingSeconds < 120;
+
+    const headerHtml = `
+      <div class="fg-glass rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="sim-timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-mono font-bold transition ${
+            isLow
+              ? 'bg-rose-500/15 border-rose-500/60 text-rose-500'
+              : 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/40 dark:border-slate-700/50'
+          }">
+            <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+            <span data-sim-timer-text>${formatMMSS(state.remainingSeconds)}</span>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold">Pregunta ${idx + 1} de ${total}</span>
+          <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-slate-200/60 dark:bg-slate-800/70 opacity-80">
+            Respondidas: ${answeredCount}/${total}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="sim-btn-submit"
+            class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            <span>Entregar</span>
+          </button>
+          <button type="button" id="sim-btn-exit"
+            class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const navMapHtml = `
+      <div class="fg-glass rounded-2xl p-3 flex flex-wrap items-center gap-1.5">
+        ${state.questions
+          .map((_, qIdx) => {
+            const isCurr = qIdx === idx;
+            const isAns = state.answers[qIdx] !== null && state.answers[qIdx] !== undefined;
+            let cls = 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/50 dark:border-slate-700/60 opacity-75 hover:opacity-100';
+            if (isCurr) {
+              cls = 'bg-sky-500 text-white border-sky-500 font-bold shadow-sm';
+            } else if (isAns) {
+              cls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 font-semibold';
+            }
+            return `
+              <button type="button" data-sim-nav="${qIdx}"
+                class="w-8 h-8 rounded-xl border text-xs font-mono flex items-center justify-center transition ${cls}">
+                ${qIdx + 1}
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    panel.innerHTML = `
+      ${headerHtml}
+      ${navMapHtml}
+      <div id="sim-question-card" class="fg-glass rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
+          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300">
+            ${prob.topic}
+          </span>
+          <h3 id="sim-q-title" class="text-sm sm:text-base font-bold leading-snug break-words"></h3>
+        </div>
+
+        <div id="sim-q-prompt" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
+
+        <div id="sim-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40">
+          <button type="button" id="sim-btn-prev" ${idx === 0 ? 'disabled' : ''}
+            class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
+              idx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400/60'
+            }">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Anterior</span>
+          </button>
+
+          <button type="button" id="sim-btn-next" ${idx === total - 1 ? 'disabled' : ''}
+            class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
+              idx === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400/60'
+            }">
+            <span>Siguiente</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    `;
+
+    renderMath(panel.querySelector('#sim-q-title'), prob.title);
+    renderMath(panel.querySelector('#sim-q-prompt'), prob.prompt);
+
+    const optBox = panel.querySelector('#sim-q-options');
+    const selectedOpt = state.answers[idx];
+    (prob.options || []).forEach((opt, optIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isChosen = selectedOpt === optIdx;
+      btn.className = `flex items-center gap-2.5 px-3.5 py-3 rounded-xl border text-left text-xs sm:text-sm transition ${
+        isChosen
+          ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-200 font-semibold ring-1 ring-sky-400/60'
+          : 'fg-glass fg-interactive border-slate-300/40 dark:border-slate-700/50'
+      }`;
+
+      const badge = document.createElement('span');
+      badge.className = `w-6 h-6 rounded-lg font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${
+        isChosen ? 'bg-sky-500 text-white' : 'bg-slate-200/70 dark:bg-slate-800/80'
+      }`;
+      badge.textContent = opt.letter;
+
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'leading-snug break-words min-w-0';
+      renderMath(labelSpan, opt.labelTex || opt.label);
+
+      btn.append(badge, labelSpan);
+      btn.addEventListener('click', () => {
+        state.answers[idx] = optIdx;
+        renderActiveExam(panel);
+      });
+      optBox.appendChild(btn);
+    });
+
+    panel.querySelectorAll('[data-sim-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.currentIndex = Number(btn.dataset.simNav);
+        renderActiveExam(panel);
+      });
+    });
+
+    panel.querySelector('#sim-btn-prev')?.addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderActiveExam(panel);
+      }
+    });
+
+    panel.querySelector('#sim-btn-next')?.addEventListener('click', () => {
+      if (state.currentIndex < total - 1) {
+        state.currentIndex += 1;
+        renderActiveExam(panel);
+      }
+    });
+
+    panel.querySelector('#sim-btn-submit')?.addEventListener('click', () => {
+      const unanswered = state.answers.filter((a) => a === null || a === undefined).length;
+      if (unanswered > 0) {
+        const ok = window.confirm(`Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas entregar el simulacro ahora?`);
+        if (!ok) return;
+      }
+      finishExam(false);
+    });
+
+    panel.querySelector('#sim-btn-exit')?.addEventListener('click', () => {
+      const ok = window.confirm('¿Seguro que deseas salir del simulacro? Se perderá el intento actual.');
+      if (ok) reset();
+    });
+
+    GeoApp.refreshIcons?.();
+  }
+
+  function renderResults(panel) {
+    const res = computeResults(state.questions, state.answers, state.elapsedSeconds);
+
+    const topicRowsHtml = res.topicRows
+      .map(
+        (r) => `
+        <tr class="border-t border-slate-200/50 dark:border-slate-700/40">
+          <td class="py-2 pr-3 font-medium">${r.topic}</td>
+          <td class="py-2 px-3 font-mono text-center">${r.correct} / ${r.total}</td>
+          <td class="py-2 pl-3 font-mono text-right font-semibold ${
+            r.accuracy >= 70
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : r.accuracy >= 40
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-rose-600 dark:text-rose-400'
+          }">${r.accuracy}%</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    const visibleIndices = state.questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ q, i }) => {
+        if (state.reviewFilter === 'all') return true;
+        const chosen = state.answers[i];
+        return chosen === null || chosen === undefined || !q.options?.[chosen]?.isCorrect;
+      });
+
+    panel.innerHTML = `
+      <div class="fg-glass rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/50 dark:border-slate-700/40">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">
+              ${state.autoSubmitted ? 'Tiempo agotado · Resultados del Simulacro' : 'Resultados del Simulacro'}
+            </h2>
+            <p class="text-xs opacity-70">Tiempo empleado: <span class="font-mono font-semibold">${formatMMSS(res.elapsedSeconds)}</span></p>
+          </div>
+          <button type="button" id="sim-btn-new"
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Nuevo simulacro</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Puntaje</div>
+            <div class="text-lg font-bold font-mono text-sky-600 dark:text-sky-400">${res.correct} / ${res.total}</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Precisión</div>
+            <div class="text-lg font-bold font-mono">${res.accuracy}%</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Correctas</div>
+            <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">${res.correct}</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Incorrectas</div>
+            <div class="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">${res.incorrect}</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+            <div class="text-[11px] opacity-65">En blanco</div>
+            <div class="text-lg font-bold font-mono text-amber-600 dark:text-amber-400">${res.blank}</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider opacity-65 text-left">
+                <th class="py-1.5 pr-3">Tema</th>
+                <th class="py-1.5 px-3 text-center">Aciertos</th>
+                <th class="py-1.5 pl-3 text-right">Precisión</th>
+              </tr>
+            </thead>
+            <tbody>${topicRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="fg-glass inline-flex items-center gap-1 p-1 rounded-xl">
+          <button type="button" data-sim-filter="all"
+            class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              state.reviewFilter === 'all' ? 'bg-sky-500 text-white' : 'opacity-75 hover:opacity-100'
+            }">
+            Todas (${res.total})
+          </button>
+          <button type="button" data-sim-filter="errors"
+            class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+              state.reviewFilter === 'errors' ? 'bg-rose-500 text-white' : 'opacity-75 hover:opacity-100'
+            }">
+            Solo errores y en blanco (${res.incorrect + res.blank})
+          </button>
+        </div>
+      </div>
+
+      <div id="sim-review-list" class="space-y-3"></div>
+    `;
+
+    const reviewList = panel.querySelector('#sim-review-list');
+    if (!visibleIndices.length) {
+      const empty = document.createElement('div');
+      empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs sm:text-sm opacity-75';
+      empty.textContent = '¡Excelente! No tuviste errores ni preguntas en blanco.';
+      reviewList.appendChild(empty);
+    } else {
+      visibleIndices.forEach(({ q, i }) => {
+        const chosenIdx = state.answers[i];
+        const chosenOpt = chosenIdx !== null && chosenIdx !== undefined ? q.options?.[chosenIdx] : null;
+        const correctOpt = q.options?.find((o) => o.isCorrect);
+        const isCorrect = Boolean(chosenOpt && chosenOpt.isCorrect);
+        const isBlank = !chosenOpt;
+
+        const statusBadge = isCorrect
+          ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Correcta</span>'
+          : isBlank
+          ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">En blanco</span>'
+          : '<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">Incorrecta</span>';
+
+        const hasSteps = Array.isArray(q.steps) && q.steps.length > 0;
+        const hasResolution = hasSteps || Boolean(q.hint);
+        const isExpanded = Boolean(state.expandedSteps[i]);
+        const can3D = Boolean(q.graphKey && GeoApp.motor3d && typeof GeoApp.motor3d.syncFromExercise === 'function');
+
+        const card = document.createElement('div');
+        card.className = 'fg-glass rounded-2xl p-4 sm:p-5 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold opacity-70">#${i + 1}</span>
+              ${statusBadge}
+              <span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-200/60 dark:bg-slate-800/70">${q.topic}</span>
+              <span data-sim-rev-title class="text-xs sm:text-sm font-bold break-words"></span>
+            </div>
+          </div>
+
+          <div data-sim-rev-prompt class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="px-3 py-2 rounded-xl bg-slate-200/45 dark:bg-slate-800/50">
+              <span class="opacity-65">Tu respuesta: </span>
+              <span data-sim-rev-chosen class="font-semibold"></span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              <span class="opacity-75">Respuesta correcta: </span>
+              <span data-sim-rev-correct class="font-semibold"></span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            ${
+              hasResolution
+                ? `<button type="button" data-sim-toggle-steps="${i}"
+                    class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-slate-200/60 dark:bg-slate-800/70 hover:border-sky-400/50 transition">
+                    <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
+                    <span>${isExpanded ? 'Ocultar resolución' : 'Ver resolución paso a paso'}</span>
+                  </button>`
+                : ''
+            }
+            ${
+              can3D
+                ? `<button type="button" data-sim-3d="${i}"
+                    class="fg-graph-btn px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-300">
+                    <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                    <span>Ver en 3D</span>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div data-sim-rev-steps="${i}" class="${
+          isExpanded ? '' : 'hidden'
+        } rounded-xl px-3.5 py-2.5 text-xs bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/60 space-y-2"></div>
+        `;
+
+        renderMath(card.querySelector('[data-sim-rev-title]'), q.title);
+        renderMath(card.querySelector('[data-sim-rev-prompt]'), q.prompt);
+
+        const chosenEl = card.querySelector('[data-sim-rev-chosen]');
+        if (chosenOpt) {
+          renderMath(chosenEl, `${chosenOpt.letter}) ${chosenOpt.labelTex || chosenOpt.label}`);
+        } else {
+          chosenEl.textContent = 'Sin responder';
+        }
+
+        const correctEl = card.querySelector('[data-sim-rev-correct]');
+        if (correctOpt) {
+          renderMath(correctEl, `${correctOpt.letter}) ${correctOpt.labelTex || correctOpt.label}`);
+        } else {
+          renderMath(correctEl, q.answerLabelTex || q.answerLabel || '');
+        }
+
+        const stepsBox = card.querySelector(`[data-sim-rev-steps="${i}"]`);
+        if (stepsBox && isExpanded && hasResolution) {
+          renderStepsInto(stepsBox, q);
+        }
+
+        card.querySelector(`[data-sim-toggle-steps="${i}"]`)?.addEventListener('click', () => {
+          state.expandedSteps[i] = !state.expandedSteps[i];
+          const nowOpen = Boolean(state.expandedSteps[i]);
+          const box = card.querySelector(`[data-sim-rev-steps="${i}"]`);
+          const labelSpan = card.querySelector(`[data-sim-toggle-steps="${i}"] span`);
+          if (labelSpan) labelSpan.textContent = nowOpen ? 'Ocultar resolución' : 'Ver resolución paso a paso';
+          if (box) {
+            box.classList.toggle('hidden', !nowOpen);
+            if (nowOpen && !box.hasChildNodes()) {
+              renderStepsInto(box, q);
+            }
+          }
+        });
+
+        card.querySelector(`[data-sim-3d="${i}"]`)?.addEventListener('click', () => {
+          GeoApp.motor3d?.syncFromExercise?.({
+            graphKey: q.graphKey,
+            sceneMode: 'base',
+            params: q.params,
+            title: q.title,
+            symbolic: false,
+            preferSymbolic: false,
+          });
+        });
+
+        reviewList.appendChild(card);
+      });
+    }
+
+    panel.querySelector('#sim-btn-new')?.addEventListener('click', reset);
+    panel.querySelectorAll('[data-sim-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.reviewFilter = btn.dataset.simFilter;
+        renderResults(panel);
+      });
+    });
+
+    GeoApp.refreshIcons?.();
+  }
+
+  function renderStepsInto(container, prob) {
+    container.innerHTML = '';
+    const heading = document.createElement('div');
+    heading.className = 'text-[11px] font-bold uppercase tracking-wider opacity-65';
+    heading.textContent = 'Resolución paso a paso';
+    container.appendChild(heading);
+
+    const hasSteps = Array.isArray(prob.steps) && prob.steps.length > 0;
+    if (hasSteps) {
+      prob.steps.forEach((step, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-col gap-1 pt-1 border-t border-slate-200/50 dark:border-slate-700/40';
+        const txt = document.createElement('div');
+        txt.className = 'leading-relaxed';
+        renderMath(txt, `${idx + 1}. ${step.text || ''}`);
+        row.appendChild(txt);
+        if (step.tex) {
+          const texBox = document.createElement('div');
+          texBox.className = 'pl-3 overflow-x-auto';
+          GeoApp.renderTex?.(texBox, step.tex, false);
+          row.appendChild(texBox);
+        }
+        container.appendChild(row);
+      });
+    } else if (prob.hint) {
+      const hintEl = document.createElement('div');
+      hintEl.className = 'leading-relaxed';
+      renderMath(hintEl, prob.hint);
+      container.appendChild(hintEl);
+    }
+  }
+
+  function render() {
+    const panel = ensurePanel();
+    if (!panel) return;
+    if (state.phase === 'active') renderActiveExam(panel);
+    else if (state.phase === 'results') renderResults(panel);
+    else renderConfig(panel);
+  }
+
+  function init() {
+    if (simulacroInitialized) {
+      render();
+      return;
+    }
+    ensurePanel();
+    render();
+    simulacroInitialized = true;
+  }
+
+  GeoApp.simulacro = {
+    init,
+    reset,
+    pause,
+    resumeIfPaused,
+    isRunning,
+    _computeResults: computeResults,
+  };
+})();

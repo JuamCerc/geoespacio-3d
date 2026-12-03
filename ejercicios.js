@@ -1116,9 +1116,86 @@
 
 
 
+  let activeSubTab = 'libre';
+
+  function setExerciseSubTab(mode) {
+    const next = mode === 'simulacro' ? 'simulacro' : 'libre';
+    if (next === activeSubTab) return;
+
+    if (activeSubTab === 'simulacro' && next === 'libre') {
+      if (GeoApp.simulacro && typeof GeoApp.simulacro.isRunning === 'function' && GeoApp.simulacro.isRunning()) {
+        const ok = window.confirm('Hay un simulacro en curso. Si vuelves a Práctica Libre se pausará el temporizador. ¿Deseas continuar?');
+        if (!ok) return;
+        GeoApp.simulacro.pause?.();
+      }
+    }
+
+    activeSubTab = next;
+    const librePanel = document.getElementById('ex-practica-libre-panel');
+    const simPanel = document.getElementById('ex-simulacro-panel');
+    const btnLibre = document.getElementById('ex-subtab-libre');
+    const btnSim = document.getElementById('ex-subtab-simulacro');
+
+    if (librePanel) librePanel.classList.toggle('hidden', next !== 'libre');
+    if (simPanel) simPanel.classList.toggle('hidden', next !== 'simulacro');
+
+    const activeCls = ['bg-sky-500', 'text-white', 'shadow-sm', '!border-sky-500'];
+    const idleCls = ['opacity-75', 'hover:opacity-100'];
+    if (btnLibre) {
+      btnLibre.setAttribute('aria-selected', String(next === 'libre'));
+      activeCls.forEach((c) => btnLibre.classList.toggle(c, next === 'libre'));
+      idleCls.forEach((c) => btnLibre.classList.toggle(c, next !== 'libre'));
+    }
+    if (btnSim) {
+      btnSim.setAttribute('aria-selected', String(next === 'simulacro'));
+      activeCls.forEach((c) => btnSim.classList.toggle(c, next === 'simulacro'));
+      idleCls.forEach((c) => btnSim.classList.toggle(c, next !== 'simulacro'));
+    }
+
+    if (next === 'simulacro') {
+      GeoApp.simulacro?.resumeIfPaused?.();
+    }
+    GeoApp.refreshIcons?.();
+  }
+
+  function mountExerciseSubTabs() {
+    const viewEx = document.getElementById('view-exercises');
+    if (!viewEx) return;
+    if (document.getElementById('ex-subtabs-bar')) return;
+
+    const librePanel = viewEx.querySelector(':scope > div');
+    if (librePanel && !librePanel.id) {
+      librePanel.id = 'ex-practica-libre-panel';
+    }
+
+    const barWrap = document.createElement('div');
+    barWrap.id = 'ex-subtabs-bar';
+    barWrap.className = 'max-w-5xl mx-auto px-4 pt-4 pb-0';
+    barWrap.innerHTML = `
+      <div class="fg-glass inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl" role="tablist" aria-label="Modo de ejercicios">
+        <button type="button" id="ex-subtab-libre" role="tab" aria-selected="true"
+          class="fg-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition bg-sky-500 text-white shadow-sm !border-sky-500">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>Práctica Libre</span>
+        </button>
+        <button type="button" id="ex-subtab-simulacro" role="tab" aria-selected="false"
+          class="fg-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition opacity-75 hover:opacity-100">
+          <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+          <span>Simulacro con Tiempo</span>
+        </button>
+      </div>
+    `;
+
+    viewEx.insertBefore(barWrap, librePanel || viewEx.firstChild);
+
+    barWrap.querySelector('#ex-subtab-libre')?.addEventListener('click', () => setExerciseSubTab('libre'));
+    barWrap.querySelector('#ex-subtab-simulacro')?.addEventListener('click', () => setExerciseSubTab('simulacro'));
+  }
+
   /* ==================== INICIALIZACIÓN ==================== */
 
   function init() {
+    mountExerciseSubTabs();
     if (exercisesInitialized) {
       renderExercisesUI();
       renderNotebookExBar();
@@ -1230,5 +1307,7 @@
     selectExercise,
     checkExercise,
     solveInNotebook,
+    generateProblem,
+    renderInlineMath,
   };
 })();
