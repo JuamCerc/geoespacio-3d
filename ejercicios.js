@@ -91,6 +91,151 @@
     }
   }
 
+  function renderTexBlock(el, tex, displayMode = true) {
+    if (!el || !tex) return;
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      el.innerHTML = window.katex.renderToString(String(tex), {
+        throwOnError: false,
+        displayMode,
+      });
+    } else if (typeof GeoApp.renderTex === 'function') {
+      GeoApp.renderTex(el, String(tex), displayMode);
+    } else {
+      el.textContent = String(tex);
+    }
+  }
+
+  function renderRichResolution(container, prob) {
+    if (!container || !prob) return;
+    container.innerHTML = '';
+
+    const formulas =
+      Array.isArray(prob.formulasUsed) && prob.formulasUsed.length > 0
+        ? prob.formulasUsed
+        : prob.tex && String(prob.tex).trim()
+        ? [{ name: 'Fórmula o propiedad principal', tex: String(prob.tex).trim(), note: '' }]
+        : [];
+
+    if (formulas.length > 0) {
+      const fBox = document.createElement('div');
+      fBox.className =
+        'fg-glass rounded-xl p-3 border-l-4 border-amber-400 bg-amber-500/10 space-y-2';
+
+      const fHead = document.createElement('div');
+      fHead.className =
+        'flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300';
+      fHead.textContent = 'Fórmulas y propiedades usadas';
+      fBox.appendChild(fHead);
+
+      formulas.forEach((fItem) => {
+        if (!fItem || (!fItem.name && !fItem.tex)) return;
+        const card = document.createElement('div');
+        card.className =
+          'rounded-lg bg-white/55 dark:bg-slate-900/55 px-2.5 py-2 space-y-1.5 border border-amber-400/25';
+
+        if (fItem.name) {
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-xs font-bold text-slate-800 dark:text-slate-100 break-words';
+          nameEl.textContent = String(fItem.name);
+          card.appendChild(nameEl);
+        }
+
+        if (fItem.tex) {
+          const texEl = document.createElement('div');
+          texEl.className = 'overflow-x-auto text-center py-0.5';
+          renderTexBlock(texEl, fItem.tex, true);
+          card.appendChild(texEl);
+        }
+
+        if (fItem.note && String(fItem.note).trim()) {
+          const noteEl = document.createElement('div');
+          noteEl.className = 'text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 break-words';
+          renderInlineMath(noteEl, String(fItem.note));
+          card.appendChild(noteEl);
+        }
+
+        fBox.appendChild(card);
+      });
+
+      container.appendChild(fBox);
+    }
+
+    const hasSteps = Array.isArray(prob.steps) && prob.steps.length > 0;
+    if (hasSteps) {
+      const stepsWrap = document.createElement('div');
+      stepsWrap.className = 'space-y-2';
+
+      const sHead = document.createElement('div');
+      sHead.className = 'text-[11px] font-bold uppercase tracking-wider opacity-70';
+      sHead.textContent = 'Desarrollo paso a paso';
+      stepsWrap.appendChild(sHead);
+
+      prob.steps.forEach((step, idx) => {
+        const row = document.createElement('div');
+        row.className = 'fg-glass rounded-xl p-2.5 space-y-1.5';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex flex-wrap items-center gap-2';
+
+        const badge = document.createElement('span');
+        badge.className =
+          'inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0';
+        badge.textContent = `Paso ${idx + 1}`;
+        topRow.appendChild(badge);
+
+        if (step && step.title) {
+          const titleEl = document.createElement('span');
+          titleEl.className = 'text-xs font-semibold break-words';
+          renderInlineMath(titleEl, String(step.title));
+          topRow.appendChild(titleEl);
+        }
+        row.appendChild(topRow);
+
+        if (step && step.text) {
+          const txt = document.createElement('div');
+          txt.className = 'text-xs leading-relaxed break-words';
+          renderInlineMath(txt, String(step.text));
+          row.appendChild(txt);
+        }
+
+        if (step && step.tex) {
+          const texBox = document.createElement('div');
+          texBox.className = 'overflow-x-auto text-center py-0.5';
+          renderTexBlock(texBox, step.tex, true);
+          row.appendChild(texBox);
+        }
+
+        stepsWrap.appendChild(row);
+      });
+
+      container.appendChild(stepsWrap);
+    } else if (prob.hint) {
+      const hintEl = document.createElement('div');
+      hintEl.className = 'fg-glass rounded-xl p-2.5 text-xs leading-relaxed break-words';
+      renderInlineMath(hintEl, String(prob.hint));
+      container.appendChild(hintEl);
+    }
+
+    if (prob.tip && String(prob.tip).trim()) {
+      const tipBox = document.createElement('div');
+      tipBox.className =
+        'rounded-xl p-2.5 border border-cyan-400/35 bg-cyan-500/10 space-y-1';
+
+      const tipHead = document.createElement('div');
+      tipHead.className =
+        'text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300';
+      tipHead.textContent = 'Tip PUCP · Clave para no fallar';
+      tipBox.appendChild(tipHead);
+
+      const tipBody = document.createElement('div');
+      tipBody.className = 'text-xs leading-relaxed break-words';
+      renderInlineMath(tipBody, String(prob.tip));
+      tipBox.appendChild(tipBody);
+
+      container.appendChild(tipBox);
+    }
+  }
+
   let nextProblemUid = 1;
 
   function generateProblem(topic = 'todos', level = 'todos', forcedTplId = null) {
@@ -155,6 +300,8 @@
         options: built.options,
         correctIndex: built.correctIndex,
         hint: built.hint,
+        tip: built.tip || '',
+        formulasUsed: Array.isArray(built.formulasUsed) ? built.formulasUsed : null,
         steps: Array.isArray(built.steps) ? built.steps : null,
       };
 
@@ -627,32 +774,8 @@
       const showHint = expanded && (Boolean(st.exStatus) || st.showSteps) && (hasSteps || Boolean(prob.hint));
       dom.nbExHint.classList.toggle('hidden', !showHint);
       if (showHint) {
-        dom.nbExHint.className = `text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl space-y-1 ${
-          st.exStatus === 'ok'
-            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-            : st.exStatus === 'err'
-            ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
-            : 'bg-slate-200/60 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200'
-        }`;
-        dom.nbExHint.innerHTML = '';
-        if (hasSteps) {
-          prob.steps.forEach((step, idx) => {
-            const row = document.createElement('div');
-            row.className = 'flex flex-col gap-0.5';
-            const txt = document.createElement('span');
-            renderInlineMath(txt, `${idx + 1}. ${step.text || ''}`);
-            row.appendChild(txt);
-            if (step.tex) {
-              const texEl = document.createElement('span');
-              texEl.className = 'inline-block align-middle pl-3';
-              GeoApp.renderTex?.(texEl, step.tex, false);
-              row.appendChild(texEl);
-            }
-            dom.nbExHint.appendChild(row);
-          });
-        } else {
-          renderInlineMath(dom.nbExHint, prob.hint);
-        }
+        dom.nbExHint.className = 'text-[11px] leading-relaxed rounded-xl space-y-2';
+        renderRichResolution(dom.nbExHint, prob);
       }
     }
   }
@@ -1122,34 +1245,9 @@
     if (dom.exStepsPanel) {
       dom.exStepsPanel.classList.toggle('hidden', !showPanel);
       if (showPanel) {
-        dom.exStepsPanel.innerHTML = '';
-        const heading = document.createElement('div');
-        heading.className = 'text-[11px] font-bold uppercase tracking-wider opacity-65';
-        heading.textContent = 'Resolución paso a paso';
-        dom.exStepsPanel.appendChild(heading);
-
-        if (hasSteps) {
-          prob.steps.forEach((step, idx) => {
-            const row = document.createElement('div');
-            row.className = 'flex flex-col gap-1 pt-1 border-t border-slate-200/50 dark:border-slate-700/40';
-            const txt = document.createElement('div');
-            txt.className = 'leading-relaxed';
-            renderInlineMath(txt, `${idx + 1}. ${step.text || ''}`);
-            row.appendChild(txt);
-            if (step.tex) {
-              const texBox = document.createElement('div');
-              texBox.className = 'pl-3 overflow-x-auto';
-              GeoApp.renderTex?.(texBox, step.tex, false);
-              row.appendChild(texBox);
-            }
-            dom.exStepsPanel.appendChild(row);
-          });
-        } else {
-          const hintEl = document.createElement('div');
-          hintEl.className = 'leading-relaxed';
-          renderInlineMath(hintEl, prob.hint);
-          dom.exStepsPanel.appendChild(hintEl);
-        }
+        dom.exStepsPanel.className =
+          'rounded-xl px-3.5 py-3 text-xs bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/60 space-y-3';
+        renderRichResolution(dom.exStepsPanel, prob);
       }
     }
 
@@ -1352,5 +1450,6 @@
     solveInNotebook,
     generateProblem,
     renderInlineMath,
+    renderRichResolution,
   };
 })();

@@ -799,6 +799,12 @@
   }
 
   function renderStepsInto(container, prob) {
+    if (!container || !prob) return;
+    if (GeoApp.ejercicios && typeof GeoApp.ejercicios.renderRichResolution === 'function') {
+      container.classList.add('space-y-3');
+      GeoApp.ejercicios.renderRichResolution(container, prob);
+      return;
+    }
     container.innerHTML = '';
     const heading = document.createElement('div');
     heading.className = 'text-[11px] font-bold uppercase tracking-wider opacity-65';
