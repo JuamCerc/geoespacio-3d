@@ -67,7 +67,7 @@
   function simplifySqrt(n) {
     const val = Math.round(Number(n));
     if (!Number.isFinite(val) || val <= 0) {
-      return { coef: 0, rad: 0, tex: '0', num: 0 };
+      return { coef: 0, rad: 0, tex: '0', raw: '0', num: 0 };
     }
     let coef = 1;
     let rad = val;
@@ -78,10 +78,33 @@
       }
     }
     let tex;
-    if (rad === 1) tex = String(coef);
-    else if (coef === 1) tex = `\\sqrt{${rad}}`;
-    else tex = `${coef}\\sqrt{${rad}}`;
-    return { coef, rad, tex, num: Math.sqrt(val) };
+    let raw;
+    if (rad === 1) {
+      tex = String(coef);
+      raw = String(coef);
+    } else if (coef === 1) {
+      tex = `\\sqrt{${rad}}`;
+      raw = `√${rad}`;
+    } else {
+      tex = `${coef}\\sqrt{${rad}}`;
+      raw = `${coef}√${rad}`;
+    }
+    return { coef, rad, tex, raw, num: Math.sqrt(val) };
+  }
+
+  function formatFracRaw(num, den) {
+    let n = Math.round(Number(num));
+    let d = Math.round(Number(den));
+    if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return '0';
+    if (d < 0) {
+      n = -n;
+      d = -d;
+    }
+    if (n === 0) return '0';
+    const g = gcd(n, d);
+    n /= g;
+    d /= g;
+    return d === 1 ? String(n) : `${n}/${d}`;
   }
 
   function formatFrac(num, den) {
@@ -305,6 +328,7 @@
     isTriangleValid,
     simplifySqrt,
     formatFrac,
+    formatFracRaw,
     formatPi,
     formatWithUnit,
     formatTexWithUnit,
@@ -525,9 +549,9 @@
             correctRaw: rawAns,
             correctNum: num / z,
             distractors: [
-              { tex: formatFrac(z, num), raw: `${z}/${num}`, num: z / num },
-              { tex: formatFrac(Math.abs(p - q) || 1, z), raw: `${Math.abs(p - q) || 1}/${z}`, num: (Math.abs(p - q) || 1) / z },
-              { tex: formatFrac(num + 1, z), raw: `${num + 1}/${z}`, num: (num + 1) / z },
+              { tex: formatFrac(z, num), raw: formatFracRaw(z, num), num: z / num },
+              { tex: formatFrac(Math.abs(p - q) || 1, z), raw: formatFracRaw(Math.abs(p - q) || 1, z), num: (Math.abs(p - q) || 1) / z },
+              { tex: formatFrac(num + 1, z), raw: formatFracRaw(num + 1, z), num: (num + 1) / z },
             ],
             unit: '',
           });
@@ -818,9 +842,9 @@
             correctRaw: rawAns,
             correctNum: num / den,
             distractors: [
-              { tex: formatFrac(B * h, den), raw: `${(B * h) / gcd(B * h, den)}/${den / gcd(B * h, den)}`, num: (B * h) / den },
-              { tex: formatFrac(num, B + b), raw: `${num / gcd(num, B + b)}/${(B + b) / gcd(num, B + b)}`, num: num / (B + b) },
-              { tex: formatFrac(B * h, B + b), raw: `${(B * h) / gcd(B * h, B + b)}/${(B + b) / gcd(B * h, B + b)}`, num: (B * h) / (B + b) },
+              { tex: formatFrac(B * h, den), raw: formatFracRaw(B * h, den), num: (B * h) / den },
+              { tex: formatFrac(num, B + b), raw: formatFracRaw(num, B + b), num: num / (B + b) },
+              { tex: formatFrac(B * h, B + b), raw: formatFracRaw(B * h, B + b), num: (B * h) / (B + b) },
             ],
             unit: 'm',
           });
@@ -905,9 +929,9 @@
             correctRaw: rawAns,
             correctNum: num / ac,
             distractors: [
-              { tex: formatFrac(ac, num), raw: `${ac / g}/${num / g}`, num: ac / num },
-              { tex: formatFrac(ab, bc), raw: `${ab / gcd(ab, bc)}/${bc / gcd(ab, bc)}`, num: ab / bc },
-              { tex: formatFrac(num + ac, ac), raw: `${(num + ac) / gcd(num + ac, ac)}/${ac / gcd(num + ac, ac)}`, num: (num + ac) / ac },
+              { tex: formatFrac(ac, num), raw: formatFracRaw(ac, num), num: ac / num },
+              { tex: formatFrac(ab, bc), raw: formatFracRaw(ab, bc), num: ab / bc },
+              { tex: formatFrac(num + ac, ac), raw: formatFracRaw(num + ac, ac), num: (num + ac) / ac },
             ],
             unit: '',
           });
@@ -1271,8 +1295,8 @@
             correctRaw: rawAns,
             correctNum: num / den,
             distractors: [
-              { tex: formatFrac(num, h), raw: `${num / gcd(num, h)}/${h / gcd(num, h)}`, num: num / h },
-              { tex: formatFrac(d * d - h * h, den), raw: `${(d * d - h * h) / gcd(d * d - h * h, den)}/${den / gcd(d * d - h * h, den)}`, num: (d * d - h * h) / den },
+              { tex: formatFrac(num, h), raw: formatFracRaw(num, h), num: num / h },
+              { tex: formatFrac(d * d - h * h, den), raw: formatFracRaw(d * d - h * h, den), num: (d * d - h * h) / den },
               { tex: String(d + h), raw: String(d + h), num: d + h },
             ],
             unit: 'cm',
@@ -1394,9 +1418,9 @@
           correctRaw: rRaw,
           correctNum: rNum,
           distractors: [
-            { tex: sim.tex, raw: sim.rad === 1 ? String(sim.coef) : `${sim.coef}√${sim.rad}`, num: sim.num },
-            { tex: formatFrac(B + b, 4), raw: `${B + b}/4`, num: (B + b) / 4 },
-            { tex: formatFrac(B - b, 2), raw: `${B - b}/2`, num: (B - b) / 2 },
+            { tex: sim.tex, raw: sim.raw, num: sim.num },
+            { tex: formatFrac(B + b, 4), raw: formatFracRaw(B + b, 4), num: (B + b) / 4 },
+            { tex: formatFrac(B - b, 2), raw: formatFracRaw(B - b, 2), num: (B - b) / 2 },
           ],
           unit: 'cm',
         });
@@ -1439,8 +1463,8 @@
             correctRaw: rawAns,
             correctNum: sim.num,
             distractors: [
-              { tex: simplifySqrt(pa * ab).tex, raw: `√${pa * ab}`, num: Math.sqrt(pa * ab) },
-              { tex: formatFrac(pa + pb, 2), raw: `${pa + pb}/2`, num: (pa + pb) / 2 },
+              { tex: simplifySqrt(pa * ab).tex, raw: simplifySqrt(pa * ab).raw, num: Math.sqrt(pa * ab) },
+              { tex: formatFrac(pa + pb, 2), raw: formatFracRaw(pa + pb, 2), num: (pa + pb) / 2 },
               { tex: String(ab), raw: String(ab), num: ab },
             ],
             unit: 'cm',
@@ -1471,9 +1495,9 @@
           correctRaw: rawAns,
           correctNum: num / 8,
           distractors: [
-            { tex: formatFrac(a, 2), raw: `${a / gcd(a, 2)}/${2 / gcd(a, 2)}`, num: a / 2 },
-            { tex: formatFrac(3 * a, 4), raw: `${(3 * a) / gcd(3 * a, 4)}/${4 / gcd(3 * a, 4)}`, num: (3 * a) / 4 },
-            { tex: formatFrac(3 * a, 8), raw: `${(3 * a) / gcd(3 * a, 8)}/${8 / gcd(3 * a, 8)}`, num: (3 * a) / 8 },
+            { tex: formatFrac(a, 2), raw: formatFracRaw(a, 2), num: a / 2 },
+            { tex: formatFrac(3 * a, 4), raw: formatFracRaw(3 * a, 4), num: (3 * a) / 4 },
+            { tex: formatFrac(3 * a, 8), raw: formatFracRaw(3 * a, 8), num: (3 * a) / 8 },
           ],
           unit: 'cm',
         });
@@ -1673,8 +1697,8 @@
             correctRaw: rawAns,
             correctNum: S / p,
             distractors: [
-              { tex: formatFrac(S, 2 * p), raw: `${S / gcd(S, 2 * p)}/${(2 * p) / gcd(S, 2 * p)}`, num: S / (2 * p) },
-              { tex: formatFrac(2 * S, p), raw: `${(2 * S) / gcd(2 * S, p)}/${p / gcd(2 * S, p)}`, num: (2 * S) / p },
+              { tex: formatFrac(S, 2 * p), raw: formatFracRaw(S, 2 * p), num: S / (2 * p) },
+              { tex: formatFrac(2 * S, p), raw: formatFracRaw(2 * S, p), num: (2 * S) / p },
               { tex: String(k + 1), raw: String(k + 1), num: k + 1 },
             ],
             unit: 'cm',
@@ -1705,8 +1729,8 @@
             correctRaw: rawAns,
             correctNum: S / 6,
             distractors: [
-              { tex: formatFrac(S, 3), raw: `${S / gcd(S, 3)}/${3 / gcd(S, 3)}`, num: S / 3 },
-              { tex: formatFrac(S, 2), raw: `${S / gcd(S, 2)}/${2 / gcd(S, 2)}`, num: S / 2 },
+              { tex: formatFrac(S, 3), raw: formatFracRaw(S, 3), num: S / 3 },
+              { tex: formatFrac(S, 2), raw: formatFracRaw(S, 2), num: S / 2 },
               { tex: String(S), raw: String(S), num: S },
             ],
             unit: 'cm²',
@@ -1850,7 +1874,7 @@
             distractors: [
               { tex: String(rVal * ratio), raw: String(rVal * ratio), num: rVal * ratio },
               { tex: String(rVal * 2), raw: String(rVal * 2), num: rVal * 2 },
-              { tex: simplifySqrt(rVal * ratio).tex, raw: `√${rVal * ratio}`, num: Math.sqrt(rVal * ratio) },
+              { tex: simplifySqrt(rVal * ratio).tex, raw: simplifySqrt(rVal * ratio).raw, num: Math.sqrt(rVal * ratio) },
             ],
             unit: 'cm',
           });
@@ -1971,7 +1995,7 @@
           title: 'Ángulos en rectas secantes con rayo perpendicular',
           params: { angle: n * alpha, beta: 90 },
           ...(level !== 'deco' ? { diagram: { type: 'ang_recta_perp', data: { alpha: `${m}α`, beta: `${n}α` } } } : {}),
-          prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula el ángulo obtuso suplementario $x = 180^\\circ - ${n}\\alpha$.`,
+          prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula la medida del ángulo $x$ mostrado en la figura.`,
           answerNum: x,
           answerRaw: String(x),
           steps: [
@@ -2044,11 +2068,11 @@
             correctRaw: rawAns,
             correctNum: num / r,
             distractors: [
-              { tex: formatFrac(r, num), raw: `${r / g}/${num / g}`, num: r / num },
-              { tex: formatFrac(p + r, q), raw: `${(p + r) / gcd(p + r, q)}/${q / gcd(p + r, q)}`, num: (p + r) / q },
-              { tex: formatFrac(Math.abs(p - q) || 1, r), raw: `${Math.abs(p - q) || 1}/${r}`, num: (Math.abs(p - q) || 1) / r },
-              { tex: formatFrac(num + 1, r), raw: `${(num + 1) / gcd(num + 1, r)}/${r / gcd(num + 1, r)}`, num: (num + 1) / r },
-              { tex: formatFrac(num, r + 1), raw: `${num / gcd(num, r + 1)}/${(r + 1) / gcd(num, r + 1)}`, num: num / (r + 1) },
+              { tex: formatFrac(r, num), raw: formatFracRaw(r, num), num: r / num },
+              { tex: formatFrac(p + r, q), raw: formatFracRaw(p + r, q), num: (p + r) / q },
+              { tex: formatFrac(Math.abs(p - q) || 1, r), raw: formatFracRaw(Math.abs(p - q) || 1, r), num: (Math.abs(p - q) || 1) / r },
+              { tex: formatFrac(num + 1, r), raw: formatFracRaw(num + 1, r), num: (num + 1) / r },
+              { tex: formatFrac(num, r + 1), raw: formatFracRaw(num, r + 1), num: num / (r + 1) },
             ],
             unit: '',
           });
@@ -2113,37 +2137,45 @@
       unit: '°',
       tex: 'ax + bx = 90^\\circ',
       build({ level }) {
-        const [a, b] = pickOne([
-          [1, 2],
-          [2, 3],
-          [1, 5],
-          [2, 4],
-          [4, 5],
-          [3, 7],
-          [4, 6],
-          [7, 8],
-        ]);
+        const pairs = [];
+        for (const sum of [2, 3, 5, 6, 9, 10, 15, 18]) {
+          for (let a = 1; a < sum; a++) {
+            const b = sum - a;
+            if (a <= 9 && b <= 9) pairs.push([a, b]);
+          }
+        }
+        const [a, b] = pickOne(pairs);
         const sum = a + b;
         const x = 90 / sum;
+        const askMode = pickOne(['x', 'ax', 'bx']);
+        const ans = askMode === 'ax' ? a * x : askMode === 'bx' ? b * x : x;
+        const askLabel = askMode === 'ax' ? `${a === 1 ? 'x' : a + 'x'}` : askMode === 'bx' ? `${b === 1 ? 'x' : b + 'x'}` : 'x';
         const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [180 / sum, a * x, b * x, x + 5],
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [
+            180 / sum,
+            askMode === 'x' ? a * x : x,
+            askMode === 'bx' ? a * x : b * x,
+            ans + 5,
+            Math.max(2, ans - 4),
+          ],
           unit: '°',
         });
         return {
           title: 'Cruce perpendicular entre paralelas',
           params: { angle: a * x, beta: b * x },
-          ...(level !== 'deco' ? { diagram: { type: 'par_cruz_90', data: { a: a === 1 ? 'x' : `${a}x`, x: `${b}x` } } } : {}),
-          prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b}x$. Calcula $x$.`,
-          answerNum: x,
-          answerRaw: String(x),
+          ...(level !== 'deco' ? { diagram: { type: 'par_cruz_90', data: { a: a === 1 ? 'x' : `${a}x`, x: b === 1 ? 'x' : `${b}x` } } } : {}),
+          prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b === 1 ? 'x' : b + 'x'}$. Calcula $${askLabel}$.`,
+          answerNum: ans,
+          answerRaw: String(ans),
           steps: [
-            { text: 'Por la propiedad de la poligonal entre paralelas, los ángulos hacia la izquierda suman igual al ángulo recto central:' , tex: `${a === 1 ? 'x' : a + 'x'} + ${b}x = 90^\\circ` },
+            { text: 'Por la propiedad de la poligonal entre paralelas, los ángulos hacia la izquierda suman igual al ángulo recto central:' , tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} = 90^\\circ` },
             { text: 'Despejamos $x$:', tex: `${sum}x = 90^\\circ \\implies x = ${x}^\\circ` },
+            ...(askMode !== 'x' ? [{ text: `Calculamos el ángulo pedido ($${askLabel}$):`, tex: `${askLabel} = ${ans}^\\circ` }] : []),
           ],
-          hint: `(${a} + ${b})x = 90° → x = ${x}°.`,
+          hint: `(${a} + ${b})x = 90° → x = ${x}°${askMode !== 'x' ? ` → ${askLabel} = ${ans}°` : ''}.`,
           ...opt,
         };
       },
@@ -2160,7 +2192,7 @@
       unit: '°',
       tex: 'x = 2\\beta',
       build({ level }) {
-        const beta = pickOne([35, 40, 45, 50, 55, 60, 65, 70, 75]);
+        const beta = randInt(26, 76);
         const x = 2 * beta;
         const isEq = beta === 60;
         const opt = buildSmartOptions({
@@ -2199,7 +2231,7 @@
       unit: '°',
       tex: 'x = 135^\\circ - \\frac{Q}{4}',
       build({ level }) {
-        const k = randInt(9, 19);
+        const k = randInt(6, 28);
         const Q = 4 * k;
         const x = 135 - k;
         const opt = buildSmartOptions({
@@ -2458,11 +2490,11 @@
             correctRaw: rawAns,
             correctNum: be / ad,
             distractors: [
-              { tex: formatFrac(ad, be), raw: `${ad / g}/${be / g}`, num: ad / be },
-              { tex: formatFrac(be, ec), raw: `${be / gcd(be, ec)}/${ec / gcd(be, ec)}`, num: be / ec },
-              { tex: formatFrac(ec, ad), raw: `${ec / gcd(ec, ad)}/${ad / gcd(ec, ad)}`, num: ec / ad },
-              { tex: formatFrac(be + 1, ad), raw: `${(be + 1) / gcd(be + 1, ad)}/${ad / gcd(be + 1, ad)}`, num: (be + 1) / ad },
-              { tex: formatFrac(be, ad + 1), raw: `${be / gcd(be, ad + 1)}/${(ad + 1) / gcd(be, ad + 1)}`, num: be / (ad + 1) },
+              { tex: formatFrac(ad, be), raw: formatFracRaw(ad, be), num: ad / be },
+              { tex: formatFrac(be, ec), raw: formatFracRaw(be, ec), num: be / ec },
+              { tex: formatFrac(ec, ad), raw: formatFracRaw(ec, ad), num: ec / ad },
+              { tex: formatFrac(be + 1, ad), raw: formatFracRaw(be + 1, ad), num: (be + 1) / ad },
+              { tex: formatFrac(be, ad + 1), raw: formatFracRaw(be, ad + 1), num: be / (ad + 1) },
             ],
             unit: '',
           });
@@ -2676,7 +2708,7 @@
             correctNum: sim.num,
             distractors: [
               { tex: String(cd), raw: String(cd), num: cd },
-              { tex: simplifySqrt(ab * (ab + bc)).tex, raw: `√${ab * (ab + bc)}`, num: Math.sqrt(ab * (ab + bc)) },
+              { tex: simplifySqrt(ab * (ab + bc)).tex, raw: simplifySqrt(ab * (ab + bc)).raw, num: Math.sqrt(ab * (ab + bc)) },
               { tex: String(ad), raw: String(ad), num: ad },
             ],
             unit: 'cm',
@@ -3708,8 +3740,8 @@
           correctNum: freeH,
           distractors: [
             { tex: String(hW), raw: String(hW), num: hW },
-            { tex: String(H - Math.round(litros)), raw: String(H - Math.round(litros)), num: Math.max(1, H - Math.round(litros)) },
-            { tex: String(freeH + 5), raw: String(freeH + 5), num: freeH + 5 },
+            { tex: String(Math.max(1, Math.round(H - hW / 2))), raw: String(Math.max(1, Math.round(H - hW / 2))), num: Math.max(1, Math.round(H - hW / 2)) },
+            { tex: String(freeH + Math.max(2, Math.round(hW / 3))), raw: String(freeH + Math.max(2, Math.round(hW / 3))), num: freeH + Math.max(2, Math.round(hW / 3)) },
           ],
           unit: 'cm',
         });
@@ -4573,24 +4605,28 @@
       tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
       build({ level }) {
         const [ab0, ac0, l0] = pickOne([
-          [6, 8, 10],
-          [12, 16, 20],
-          [10, 24, 26],
-          [16, 30, 34],
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+          [20, 21, 29],
         ]);
-        const k = randInt(1, 2);
-        const ab = ab0 * k;
-        const ac = ac0 * k;
+        const k = pickOne([2, 4, 6, 8]);
+        const swap = Math.random() < 0.5;
+        const catDado = (swap ? ac0 : ab0) * k;
+        const catOtro = (swap ? ab0 : ac0) * k;
+        const dadoName = swap ? 'AC' : 'AB';
+        const otroName = swap ? 'AB' : 'AC';
         const L = l0 * k;
         const halfL = L / 2;
         const amTex = `${halfL}\\sqrt{5}`;
-        const vol = (ab * ac * L) / 2;
+        const vol = (catDado * catOtro * L) / 2;
         const opt = buildSmartOptions({
           correctTex: String(vol),
           correctRaw: String(vol),
           correctNum: vol,
           distractors: [
-            { tex: String(ab * ac * L), raw: String(ab * ac * L), num: ab * ac * L },
+            { tex: String(catDado * catOtro * L), raw: String(catDado * catOtro * L), num: catDado * catOtro * L },
             { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
             { tex: String(vol + L * L), raw: String(vol + L * L), num: vol + L * L },
           ],
@@ -4602,16 +4638,16 @@
           unit: 'cm³',
           tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
           params: { n: 3, a: L, h: L },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${L} cm`, D: `${halfL}√5 cm`, ab: `${ab} cm` } } } : {}),
-          prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $AB = ${ab}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
+          ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${L} cm`, D: `${halfL}√5 cm`, ab: `${catDado} cm` } } } : {}),
+          prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $${dadoName} = ${catDado}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
           answerNum: vol,
           answerRaw: String(vol),
           steps: [
             { text: 'Sea $M\'$ el punto medio de $BC$. Como $\\triangle ABC$ es rectángulo en $A$, la mediana relativa a la hipotenusa mide $AM\' = \\frac{L}{2}$ y la altura del prisma es $MM\' = L$.' },
             { text: 'Por Pitágoras en $\\triangle AM\'M$:', tex: `AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
-            { text: `En $\\triangle ABC$ hallamos $AC = \\sqrt{${L}^2 - ${ab}^2} = ${ac}\\text{ cm}$ y calculamos el volumen:`, tex: `V = \\frac{${ab}\\cdot${ac}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
+            { text: `En $\\triangle ABC$ hallamos $${otroName} = \\sqrt{${L}^2 - ${catDado}^2} = ${catOtro}\\text{ cm}$ y calculamos el volumen:`, tex: `V = \\frac{${catDado}\\cdot${catOtro}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
           ],
-          hint: `AM = L√5/2 → L = ${L}, AC = ${ac} cm → V = (${ab}·${ac}/2)·${L} = ${vol} cm³.`,
+          hint: `AM = L√5/2 → L = ${L}, ${otroName} = ${catOtro} cm → V = (${catDado}·${catOtro}/2)·${L} = ${vol} cm³.`,
           ...opt,
         };
       },
@@ -4631,11 +4667,15 @@
         const [m0, n0, sqRoot] = pickOne([
           [3, 1, 2],
           [8, 1, 3],
+          [15, 1, 4],
           [5, 4, 6],
           [12, 4, 8],
+          [21, 4, 10],
           [7, 9, 12],
+          [16, 9, 15],
+          [9, 16, 20],
         ]);
-        const k = randInt(1, 2);
+        const k = randInt(1, 4);
         const m = m0 * k;
         const n = n0 * k;
         const ap = m + n;
@@ -4685,19 +4725,57 @@
       unit: 'cm³',
       tex: 'V = \\frac{R^3\\sqrt{3}}{4}',
       build({ level }) {
-        const k = randInt(1, 6);
-        const R = 2 * k;
-        const coef = 2 * k * k * k;
-        const ansTex = `${coef}\\sqrt{3}`;
-        const ansRaw = `${coef}√3`;
+        if (Math.random() < 0.4) {
+          const k = randInt(1, 10);
+          const R = 2 * k;
+          const coef = 2 * k * k * k;
+          const volTex = `${coef}\\sqrt{3}`;
+          const opt = buildSmartOptions({
+            correctTex: String(R),
+            correctRaw: String(R),
+            correctNum: R,
+            distractors: [
+              { tex: String(2 * R), raw: String(2 * R), num: 2 * R },
+              { tex: String(k), raw: String(k), num: k },
+              { tex: String(R + 2), raw: String(R + 2), num: R + 2 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Radio de semiesfera con pirámide triangular inscrita',
+            graphKey: 'piramide',
+            unit: 'cm',
+            tex: 'V = \\frac{R^3\\sqrt{3}}{4}',
+            params: { n: 3, a: Math.max(2, Math.round(R * Math.sqrt(3))), h: R },
+            ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_semiesfera', data: { r: 'h = R', R: 'R' } } } : {}),
+            prompt: `Una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R$ (con base equilátera $\\triangle ABC$ en el círculo máximo y vértice $V$ en el polo). Si el volumen de la pirámide es $${volTex}\\text{ cm}^3$, halla el radio $R$ de la semiesfera.`,
+            answerNum: R,
+            answerRaw: String(R),
+            steps: [
+              { text: 'La base equilátera inscrita tiene lado $l = R\\sqrt{3}$ y área $A_B = \\frac{3R^2\\sqrt{3}}{4}$, mientras la altura es $h = R$:' , tex: `V = \\frac{1}{3}\\left(\\frac{3R^2\\sqrt{3}}{4}\\right)R = \\frac{R^3\\sqrt{3}}{4}` },
+              { text: `Igualamos con $${volTex}\\text{ cm}^3$ y despejamos $R$:`, tex: `\\frac{R^3}{4} = ${coef} \\implies R^3 = ${R * R * R} \\implies R = ${R}\\text{ cm}` },
+            ],
+            hint: `V = R³√3/4 = ${coef}√3 → R³ = ${R * R * R} → R = ${R} cm.`,
+            ...opt,
+          };
+        }
+
+        const R = randInt(2, 24);
+        const r3 = R * R * R;
+        const g = gcd(r3, 4);
+        const nFrac = r3 / g;
+        const dFrac = 4 / g;
+        const ansTex = dFrac === 1 ? `${nFrac}\\sqrt{3}` : `\\frac{${nFrac}\\sqrt{3}}{${dFrac}}`;
+        const ansRaw = dFrac === 1 ? `${nFrac}√3` : `${nFrac}√3/${dFrac}`;
+        const ansNum = (r3 * Math.sqrt(3)) / 4;
         const opt = buildSmartOptions({
           correctTex: ansTex,
           correctRaw: ansRaw,
-          correctNum: coef * Math.sqrt(3),
+          correctNum: ansNum,
           distractors: [
-            { tex: `${3 * coef}\\sqrt{3}`, raw: `${3 * coef}√3`, num: 3 * coef * Math.sqrt(3) },
-            { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: 2 * coef * Math.sqrt(3) },
-            { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
+            { tex: `${r3}\\sqrt{3}`, raw: `${r3}√3`, num: r3 * Math.sqrt(3) },
+            { tex: formatFrac(r3, 2) + '\\sqrt{3}', raw: `${formatFracRaw(r3, 2)}√3`, num: (r3 * Math.sqrt(3)) / 2 },
+            { tex: dFrac === 1 ? `${nFrac}\\sqrt{2}` : `\\frac{${nFrac}\\sqrt{2}}{${dFrac}}`, raw: dFrac === 1 ? `${nFrac}√2` : `${nFrac}√2/${dFrac}`, num: (r3 * Math.sqrt(2)) / 4 },
           ],
           unit: 'cm³',
         });
@@ -4709,13 +4787,103 @@
           params: { n: 3, a: Math.max(2, Math.round(R * Math.sqrt(3))), h: R },
           ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_semiesfera', data: { r: 'h = R', R: `${R} cm` } } } : {}),
           prompt: `En la figura, una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R = ${R}\\text{ cm}$, de modo que su base equilátera $\\triangle ABC$ está inscrita en el círculo máximo y su vértice $V$ coincide con el polo de la semiesfera. Calcula el volumen exacto de la pirámide.`,
-          answerNum: coef * Math.sqrt(3),
+          answerNum: ansNum,
           answerRaw: ansRaw,
           steps: [
-            { text: `El lado del triángulo equilátero inscrito en la circunferencia de radio $R = ${R}\\text{ cm}$ es $l = R\\sqrt{3} = ${R}\\sqrt{3}\\text{ cm}$, y su área es:`, tex: `A_B = \\frac{(${R}\\sqrt{3})^2\\sqrt{3}}{4} = ${3 * k * k}\\sqrt{3}\\text{ cm}^2` },
-            { text: `La altura de la pirámide coincide con el radio de la semiesfera ($h = ${R}\\text{ cm}$):`, tex: `V = \\frac{1}{3}A_B\\cdot h = \\frac{1}{3}(${3 * k * k}\\sqrt{3})(${R}) = ${ansTex}\\text{ cm}^3` },
+            { text: `El lado del triángulo equilátero inscrito en la circunferencia de radio $R = ${R}\\text{ cm}$ es $l = R\\sqrt{3}$ y su área es $A_B = \\frac{3R^2\\sqrt{3}}{4}$.` },
+            { text: `La altura de la pirámide coincide con el radio de la semiesfera ($h = ${R}\\text{ cm}$):`, tex: `V = \\frac{1}{3}\\left(\\frac{3(${R})^2\\sqrt{3}}{4}\\right)(${R}) = ${ansTex}\\text{ cm}^3` },
           ],
           hint: `A_B = 3R²√3/4 y h = R → V = R³√3/4 = ${ansRaw} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // ==================== PLANTILLA DECO: SEGMENTOS Y ÁNGULOS ====================
+    {
+      tplId: 'pucp_deco_avenida_calles',
+      topic: 'Segmentos y Ángulos',
+      levels: ['deco'],
+      targets: ['avenida_paradas', 'calles_paralelas_desvio'],
+      title: 'Avenida rectilínea y desvío urbano (DECO)',
+      graphKey: 'angulos',
+      unit: 'm',
+      tex: 'MN = \\frac{AD + BC}{2}',
+      build({ targetId }) {
+        if (targetId === 'calles_paralelas_desvio') {
+          const p = randInt(2, 4);
+          const q = randInt(2, 4);
+          const r = randInt(1, p + q - 1);
+          const maxCoef = Math.max(p, q, r, p + q - r);
+          const x = randInt(10, Math.floor(85 / maxCoef));
+          const theta = (p + q - r) * x;
+          const askObtuse = Math.random() < 0.5;
+          const targetAngle = askObtuse ? 180 - r * x : x;
+          const opt = buildSmartOptions({
+            correctTex: String(targetAngle),
+            correctRaw: String(targetAngle),
+            correctNum: targetAngle,
+            distractors: [
+              askObtuse ? r * x : theta,
+              askObtuse ? 180 - p * x : x + 4,
+              Math.max(5, targetAngle - 6),
+              Math.round(theta / (p + q)),
+            ],
+            unit: '°',
+          });
+          return {
+            title: 'Desvío peatonal entre avenidas paralelas (DECO)',
+            unit: '°',
+            params: { angle: p * x, beta: q * x },
+            prompt: `Dos avenidas rectilíneas paralelas están conectadas por una ciclovía quebrada en tres tramos. Los ángulos agudos que forma la ciclovía hacia el este miden $${p}x$ y $${q}x$, mientras que los orientados hacia el oeste miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. ${askObtuse ? 'Calcula la medida del ángulo obtuso suplementario al ángulo de $' + (r === 1 ? 'x' : r + 'x') + '$.' : 'Determina el valor de $x$.'}`,
+            answerNum: targetAngle,
+            answerRaw: String(targetAngle),
+            steps: [
+              { text: 'Por ángulos entre rectas paralelas, la suma de los ángulos orientados hacia el este iguala a la de los orientados hacia el oeste:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
+              { text: 'Despejamos $x$:', tex: `${p + q - r}x = ${theta}^\\circ \\implies x = ${x}^\\circ` },
+              ...(askObtuse ? [{ text: 'Calculamos el ángulo suplementario pedido:', tex: `180^\\circ - ${r}(${x}^\\circ) = ${targetAngle}^\\circ` }] : []),
+            ],
+            hint: `(${p}+${q})x = ${r}x + ${theta}° → x = ${x}°${askObtuse ? ` → suplemento = ${targetAngle}°` : ''}.`,
+            ...opt,
+          };
+        }
+
+        const ab = 2 * randInt(12, 45);
+        const bc = randInt(15, 50);
+        const cd = 2 * randInt(10, 40);
+        const ad = ab + bc + cd;
+        const mn = ab / 2 + bc + cd / 2;
+        const askAd = Math.random() < 0.45;
+        const ans = askAd ? ad : mn;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [
+            askAd ? mn : ad,
+            askAd ? 2 * mn : Math.round(ad / 2),
+            ans + bc,
+            Math.max(10, ans - 10),
+          ],
+          unit: 'm',
+        });
+        return {
+          title: 'Paradas consecutivas en una avenida rectilínea (DECO)',
+          unit: 'm',
+          params: { angle: 45, beta: 45 },
+          prompt: askAd
+            ? `En una avenida rectilínea se ubican consecutivamente cuatro paraderos $A$, $B$, $C$ y $D$. Se instalan dos casetas de vigilancia en los puntos medios $M$ de $AB$ y $N$ de $CD$. Si la distancia entre las casetas es $MN = ${mn}\\text{ m}$ y el tramo central mide $BC = ${bc}\\text{ m}$, calcula la longitud total $AD$ entre los paraderos extremos.`
+            : `En una avenida rectilínea se encuentran cuatro paraderos consecutivos $A$, $B$, $C$ y $D$ de modo que $AD = ${ad}\\text{ m}$ y $BC = ${bc}\\text{ m}$. Si $M$ y $N$ son los puntos medios de los tramos extremos $AB$ y $CD$, ¿qué distancia separa a $M$ de $N$?`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          steps: [
+            { text: 'La distancia entre los puntos medios $M$ y $N$ suma la mitad de los tramos extremos más el tramo central $BC$:', tex: `MN = \\frac{AB}{2} + BC + \\frac{CD}{2} = \\frac{AD + BC}{2}` },
+            {
+              text: askAd ? 'Despejamos la distancia total $AD$:' : 'Sustituimos los datos conocidos:',
+              tex: askAd ? `AD = 2(${mn}) - ${bc} = ${ad}\\text{ m}` : `MN = \\frac{${ad} + ${bc}}{2} = ${mn}\\text{ m}`,
+            },
+          ],
+          hint: `MN = (AD + BC)/2 → ${askAd ? `AD = 2(${mn}) − ${bc} = ${ad} m` : `MN = (${ad}+${bc})/2 = ${mn} m`}.`,
           ...opt,
         };
       },
