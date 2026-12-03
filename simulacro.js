@@ -11,6 +11,208 @@
 
   let simulacroInitialized = false;
   let timerId = null;
+  const HISTORY_KEY = 'geo_simulacro_history_v1';
+  const MAX_HISTORY = 50;
+  let memoryHistory = [];
+
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isValidHistoryRecord(r) {
+    return (
+      r &&
+      typeof r === 'object' &&
+      typeof r.id === 'string' &&
+      r.id.length > 0 &&
+      Number.isFinite(Number(r.total)) &&
+      Number.isFinite(Number(r.correct)) &&
+      Number.isFinite(Number(r.pct))
+    );
+  }
+
+  function loadHistory() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(HISTORY_KEY);
+        if (!raw) {
+          memoryHistory = [];
+          return [];
+        }
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          memoryHistory = parsed.filter(isValidHistoryRecord).slice(0, MAX_HISTORY);
+          return memoryHistory.slice();
+        }
+      }
+    } catch {
+      // Fallback en memoria si localStorage falla o JSON está corrupto
+    }
+    return memoryHistory.slice();
+  }
+
+  function persistHistory(list) {
+    const clean = (Array.isArray(list) ? list : []).filter(isValidHistoryRecord).slice(0, MAX_HISTORY);
+    memoryHistory = clean;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(HISTORY_KEY, JSON.stringify(clean));
+      }
+    } catch {
+      // Ignorar errores de cuota o modo privado
+    }
+    return clean;
+  }
+
+  function saveAttempt(record) {
+    if (!isValidHistoryRecord(record)) return loadHistory();
+    const current = loadHistory();
+    if (current.some((r) => r.id === record.id)) return current;
+    return persistHistory([record, ...current]);
+  }
+
+  function deleteAttempt(id) {
+    const current = loadHistory();
+    return persistHistory(current.filter((r) => r.id !== id));
+  }
+
+  function clearHistory() {
+    memoryHistory = [];
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem(HISTORY_KEY);
+      }
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+    return [];
+  }
+
+  function computeHistoryStats(history) {
+    const list = Array.isArray(history) ? history : [];
+    const count = list.length;
+    if (!count) {
+      return { count: 0, avgPct: 0, bestPct: 0, trendDelta: null, topicSummary: [] };
+    }
+    const sumPct = list.reduce((s, r) => s + (Number(r.pct) || 0), 0);
+    const avgPct = Math.round(sumPct / count);
+    const bestPct = Math.max(...list.map((r) => Number(r.pct) || 0));
+
+    let trendDelta = null;
+    if (count >= 2) {
+      const latest = Number(list[0].pct) || 0;
+      const prevAvg = list.slice(1).reduce((s, r) => s + (Number(r.pct) || 0), 0) / (count - 1);
+      trendDelta = Math.round(latest - prevAvg);
+    }
+
+    const topicMap = new Map();
+    list.forEach((rec) => {
+      if (!Array.isArray(rec.byTopic)) return;
+      rec.byTopic.forEach((row) => {
+        if (!row || !row.topic) return;
+        if (!topicMap.has(row.topic)) {
+          topicMap.set(row.topic, { topic: row.topic, correct: 0, total: 0 });
+        }
+        const agg = topicMap.get(row.topic);
+        agg.correct += Number(row.correct) || 0;
+        agg.total += Number(row.total) || 0;
+      });
+    });
+
+    const topicSummary = Array.from(topicMap.values())
+      .map((t) => ({
+        ...t,
+        pct: t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0,
+      }))
+      .sort((a, b) => a.pct - b.pct);
+
+    return { count, avgPct, bestPct, trendDelta, topicSummary };
+  }
+
+  function formatShortDate(iso) {
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dd}/${mm}`;
+    } catch {
+      return '—';
+    }
+  }
+
+  function formatReadableDateTime(iso) {
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm} ${hh}:${min}`;
+    } catch {
+      return '—';
+    }
+  }
+
+  function buildHistoryChartSvg(history) {
+    const items = (Array.isArray(history) ? history : []).slice(0, 12).reverse();
+    if (!items.length) return '';
+
+    const padL = 36;
+    const padR = 20;
+    const padT = 18;
+    const padB = 26;
+    const plotW = 420 - padL - padR; // 364
+    const plotH = 130 - padT - padB; // 86
+    const y70 = padT + 0.3 * plotH;
+
+    const pts = items.map((rec, idx) => {
+      const pct = Math.max(0, Math.min(100, Number(rec.pct) || 0));
+      const x = items.length === 1 ? padL + plotW / 2 : padL + (idx / (items.length - 1)) * plotW;
+      const y = padT + (1 - pct / 100) * plotH;
+      return { x, y, pct, label: formatShortDate(rec.dateISO) };
+    });
+
+    const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const areaPath =
+      pts.length > 1
+        ? `M ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} ` +
+          pts.map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') +
+          ` L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+    const dotsAndLabels = pts
+      .map((p) => {
+        const yPct = Math.max(11, p.y - 10);
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="${p.x.toFixed(1)}" y="${yPct.toFixed(1)}" fill="#e2e8f0" font-size="9.5" font-weight="600" text-anchor="middle" style="paint-order:stroke;stroke:rgba(15,23,42,0.85);stroke-width:2.5px;">${p.pct}%</text>
+          <text x="${p.x.toFixed(1)}" y="121" fill="#94a3b8" font-size="8.5" text-anchor="middle">${escHtml(p.label)}</text>
+        `;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 420 130" role="img" aria-label="Curva de evolución de puntajes en simulacros" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto;">
+        <rect x="2" y="2" width="416" height="126" rx="12" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>
+        <line x1="${padL}" y1="${y70.toFixed(1)}" x2="${padL + plotW}" y2="${y70.toFixed(1)}" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="${padL - 5}" y="${y70.toFixed(1)}" fill="#34d399" font-size="8.5" text-anchor="end" dominant-baseline="central">70%</text>
+        <text x="${padL - 5}" y="${padT}" fill="#94a3b8" font-size="8.5" text-anchor="end" dominant-baseline="central">100%</text>
+        <text x="${padL - 5}" y="${padT + plotH}" fill="#94a3b8" font-size="8.5" text-anchor="end" dominant-baseline="central">0%</text>
+        ${areaPath ? `<path d="${areaPath}" fill="rgba(56,189,248,0.16)"/>` : ''}
+        ${pts.length > 1 ? `<polyline points="${polyPoints}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${dotsAndLabels}
+      </svg>
+    `;
+  }
 
   const PRESETS = [
     { id: 'rapido', label: 'Rápido (5 preg. · 10 min)', count: 5, minutes: 10 },
@@ -31,6 +233,8 @@
     elapsedSeconds: 0,
     paused: false,
     autoSubmitted: false,
+    attemptId: null,
+    attemptSaved: false,
     reviewFilter: 'all', // 'all' | 'errors'
     expandedSteps: {}, // { [questionIdx]: boolean }
   };
@@ -204,6 +408,8 @@
     state.elapsedSeconds = 0;
     state.paused = false;
     state.autoSubmitted = false;
+    state.attemptId = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    state.attemptSaved = false;
     state.reviewFilter = 'all';
     state.expandedSteps = {};
     state.phase = 'active';
@@ -218,6 +424,32 @@
     state.paused = false;
     state.autoSubmitted = Boolean(auto);
     state.elapsedSeconds = Math.max(0, state.totalSeconds - state.remainingSeconds);
+
+    if (!state.attemptSaved) {
+      state.attemptSaved = true;
+      const res = computeResults(state.questions, state.answers, state.elapsedSeconds);
+      const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+      saveAttempt({
+        id: state.attemptId || `sim_${Date.now()}`,
+        dateISO: new Date().toISOString(),
+        presetLabel: preset.label,
+        topic: state.topic,
+        level: state.level,
+        total: res.total,
+        correct: res.correct,
+        incorrect: res.incorrect,
+        blank: res.blank,
+        pct: res.accuracy,
+        elapsedSec: res.elapsedSeconds,
+        byTopic: res.topicRows.map((r) => ({
+          topic: r.topic,
+          correct: r.correct,
+          total: r.total,
+          pct: r.accuracy,
+        })),
+      });
+    }
+
     state.phase = 'results';
     state.reviewFilter = 'all';
     state.expandedSteps = {};
@@ -250,6 +482,8 @@
     state.currentIndex = 0;
     state.paused = false;
     state.autoSubmitted = false;
+    state.attemptId = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    state.attemptSaved = false;
     state.reviewFilter = 'all';
     state.expandedSteps = {};
     render();
@@ -339,6 +573,8 @@
           </button>
         </div>
       </div>
+
+      ${renderHistorySectionHtml()}
     `;
 
     panel.querySelectorAll('[data-sim-preset]').forEach((btn) => {
@@ -357,7 +593,152 @@
     });
 
     panel.querySelector('#sim-btn-start')?.addEventListener('click', startExam);
+
+    panel.querySelector('#sim-btn-clear-history')?.addEventListener('click', () => {
+      const ok = window.confirm('¿Seguro que deseas borrar todo tu historial de simulacros?');
+      if (!ok) return;
+      clearHistory();
+      render();
+    });
+
+    panel.querySelectorAll('[data-sim-del-attempt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        deleteAttempt(btn.dataset.simDelAttempt);
+        render();
+      });
+    });
+
     GeoApp.refreshIcons?.();
+  }
+
+  function renderHistorySectionHtml() {
+    const history = loadHistory();
+    if (!history.length) {
+      return `
+        <div id="sim-history-section" class="fg-glass rounded-2xl p-4 sm:p-5 space-y-2">
+          <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
+          <p class="text-xs sm:text-sm opacity-70 leading-relaxed">
+            Aún no registras simulacros. Completa tu primer examen para ver tu curva de mejora.
+          </p>
+        </div>
+      `;
+    }
+
+    const stats = computeHistoryStats(history);
+    const trendText =
+      stats.trendDelta === null
+        ? '—'
+        : stats.trendDelta > 0
+        ? `+${stats.trendDelta} pts`
+        : `${stats.trendDelta} pts`;
+    const trendCls =
+      stats.trendDelta === null
+        ? 'opacity-70'
+        : stats.trendDelta > 0
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : stats.trendDelta < 0
+        ? 'text-rose-600 dark:text-rose-400'
+        : 'text-sky-600 dark:text-sky-400';
+
+    const topicBarsHtml = stats.topicSummary
+      .map((t) => {
+        const barCls = t.pct >= 70 ? 'bg-emerald-500' : t.pct >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+        return `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-medium break-words">${escHtml(t.topic)}</span>
+              <span class="font-mono text-[11px] opacity-80">${t.correct}/${t.total} · <strong class="opacity-100">${t.pct}%</strong></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden">
+              <div class="h-full rounded-full ${barCls}" style="width:${t.pct}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const rowsHtml = history
+      .slice(0, 15)
+      .map(
+        (rec) => `
+        <tr class="border-t border-slate-200/50 dark:border-slate-700/40 text-xs">
+          <td class="py-2 pr-2 font-mono text-[11px] opacity-80">${escHtml(formatReadableDateTime(rec.dateISO))}</td>
+          <td class="py-2 px-2 break-words">${escHtml(rec.topic === 'todos' ? 'Mix PUCP' : rec.topic)}</td>
+          <td class="py-2 px-2 font-mono text-center">${rec.correct}/${rec.total}</td>
+          <td class="py-2 px-2 font-mono text-right font-semibold">${rec.pct}%</td>
+          <td class="py-2 px-2 font-mono text-right opacity-75">${formatMMSS(rec.elapsedSec)}</td>
+          <td class="py-2 pl-2 text-right">
+            <button type="button" data-sim-del-attempt="${escHtml(rec.id)}" aria-label="Eliminar intento"
+              class="p-1 rounded-lg hover:bg-rose-500/15 text-rose-500 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </td>
+        </tr>
+      `
+      )
+      .join('');
+
+    return `
+      <div id="sim-history-section" class="fg-glass rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
+          <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
+          <button type="button" id="sim-btn-clear-history"
+            class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 inline-flex items-center gap-1.5 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Limpiar historial</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Simulacros</div>
+            <div class="text-lg font-bold font-mono text-sky-600 dark:text-sky-400">${stats.count}</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Promedio general</div>
+            <div class="text-lg font-bold font-mono">${stats.avgPct}%</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Mejor puntaje</div>
+            <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">${stats.bestPct}%</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Tendencia reciente</div>
+            <div class="text-lg font-bold font-mono ${trendCls}">${trendText}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider opacity-65">Evolución reciente (últimos 12)</div>
+          ${buildHistoryChartSvg(history)}
+        </div>
+
+        ${
+          topicBarsHtml
+            ? `<div class="space-y-2.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-65">Rendimiento acumulado por tema (prioriza los más bajos)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${topicBarsHtml}</div>
+              </div>`
+            : ''
+        }
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider opacity-65 text-left">
+                <th class="py-1.5 pr-2">Fecha</th>
+                <th class="py-1.5 px-2">Tema</th>
+                <th class="py-1.5 px-2 text-center">Puntaje</th>
+                <th class="py-1.5 px-2 text-right">%</th>
+                <th class="py-1.5 px-2 text-right">Tiempo</th>
+                <th class="py-1.5 pl-2 text-right"></th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
   }
 
   function renderActiveExam(panel) {
@@ -584,11 +965,18 @@
             </h2>
             <p class="text-xs opacity-70">Tiempo empleado: <span class="font-mono font-semibold">${formatMMSS(res.elapsedSeconds)}</span></p>
           </div>
-          <button type="button" id="sim-btn-new"
-            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span>Nuevo simulacro</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="sim-btn-view-history"
+              class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 hover:border-sky-400/60 transition">
+              <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
+              <span>Ver historial completo</span>
+            </button>
+            <button type="button" id="sim-btn-new"
+              class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Nuevo simulacro</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -788,6 +1176,10 @@
     }
 
     panel.querySelector('#sim-btn-new')?.addEventListener('click', reset);
+    panel.querySelector('#sim-btn-view-history')?.addEventListener('click', () => {
+      reset();
+      document.getElementById('sim-history-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    });
     panel.querySelectorAll('[data-sim-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.reviewFilter = btn.dataset.simFilter;
@@ -879,5 +1271,13 @@
     resumeIfPaused,
     isRunning,
     _computeResults: computeResults,
+    _history: {
+      loadHistory,
+      saveAttempt,
+      deleteAttempt,
+      clearHistory,
+      computeHistoryStats,
+      buildHistoryChartSvg,
+    },
   };
 })();
