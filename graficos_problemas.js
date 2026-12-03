@@ -246,7 +246,7 @@
         label(30, 188, 'L₂', { anchor: 'start' }) +
         label(144, 58, valLabel(a), { color: PALETTE.amber }) +
         label(184, 162, valLabel(b), { color: PALETTE.green }) +
-        label(240, 102, valLabel(x, ' (90°)'), { color: PALETTE.green, anchor: 'start', size: 11 }),
+        label(240, 102, valLabel(x), { color: PALETTE.green, anchor: 'start', size: 12 }),
         'Escalera perpendicular entre paralelas'
       );
     },
@@ -364,25 +364,30 @@
     },
 
     cuad_rect_romboide(d = {}) {
-      const ab = d.ab ?? 'a';
-      const bc = d.bc ?? 'b';
-      const h1 = d.h1 ?? 'h₁';
-      const h2 = d.h2 ?? 'h₂';
+      const cf = d.ab ?? 'CF';
+      const ac = d.bc ?? 'AC';
+      const theta = d.h1 ?? 'θ';
+      const ed = d.h2 ?? 'ED';
       return wrapSvg(
-        poly([[92, 54], [292, 54], [250, 168], [50, 168]], PALETTE.line, PALETTE.shadeBlue) +
-        dashedLine(92, 54, 92, 168, PALETTE.green) +
-        rightAngleMark(92, 168, 1, 0, 0, -1, 9) +
-        dashedLine(92, 54, 196, 118, PALETTE.amber) +
-        rightAngleMark(196, 118, -104, -64, 54, -114, 8, PALETTE.amber) +
-        label(42, 176, 'A') +
-        label(84, 42, 'B') +
-        label(300, 46, 'C') +
-        label(258, 176, 'D') +
-        label(58, 106, valLabel(ab), { color: PALETTE.line }) +
-        label(192, 40, valLabel(bc), { color: PALETTE.line }) +
-        label(106, 128, valLabel(h1), { color: PALETTE.green }) +
-        label(158, 86, valLabel(h2), { color: PALETTE.amber }),
-        'Romboide con dos alturas'
+        poly([[64, 174], [64, 72], [174, 72], [174, 174]], PALETTE.line, PALETTE.shadeBlue) +
+        poly([[64, 72], [134, 34], [244, 34], [174, 72]], PALETTE.accent, 'rgba(34, 211, 238, 0.12)') +
+        rightAngleMark(64, 174, 1, 0, 0, -1, 9) +
+        rightAngleMark(64, 72, 1, 0, 0, 1, 9) +
+        dashedLine(64, 174, 174, 72, PALETTE.green) +
+        line(134, 34, 174, 174, PALETTE.amber, 2.2) +
+        angleArc(64, 174, 26, -43, 0, PALETTE.green) +
+        angleArc(244, 34, 20, 151, 180, PALETTE.amber) +
+        label(52, 178, 'A') +
+        label(52, 72, 'B') +
+        label(186, 80, 'C') +
+        label(186, 178, 'D') +
+        label(122, 26, 'E') +
+        label(256, 30, 'F') +
+        label(100, 156, valLabel(theta), { color: PALETTE.green, size: 11 }) +
+        label(116, 114, valLabel(ac), { color: PALETTE.green }) +
+        label(224, 62, valLabel(cf), { color: PALETTE.accent }) +
+        label(172, 118, valLabel(ed), { color: PALETTE.amber }),
+        'Rectángulo ABCD acoplado a romboide BEFC'
       );
     },
 
@@ -408,39 +413,49 @@
 
     // ==================== 3. CIRCUNFERENCIA, PUNTOS NOTABLES Y SEMEJANZA (6) ====================
     circ_tangentes_perp(d = {}) {
-      const r = d.r ?? 'r';
-      const t = d.t ?? 'd';
+      const beta = d.r ?? 'β';
+      const x = d.t ?? 'x';
       return wrapSvg(
-        circle(130, 112, 62, PALETTE.line, PALETTE.shadeBlue) +
-        circle(254, 112, 34, PALETTE.line, PALETTE.shadeBlue) +
-        line(130, 50, 254, 78, PALETTE.accent) +
-        dashedLine(130, 112, 254, 112) +
-        dashedLine(130, 112, 130, 50, PALETTE.green) +
-        dashedLine(254, 112, 254, 78, PALETTE.green) +
-        pointDot(130, 112) +
-        pointDot(254, 112) +
-        pointDot(130, 50) +
-        pointDot(254, 78) +
-        label(116, 82, valLabel(r), { color: PALETTE.green }) +
-        label(194, 52, valLabel(t), { color: PALETTE.accent }) +
-        label(192, 126, 'd', { color: PALETTE.aux }),
-        'Tangente común a dos circunferencias'
+        circle(224, 110, 58, PALETTE.line, PALETTE.shadeBlue) +
+        line(64, 110, 203, 56, PALETTE.accent) +
+        line(64, 110, 286, 196, PALETTE.accent) +
+        line(203, 56, 203, 164, PALETTE.line) +
+        line(203, 56, 166, 150, PALETTE.amber, 2) +
+        rightAngleMark(166, 150, 139, 54, 37, -94, 9) +
+        angleArc(64, 110, 28, -21, 21, PALETTE.green) +
+        angleArc(203, 56, 28, 90, 112, PALETTE.amber) +
+        pointDot(64, 110) +
+        pointDot(203, 56) +
+        pointDot(203, 164) +
+        pointDot(166, 150, PALETTE.amber) +
+        label(50, 110, 'P') +
+        label(210, 42, 'A') +
+        label(210, 178, 'B') +
+        label(154, 158, 'H') +
+        label(106, 110, valLabel(x), { color: PALETTE.green }) +
+        label(188, 94, valLabel(beta), { color: PALETTE.amber }),
+        'Tangentes exteriores desde P y perpendicular a tangente'
       );
     },
 
     circ_hexagono_pitot(d = {}) {
-      const a = d.a ?? 'B';
-      const b = d.b ?? 'b';
-      const r = d.r ?? 'r';
+      const l1 = d.l1 ?? d.r ?? 'x';
+      const l2 = d.l2 ?? d.a ?? 'a';
+      const l3 = d.l3 ?? d.r ?? 'x';
+      const l4 = d.l4 ?? d.b ?? 'b';
+      const l5 = d.l5 ?? d.r ?? 'x';
+      const l6 = d.l6 ?? 'c';
       return wrapSvg(
-        poly([[116, 46], [244, 46], [286, 174], [74, 174]], PALETTE.line, PALETTE.shadeBlue) +
-        circle(180, 110, 64, PALETTE.accent, 'none') +
-        dashedLine(180, 110, 244, 110, PALETTE.green) +
+        poly([[213.5, 52], [247, 110], [213.5, 168], [146.5, 168], [113, 110], [146.5, 52]], PALETTE.line, PALETTE.shadeBlue) +
+        circle(180, 110, 58, PALETTE.accent, 'none') +
         pointDot(180, 110) +
-        label(180, 32, valLabel(b), { color: PALETTE.line }) +
-        label(180, 190, valLabel(a), { color: PALETTE.line }) +
-        label(212, 98, valLabel(r), { color: PALETTE.green }),
-        'Cuadrilátero circunscrito (Teorema de Pitot)'
+        label(180, 38, valLabel(l1), { color: PALETTE.amber }) +
+        label(248, 74, valLabel(l2), { color: PALETTE.line }) +
+        label(248, 146, valLabel(l3), { color: PALETTE.amber }) +
+        label(180, 184, valLabel(l4), { color: PALETTE.line }) +
+        label(112, 146, valLabel(l5), { color: PALETTE.amber }) +
+        label(112, 74, valLabel(l6), { color: PALETTE.line }),
+        'Hexágono convexo circunscrito a una circunferencia'
       );
     },
 
@@ -515,18 +530,45 @@
     },
 
     sem_paralelogramo_secante(d = {}) {
-      const b = d.b ?? 'b';
-      const h = d.h ?? 'h';
-      const L = d.L ?? 'L';
+      const isBoOd = d.L === 'BO/OD' || d.mode === 'bo_od';
+      if (isBoOd) {
+        return wrapSvg(
+          poly([[62, 168], [108, 62], [268, 62], [222, 168]], PALETTE.line, PALETTE.shadeBlue) +
+          line(108, 62, 222, 168, PALETTE.green) +
+          line(62, 168, 178, 62, PALETTE.amber, 2) +
+          pointDot(178, 62) +
+          pointDot(152, 103, PALETTE.amber) +
+          label(50, 174, 'A') +
+          label(96, 52, 'B') +
+          label(280, 54, 'C') +
+          label(234, 174, 'D') +
+          label(178, 46, 'E') +
+          label(144, 92, 'O', { color: PALETTE.amber }) +
+          label(142, 46, valLabel(d.h), { color: PALETTE.amber }) +
+          label(142, 184, valLabel(d.b), { color: PALETTE.line }),
+          'Paralelogramo ABCD con punto E en BC y razón BO/OD'
+        );
+      }
+
       return wrapSvg(
-        poly([[180, 34], [66, 180], [294, 180]], PALETTE.line, PALETTE.shadeBlue) +
-        poly([[130, 98], [230, 98], [230, 180], [130, 180]], PALETTE.amber, PALETTE.shade) +
-        dashedLine(180, 34, 180, 180, PALETTE.green) +
-        rightAngleMark(180, 180, 1, 0, 0, -1, 9) +
-        label(180, 194, valLabel(b), { color: PALETTE.line }) +
-        label(196, 70, valLabel(h), { color: PALETTE.green }) +
-        label(114, 140, valLabel(L), { color: PALETTE.amber }),
-        'Cuadrado inscrito en triángulo (semejanza)'
+        poly([[62, 168], [108, 62], [238, 62], [192, 168]], PALETTE.line, PALETTE.shadeBlue) +
+        line(108, 62, 192, 168, PALETTE.green) +
+        dashedLine(238, 62, 256, 22, PALETTE.aux) +
+        line(62, 168, 256, 22, PALETTE.amber, 2) +
+        pointDot(143, 106, PALETTE.amber) +
+        pointDot(202, 62, PALETTE.amber) +
+        pointDot(256, 22, PALETTE.amber) +
+        label(50, 174, 'A') +
+        label(96, 54, 'B') +
+        label(246, 74, 'C') +
+        label(204, 174, 'D') +
+        label(140, 92, 'P') +
+        label(200, 48, 'F') +
+        label(270, 22, 'G') +
+        label(94, 128, valLabel(d.h), { color: PALETTE.amber }) +
+        label(174, 72, valLabel(d.b), { color: PALETTE.amber }) +
+        label(238, 34, valLabel(d.L), { color: PALETTE.accent }),
+        'Paralelogramo ABCD con diagonal BD y secante APFG'
       );
     },
 
@@ -624,14 +666,22 @@
 
     area_rombo_4sectores(d = {}) {
       const L = d.L ?? 'L';
-      const D = d.D ?? 'D';
+      const R = d.D ?? 'R';
       return wrapSvg(
-        poly([[180, 42], [276, 110], [180, 178], [84, 110]], PALETTE.line, PALETTE.shade) +
-        circle(180, 110, 56, PALETTE.accent, 'rgba(15,23,42,0.38)') +
-        dashedLine(180, 54, 180, 166, PALETTE.amber) +
-        label(240, 68, valLabel(L), { color: PALETTE.line }) +
-        label(194, 110, valLabel(D), { color: PALETTE.amber }),
-        'Rombo con circunferencia inscrita'
+        poly([[76, 110], [180, 50], [284, 110], [180, 170]], PALETTE.line, PALETTE.shadeBlue) +
+        `<path d="M 128.0 80.0 A 60.0 60.0 0 0 0 232.0 80.0 A 60.0 60.0 0 0 0 232.0 140.0 A 60.0 60.0 0 0 0 128.0 140.0 A 60.0 60.0 0 0 0 128.0 80.0 Z" fill="${PALETTE.shade}" stroke="${PALETTE.amber}" stroke-width="1.8"/>` +
+        angleArc(76, 110, 60, -30, 30, PALETTE.accent) +
+        angleArc(180, 50, 60, 30, 150, PALETTE.accent) +
+        angleArc(284, 110, 60, 150, 210, PALETTE.accent) +
+        angleArc(180, 170, 60, 210, 330, PALETTE.accent) +
+        label(62, 110, 'A') +
+        label(180, 36, 'B') +
+        label(298, 110, 'C') +
+        label(180, 184, 'D') +
+        label(246, 72, valLabel(L), { color: PALETTE.line }) +
+        label(104, 102, valLabel(R), { color: PALETTE.accent }) +
+        label(180, 110, 'S', { color: PALETTE.amber, size: 13 }),
+        'Rombo con cuatro sectores circulares en sus vértices'
       );
     },
 
@@ -697,7 +747,7 @@
       );
     },
 
-    esp_prisma_punto_m(d = {}) {
+    esp_prisma_desarrollo(d = {}) {
       const h = d.h ?? 'h';
       const D = d.D ?? 'D';
       return wrapSvg(
@@ -708,6 +758,37 @@
         label(190, 100, valLabel(D), { color: PALETTE.amber }) +
         label(180, 192, 'Perímetro base', { color: PALETTE.accent, size: 11 }),
         'Desarrollo lateral de prisma regular'
+      );
+    },
+
+    esp_prisma_punto_m(d = {}) {
+      const L = d.h ?? 'L';
+      const am = d.D ?? 'AM';
+      const ab = d.ab ?? 'AB';
+      return wrapSvg(
+        poly([[118, 76], [84, 48], [224, 48]], PALETTE.line, PALETTE.shadeBlue) +
+        line(84, 48, 84, 144, PALETTE.line) +
+        line(118, 76, 118, 172, PALETTE.line) +
+        line(224, 48, 224, 144, PALETTE.line) +
+        line(84, 144, 118, 172, PALETTE.line) +
+        line(118, 172, 224, 144, PALETTE.line) +
+        dashedLine(84, 144, 224, 144, PALETTE.aux) +
+        rightAngleMark(118, 172, -34, -28, 106, -28, 8) +
+        tickMark(84, 48, 154, 48, 1) +
+        tickMark(154, 48, 224, 48, 1) +
+        line(118, 172, 154, 48, PALETTE.amber, 2.2) +
+        pointDot(154, 48, PALETTE.amber) +
+        label(118, 188, 'A') +
+        label(70, 146, 'B') +
+        label(238, 146, 'C') +
+        label(118, 90, 'D') +
+        label(70, 46, 'E') +
+        label(238, 46, 'F') +
+        label(154, 34, 'M', { color: PALETTE.amber }) +
+        label(86, 166, valLabel(ab), { color: PALETTE.line, size: 11 }) +
+        label(242, 96, valLabel(L), { color: PALETTE.line, size: 11 }) +
+        label(156, 112, valLabel(am), { color: PALETTE.amber, size: 11 }),
+        'Prisma triangular recto ABC-DEF con punto medio M en EF'
       );
     },
 
@@ -757,18 +838,29 @@
     },
 
     esp_piramide_semiesfera(d = {}) {
-      const r = d.r ?? 'r';
+      const hLbl = d.r ?? 'h = R';
       const R = d.R ?? 'R';
       return wrapSvg(
-        circle(180, 110, 74, PALETTE.line, PALETTE.shadeBlue) +
-        `<ellipse cx="180" cy="110" rx="74" ry="18" fill="none" stroke="${PALETTE.aux}" stroke-dasharray="4 4" stroke-width="1.4"/>` +
-        `<ellipse cx="180" cy="82" rx="68" ry="15" fill="${PALETTE.shade}" stroke="${PALETTE.amber}" stroke-width="1.8"/>` +
-        `<ellipse cx="180" cy="60" rx="54" ry="12" fill="${PALETTE.shade}" stroke="${PALETTE.accent}" stroke-width="1.8"/>` +
-        dashedLine(180, 110, 180, 60, PALETTE.green) +
-        pointDot(180, 110) +
-        label(194, 86, valLabel(r), { color: PALETTE.accent }) +
-        label(220, 128, valLabel(R), { color: PALETTE.line }),
-        'Esfera cortada por dos planos paralelos'
+        `<path d="M 88.0 152.0 A 92.0 92.0 0 0 1 272.0 152.0" fill="${PALETTE.shadeBlue}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        `<path d="M 88.0 152.0 A 92.0 26.0 0 0 1 272.0 152.0" fill="none" stroke="${PALETTE.aux}" stroke-dasharray="4 4" stroke-width="1.4"/>` +
+        `<path d="M 88.0 152.0 A 92.0 26.0 0 0 0 272.0 152.0" fill="none" stroke="${PALETTE.line}" stroke-width="1.8"/>` +
+        poly([[116, 168], [244, 168], [180, 128]], PALETTE.amber, PALETTE.shade, 1.8) +
+        line(180, 60, 116, 168, PALETTE.amber, 2) +
+        line(180, 60, 244, 168, PALETTE.amber, 2) +
+        dashedLine(180, 60, 180, 128, PALETTE.amber) +
+        dashedLine(180, 60, 180, 152, PALETTE.green) +
+        dashedLine(180, 152, 272, 152, PALETTE.accent) +
+        rightAngleMark(180, 152, 1, 0, 0, -1, 8) +
+        pointDot(180, 60, PALETTE.amber) +
+        pointDot(180, 152, PALETTE.green) +
+        label(180, 46, 'V') +
+        label(104, 174, 'A') +
+        label(256, 174, 'B') +
+        label(180, 116, 'C') +
+        label(166, 154, 'O', { color: PALETTE.green }) +
+        label(162, 98, valLabel(hLbl), { color: PALETTE.green, size: 11 }) +
+        label(228, 144, valLabel(R), { color: PALETTE.accent, size: 11 }),
+        'Pirámide triangular regular V-ABC inscrita en semiesfera'
       );
     },
   };
