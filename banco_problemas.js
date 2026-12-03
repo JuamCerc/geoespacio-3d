@@ -725,7 +725,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
       tex: 'AG = \\frac{2}{3}AM,\\; BH = 2\\cdot OM',
-      build({ targetId }) {
+      build({ level, targetId }) {
         const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
         if (targetId === 'ortocentro_circuncentro') {
           const k = randInt(1, 4);
@@ -773,6 +773,14 @@
         return {
           title: 'Medianas perpendiculares y baricentro',
           params: { a: ab, b: Math.max(6, am), c: Math.max(6, bn) },
+          ...(level !== 'deco'
+            ? {
+                diagram: {
+                  type: 'notable_baricentro_90',
+                  data: { am: `${am}`, bn: `${bn}`, ab: 'x' },
+                },
+              }
+            : {}),
           prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB$.`,
           answerNum: ab,
           answerRaw: String(ab),
@@ -1419,7 +1427,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'R = \\frac{5a}{8},\\; PT^2 = PA\\cdot PB',
-      build({ targetId }) {
+      build({ level, targetId }) {
         if (targetId === 'potencia_sec_tan') {
           const pa = randInt(3, 12);
           const ab = randInt(4, 16);
@@ -1472,6 +1480,14 @@
         return {
           title: 'Circunferencia en un cuadrado',
           params: { r: Math.max(3, Math.round(num / 8)) },
+          ...(level !== 'deco'
+            ? {
+                diagram: {
+                  type: 'met_cuadrado_circ',
+                  data: { a: `${a} cm`, R: 'R' },
+                },
+              }
+            : {}),
           prompt: `Una circunferencia pasa por dos vértices consecutivos de un cuadrado de lado $${a}\\text{ cm}$ y es tangente al lado opuesto. Halla el radio de la circunferencia.`,
           answerNum: num / 8,
           answerRaw: rawAns,
@@ -1926,6 +1942,1027 @@
         };
       },
     },
+
+    // ==================== PLANTILLAS GRÁFICAS PARAMÉTRICAS PUCP (16) ====================
+    // 1. Segmentos y Ángulos (4 plantillas con gráfico)
+    {
+      tplId: 'pucp_graf_ang_recta_perp',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio'],
+      targets: ['main'],
+      title: 'Rectas secantes y rayo perpendicular',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'm\\alpha - n\\alpha = 90^\\circ,\\; x = 180^\\circ - n\\alpha',
+      build({ level }) {
+        const k = pickOne([3, 5, 6, 9, 10]);
+        const alpha = 90 / k;
+        const n = randInt(1, k - 1);
+        const m = n + k;
+        const x = 180 - n * alpha;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [n * alpha, 90 + n * alpha, 180 - alpha, x - 10],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulos en rectas secantes con rayo perpendicular',
+          params: { angle: n * alpha, beta: 90 },
+          ...(level !== 'deco' ? { diagram: { type: 'ang_recta_perp', data: { alpha: `${m}α`, beta: `${n}α` } } } : {}),
+          prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula el ángulo obtuso suplementario $x = 180^\\circ - ${n}\\alpha$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Como el rayo es perpendicular a la recta oblicua, la diferencia entre ambos ángulos es $90^\\circ$:', tex: `${m}\\alpha - ${n}\\alpha = 90^\\circ \\implies ${k}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            { text: 'Calculamos el ángulo pedido:', tex: `x = 180^\\circ - ${n}(${alpha}^\\circ) = ${x}^\\circ` },
+          ],
+          hint: `(${m} − ${n})α = 90° → α = ${alpha}° → x = 180° − ${n * alpha}° = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_par_punta_abajo',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio'],
+      targets: ['main'],
+      title: 'Paralelas con vértice inferior',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'x = \\beta + \\gamma',
+      build({ level }) {
+        const beta = randInt(50, 85);
+        const gamma = randInt(15, 45);
+        const x = beta + gamma;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [180 - x, beta - gamma, 90 + gamma, x + 8],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo exterior entre rectas paralelas',
+          params: { angle: beta, beta: gamma },
+          ...(level !== 'deco' ? { diagram: { type: 'par_punta_abajo', data: { a: `${beta}°`, b: `${gamma}°`, x: 'x' } } } : {}),
+          prompt: `Del gráfico adjunto, las rectas $L_1$ y $L_2$ son paralelas. Si los ángulos agudos superiores miden $${beta}^\\circ$ y $${gamma}^\\circ$, halla el valor del ángulo $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Trazamos por el vértice inferior una recta auxiliar paralela a $L_1$ y $L_2$.' },
+            { text: 'Por ángulos alternos internos, $x$ resulta igual a la suma de ambos ángulos agudos:', tex: `x = ${beta}^\\circ + ${gamma}^\\circ = ${x}^\\circ` },
+          ],
+          hint: `x = ${beta}° + ${gamma}° = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_par_boomerangs_escalera',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['boomerangs_razon', 'escalera_90'],
+      title: 'Paralelas: poligonal y escalera perpendicular',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'a\\alpha + b\\alpha + c\\alpha = 90^\\circ',
+      build({ level, targetId }) {
+        if (targetId === 'boomerangs_razon') {
+          const p = randInt(2, 5);
+          const q = randInt(2, 6);
+          const r = randInt(2, 5);
+          const num = p + q;
+          const g = gcd(num, r);
+          const texAns = formatFrac(num, r);
+          const rawAns = g === r ? String(num / r) : `${num / g}/${r / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / r,
+            distractors: [
+              { tex: formatFrac(r, num), raw: `${r / g}/${num / g}`, num: r / num },
+              { tex: formatFrac(p + r, q), raw: `${(p + r) / gcd(p + r, q)}/${q / gcd(p + r, q)}`, num: (p + r) / q },
+              { tex: formatFrac(Math.abs(p - q) || 1, r), raw: `${Math.abs(p - q) || 1}/${r}`, num: (Math.abs(p - q) || 1) / r },
+              { tex: formatFrac(num + 1, r), raw: `${(num + 1) / gcd(num + 1, r)}/${r / gcd(num + 1, r)}`, num: (num + 1) / r },
+              { tex: formatFrac(num, r + 1), raw: `${num / gcd(num, r + 1)}/${(r + 1) / gcd(num, r + 1)}`, num: num / (r + 1) },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Razón de ángulos en poligonales paralelas',
+            unit: '',
+            params: { angle: 30, beta: 45 },
+            ...(level !== 'deco' ? { diagram: { type: 'par_boomerangs', data: { x: `${p}k`, y: `${q}k` } } } : {}),
+            prompt: `En la figura, $L_1 \\parallel L_2$ y los ángulos internos señalados $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, respectivamente. Calcula el valor exacto de $\\frac{x + y}{z}$.`,
+            answerNum: num / r,
+            answerRaw: rawAns,
+            steps: [
+              { text: `Expresamos los ángulos en función de una constante $k$: $x = ${p}k$, $y = ${q}k$, $z = ${r}k$.` },
+              { text: 'Sustituimos en la razón pedida y simplificamos:', tex: `\\frac{x + y}{z} = \\frac{${p}k + ${q}k}{${r}k} = ${texAns}` },
+            ],
+            hint: `x+y = (${p}+${q})k, z = ${r}k → (x+y)/z = ${rawAns}.`,
+            ...opt,
+          };
+        }
+
+        const [a, b, c] = pickOne([
+          [1, 2, 3],
+          [1, 2, 2],
+          [2, 3, 4],
+          [2, 3, 5],
+          [3, 4, 8],
+          [4, 5, 9],
+        ]);
+        const sum = a + b + c;
+        const alpha = 90 / sum;
+        const opt = buildSmartOptions({
+          correctTex: String(alpha),
+          correctRaw: String(alpha),
+          correctNum: alpha,
+          distractors: [2 * alpha, 180 / sum, alpha + 3, Math.max(2, alpha - 3)],
+          unit: '°',
+        });
+        return {
+          title: 'Escalera perpendicular entre paralelas',
+          params: { angle: a * alpha, beta: b * alpha },
+          ...(level !== 'deco' ? { diagram: { type: 'par_escalera_90', data: { a: `${a}α`, b: `${b}α`, x: `${c}α` } } } : {}),
+          prompt: `En el gráfico, $L_1 \\parallel L_2$ y se muestra una quebrada con un segmento perpendicular a $L_1$. Si los ángulos agudos sucesivos miden $${a}\\alpha$, $${b}\\alpha$ y $${c}\\alpha$ completando el ángulo recto respecto a la perpendicular, halla $\\alpha$.`,
+          answerNum: alpha,
+          answerRaw: String(alpha),
+          steps: [
+            { text: 'Por ángulos entre paralelas y la perpendicular trazada a $L_1$, la suma de los tres ángulos iguala a $90^\\circ$:', tex: `${a}\\alpha + ${b}\\alpha + ${c}\\alpha = 90^\\circ` },
+            { text: 'Despejamos $\\alpha$:', tex: `${sum}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+          ],
+          hint: `(${a} + ${b} + ${c})α = 90° → α = ${alpha}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_par_cruz_90',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Secantes perpendiculares entre paralelas',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'ax + bx = 90^\\circ',
+      build({ level }) {
+        const [a, b] = pickOne([
+          [1, 2],
+          [2, 3],
+          [1, 5],
+          [2, 4],
+          [4, 5],
+          [3, 7],
+          [4, 6],
+          [7, 8],
+        ]);
+        const sum = a + b;
+        const x = 90 / sum;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [180 / sum, a * x, b * x, x + 5],
+          unit: '°',
+        });
+        return {
+          title: 'Cruce perpendicular entre paralelas',
+          params: { angle: a * x, beta: b * x },
+          ...(level !== 'deco' ? { diagram: { type: 'par_cruz_90', data: { a: a === 1 ? 'x' : `${a}x`, x: `${b}x` } } } : {}),
+          prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b}x$. Calcula $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Por la propiedad de la poligonal entre paralelas, los ángulos hacia la izquierda suman igual al ángulo recto central:' , tex: `${a === 1 ? 'x' : a + 'x'} + ${b}x = 90^\\circ` },
+            { text: 'Despejamos $x$:', tex: `${sum}x = 90^\\circ \\implies x = ${x}^\\circ` },
+          ],
+          hint: `(${a} + ${b})x = 90° → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 2. Triángulos (4 plantillas con gráfico)
+    {
+      tplId: 'pucp_graf_tri_equilatero_perp',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Triángulo isósceles con perpendicular exterior',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: 'x = 2\\beta',
+      build({ level }) {
+        const beta = pickOne([35, 40, 45, 50, 55, 60, 65, 70, 75]);
+        const x = 2 * beta;
+        const isEq = beta === 60;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [90 - beta, 180 - beta, beta, x - 15],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo exterior en triángulo con perpendicular',
+          params: { a: 8, b: 8, c: 8 },
+          ...(level !== 'deco' ? { diagram: { type: 'tri_equilatero_perp', data: { lado: isEq ? 'Equilátero' : `${beta}°`, x: 'x' } } } : {}),
+          prompt: isEq
+            ? `En la figura, $\\triangle ABC$ es equilátero, $CM \\perp AC$ hacia el exterior y $BM = MC$. Calcula la medida del ángulo $x = m\\angle BMC$.`
+            : `En la figura, $\\triangle ABC$ es isósceles con $AB = BC$ y $m\\angle ACB = ${beta}^\\circ$. Si se traza $CM \\perp AC$ cumpliéndose $BM = MC$, halla $x = m\\angle BMC$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: `Como $CM \\perp AC$ y $m\\angle ACB = ${beta}^\\circ$, el ángulo $\\angle BCM$ mide $90^\\circ - ${beta}^\\circ = ${90 - beta}^\\circ$.` },
+            { text: `En el triángulo isósceles $BMC$ ($BM = MC$), los ángulos en $B$ y $C$ son iguales a $${90 - beta}^\\circ$:`, tex: `x = 180^\\circ - 2(${90 - beta}^\\circ) = ${x}^\\circ` },
+          ],
+          hint: `∠BCM = 90° − ${beta}° = ${90 - beta}° → en ΔBMC isósceles, x = 2(${beta}°) = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_tri_bisectrices_ext',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'División proporcional de ángulos exteriores',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: 'x = 135^\\circ - \\frac{Q}{4}',
+      build({ level }) {
+        const k = randInt(9, 19);
+        const Q = 4 * k;
+        const x = 135 - k;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [90 - Q / 2, 180 - Q / 2, 90 + Q / 2, x - 9],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo entre rayos exteriores de un triángulo',
+          params: { a: 7, b: 8, c: 9 },
+          ...(level !== 'deco' ? { diagram: { type: 'tri_bisectrices_ext', data: { angulo: `${Q}°`, x: 'x' } } } : {}),
+          prompt: `En la figura adjunta, en el triángulo $MPQ$ se tiene $m\\angle Q = ${Q}^\\circ$. Los ángulos exteriores en $M$ y $P$ quedan divididos por rayos en partes $(2\\alpha, \\alpha, \\alpha)$ y $(2\\beta, \\beta, \\beta)$ respectivamente, cortándose los rayos internos en $R$. Calcula $x = m\\angle MRP$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'La suma de dos ángulos exteriores en $M$ y $P$ equivale a $180^\\circ + Q$:', tex: `4\\alpha + 4\\beta = 180^\\circ + ${Q}^\\circ = ${180 + Q}^\\circ \\implies \\alpha + \\beta = ${45 + k}^\\circ` },
+            { text: 'En el triángulo $MRP$, despejamos $x$:', tex: `x = 180^\\circ - (\\alpha + \\beta) = 180^\\circ - ${45 + k}^\\circ = ${x}^\\circ` },
+          ],
+          hint: `4(α+β) = 180° + ${Q}° → α+β = ${45 + k}° → x = 180° − ${45 + k}° = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_tri_mariposa_bisect',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['hallar_x', 'hallar_alpha'],
+      title: 'Bisectrices exteriores y segmento secante',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: '\\angle P + \\angle R = 90^\\circ + \\frac{\\angle B}{2}',
+      build({ level, targetId }) {
+        if (targetId === 'hallar_alpha') {
+          const B = 2 * randInt(20, 44);
+          const phi = randInt(42, 78);
+          const alpha = 90 + B / 2 - phi;
+          const opt = buildSmartOptions({
+            correctTex: String(alpha),
+            correctRaw: String(alpha),
+            correctNum: alpha,
+            distractors: [180 - phi - B / 2, 90 - B / 2, phi + B / 2, alpha + 8],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo en secante a bisectrices exteriores',
+            params: { a: 7, b: 8, c: 9 },
+            ...(level !== 'deco' ? { diagram: { type: 'tri_mariposa_bisect', data: { a: `${phi}°`, b: `${B}°`, x: 'α' } } } : {}),
+            prompt: `En la figura, las bisectrices exteriores de los ángulos $A$ y $C$ de un triángulo $ABC$ (con $m\\angle B = ${B}^\\circ$) son cortadas por el segmento $PR$. Si uno de los ángulos formados mide $${phi}^\\circ$, calcula el otro ángulo $\\alpha$.`,
+            answerNum: alpha,
+            answerRaw: String(alpha),
+            steps: [
+              { text: 'El ángulo agudo formado por las bisectrices exteriores en el punto de encuentro $E$ mide:', tex: `m\\angle AEC = 90^\\circ - \\frac{${B}^\\circ}{2} = ${90 - B / 2}^\\circ` },
+              { text: 'En $\\triangle PRE$, la suma de ángulos interiores es $180^\\circ$:', tex: `\\alpha + ${phi}^\\circ = 90^\\circ + \\frac{${B}^\\circ}{2} = ${90 + B / 2}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            ],
+            hint: `∠P + ∠R = 90° + ${B}°/2 = ${90 + B / 2}° → α = ${alpha}°.`,
+            ...opt,
+          };
+        }
+
+        const p = randInt(2, 4);
+        const q = randInt(2, 5);
+        const sum = p + q;
+        const x = randInt(12, 22);
+        const total = sum * x;
+        const B = 2 * (total - 90);
+        // Aseguramos B válido en (16°, 120°)
+        const safeX = B >= 16 && B <= 120 ? x : Math.max(10, Math.floor(130 / sum));
+        const safeTotal = sum * safeX;
+        const safeB = 2 * (safeTotal - 90);
+        const opt = buildSmartOptions({
+          correctTex: String(safeX),
+          correctRaw: String(safeX),
+          correctNum: safeX,
+          distractors: [Math.round(180 / sum), safeX + 4, Math.max(3, safeX - 4), safeB],
+          unit: '°',
+        });
+        return {
+          title: 'Ecuación angular con bisectrices exteriores',
+          params: { a: 7, b: 8, c: 9 },
+          ...(level !== 'deco' ? { diagram: { type: 'tri_mariposa_bisect', data: { a: `${p}x`, b: `${safeB}°`, x: `${q}x` } } } : {}),
+          prompt: `Del gráfico, en el triángulo $ABC$ se cumple $m\\angle B = ${safeB}^\\circ$. Las bisectrices exteriores en $A$ y $C$ son cortadas por un segmento $PR$ determinando ángulos de $${p}x$ y $${q}x$. Halla $x$.`,
+          answerNum: safeX,
+          answerRaw: String(safeX),
+          steps: [
+            { text: 'La suma de los ángulos en $P$ y $R$ cumple:', tex: `${p}x + ${q}x = 90^\\circ + \\frac{${safeB}^\\circ}{2} = ${safeTotal}^\\circ` },
+            { text: 'Despejamos $x$:', tex: `${sum}x = ${safeTotal}^\\circ \\implies x = ${safeX}^\\circ` },
+          ],
+          hint: `(${p}+${q})x = 90° + ${safeB}°/2 = ${safeTotal}° → x = ${safeX}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_cong_base_media_notable',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Base media y triángulo rectángulo notable',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'QM = \\frac{AC}{2}',
+      build({ level }) {
+        const cfg = pickOne([
+          { p: 37, c: 53, kMult: 6, qmMult: 3, pqMult: 4, rad: 1 },
+          { p: 53, c: 37, kMult: 8, qmMult: 4, pqMult: 3, rad: 1 },
+          { p: 30, c: 60, kMult: 4, qmMult: 2, pqMult: 2, rad: 3 },
+          { p: 60, c: 30, kMult: 12, qmMult: 6, pqMult: 2, rad: 3 },
+        ]);
+        const k = randInt(1, 4);
+        const L = cfg.kMult * k;
+        const qm = cfg.qmMult * k;
+        const pqCoef = cfg.pqMult * k;
+        const pqTex = cfg.rad === 1 ? String(pqCoef) : `${pqCoef}\\sqrt{3}`;
+        const pqRaw = cfg.rad === 1 ? String(pqCoef) : `${pqCoef}√3`;
+        const pqNum = cfg.rad === 1 ? pqCoef : pqCoef * Math.sqrt(3);
+        const opt = buildSmartOptions({
+          correctTex: pqTex,
+          correctRaw: pqRaw,
+          correctNum: pqNum,
+          distractors: [
+            { tex: String(L / 2), raw: String(L / 2), num: L / 2 },
+            { tex: String(2 * qm), raw: String(2 * qm), num: 2 * qm },
+            { tex: String(L), raw: String(L), num: L },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Longitud usando punto medio y ángulos notables',
+          params: { a: L, b: L + 2, c: L + 4 },
+          ...(level !== 'deco' ? { diagram: { type: 'cong_base_media_notable', data: { m: 'Q', n: `${cfg.p}°`, base: `${L} cm` } } } : {}),
+          prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $AC = ${L}\\text{ cm}$, calcula $PQ$.`,
+          answerNum: pqNum,
+          answerRaw: pqRaw,
+          steps: [
+            { text: `Trazamos por $Q$ la paralela $QM$ a $AC$ ($M$ punto medio de $BC$): $QM = \\frac{${L}}{2} = ${qm}\\text{ cm}$ y $m\\angle QMB = ${cfg.c}^\\circ$.` },
+            { text: `Como $m\\angle P + m\\angle QMB = ${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, el triángulo $PQM$ es rectángulo en $Q$.` },
+            { text: `Por triángulo notable de $${cfg.p}^\\circ$ y $${cfg.c}^\\circ$ con cateto $QM = ${qm}\\text{ cm}$:`, tex: `PQ = ${pqTex}\\text{ cm}` },
+          ],
+          hint: `QM = ${L}/2 = ${qm} cm y ∠PQM = 90° → PQ = ${pqRaw} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 3. Polígonos y Cuadriláteros (3 plantillas con gráfico)
+    {
+      tplId: 'pucp_graf_cuad_rect_romboide',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Rectángulo acoplado a romboide',
+      graphKey: 'cuadrilatero',
+      unit: 'cm',
+      tex: 'ED = \\sqrt{CF^2 + AC^2}',
+      build({ level }) {
+        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+        const k = randInt(1, 3);
+        const cf = k * a0;
+        const ac = k * b0;
+        const ed = k * c0;
+        const theta = randInt(25, 42);
+        const opt = buildSmartOptions({
+          correctTex: String(ed),
+          correctRaw: String(ed),
+          correctNum: ed,
+          distractors: [cf + ac, Math.abs(ac - cf), ac + 2 * k, ed + k],
+          unit: 'cm',
+        });
+        return {
+          title: 'Distancia en rectángulo y romboide acoplados',
+          params: { a: ac, b: cf, h: cf },
+          ...(level !== 'deco' ? { diagram: { type: 'cuad_rect_romboide', data: { ab: `${cf} cm`, bc: `${ac} cm`, h1: `${theta}°`, h2: 'ED' } } } : {}),
+          prompt: `En la figura se acopla el rectángulo $ABCD$ al romboide $BEFC$ de modo que $m\\angle CAD = ${theta}^\\circ$ y $m\\angle EFC = ${90 - theta}^\\circ$. Si $CF = ${cf}\\text{ cm}$ y la diagonal $AC = ${ac}\\text{ cm}$, calcula $ED$.`,
+          answerNum: ed,
+          answerRaw: String(ed),
+          steps: [
+            { text: `Por simetría de diagonales en el rectángulo, $BD = AC = ${ac}\\text{ cm}$ y $m\\angle BDA = ${theta}^\\circ$.` },
+            { text: `Como $BE \\parallel CF$ y $m\\angle EFC = ${90 - theta}^\\circ$, el ángulo entre $BE$ (de longitud $CF = ${cf}\\text{ cm}$) y $BD$ resulta $90^\\circ$.` },
+            { text: 'Aplicamos Pitágoras en el triángulo rectángulo $EBD$:', tex: `ED = \\sqrt{${cf}^2 + ${ac}^2} = ${ed}\\text{ cm}` },
+          ],
+          hint: `∠EBD = 90°, BE = CF = ${cf} cm, BD = AC = ${ac} cm → ED = ${ed} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_cuad_trapecio_rect_pm',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Trapecio rectángulo y punto medio lateral',
+      graphKey: 'trapecio',
+      unit: '°',
+      tex: 'AM = BM',
+      build({ level }) {
+        const cfg = pickOne([
+          { ang: 30, ratio: 'la mitad de', bm: 12, mh: 6 },
+          { ang: 45, ratio: 'igual a', bm: 10, mh: 10 },
+          { ang: 53, ratio: '4/5 de', bm: 15, mh: 12 },
+          { ang: 37, ratio: '3/5 de', bm: 15, mh: 9 },
+          { ang: 60, ratio: '√3/2 de', bm: 12, mh: 6 },
+        ]);
+        const k = randInt(1, 3);
+        const bm = cfg.bm * k;
+        const mh = cfg.mh * k;
+        const x = cfg.ang;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [90 - x, Math.round(x / 2), 180 - x, x + 10],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo en trapecio rectángulo con punto medio',
+          params: { B: bm + 6, b: bm, h: mh * 2 },
+          ...(level !== 'deco' ? { diagram: { type: 'cuad_trapecio_rect_pm', data: { B: 'AD', b: 'BC', h: `${mh} cm`, x: 'x' } } } : {}),
+          prompt: `En el trapecio rectángulo $ABCD$ mostrado (recto en $A$ y $B$), $M$ es punto medio de $CD$ y se traza $MH \\perp AD$. Si el ángulo entre $BM$ y la vertical es complementario a $x = m\\angle CBM$ y la distancia $MH$ es ${cfg.ratio} $BM$ (con $BM = ${bm}\\text{ cm}$), determina $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: `Por ser $M$ punto medio del lado oblicuo $CD$, el segmento $MH$ proyecta la semialtura y forma con $BM$ un triángulo rectángulo notable de $${x}^\\circ$.` },
+            { text: `De la razón dada entre $MH$ y $BM = ${bm}\\text{ cm}$, identificamos el ángulo pedido:`, tex: `x = m\\angle CBM = ${x}^\\circ` },
+          ],
+          hint: `Triángulo rectángulo notable con BM = ${bm} cm → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_sem_paralelogramo_secante',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['secante_fg', 'razon_bo_od'],
+      title: 'Secante en paralelogramo (semejanza)',
+      graphKey: 'cuadrilatero',
+      unit: 'cm',
+      tex: 'AP^2 = PF \\cdot PG',
+      build({ level, targetId }) {
+        if (targetId === 'razon_bo_od') {
+          const be = randInt(3, 9);
+          const ec = randInt(2, 8);
+          const ad = be + ec;
+          const g = gcd(be, ad);
+          const texAns = formatFrac(be, ad);
+          const rawAns = g === ad ? String(be / ad) : `${be / g}/${ad / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: be / ad,
+            distractors: [
+              { tex: formatFrac(ad, be), raw: `${ad / g}/${be / g}`, num: ad / be },
+              { tex: formatFrac(be, ec), raw: `${be / gcd(be, ec)}/${ec / gcd(be, ec)}`, num: be / ec },
+              { tex: formatFrac(ec, ad), raw: `${ec / gcd(ec, ad)}/${ad / gcd(ec, ad)}`, num: ec / ad },
+              { tex: formatFrac(be + 1, ad), raw: `${(be + 1) / gcd(be + 1, ad)}/${ad / gcd(be + 1, ad)}`, num: (be + 1) / ad },
+              { tex: formatFrac(be, ad + 1), raw: `${be / gcd(be, ad + 1)}/${(ad + 1) / gcd(be, ad + 1)}`, num: be / (ad + 1) },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Razón de segmentos sobre la diagonal del paralelogramo',
+            unit: '',
+            params: { a: ad, b: 8, h: 6 },
+            ...(level !== 'deco' ? { diagram: { type: 'sem_paralelogramo_secante', data: { b: `${ad}`, h: `${be}`, L: 'BO/OD' } } } : {}),
+            prompt: `En un paralelogramo $ABCD$, se ubica un punto $E$ sobre $BC$ tal que $BE = ${be}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$. Si $AE$ corta a la diagonal $BD$ en $O$, halla la razón $\\frac{BO}{OD}$.`,
+            answerNum: be / ad,
+            answerRaw: rawAns,
+            steps: [
+              { text: `Como $BC \\parallel AD$, se tiene $AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}$.` },
+              { text: 'Por semejanza $\\triangle BOE \\sim \\triangle DOA$:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = ${texAns}` },
+            ],
+            hint: `ΔBOE ~ ΔDOA → BO/OD = BE/AD = ${be}/${ad} = ${rawAns}.`,
+            ...opt,
+          };
+        }
+
+        const combos = [];
+        for (let ap = 4; ap <= 18; ap++) {
+          for (let pf = 1; pf < ap; pf++) {
+            if ((ap * ap) % pf === 0) {
+              const pg = (ap * ap) / pf;
+              const fg = pg - pf;
+              if (fg >= 2 && fg <= 120) combos.push({ ap, pf, fg, pg });
+            }
+          }
+        }
+        const { ap, pf, fg, pg } = pickOne(combos);
+        const opt = buildSmartOptions({
+          correctTex: String(fg),
+          correctRaw: String(fg),
+          correctNum: fg,
+          distractors: [pg, ap + pf, Math.max(1, ap - pf), fg + 3],
+          unit: 'cm',
+        });
+        return {
+          title: 'Secante exterior en paralelogramo',
+          params: { a: ap + pf, b: ap, h: Math.max(4, pf + 2) },
+          ...(level !== 'deco' ? { diagram: { type: 'sem_paralelogramo_secante', data: { b: `${pf}`, h: `${ap}`, L: 'FG' } } } : {}),
+          prompt: `En la figura, $ABCD$ es un paralelogramo y la secante $APFG$ corta a $BD$ en $P$, a $BC$ en $F$ y a la prolongación de $DC$ en $G$. Si $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$, calcula $FG$.`,
+          answerNum: fg,
+          answerRaw: String(fg),
+          steps: [
+            { text: 'Por semejanza entre los triángulos formados con los lados paralelos ($BC \\parallel AD$ y $AB \\parallel DG$):', tex: `AP^2 = PF \\cdot PG \\implies ${ap}^2 = ${pf} \\cdot PG \\implies PG = ${pg}\\text{ cm}` },
+            { text: 'Restamos $PF$ para obtener $FG$:', tex: `FG = PG - PF = ${pg} - ${pf} = ${fg}\\text{ cm}` },
+          ],
+          hint: `AP² = PF·PG → PG = ${ap}²/${pf} = ${pg} → FG = ${pg} − ${pf} = ${fg} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 4. Circunferencia (3 plantillas con gráfico)
+    {
+      tplId: 'pucp_graf_circ_tangentes_perp',
+      topic: 'Circunferencia',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['main'],
+      title: 'Tangentes exteriores y perpendicular a tangente',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'x = 90^\\circ - 2\\beta',
+      build({ level }) {
+        const beta = randInt(15, 42);
+        const x = 90 - 2 * beta;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [2 * beta, 90 - beta, 180 - 2 * beta, x + 6],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo entre tangentes desde punto exterior',
+          params: { r: 6 },
+          ...(level !== 'deco' ? { diagram: { type: 'circ_tangentes_perp', data: { r: `${beta}°`, t: 'x' } } } : {}),
+          prompt: `Desde un punto exterior $P$ se trazan las tangentes $PA$ y $PB$ a una circunferencia. Se traza una perpendicular desde $A$ hacia la recta tangente en $B$, determinando con la cuerda $AB$ un ángulo de $45^\\circ - \\beta$ (tal que $m\\angle PAB = 45^\\circ + \\beta$, con $\\beta = ${beta}^\\circ$). Calcula $x = m\\angle APB$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: `Como $PA = PB$, el triángulo $PAB$ es isósceles con $m\\angle PAB = m\\angle PBA = 45^\\circ + ${beta}^\\circ = ${45 + beta}^\\circ$.` },
+            { text: 'Por suma de ángulos interiores en $\\triangle PAB$:', tex: `x = 180^\\circ - 2(${45 + beta}^\\circ) = 90^\\circ - 2(${beta}^\\circ) = ${x}^\\circ` },
+          ],
+          hint: `∠PAB = ∠PBA = 45° + ${beta}° → x = 90° − 2(${beta}°) = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_circ_hex_semicirc',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['hexagono_pitot', 'semicirc_cuerdas'],
+      title: 'Hexágono circunscrito y cuerdas en semicircunferencia',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'L_1+L_3+L_5 = L_2+L_4+L_6,\\; x = \\frac{180^\\circ - \\alpha}{2}',
+      build({ level, targetId }) {
+        if (targetId === 'hexagono_pitot') {
+          const x = randInt(3, 12);
+          const a = randInt(1, 3);
+          const b = randInt(1, 3);
+          const c = randInt(1, 3);
+          const l2 = randInt(5, 14);
+          const l4 = randInt(6, 15);
+          const l6 = (a + b + c) * x - l2 - l4;
+          const safeL6 = l6 >= 3 ? l6 : l6 + (a + b + c) * 4;
+          const safeX = Math.round((l2 + l4 + safeL6) / (a + b + c));
+          const opt = buildSmartOptions({
+            correctTex: String(safeX),
+            correctRaw: String(safeX),
+            correctNum: safeX,
+            distractors: [safeX + 2, Math.max(1, safeX - 2), l2 + l4, safeX * 2],
+            unit: 'cm',
+          });
+          return {
+            title: 'Hexágono circunscrito a una circunferencia',
+            unit: 'cm',
+            params: { r: 6 },
+            ...(level !== 'deco' ? { diagram: { type: 'circ_hexagono_pitot', data: { a: `${l2}`, b: `${l4}`, r: 'x' } } } : {}),
+            prompt: `En la figura, un hexágono convexo está circunscrito a una circunferencia. Sus lados alternos impares miden $${a === 1 ? 'x' : a + 'x'}\\text{ cm}$, $${b === 1 ? 'x' : b + 'x'}\\text{ cm}$ y $${c === 1 ? 'x' : c + 'x'}\\text{ cm}$, mientras que los lados pares miden $${l2}\\text{ cm}$, $${l4}\\text{ cm}$ y $${safeL6}\\text{ cm}$. Calcula $x$.`,
+            answerNum: safeX,
+            answerRaw: String(safeX),
+            steps: [
+              { text: 'Por tangentes iguales desde cada vértice, la suma de los lados alternos es igual:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} + ${c === 1 ? 'x' : c + 'x'} = ${l2} + ${l4} + ${safeL6}` },
+              { text: 'Reducimos y despejamos $x$:', tex: `${a + b + c}x = ${l2 + l4 + safeL6} \\implies x = ${safeX}\\text{ cm}` },
+            ],
+            hint: `(${a}+${b}+${c})x = ${l2}+${l4}+${safeL6} → x = ${safeX} cm.`,
+            ...opt,
+          };
+        }
+
+        const alpha = 2 * randInt(20, 70);
+        const x = (180 - alpha) / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [alpha / 2, 180 - alpha, 90 - x, x + 10],
+          unit: '°',
+        });
+        return {
+          title: 'Cuerdas cruzadas en semicircunferencia',
+          params: { r: 6 },
+          ...(level !== 'deco' ? { diagram: { type: 'circ_semicirc_cuerdas', data: { a: `${alpha}°`, b: '180°', x: 'x' } } } : {}),
+          prompt: `En la semicircunferencia mostrada de diámetro $AB$, las cuerdas desde los extremos $A$ y $B$ se cruzan dejando un arco superior $\\widehat{CD}$ de medida $${alpha}^\\circ$. Calcula la medida del ángulo agudo $x$ formado en su intersección.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'En la semicircunferencia, los arcos laterales suman $180^\\circ - ' + alpha + '^\\circ = ' + (180 - alpha) + '^\\circ$.' },
+            { text: 'El ángulo inscrito/interior formado por las cuerdas cruzadas equivale a la semisuma de dichos arcos:', tex: `x = \\frac{180^\\circ - ${alpha}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          hint: `x = (180° − ${alpha}°)/2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_circ_secantes_potencia',
+      topic: 'Circunferencia',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['dos_secantes', 'tangente_cuerdas'],
+      title: 'Secantes cruzadas y potencia con tangente',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'AT^2 = AB\\cdot AD,\\; BC\\cdot CD = TC\\cdot CQ',
+      build({ level, targetId }) {
+        if (targetId === 'tangente_cuerdas') {
+          const combos = [];
+          for (let ab = 2; ab <= 8; ab++) {
+            for (let bc = 2; bc <= 8; bc++) {
+              for (let tc = 2; tc <= 10; tc++) {
+                for (let cq = 2; cq <= 10; cq++) {
+                  if ((tc * cq) % bc === 0) {
+                    const cd = (tc * cq) / bc;
+                    const ad = ab + bc + cd;
+                    if (cd >= 2 && cd <= 24) {
+                      combos.push({ ab, bc, tc, cq, cd, ad });
+                    }
+                  }
+                }
+              }
+            }
+          }
+          const { ab, bc, tc, cq, cd, ad } = pickOne(combos);
+          const sq = ab * ad;
+          const sim = simplifySqrt(sq);
+          const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
+          const opt = buildSmartOptions({
+            correctTex: sim.tex,
+            correctRaw: rawAns,
+            correctNum: sim.num,
+            distractors: [
+              { tex: String(cd), raw: String(cd), num: cd },
+              { tex: simplifySqrt(ab * (ab + bc)).tex, raw: `√${ab * (ab + bc)}`, num: Math.sqrt(ab * (ab + bc)) },
+              { tex: String(ad), raw: String(ad), num: ad },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Tangente, secante y cuerdas secantes',
+            unit: 'cm',
+            params: { r: 6 },
+            ...(level !== 'deco' ? { diagram: { type: 'met_tangente_cuerdas', data: { pa: `${ab}`, ab: `${bc}`, pt: 'AT' } } } : {}),
+            prompt: `En el gráfico adjunto, $AT$ es tangente a la circunferencia y la secante $ABCD$ es cortada en $C$ por la cuerda $TQ$. Si $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$, $TC = ${tc}\\text{ cm}$ y $CQ = ${cq}\\text{ cm}$, halla la longitud de $AT$.`,
+            answerNum: sim.num,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Por el teorema de las cuerdas en la intersección $C$, hallamos $CD$:', tex: `BC \\cdot CD = TC \\cdot CQ \\implies ${bc} \\cdot CD = ${tc} \\cdot ${cq} \\implies CD = ${cd}\\text{ cm}` },
+              { text: `Calculamos el segmento secante total $AD = ${ab} + ${bc} + ${cd} = ${ad}\\text{ cm}$ y aplicamos potencia en $A$:`, tex: `AT^2 = AB \\cdot AD = ${ab} \\cdot ${ad} = ${sq} \\implies AT = ${sim.tex}\\text{ cm}` },
+            ],
+            hint: `CD = (${tc}·${cq})/${bc} = ${cd} → AT = √(${ab}·${ad}) = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        const k = randInt(1, 3);
+        const x = randInt(10, 24);
+        const arcMin = randInt(20, 48);
+        const arcMid = arcMin + 2 * x;
+        const arcMax = arcMid + 2 * k * x;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [k * x + 4, Math.round((arcMax - arcMin) / 2), x + 6, Math.max(4, x - 4)],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulos exteriores con dos pares de secantes',
+          params: { r: 6 },
+          ...(level !== 'deco' ? { diagram: { type: 'circ_dos_secantes', data: { alpha: `${k === 1 ? 'x' : k + 'x'}`, arco: `${arcMax}°` } } } : {}),
+          prompt: `En la figura, dos pares de secantes determinan tres arcos consecutivos $\\widehat{AB} = ${arcMin}^\\circ$, $\\widehat{CD}$ y $\\widehat{EF} = ${arcMax}^\\circ$. Si el ángulo exterior entre los dos primeros arcos mide $x$ y entre los dos últimos mide $${k === 1 ? 'x' : k + 'x'}$, calcula $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Por ángulo exterior, expresamos el arco intermedio $\\widehat{CD}$:', tex: `m\\widehat{CD} = ${arcMin}^\\circ + 2x` },
+            { text: 'Aplicamos el ángulo exterior con el arco mayor:', tex: `${k === 1 ? 'x' : k + 'x'} = \\frac{${arcMax}^\\circ - (${arcMin}^\\circ + 2x)}{2} \\implies ${2 * k + 2}x = ${arcMax - arcMin}^\\circ \\implies x = ${x}^\\circ` },
+          ],
+          hint: `m(CD) = ${arcMin}° + 2x → ${2 * k + 2}x = ${arcMax - arcMin}° → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 5. Áreas de Regiones Planas (2 plantillas con múltiples variantes gráficas)
+    {
+      tplId: 'pucp_graf_area_eq_rombo',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['tri_eq_sector', 'rombo_4sectores', 'tri_3arcos'],
+      title: 'Regiones sombreadas con sectores y equiláteros',
+      graphKey: 'sector_circular',
+      unit: 'cm²',
+      tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{6},\\; S = R^2(2\\sqrt{3} - \\pi)',
+      build({ level, targetId }) {
+        if (targetId === 'rombo_4sectores') {
+          const R = randInt(2, 9);
+          const r2 = R * R;
+          const ansTex = `${r2}(2\\sqrt{3} - \\pi)`;
+          const ansRaw = `${r2}(2√3 - π)`;
+          const ansNum = r2 * (2 * Math.sqrt(3) - Math.PI);
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: ansNum,
+            distractors: [
+              { tex: `${2 * r2}(2\\sqrt{3} - \\pi)`, raw: `${2 * r2}(2√3 - π)`, num: 2 * ansNum },
+              { tex: `${r2}(3\\sqrt{3} - \\pi)`, raw: `${r2}(3√3 - π)`, num: r2 * (3 * Math.sqrt(3) - Math.PI) },
+              { tex: `${r2}(4\\sqrt{3} - \\pi)`, raw: `${r2}(4√3 - π)`, num: r2 * (4 * Math.sqrt(3) - Math.PI) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Rombo de 60° con cuatro sectores circulares',
+            graphKey: 'cuadrilatero',
+            params: { a: 2 * R, b: 2 * R, h: Math.round(R * Math.sqrt(3)) },
+            ...(level !== 'deco' ? { diagram: { type: 'area_rombo_4sectores', data: { L: `${2 * R} cm`, D: `${R} cm` } } } : {}),
+            prompt: `En el rombo mostrado de lado $${2 * R}\\text{ cm}$ y ángulos interiores de $60^\\circ$ y $120^\\circ$, se trazan cuatro sectores circulares centrados en cada vértice de radio $${R}\\text{ cm}$. Calcula el área de la región central sombreada.`,
+            answerNum: ansNum,
+            answerRaw: ansRaw,
+            steps: [
+              { text: `El área del rombo de lado $L = ${2 * R}\\text{ cm}$ y ángulo $60^\\circ$ es:`, tex: `A_{\\text{rombo}} = (${2 * R})^2\\sin 60^\\circ = ${2 * r2}\\sqrt{3}\\text{ cm}^2` },
+              { text: 'Los cuatro sectores suman $2(60^\\circ) + 2(120^\\circ) = 360^\\circ$, formando un círculo completo de radio $R = ' + R + '$:', tex: `A_{\\text{sectores}} = \\pi(${R})^2 = ${r2}\\pi\\text{ cm}^2` },
+              { text: 'Restamos para hallar el área sombreada:', tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `Rombo ${2 * r2}√3 menos círculo ${r2}π → ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'tri_3arcos') {
+          const r = 2 * randInt(2, 7);
+          const coef = (r * r) / 2;
+          const ansTex = `${coef}(2\\sqrt{3} - \\pi)`;
+          const ansRaw = `${coef}(2√3 - π)`;
+          const ansNum = coef * (2 * Math.sqrt(3) - Math.PI);
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: ansNum,
+            distractors: [
+              { tex: `${2 * coef}(2\\sqrt{3} - \\pi)`, raw: `${2 * coef}(2√3 - π)`, num: 2 * ansNum },
+              { tex: `${coef}(3\\sqrt{3} - \\pi)`, raw: `${coef}(3√3 - π)`, num: coef * (3 * Math.sqrt(3) - Math.PI) },
+              { tex: `${coef}(4\\sqrt{3} - \\pi)`, raw: `${coef}(4√3 - π)`, num: coef * (4 * Math.sqrt(3) - Math.PI) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Región entre tres arcos en triángulo equilátero',
+            graphKey: 'circunferencia',
+            params: { r },
+            ...(level !== 'deco' ? { diagram: { type: 'area_tri_eq_sector', data: { r: `${r} cm` } } } : {}),
+            prompt: `En la figura, las tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región sombreada entre ellas.`,
+            answerNum: ansNum,
+            answerRaw: ansRaw,
+            steps: [
+              { text: `El triángulo equilátero que une los centros tiene lado $2r = ${2 * r}\\text{ cm}$ y área $${r * r}\\sqrt{3}\\text{ cm}^2$.` },
+              { text: `Los $3$ sectores de $60^\\circ$ suman un semicírculo de área $${coef}\\pi\\text{ cm}^2$.` },
+              { text: 'Restamos ambas áreas:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `Δ equilátero menos semicírculo → ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        const r = 6 * randInt(1, 4);
+        const r2 = r * r;
+        const piCoef = r2 / 6;
+        const ansTex = `${piCoef}(6\\sqrt{3} - \\pi)`;
+        const ansRaw = `${piCoef}(6√3 - π)`;
+        const ansNum = piCoef * (6 * Math.sqrt(3) - Math.PI);
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: ansNum,
+          distractors: [
+            { tex: `${piCoef}(3\\sqrt{3} - \\pi)`, raw: `${piCoef}(3√3 - π)`, num: piCoef * (3 * Math.sqrt(3) - Math.PI) },
+            { tex: `${piCoef}(12\\sqrt{3} - \\pi)`, raw: `${piCoef}(12√3 - π)`, num: piCoef * (12 * Math.sqrt(3) - Math.PI) },
+            { tex: `${2 * piCoef}(6\\sqrt{3} - \\pi)`, raw: `${2 * piCoef}(6√3 - π)`, num: 2 * ansNum },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Triángulo equilátero menos sector de 60°',
+          params: { r: 2 * r, r2: 0, angle: 60 },
+          ...(level !== 'deco' ? { diagram: { type: 'area_tri_eq_sector', data: { r: `${r} cm` } } } : {}),
+          prompt: `En el gráfico adjunto, un triángulo equilátero tiene lado $2r = ${2 * r}\\text{ cm}$ y se recorta en uno de sus vértices un sector circular de radio $r = ${r}\\text{ cm}$ y $60^\\circ$. Calcula el área exacta de la región restante.`,
+          answerNum: ansNum,
+          answerRaw: ansRaw,
+          steps: [
+            { text: `El área del triángulo equilátero de lado $${2 * r}\\text{ cm}$ es $${r2}\\sqrt{3}\\text{ cm}^2$.` },
+            { text: `El área del sector circular de $60^\\circ$ y radio $${r}\\text{ cm}$ es $\\frac{\\pi(${r})^2}{6} = ${piCoef}\\pi\\text{ cm}^2$.` },
+            { text: 'Restamos para hallar el área pedida:', tex: `S = ${r2}\\sqrt{3} - ${piCoef}\\pi = ${ansTex}\\text{ cm}^2` },
+          ],
+          hint: `${r2}√3 − ${piCoef}π = ${ansRaw} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_graf_area_cuad_semicirc',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['cuadrante_franja', 'semicirc_tri', 'sector60_circ'],
+      title: 'Regiones circulares, cuadrante y semicírculo inscrito',
+      graphKey: 'sector_circular',
+      unit: 'cm²',
+      tex: 'S = \\frac{2\\pi r^2}{3} - \\frac{r^2\\sqrt{3}}{2},\\; r = \\frac{2S}{AB + BC}',
+      build({ level, targetId }) {
+        if (targetId === 'semicirc_tri') {
+          const fam = pickOne([
+            { sides: [13, 14, 15], area: 84 },
+            { sides: [9, 10, 17], area: 36 },
+            { sides: [6, 8, 10], area: 24 },
+            { sides: [5, 12, 13], area: 30 },
+          ]);
+          const k = randInt(1, 3);
+          const ab = fam.sides[0] * k;
+          const bc = fam.sides[2] * k;
+          const ac = fam.sides[1] * k;
+          const S = fam.area * k * k;
+          const num = 2 * S;
+          const den = ab + bc;
+          const g = gcd(num, den);
+          const rNum = num / den;
+          const coefNum = (num / g) ** 2;
+          const coefDen = 2 * (den / g) ** 2;
+          const texAns = formatPi(coefNum, coefDen);
+          const g2 = gcd(coefNum, coefDen);
+          const cN = coefNum / g2;
+          const cD = coefDen / g2;
+          const rawAns = cD === 1 ? `${cN}π` : `${cN}π/${cD}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: (coefNum / coefDen) * Math.PI,
+            distractors: [
+              { tex: formatPi(coefNum, coefDen / 2), raw: `${cN * 2}π/${cD}`, num: ((coefNum * 2) / coefDen) * Math.PI },
+              { tex: formatPi(coefNum + 2, coefDen), raw: `${cN + 1}π/${cD}`, num: ((coefNum + 2) / coefDen) * Math.PI },
+              { tex: formatPi(coefNum, coefDen + 2), raw: `${cN}π/${cD + 1}`, num: (coefNum / (coefDen + 2)) * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Semicírculo inscrito en triángulo',
+            graphKey: 'triangulo_oblicuo',
+            params: { a: ab, b: bc, c: ac },
+            ...(level !== 'deco' ? { diagram: { type: 'area_semicirc_tri', data: { a: `${ab} cm`, b: `${bc} cm` } } } : {}),
+            prompt: `En el gráfico, un semicírculo cuyo diámetro está contenido en $AC$ es tangente a los lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$ de un triángulo $ABC$ de área $${S}\\text{ cm}^2$. Halla el área exacta del semicírculo.`,
+            answerNum: (coefNum / coefDen) * Math.PI,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Dividiendo $\\triangle ABC$ por la ceviana desde $B$ al centro del semicírculo, el radio $r$ es la altura de ambos subtriángulos:' , tex: `S = \\frac{AB\\cdot r}{2} + \\frac{BC\\cdot r}{2} \\implies r = \\frac{2S}{AB + BC} = ${formatFrac(num, den)}\\text{ cm}` },
+              { text: 'Calculamos el área del semicírculo:', tex: `A_{\\text{semi}} = \\frac{\\pi r^2}{2} = ${texAns}\\text{ cm}^2` },
+            ],
+            hint: `r = 2(${S})/(${ab}+${bc}) → A = πr²/2 = ${rawAns} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'sector60_circ') {
+          const R = 3 * randInt(2, 9);
+          const r = R / 3;
+          const coef = r * r;
+          const ansTex = formatPi(coef, 1);
+          const ansRaw = `${coef}π`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.PI,
+            distractors: [
+              { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+              { tex: formatPi(4 * coef, 1), raw: `${4 * coef}π`, num: 4 * coef * Math.PI },
+              { tex: formatPi(9 * coef, 6), raw: `${(9 * coef) / 6}π`, num: ((9 * coef) / 6) * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Círculo sombreado en sector circular de 60°',
+            params: { r: R, r2: 0, angle: 60 },
+            ...(level !== 'deco' ? { diagram: { type: 'area_sector60_circ', data: { R: `${R} cm` } } } : {}),
+            prompt: `En la figura, el círculo sombreado está inscrito en el sector circular de radio $R = ${R}\\text{ cm}$ y ángulo central $60^\\circ$. Calcula el área exacta del círculo.`,
+            answerNum: coef * Math.PI,
+            answerRaw: ansRaw,
+            steps: [
+              { text: 'La bisectriz de $60^\\circ$ forma un triángulo rectángulo con $\\sin 30^\\circ = \\frac{r}{R - r}$:', tex: `r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
+              { text: 'Calculamos el área del círculo:', tex: `A = \\pi(${r})^2 = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `r = R/3 = ${r} cm → A = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        const r = 2 * randInt(1, 5);
+        const r2 = r * r;
+        const cPi = (2 * r2) / 3;
+        const cR3 = r2 / 2;
+        const ansNum = (2 * Math.PI * r2) / 3 - (r2 * Math.sqrt(3)) / 2;
+        const gPi = gcd(2 * r2, 3);
+        const piTex = formatPi(2 * r2, 3);
+        const r3Tex = cR3 === 1 ? '\\sqrt{3}' : `${cR3}\\sqrt{3}`;
+        const ansTex = `${piTex} - ${r3Tex}`;
+        const piRaw = gPi === 3 ? `${(2 * r2) / 3}π` : `${2 * r2}π/3`;
+        const r3Raw = cR3 === 1 ? '√3' : `${cR3}√3`;
+        const ansRaw = `${piRaw} - ${r3Raw}`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: ansNum,
+          distractors: [
+            { tex: `${formatPi(r2, 3)} - ${r3Tex}`, raw: `${r2}π/3 - ${r3Raw}`, num: (Math.PI * r2) / 3 - (r2 * Math.sqrt(3)) / 2 },
+            { tex: `${piTex} - ${r2}\\sqrt{3}`, raw: `${piRaw} - ${r2}√3`, num: (2 * Math.PI * r2) / 3 - r2 * Math.sqrt(3) },
+            { tex: `${formatPi(r2, 1)} - ${r3Tex}`, raw: `${r2}π - ${r3Raw}`, num: Math.PI * r2 - (r2 * Math.sqrt(3)) / 2 },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Franja en cuadrante circular con semicírculo',
+          params: { r: 2 * r, r2: 0, angle: 90 },
+          ...(level !== 'deco' ? { diagram: { type: 'area_cuadrante_franja', data: { r: `${2 * r} cm` } } } : {}),
+          prompt: `En el cuadrante circular $AOB$ mostrado de radio $2r = ${2 * r}\\text{ cm}$, se traza el semicírculo interior de diámetro $OB$ y la tangente horizontal superior. Calcula el área exacta de la región sombreada comprendida entre el arco mayor y el semicírculo.`,
+          answerNum: ansNum,
+          answerRaw: ansRaw,
+          steps: [
+            { text: `El cuadrante tiene radio $${2 * r}\\text{ cm}$ y el semicírculo tiene radio $r = ${r}\\text{ cm}$.` },
+            { text: 'Por corte de la tangente horizontal a distancia $r$, el ángulo central en el cuadrante es $60^\\circ$ y se resta un triángulo equilátero/rectángulo de área $\\frac{r^2\\sqrt{3}}{2}$:' , tex: `S = \\frac{2\\pi(${r})^2}{3} - \\frac{(${r})^2\\sqrt{3}}{2} = ${ansTex}\\text{ cm}^2` },
+          ],
+          hint: `S = 2πr²/3 − r²√3/2 = ${ansRaw} cm².`,
+          ...opt,
+        };
+      },
+    },
+
     // ==================== 6. GEOMETRÍA DEL ESPACIO (10 plantillas PUCP) ====================
     // 1. Hexaedro regular (cubo): centro-vértice, triángulo de diagonales y octaedro conjugado
     {
