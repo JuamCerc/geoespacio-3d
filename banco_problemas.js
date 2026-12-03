@@ -389,11 +389,16 @@
             prompt: `Para un ángulo obtuso $\\beta$ se cumple que $S(\\beta) + ${k}\\cdot C(S(\\beta)) = ${rhs}^\\circ$. Calcula $C(S(\\beta))$.`,
             answerNum: cs,
             answerRaw: String(cs),
-            steps: [
-              { text: 'Expresamos $S(\\beta)$ y $C(S(\\beta))$ en función de $\\beta$:', tex: 'S(\\beta) = 180^\\circ - \\beta,\\; C(S(\\beta)) = 90^\\circ - (180^\\circ - \\beta) = \\beta - 90^\\circ' },
-              { text: `Reemplazamos en la ecuación dada y despejamos $\\beta$:`, tex: `(180^\\circ - \\beta) + ${k}(\\beta - 90^\\circ) = ${rhs}^\\circ \\implies \\beta = ${beta}^\\circ` },
-              { text: 'Calculamos el valor pedido:', tex: `C(S(\\beta)) = ${beta}^\\circ - 90^\\circ = ${cs}^\\circ` },
+            formulasUsed: [
+              { name: 'Suplemento de un ángulo', tex: 'S(\\beta) = 180^\\circ - \\beta', note: 'Es lo que le falta al ángulo $\\beta$ para completar $180^\\circ$.' },
+              { name: 'Complemento del suplemento', tex: 'C(S(\\beta)) = 90^\\circ - (180^\\circ - \\beta) = \\beta - 90^\\circ', note: 'Para un ángulo obtuso $\\beta$, el exceso sobre $90^\\circ$ coincide con $C(S(\\beta))$.' },
             ],
+            steps: [
+              { title: 'Traducir las notaciones', text: 'Reemplazamos $S(\\beta)$ y $C(S(\\beta))$ por sus definiciones en grados para trabajar con una sola incógnita ($\\beta$):', tex: 'S(\\beta) = 180^\\circ - \\beta,\\quad C(S(\\beta)) = \\beta - 90^\\circ' },
+              { title: 'Plantear y despejar $\\beta$', text: `Sustituimos ambas expresiones en la ecuación del enunciado y agrupamos términos semejantes:`, tex: `(180^\\circ - \\beta) + ${k}(\\beta - 90^\\circ) = ${rhs}^\\circ \\implies ${k - 1}\\beta = ${(k - 1) * beta}^\\circ \\implies \\beta = ${beta}^\\circ` },
+              { title: 'Calcular lo pedido', text: 'Como la pregunta pide $C(S(\\beta))$ y no $\\beta$, evaluamos $\\beta - 90^\\circ$:', tex: `C(S(\\beta)) = ${beta}^\\circ - 90^\\circ = ${cs}^\\circ` },
+            ],
+            tip: 'En ángulos obtusos, recuerda el atajo $C(S(\\beta)) = \\beta - 90^\\circ$ y verifica al final si te piden $\\beta$ o la expresión compuesta.',
             hint: `S(β) = 180° − β y C(S(β)) = β − 90° → β = ${beta}° → C(S(β)) = ${cs}°.`,
             ...opt,
           };
@@ -417,11 +422,16 @@
             prompt: `Si un ángulo agudo $\\alpha$ satisface $${a}\\cdot C(\\alpha) + ${b === 1 ? '' : b + '\\cdot '}S(\\alpha) = ${rhs}^\\circ$, determina la medida de $\\alpha$.`,
             answerNum: alpha,
             answerRaw: String(alpha),
-            steps: [
-              { text: 'Sustituimos $C(\\alpha) = 90^\\circ - \\alpha$ y $S(\\alpha) = 180^\\circ - \\alpha$:', tex: `${a}(90^\\circ - \\alpha) + ${b}(180^\\circ - \\alpha) = ${rhs}^\\circ` },
-              { text: 'Agrupamos los términos con $\\alpha$:', tex: `${a * 90 + b * 180}^\\circ - ${a + b}\\alpha = ${rhs}^\\circ \\implies ${a + b}\\alpha = ${(a + b) * alpha}^\\circ` },
-              { text: 'Dividimos para obtener $\\alpha$:', tex: `\\alpha = ${alpha}^\\circ` },
+            formulasUsed: [
+              { name: 'Ángulo complementario', tex: 'C(\\alpha) = 90^\\circ - \\alpha', note: 'Diferencia hasta $90^\\circ$ para un ángulo agudo $\\alpha$.' },
+              { name: 'Ángulo suplementario', tex: 'S(\\alpha) = 180^\\circ - \\alpha', note: 'Diferencia hasta $180^\\circ$ para completar el ángulo llano.' },
             ],
+            steps: [
+              { title: 'Expresar en función de $\\alpha$', text: 'Sustituimos $C(\\alpha)$ y $S(\\alpha)$ en la ecuación dada para eliminar las letras $C$ y $S$:', tex: `${a}(90^\\circ - \\alpha) + ${b}(180^\\circ - \\alpha) = ${rhs}^\\circ` },
+              { title: 'Agrupar constantes y términos con $\\alpha$', text: 'Distribuimos los coeficientes y reunimos los grados en un miembro:', tex: `${a * 90 + b * 180}^\\circ - ${a + b}\\alpha = ${rhs}^\\circ \\implies ${a + b}\\alpha = ${(a + b) * alpha}^\\circ` },
+              { title: 'Despejar el ángulo agudo', text: `Dividimos entre $${a + b}$ para obtener la medida exacta de $\\alpha$:`, tex: `\\alpha = \\frac{${(a + b) * alpha}^\\circ}{${a + b}} = ${alpha}^\\circ` },
+            ],
+            tip: 'No olvides multiplicar el coeficiente por ambos términos dentro del paréntesis ($90^\\circ$ y $-\\alpha$).',
             hint: `${a}(90° − α) + ${b}(180° − α) = ${rhs}° → α = ${alpha}°.`,
             ...opt,
           };
@@ -443,11 +453,16 @@
           prompt: `Para un ángulo agudo $\\alpha$ se cumple que $S(\\alpha) + ${k}\\cdot C(\\alpha) = ${rhs}^\\circ$. Halla $SC(\\alpha)$.`,
           answerNum: sc,
           answerRaw: String(sc),
-          steps: [
-            { text: 'Planteamos la ecuación con $S(\\alpha) = 180^\\circ - \\alpha$ y $C(\\alpha) = 90^\\circ - \\alpha$:', tex: `(180^\\circ - \\alpha) + ${k}(90^\\circ - \\alpha) = ${rhs}^\\circ` },
-            { text: 'Resolvemos para $\\alpha$:', tex: `${180 + 90 * k}^\\circ - ${k + 1}\\alpha = ${rhs}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
-            { text: 'Calculamos $SC(\\alpha) = 180^\\circ - (90^\\circ - \\alpha) = 90^\\circ + \\alpha$:', tex: `SC(\\alpha) = 90^\\circ + ${alpha}^\\circ = ${sc}^\\circ` },
+          formulasUsed: [
+            { name: 'Complemento y suplemento', tex: 'C(\\alpha) = 90^\\circ - \\alpha,\\quad S(\\alpha) = 180^\\circ - \\alpha', note: 'Definiciones básicas respecto a $90^\\circ$ y $180^\\circ$.' },
+            { name: 'Suplemento del complemento', tex: 'SC(\\alpha) = 180^\\circ - (90^\\circ - \\alpha) = 90^\\circ + \\alpha', note: 'Siempre excede en $90^\\circ$ al ángulo agudo $\\alpha$.' },
           ],
+          steps: [
+            { title: 'Plantear la ecuación lineal', text: 'Reemplazamos $S(\\alpha)$ y $C(\\alpha)$ en la relación del enunciado:', tex: `(180^\\circ - \\alpha) + ${k}(90^\\circ - \\alpha) = ${rhs}^\\circ` },
+            { title: 'Hallar el valor de $\\alpha$', text: 'Reducimos los grados y despejamos $\\alpha$:', tex: `${180 + 90 * k}^\\circ - ${k + 1}\\alpha = ${rhs}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            { title: 'Evaluar $SC(\\alpha)$', text: 'Aplicamos el suplemento al complemento de $\\alpha$ (es decir, $90^\\circ + \\alpha$):', tex: `SC(\\alpha) = 90^\\circ + ${alpha}^\\circ = ${sc}^\\circ` },
+          ],
+          tip: 'Cuidado con confundir $SC(\\alpha) = 90^\\circ + \\alpha$ con $CS(\\alpha) = \\alpha - 90^\\circ$; en examen PUCP siempre lee de derecha a izquierda.',
           hint: `Despejando α = ${alpha}° → SC(α) = 90° + ${alpha}° = ${sc}°.`,
           ...opt,
         };
@@ -491,11 +506,15 @@
             prompt: `Se tienen los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ cuyas medidas son proporcionales a $${a}$, $${b}$ y $${c}$, respectivamente. Si el ángulo formado por las bisectrices de $\\angle AOB$ y $\\angle COD$ mide $${mon}^\\circ$, calcula $m\\angle BOC$.`,
             answerNum: boc,
             answerRaw: String(boc),
-            steps: [
-              { text: `Asignamos una constante $k$: $m\\angle AOB = ${a}k$, $m\\angle BOC = ${b}k$, $m\\angle COD = ${c}k$.` },
-              { text: 'El ángulo entre las bisectrices extremas suma las mitades de los extremos más el central:', tex: `\\frac{${a}k}{2} + ${b}k + \\frac{${c}k}{2} = ${mon}^\\circ \\implies ${formatFrac(a + 2 * b + c, 2)}k = ${mon}^\\circ` },
-              { text: `Obtenemos $k = ${k}^\\circ$ y calculamos $m\\angle BOC$:`, tex: `m\\angle BOC = ${b}(${k}^\\circ) = ${boc}^\\circ` },
+            formulasUsed: [
+              { name: 'Ángulo entre bisectrices extremas', tex: 'm\\angle MON = \\frac{m\\angle AOB}{2} + m\\angle BOC + \\frac{m\\angle COD}{2}', note: 'Donde $M$ y $N$ pertenecen a las bisectrices de los ángulos extremos $\\angle AOB$ y $\\angle COD$.' },
             ],
+            steps: [
+              { title: 'Asignar la constante de proporcionalidad', text: `Como los tres ángulos son proporcionales a $${a}$, $${b}$ y $${c}$, los expresamos con una variable común $k$:`, tex: `m\\angle AOB = ${a}k,\\quad m\\angle BOC = ${b}k,\\quad m\\angle COD = ${c}k` },
+              { title: 'Sumar las mitades extremas y el ángulo central', text: 'Las bisectrices dividen a los extremos en dos partes iguales; entre ellas queda la mitad de cada extremo más todo el ángulo central $\\angle BOC$:', tex: `\\frac{${a}k}{2} + ${b}k + \\frac{${c}k}{2} = ${mon}^\\circ \\implies ${formatFrac(a + 2 * b + c, 2)}k = ${mon}^\\circ \\implies k = ${k}^\\circ` },
+              { title: 'Calcular $m\\angle BOC$', text: `Multiplicamos el valor de $k$ por el coeficiente central $${b}$:`, tex: `m\\angle BOC = ${b}(${k}^\\circ) = ${boc}^\\circ` },
+            ],
+            tip: 'En ángulos consecutivos proporcionales, nunca halles cada ángulo por separado antes de tiempo: trabaja todo en función de $k$ hasta el despeje final.',
             hint: `(${a}/2 + ${b} + ${c}/2)k = ${mon}° → k = ${k}° → m∠BOC = ${boc}°.`,
             ...opt,
           };
@@ -514,11 +533,15 @@
           prompt: `En los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ se cumple que $\\frac{m\\angle AOB}{${a}} = \\frac{m\\angle BOC}{${b}} = \\frac{m\\angle COD}{${c}}$ y $m\\angle AOD = ${aod}^\\circ$. Halla la medida del ángulo que forman las bisectrices de $\\angle AOB$ y $\\angle COD$.`,
           answerNum: mon,
           answerRaw: String(mon),
-          steps: [
-            { text: `Sea $k$ la constante de proporcionalidad: $(${a} + ${b} + ${c})k = ${aod}^\\circ \\implies k = ${k}^\\circ$.` },
-            { text: 'Calculamos cada ángulo:', tex: `m\\angle AOB = ${a * k}^\\circ,\\; m\\angle BOC = ${boc}^\\circ,\\; m\\angle COD = ${c * k}^\\circ` },
-            { text: 'Sumamos la mitad de los ángulos extremos y el ángulo central:', tex: `\\theta = \\frac{${a * k}^\\circ}{2} + ${boc}^\\circ + \\frac{${c * k}^\\circ}{2} = ${mon}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulo entre bisectrices extremas', tex: '\\theta = \\frac{m\\angle AOB + m\\angle COD}{2} + m\\angle BOC', note: 'Equivale a la semisuma de los ángulos extremos más el ángulo central completo.' },
           ],
+          steps: [
+            { title: 'Hallar la constante $k$', text: 'La suma de los tres ángulos consecutivos forma el ángulo total $\\angle AOD$:', tex: `(${a} + ${b} + ${c})k = ${aod}^\\circ \\implies ${sumRatio}k = ${aod}^\\circ \\implies k = ${k}^\\circ` },
+            { title: 'Obtener cada ángulo individual', text: 'Reemplazamos $k$ para conocer las medidas de $\\angle AOB$, $\\angle BOC$ y $\\angle COD$:', tex: `m\\angle AOB = ${a * k}^\\circ,\\; m\\angle BOC = ${boc}^\\circ,\\; m\\angle COD = ${c * k}^\\circ` },
+            { title: 'Calcular el ángulo entre las bisectrices', text: 'Sumamos la mitad de cada extremo junto al ángulo central:', tex: `\\theta = \\frac{${a * k}^\\circ}{2} + ${boc}^\\circ + \\frac{${c * k}^\\circ}{2} = ${mon}^\\circ` },
+          ],
+          tip: 'Recuerda que el ángulo entre dos bisectrices NO es la mitad del total $\\angle AOD$: solo se parten a la mitad los extremos, el central $\\angle BOC$ entra completo.',
           hint: `k = ${k}° → θ = ${a * k}°/2 + ${boc}° + ${c * k}°/2 = ${mon}°.`,
           ...opt,
         };
@@ -562,11 +585,15 @@
             prompt: `Entre dos rectas paralelas $L_1 \\parallel L_2$ se traza una línea poligonal cuyos ángulos agudos hacia la izquierda miden $${p}\\theta$ y $${q}\\theta$, y hacia la derecha miden $${z}\\phi$. Halla la razón $\\frac{\\phi}{\\theta}$.`,
             answerNum: num / z,
             answerRaw: rawAns,
-            steps: [
-              { text: 'Igualamos la suma de ángulos orientados a la izquierda con los orientados a la derecha:', tex: `${p}\\theta + ${q}\\theta = ${z}\\phi` },
-              { text: 'Reducimos la expresión:', tex: `${num}\\theta = ${z}\\phi` },
-              { text: 'Despejamos la razón pedida:', tex: `\\frac{\\phi}{\\theta} = ${texAns}` },
+            formulasUsed: [
+              { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}', note: 'Al trazar paralelas auxiliares por cada vértice, la suma de ángulos hacia un lado iguala a la del lado opuesto.' },
             ],
+            steps: [
+              { title: 'Aplicar la regla del serrucho', text: 'Igualamos la suma de los ángulos agudos que apuntan hacia la izquierda con el que apunta hacia la derecha:', tex: `${p}\\theta + ${q}\\theta = ${z}\\phi` },
+              { title: 'Agrupar términos semejantes', text: 'Sumamos los coeficientes de $\\theta$:', tex: `${num}\\theta = ${z}\\phi` },
+              { title: 'Despejar la razón $\\frac{\\phi}{\\theta}$', text: 'Pasamos $\\theta$ y el coeficiente de $\\phi$ dividiendo en cruz, simplificando la fracción:', tex: `\\frac{\\phi}{\\theta} = ${texAns}` },
+            ],
+            tip: 'Al despejar una razón como $\\frac{\\phi}{\\theta}$, verifica el orden del cociente: el coeficiente que multiplicaba a $\\phi$ pasa al denominador.',
             hint: `(${p} + ${q})θ = ${z}φ → φ/θ = ${rawAns}.`,
             ...opt,
           };
@@ -591,11 +618,15 @@
           prompt: `Dos rectas paralelas $L_1 \\parallel L_2$ están unidas por una poligonal quebrada. Los ángulos agudos que apuntan hacia la izquierda miden $${p}x$ y $${q}x$, mientras que los que apuntan hacia la derecha miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. Calcula $x$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'Por ángulos entre paralelas, la suma de los ángulos hacia la izquierda iguala a la de la derecha:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
-            { text: 'Reducimos términos semejantes:', tex: `${p + q - r}x = ${theta}^\\circ` },
-            { text: 'Despejamos $x$:', tex: `x = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}', note: 'Válida cuando todos los ángulos considerados son agudos y alternan sentido entre $L_1$ y $L_2$.' },
           ],
+          steps: [
+            { title: 'Igualar ángulos por sentido', text: 'La suma de los ángulos orientados a la izquierda iguala a la de los orientados a la derecha:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
+            { title: 'Agrupar la incógnita $x$', text: `Restamos $${r === 1 ? 'x' : r + 'x'}$ de $${p + q}x$:`, tex: `${p + q - r}x = ${theta}^\\circ` },
+            { title: 'Calcular $x$', text: `Dividimos entre $${p + q - r}$:`, tex: `x = ${x}^\\circ` },
+          ],
+          tip: 'Antes de sumar, verifica siempre que cada ángulo esté medido en la orientación correcta (si te dieran un ángulo obtuso exterior, usa primero su suplemento).',
           hint: `(${p} + ${q})x = ${r}x + ${theta}° → ${p + q - r}x = ${theta}° → x = ${x}°.`,
           ...opt,
         };
@@ -632,11 +663,15 @@
               : `Las longitudes de dos lados de un triángulo isósceles son $${a}\\text{ cm}$ y $${b}\\text{ cm}$. Determina el perímetro del triángulo.`,
             answerNum: perim,
             answerRaw: String(perim),
-            steps: [
-              { text: `Probamos el caso de lados iguales a $${a}\\text{ cm}$: como $${a} + ${a} = ${2 * a} < ${b}$, no cumple la desigualdad triangular.` },
-              { text: `Probamos el caso de lados iguales a $${b}\\text{ cm}$: $${b} + ${a} > ${b}$ y $${b} + ${b} > ${a}$, sí existe.` },
-              { text: 'Calculamos el perímetro:', tex: `2p = ${b} + ${b} + ${a} = ${perim}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Desigualdad triangular (Existencia)', tex: '|x - y| < z < x + y', note: 'Para que tres segmentos cierren un triángulo, la suma de los dos menores debe superar al mayor.' },
             ],
+            steps: [
+              { title: 'Probar el primer caso isósceles', text: `Si los dos lados iguales midieran $${a}\\text{ cm}$, la base sería $${b}\\text{ cm}$. Comprobamos si cumple la existencia: $${a} + ${a} = ${2 * a} < ${b}$, por lo que no puede cerrarse el triángulo.` },
+              { title: 'Validar el segundo caso isósceles', text: `Probamos con lados iguales a $${b}\\text{ cm}$ y base $${a}\\text{ cm}$: como $${b} + ${a} > ${b}$ y $${b} + ${b} > ${a}$, este triángulo sí existe.` },
+              { title: 'Calcular el perímetro único', text: 'Sumamos los tres lados válidos:', tex: `2p = ${b} + ${b} + ${a} = ${perim}\\text{ cm}` },
+            ],
+            tip: 'En triángulos isósceles con dos datos distintos, nunca asumas que hay dos respuestas: prueba ambos casos con la desigualdad triangular.',
             hint: `Solo (${b}, ${b}, ${a}) cumple existencia → perímetro = ${perim} cm.`,
             ...opt,
           };
@@ -660,11 +695,15 @@
           prompt: `Los lados de un triángulo tienen longitudes enteras en progresión aritmética de razón $${r}\\text{ cm}$. Calcula el mínimo perímetro entero que puede tener dicho triángulo.`,
           answerNum: perim,
           answerRaw: String(perim),
-          steps: [
-            { text: `Expresamos los lados como $a - ${r}$, $a$ y $a + ${r}$ ($a \\in \\mathbb{Z}^+$).` },
-            { text: 'Aplicamos la condición de existencia entre el lado mayor y los otros dos:', tex: `(a - ${r}) + a > a + ${r} \\implies a > ${2 * r}` },
-            { text: `El menor entero para $a$ es $${aMin}$, por lo que los lados son $${l1}, ${aMin}, ${l3}$:`, tex: `2p_{\\min} = 3(${aMin}) = ${perim}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Desigualdad triangular', tex: 'l_{\\text{menor}} + l_{\\text{medio}} > l_{\\text{mayor}}', note: 'Basta garantizar que la suma de los dos lados más cortos supere al lado mayor.' },
           ],
+          steps: [
+            { title: 'Expresar los lados en progresión aritmética', text: `Tomamos el lado intermedio como $a \\in \\mathbb{Z}^+$, de modo que los tres lados son $a - ${r}$, $a$ y $a + ${r}$.` },
+            { title: 'Aplicar la condición de existencia', text: 'Exigimos que la suma de los dos lados menores sea estrictamente mayor que el lado mayor:', tex: `(a - ${r}) + a > a + ${r} \\implies a > ${2 * r}` },
+            { title: 'Elegir el mínimo entero y sumar', text: `El menor entero mayor que $${2 * r}$ es $a_{\\min} = ${aMin}$, dando los lados $${l1}$, $${aMin}$ y $${l3}\\text{ cm}$:`, tex: `2p_{\\min} = 3(${aMin}) = ${perim}\\text{ cm}` },
+          ],
+          tip: 'Expresar la progresión como $(a-r, a, a+r)$ en lugar de $(a, a+r, a+2r)$ simplifica de inmediato el perímetro a $3a$.',
           hint: `(a − ${r}) + a > a + ${r} → a > ${2 * r} → a_mín = ${aMin} → 2p_mín = ${perim} cm.`,
           ...opt,
         };
@@ -701,11 +740,16 @@
             prompt: `En un triángulo rectángulo isósceles $ABC$ (recto en $B$, con $AB = BC$), se ubican los puntos $M$ y $N$ sobre la hipotenusa $AC$ (en el orden $A, M, N, C$) de modo que $m\\angle MBN = 45^\\circ$. Si $AM = ${am}\\text{ cm}$ y $NC = ${nc}\\text{ cm}$, calcula $MN$.`,
             answerNum: mn,
             answerRaw: String(mn),
-            steps: [
-              { text: 'Al rotar $\\triangle ABM$ un ángulo de $90^\\circ$ alrededor de $B$, $BA$ coincide con $BC$ y se forma un triángulo rectángulo congruente.' },
-              { text: 'El ángulo entre los catetos $AM$ y $NC$ trasladados resulta $90^\\circ$ y la hipotenusa es $MN$:', tex: `MN^2 = AM^2 + NC^2 = ${am}^2 + ${nc}^2` },
-              { text: 'Calculamos la raíz:', tex: `MN = \\sqrt{${am * am + nc * nc}} = ${mn}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Teorema de Pitágoras', tex: 'c^2 = a^2 + b^2', note: 'En todo triángulo rectángulo, el cuadrado de la hipotenusa iguala la suma de los cuadrados de los catetos.' },
+              { name: 'Congruencia por rotación de $90^\\circ$', tex: 'MN^2 = AM^2 + NC^2', note: 'Válida en un triángulo rectángulo isósceles ($AB = BC$) cuando $m\\angle MBN = 45^\\circ$.' },
             ],
+            steps: [
+              { title: 'Rotar $\\triangle ABM$ alrededor de $B$', text: 'Como $AB = BC$ y $\\angle ABC = 90^\\circ$, al rotar $\\triangle ABM$ un ángulo de $90^\\circ$ en torno a $B$, el lado $BA$ coincide con $BC$ y se obtiene un triángulo congruente con cateto $NC\' = AM$.' },
+              { title: 'Verificar el ángulo recto formado', text: 'Dado que $m\\angle ABM + m\\angle NBC = 90^\\circ - 45^\\circ = 45^\\circ = m\\angle MBN$, por criterio LAL resulta $\\triangle MBN \\cong \\triangle C\'BN$ y el ángulo entre $AM$ trasladado y $NC$ es $45^\\circ + 45^\\circ = 90^\\circ$.' },
+              { title: 'Aplicar Pitágoras para hallar $MN$', text: 'Los segmentos $AM$ y $NC$ actúan como catetos cuya hipotenusa es $MN$:', tex: `MN = \\sqrt{${am}^2 + ${nc}^2} = \\sqrt{${am * am + nc * nc}} = ${mn}\\text{ cm}` },
+            ],
+            tip: 'Apenas veas $45^\\circ$ en el vértice recto de un triángulo rectángulo isósceles, los tres segmentos sobre la hipotenusa siempre forman una terna pitagórica.',
             hint: `MN = √(${am}² + ${nc}²) = ${mn} cm.`,
             ...opt,
           };
@@ -730,10 +774,16 @@
           prompt: `En un triángulo acutángulo $ABC$ se trazan la altura $BH$ y la mediana $BM$ relativas al lado $AC$. Si $AH = ${ah}\\text{ cm}$ y $HC = ${hc}\\text{ cm}$, halla la longitud del segmento $HM$.`,
           answerNum: hm,
           answerRaw: String(hm),
-          steps: [
-            { text: 'Calculamos la longitud total del lado $AC$ y la posición del punto medio $M$:', tex: `AC = ${ah} + ${hc} = ${ac}\\text{ cm} \\implies AM = \\frac{${ac}}{2} = ${ac / 2}\\text{ cm}` },
-            { text: 'Restamos $AH$ de $AM$ para hallar $HM$:', tex: `HM = |AM - AH| = \\left|${ac / 2} - ${ah}\\right| = ${hm}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Definición de mediana', tex: 'AM = MC = \\frac{AC}{2}', note: 'El punto medio $M$ divide al lado $AC$ en dos segmentos exactamente iguales.' },
+            { name: 'Distancia entre pie de altura y punto medio', tex: 'HM = |AM - AH| = \\frac{|HC - AH|}{2}', note: 'Mide la separación entre la altura y la mediana trazadas desde el mismo vértice.' },
           ],
+          steps: [
+            { title: 'Calcular la longitud total de $AC$', text: 'Como el triángulo es acutángulo, el pie $H$ cae dentro de $AC$, así que sumamos ambos tramos:', tex: `AC = AH + HC = ${ah} + ${hc} = ${ac}\\text{ cm}` },
+            { title: 'Ubicar el punto medio $M$', text: 'La mediana $BM$ llega al punto medio $M$ de $AC$, por lo que $AM$ es la mitad de $AC$:', tex: `AM = \\frac{${ac}}{2} = ${ac / 2}\\text{ cm}` },
+            { title: 'Hallar el segmento $HM$', text: 'Restamos $AH$ de $AM$ para obtener la distancia entre ambos pies:', tex: `HM = |AM - AH| = \\left|${ac / 2} - ${ah}\\right| = ${hm}\\text{ cm}` },
+          ],
+          tip: 'Como atajo PUCP, la distancia entre altura y mediana siempre es la semidiferencia de las proyecciones: $\\frac{|HC - AH|}{2}$.',
           hint: `AM = (${ah}+${hc})/2 = ${ac / 2} cm → HM = ${ac / 2} − ${ah} = ${hm} cm.`,
           ...opt,
         };
@@ -771,11 +821,16 @@
             prompt: `En un triángulo acutángulo $ABC$ de ortocentro $H$ y circuncentro $O$, se sabe que $BH = ${bh}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$. Calcula el circunradio del triángulo $ABC$.`,
             answerNum: R,
             answerRaw: String(R),
-            steps: [
-              { text: 'Si $M$ es el punto medio de $AC$, la distancia del circuncentro al lado $AC$ es la mitad de $BH$:', tex: `OM = \\frac{BH}{2} = \\frac{${bh}}{2} = ${om}\\text{ cm}` },
-              { text: `Como $OM \\perp AC$, en el triángulo rectángulo $OMC$ tenemos $CM = \\frac{AC}{2} = ${cm}\\text{ cm}$.` },
-              { text: 'El circunradio $R = OC$ se obtiene por Pitágoras:', tex: `R = \\sqrt{${om}^2 + ${cm}^2} = ${R}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Propiedad ortocentro-circuncentro (Euler)', tex: 'BH = 2\\cdot OM', note: 'La distancia del vértice $B$ al ortocentro $H$ es el doble de la distancia del circuncentro $O$ al lado opuesto $AC$.' },
+              { name: 'Teorema de Pitágoras en $\\triangle OMC$', tex: 'R^2 = OM^2 + \\left(\\frac{AC}{2}\\right)^2', note: 'Donde $R = OC$ es el circunradio y $M$ es el punto medio de $AC$.' },
             ],
+            steps: [
+              { title: 'Hallar la distancia $OM$', text: 'Si $M$ es el punto medio de $AC$, la mediatriz $OM$ mide exactamente la mitad del segmento $BH$:', tex: `OM = \\frac{BH}{2} = \\frac{${bh}}{2} = ${om}\\text{ cm}` },
+              { title: 'Hallar el semilado $CM$', text: `Como $OM \\perp AC$ por ser mediatriz, $M$ biseca a $AC$:`, tex: `CM = \\frac{${ac}}{2} = ${cm}\\text{ cm}` },
+              { title: 'Aplicar Pitágoras para el circunradio $R$', text: 'En el triángulo rectángulo $OMC$, la hipotenusa $OC$ es el circunradio $R$:', tex: `R = \\sqrt{${om}^2 + ${cm}^2} = ${R}\\text{ cm}` },
+            ],
+            tip: 'Memoriza esta dupla clásica de admisión PUCP: $BH = 2\\cdot OM$, que conecta al instante el ortocentro con el circuncentro.',
             hint: `OM = BH/2 = ${om} cm, CM = ${cm} cm → R = √(${om}² + ${cm}²) = ${R} cm.`,
             ...opt,
           };
@@ -808,10 +863,16 @@
           prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB$.`,
           answerNum: ab,
           answerRaw: String(ab),
-          steps: [
-            { text: 'El punto de corte es el baricentro $G$, que divide cada mediana en razón $2:1$ desde el vértice:', tex: `AG = \\frac{2}{3}(${am}) = ${ag}\\text{ cm},\\; BG = \\frac{2}{3}(${bn}) = ${bg}\\text{ cm}` },
-            { text: 'Como $AM \\perp BN$, $\\triangle AGB$ es rectángulo en $G$:', tex: `AB = \\sqrt{${ag}^2 + ${bg}^2} = ${ab}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG = \\frac{2}{3}AM,\\quad BG = \\frac{2}{3}BN', note: 'El baricentro $G$ divide a cada mediana en razón $2:1$ medido desde el vértice hacia el punto medio.' },
+            { name: 'Teorema de Pitágoras', tex: 'AB^2 = AG^2 + BG^2', note: 'Aplicable en $\\triangle AGB$ porque las medianas se cortan formando $90^\\circ$ en $G$.' },
           ],
+          steps: [
+            { title: 'Identificar el baricentro $G$', text: 'El punto de corte de las medianas $AM$ y $BN$ es el baricentro $G$, ubicado a $\\frac{2}{3}$ de cada vértice:' },
+            { title: 'Calcular los catetos $AG$ y $BG$', text: 'Tomamos los dos tercios de cada mediana conocida:', tex: `AG = \\frac{2}{3}(${am}) = ${ag}\\text{ cm},\\quad BG = \\frac{2}{3}(${bn}) = ${bg}\\text{ cm}` },
+            { title: 'Aplicar Pitágoras en $\\triangle AGB$', text: 'Como $AM \\perp BN$, $\\triangle AGB$ es rectángulo en $G$ y su hipotenusa es $AB$:', tex: `AB = \\sqrt{${ag}^2 + ${bg}^2} = ${ab}\\text{ cm}` },
+          ],
+          tip: 'No olvides multiplicar por $\\frac{2}{3}$ antes de aplicar Pitágoras; un error clásico es usar las medianas completas $AM$ y $BN$.',
           hint: `AG = ${ag} cm, BG = ${bg} cm → AB = √(${ag}² + ${bg}²) = ${ab} cm.`,
           ...opt,
         };
@@ -857,11 +918,15 @@
               : `En un trapecio de bases $${B}\\text{ m}$ y $${b}\\text{ m}$ y altura $${h}\\text{ m}$, se prolongan los lados no paralelos hasta cortarse en un punto $P$. Calcula la altura del triángulo formado sobre la base menor.`,
             answerNum: num / den,
             answerRaw: rawAns,
-            steps: [
-              { text: 'Sea $H$ la altura del triángulo superior sobre la base menor. Por paralelismo de bases, el triángulo superior y el triángulo total son semejantes:' , tex: `\\frac{H}{H + ${h}} = \\frac{${b}}{${B}}` },
-              { text: 'Multiplicamos en cruz y despejamos $H$:', tex: `${B}H = ${b}H + ${b * h} \\implies ${den}H = ${num}` },
-              { text: 'Simplificamos:', tex: `H = ${texAns}\\text{ m}` },
+            formulasUsed: [
+              { name: 'Semejanza de triángulos (Criterio AA)', tex: '\\frac{H}{H + h} = \\frac{b}{B}', note: 'Donde $H$ es la altura del triángulo superior sobre la base menor $b$, y $H + h$ la del triángulo total sobre $B$.' },
             ],
+            steps: [
+              { title: 'Identificar los triángulos semejantes', text: 'Al ser paralelas las bases $b$ y $B$, el triángulo pequeño formado sobre la base menor es semejante al triángulo grande que llega hasta la base mayor.' },
+              { title: 'Plantear la proporción de alturas y bases', text: 'Igualamos la razón de alturas con la razón de bases correspondientes:', tex: `\\frac{H}{H + ${h}} = \\frac{${b}}{${B}}` },
+              { title: 'Despejar la altura $H$', text: 'Multiplicamos en cruz, agrupamos $H$ y simplificamos:', tex: `${B}H = ${b}H + ${b * h} \\implies ${den}H = ${num} \\implies H = ${texAns}\\text{ m}` },
+            ],
+            tip: 'Asegúrate de usar la altura TOTAL $(H + h)$ para la base mayor $B$, nunca solo $h$.',
             hint: `H/(H + ${h}) = ${b}/${B} → H = ${rawAns} m.`,
             ...opt,
           };
@@ -893,11 +958,15 @@
             : `En un triángulo cuya base mide $${b}\\text{ m}$ y su altura relativa mide $${h}\\text{ m}$, se inscribe un cuadrado con un lado contenido en dicha base. Calcula el lado del cuadrado.`,
           answerNum: num / den,
           answerRaw: rawAns,
-          steps: [
-            { text: 'Sea $L$ el lado del cuadrado. El triángulo superior sobre el cuadrado es semejante al triángulo total:', tex: `\\frac{${h} - L}{${h}} = \\frac{L}{${b}}` },
-            { text: 'Resolvemos la proporción:', tex: `${b}(${h} - L) = ${h}L \\implies ${num} = (${b} + ${h})L` },
-            { text: 'Despejamos $L$:', tex: `L = ${texAns}\\text{ m}` },
+          formulasUsed: [
+            { name: 'Semejanza de triángulos (lado paralelo a la base)', tex: '\\frac{h - L}{h} = \\frac{L}{b} \\implies L = \\frac{b \\cdot h}{b + h}', note: 'Donde $L$ es el lado del cuadrado inscrito, $b$ la base y $h$ la altura del triángulo.' },
           ],
+          steps: [
+            { title: 'Comparar el triángulo superior con el total', text: 'El lado superior del cuadrado es paralelo a la base $b$, por lo que el triángulo pequeño encima del cuadrado (de altura $h - L$ y base $L$) es semejante al triángulo total.' },
+            { title: 'Plantear la proporción', text: 'Igualamos la razón de alturas con la razón de bases:', tex: `\\frac{${h} - L}{${h}} = \\frac{L}{${b}}` },
+            { title: 'Despejar el lado $L$', text: 'Multiplicamos en cruz y agrupamos los términos con $L$:', tex: `${b}(${h} - L) = ${h}L \\implies ${num} = (${b} + ${h})L \\implies L = ${texAns}\\text{ m}` },
+          ],
+          tip: 'El lado del cuadrado inscrito siempre es la media armónica mitad: $\\frac{bh}{b+h}$, nunca el promedio $\\frac{b+h}{2}$.',
           hint: `(h − L)/h = L/b → L = (${b}·${h})/(${b}+${h}) = ${rawAns} m.`,
           ...opt,
         };
@@ -943,11 +1012,16 @@
             prompt: `En un triángulo $ABC$ de incentro $I$ y lados $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, se traza la bisectriz interior $BD$ ($D \\in AC$). Calcula la razón $\\frac{IB}{ID}$.`,
             answerNum: num / ac,
             answerRaw: rawAns,
-            steps: [
-              { text: 'Por la propiedad de la bisectriz interior $BD$, los segmentos $AD$ y $DC$ son proporcionales a $AB$ y $BC$.' },
-              { text: 'En $\\triangle ABD$, $AI$ es bisectriz interior, lo que conduce a la razón del incentro:', tex: `\\frac{IB}{ID} = \\frac{AB + BC}{AC}` },
-              { text: 'Sustituimos los lados y simplificamos:', tex: `\\frac{IB}{ID} = \\frac{${ab} + ${bc}}{${ac}} = ${texAns}` },
+            formulasUsed: [
+              { name: 'Teorema de la bisectriz interior', tex: '\\frac{AD}{DC} = \\frac{AB}{BC}', note: 'La bisectriz divide al lado opuesto en segmentos proporcionales a los lados adyacentes.' },
+              { name: 'Teorema del incentro', tex: '\\frac{IB}{ID} = \\frac{AB + BC}{AC}', note: 'Donde $I$ es el incentro y $BD$ la bisectriz interior relativa al lado $AC$.' },
             ],
+            steps: [
+              { title: 'Recordar la composición de bisectrices', text: 'Al trazar la bisectriz interior $AI$ sobre $\\triangle ABD$, el segmento $BD$ queda dividido por el incentro $I$ en la razón de los lados adyacentes al vértice $B$ respecto al lado opuesto $AC$.' },
+              { title: 'Aplicar la propiedad del incentro', text: 'Expresamos la razón $\\frac{IB}{ID}$ en términos de los tres lados del triángulo:', tex: `\\frac{IB}{ID} = \\frac{AB + BC}{AC}` },
+              { title: 'Sustituir y simplificar', text: 'Reemplazamos los valores de los lados:', tex: `\\frac{IB}{ID} = \\frac{${ab} + ${bc}}{${ac}} = ${texAns}` },
+            ],
+            tip: 'En la razón del incentro $\\frac{IB}{ID}$, el numerador suma los dos lados que concurren en el vértice $B$ y el denominador es el lado opuesto $AC$.',
             hint: `IB/ID = (AB + BC)/AC = (${ab} + ${bc})/${ac} = ${rawAns}.`,
             ...opt,
           };
@@ -973,11 +1047,15 @@
             : `En un paralelogramo $ABCD$, $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$. Si la altura relativa al lado $AB$ mide $${h1}\\text{ cm}$, calcula la altura relativa al lado $BC$.`,
           answerNum: h2,
           answerRaw: String(h2),
-          steps: [
-            { text: 'Expresamos el área del paralelogramo tomando como base cada par de lados:' , tex: `\\text{Área} = AB \\cdot h_1 = BC \\cdot h_2` },
-            { text: 'Reemplazamos los valores conocidos:', tex: `${ab} \\cdot ${h1} = ${bc} \\cdot h_2` },
-            { text: 'Despejamos $h_2$:', tex: `h_2 = \\frac{${ab * h1}}{${bc}} = ${h2}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Área del paralelogramo (doble base)', tex: 'S = AB \\cdot h_1 = BC \\cdot h_2', note: 'El área no cambia al elegir cualquiera de los dos pares de lados paralelos como base.' },
           ],
+          steps: [
+            { title: 'Igualar dos expresiones del área', text: 'Calculamos el área del paralelogramo primero usando como base $AB$ con su altura $h_1$, y luego usando como base $BC$ con su altura $h_2$:', tex: `AB \\cdot h_1 = BC \\cdot h_2` },
+            { title: 'Sustituir los datos conocidos', text: 'Reemplazamos las longitudes de los lados y la altura dada:', tex: `${ab} \\cdot ${h1} = ${bc} \\cdot h_2` },
+            { title: 'Despejar $h_2$', text: `Dividimos el producto $${ab * h1}$ entre $${bc}$:`, tex: `h_2 = \\frac{${ab * h1}}{${bc}} = ${h2}\\text{ cm}` },
+          ],
+          tip: 'A lado más corto le corresponde la altura más larga y viceversa: comprueba que tu respuesta mantenga esa proporción inversa.',
           hint: `${ab} × ${h1} = ${bc} × h₂ → h₂ = ${h2} cm.`,
           ...opt,
         };
@@ -1015,11 +1093,15 @@
             prompt: `Si el número de lados de un polígono convexo aumenta en $${m}$, su número total de diagonales aumenta en $${delta}$. ¿Cuántos lados tiene el polígono original?`,
             answerNum: n,
             answerRaw: String(n),
-            steps: [
-              { text: `Planteamos la diferencia entre las diagonales con $n + ${m}$ lados y con $n$ lados:`, tex: `\\frac{(n + ${m})(n + ${m - 3})}{2} - \\frac{n(n - 3)}{2} = ${delta}` },
-              { text: 'Desarrollamos y simplificamos el numerador:', tex: `${2 * m}n + ${m * (m - 3)} = ${2 * delta}` },
-              { text: 'Despejamos $n$:', tex: `n = ${n}` },
+            formulasUsed: [
+              { name: 'Número total de diagonales', tex: 'D(n) = \\frac{n(n - 3)}{2}', note: 'Donde $n$ es el número de lados (y vértices) del polígono convexo.' },
             ],
+            steps: [
+              { title: 'Plantear la variación de diagonales', text: `Expresamos el total de diagonales del polígono ampliado ($n + ${m}$ lados) menos el del original ($n$ lados):`, tex: `\\frac{(n + ${m})(n + ${m - 3})}{2} - \\frac{n(n - 3)}{2} = ${delta}` },
+              { title: 'Desarrollar y cancelar $n^2$', text: 'Multiplicamos ambos miembros por $2$ y desarrollamos los productos; los términos $n^2$ se cancelan:', tex: `(n^2 + ${2 * m - 3}n + ${m * (m - 3)}) - (n^2 - 3n) = ${2 * delta} \\implies ${2 * m}n + ${m * (m - 3)} = ${2 * delta}` },
+              { title: 'Despejar $n$', text: `Restamos $${m * (m - 3)}$ y dividimos entre $${2 * m}$:`, tex: `${2 * m}n = ${2 * delta - m * (m - 3)} \\implies n = ${n}\\text{ lados}` },
+            ],
+            tip: 'En variaciones de diagonales, los términos cuadráticos $n^2$ siempre se cancelan: no te asustes, siempre queda una ecuación lineal.',
             hint: `D(n+${m}) − D(n) = ${delta} → n = ${n} lados.`,
             ...opt,
           };
@@ -1043,10 +1125,16 @@
             prompt: `Un polígono convexo posee exactamente $${d}$ diagonales en total. Calcula la suma de las medidas de sus ángulos interiores.`,
             answerNum: si,
             answerRaw: String(si),
-            steps: [
-              { text: 'Hallamos el número de lados $n$ a partir del total de diagonales:', tex: `\\frac{n(n - 3)}{2} = ${d} \\implies n(n - 3) = ${2 * d} \\implies n = ${n}` },
-              { text: 'Calculamos la suma de ángulos interiores:', tex: `S_i = 180^\\circ(${n} - 2) = ${si}^\\circ` },
+            formulasUsed: [
+              { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Relaciona el número de diagonales $D$ con el número de lados $n$.' },
+              { name: 'Suma de ángulos interiores', tex: 'S_i = 180^\\circ(n - 2)', note: 'Válida para todo polígono convexo de $n$ lados.' },
             ],
+            steps: [
+              { title: 'Plantear el producto $n(n - 3)$', text: `Multiplicamos el total de diagonales por $2$ para buscar dos enteros que se diferencien en $3$:`, tex: `\\frac{n(n - 3)}{2} = ${d} \\implies n(n - 3) = ${2 * d}` },
+              { title: 'Determinar el número de lados $n$', text: `Descomponiendo $${2 * d} = ${n} \\cdot ${n - 3}$, obtenemos inmediatamente $n = ${n}$ lados.` },
+              { title: 'Calcular la suma de ángulos interiores', text: 'Reemplazamos $n$ en la fórmula de $S_i$:', tex: `S_i = 180^\\circ(${n} - 2) = ${si}^\\circ` },
+            ],
+            tip: 'En lugar de aplicar la fórmula cuadrática para $n(n-3) = 2D$, factoriza $2D$ mentalmente en dos números separados por $3$ unidades.',
             hint: `n(n−3)/2 = ${d} → n = ${n} → S_i = 180°(${n}−2) = ${si}°.`,
             ...opt,
           };
@@ -1069,11 +1157,16 @@
           prompt: `En un polígono regular, la medida de un ángulo interior es $${k}$ veces la medida de un ángulo exterior. ¿Cuántas diagonales tiene en total?`,
           answerNum: d,
           answerRaw: String(d),
-          steps: [
-            { text: `Como un ángulo interior y uno exterior en el mismo vértice suman $180^\\circ$, tenemos $i = ${k}e$ y $i + e = 180^\\circ$.` },
-            { text: 'Hallamos el ángulo exterior y el número de lados $n$:', tex: `${k + 1}e = 180^\\circ \\implies e = \\frac{360^\\circ}{n} \\implies n = ${n}` },
-            { text: 'Calculamos el número total de diagonales:', tex: `D = \\frac{${n}(${n} - 3)}{2} = ${d}` },
+          formulasUsed: [
+            { name: 'Par lineal y ángulo exterior regular', tex: 'i + e = 180^\\circ,\\quad e = \\frac{360^\\circ}{n}', note: 'En todo polígono regular de $n$ lados, el ángulo exterior $e$ divide a $360^\\circ$ entre $n$.' },
+            { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Número total de diagonales trazadas desde todos los vértices.' },
           ],
+          steps: [
+            { title: 'Hallar el ángulo exterior $e$', text: `En cada vértice, el ángulo interior $i$ y el exterior $e$ son suplementarios. Como $i = ${k}e$, tenemos:`, tex: `${k}e + e = 180^\\circ \\implies ${k + 1}e = 180^\\circ` },
+            { title: 'Determinar el número de lados $n$', text: 'Como $e = \\frac{360^\\circ}{n}$, despejamos $n$ directamente sin necesidad de aproximar $e$:', tex: `n = \\frac{360^\\circ}{e} = 2(${k + 1}) = ${n}\\text{ lados}` },
+            { title: 'Calcular el total de diagonales', text: `Sustituimos $n = ${n}$ en la fórmula de diagonales:`, tex: `D = \\frac{${n}(${n} - 3)}{2} = ${d}` },
+          ],
+          tip: 'Si $i = k\\cdot e$ en un polígono regular, el número de lados siempre es $n = 2(k + 1)$: ¡atajo instantáneo!',
           hint: `i = ${k}e y i+e = 180° → n = ${n} → D = ${n}(${n}−3)/2 = ${d}.`,
           ...opt,
         };
@@ -1111,11 +1204,16 @@
             prompt: `En un trapecio cuyas diagonales son perpendiculares entre sí y miden $${d1}\\text{ m}$ y $${d2}\\text{ m}$, calcula la longitud de su mediana.`,
             answerNum: med,
             answerRaw: String(med),
-            steps: [
-              { text: 'Trazamos por un vértice de la base menor una paralela a una diagonal hasta cortar a la prolongación de la base mayor.' },
-              { text: 'Se forma un triángulo rectángulo de catetos $d_1, d_2$ e hipotenusa $B + b$:', tex: `B + b = \\sqrt{${d1}^2 + ${d2}^2} = ${sumBases}\\text{ m}` },
-              { text: 'La mediana del trapecio es la semisuma de las bases:', tex: `m = \\frac{B + b}{2} = \\frac{${sumBases}}{2} = ${med}\\text{ m}` },
+            formulasUsed: [
+              { name: 'Teorema de Pitágoras', tex: 'B + b = \\sqrt{d_1^2 + d_2^2}', note: 'Al trasladar una diagonal paralelamente, las diagonales $d_1, d_2$ forman un triángulo rectángulo cuya hipotenusa es la suma de bases $B + b$.' },
+              { name: 'Mediana del trapecio', tex: 'm = \\frac{B + b}{2}', note: 'La mediana une los puntos medios de los lados no paralelos.' },
             ],
+            steps: [
+              { title: 'Trasladar una diagonal', text: 'Por un vértice de la base menor trazamos una paralela a la otra diagonal hasta cortar la prolongación de la base mayor, formando un paralelogramo auxiliar y un triángulo rectángulo.' },
+              { title: 'Calcular la suma de bases $B + b$', text: 'En ese triángulo rectángulo, los catetos miden $d_1$ y $d_2$, y la hipotenusa mide $B + b$:', tex: `B + b = \\sqrt{${d1}^2 + ${d2}^2} = ${sumBases}\\text{ m}` },
+              { title: 'Hallar la mediana del trapecio', text: 'Dividimos la suma de las bases entre $2$:', tex: `m = \\frac{B + b}{2} = \\frac{${sumBases}}{2} = ${med}\\text{ m}` },
+            ],
+            tip: 'En trapecios con diagonales perpendiculares, no intentes hallar $B$ y $b$ por separado: halla directamente $B + b$ por Pitágoras y divide entre $2$.',
             hint: `B + b = √(${d1}² + ${d2}²) = ${sumBases} m → mediana = ${med} m.`,
             ...opt,
           };
@@ -1186,11 +1284,16 @@
             : `En un rombo, uno de sus ángulos interiores mide $${cfg.ang}^\\circ$ y la distancia entre dos lados opuestos es $${h}\\text{ m}$. Calcula su perímetro.`,
           answerNum: perimNum,
           answerRaw: perimRaw,
-          steps: [
-            { text: `El ángulo agudo adyacente mide $180^\\circ - ${cfg.ang}^\\circ = ${cfg.agudo}^\\circ$.` },
-            { text: `Al trazar la altura $h = ${h}\\text{ m}$ entre lados opuestos, se forma un triángulo rectángulo notable de $${cfg.agudo}^\\circ$ cuya hipotenusa es el lado $L$:` , tex: `L = \\frac{${h}}{\\sin ${cfg.agudo}^\\circ} = ${sideTex}\\text{ m}` },
-            { text: 'Multiplicamos por 4 para hallar el perímetro:', tex: `2p = 4(${sideTex}) = ${perimTex}\\text{ m}` },
+          formulasUsed: [
+            { name: 'Ángulos consecutivos del rombo', tex: '\\alpha + \\beta = 180^\\circ', note: 'Los ángulos interiores consecutivos de todo paralelogramo son suplementarios.' },
+            { name: 'Triángulo rectángulo notable', tex: 'h = L \\cdot \\sin(\\theta)', note: 'La distancia perpendicular $h$ entre lados opuestos es el cateto opuesto al ángulo agudo $\\theta$.' },
           ],
+          steps: [
+            { title: 'Hallar el ángulo agudo del rombo', text: `Como el ángulo dado es obtuso ($${cfg.ang}^\\circ$), su ángulo consecutivo agudo es el suplemento:`, tex: `\\theta = 180^\\circ - ${cfg.ang}^\\circ = ${cfg.agudo}^\\circ` },
+            { title: 'Calcular el lado $L$ del rombo', text: `Al trazar la altura $h = ${h}\\text{ m}$ desde un vértice, se forma un triángulo rectángulo notable de $${cfg.agudo}^\\circ$ cuya hipotenusa es el lado $L$:`, tex: `L = \\frac{${h}}{\\sin ${cfg.agudo}^\\circ} = ${sideTex}\\text{ m}` },
+            { title: 'Multiplicar por $4$ para el perímetro', text: 'Como los cuatro lados del rombo son iguales:', tex: `2p = 4(${sideTex}) = ${perimTex}\\text{ m}` },
+          ],
+          tip: 'Si te dan el ángulo obtuso del rombo, pasa primero a su suplemento agudo para usar el triángulo notable sin errores.',
           hint: `Ángulo agudo = ${cfg.agudo}°, lado L = ${sideRaw} m → perímetro = ${perimRaw} m.`,
           ...opt,
         };
@@ -1227,11 +1330,15 @@
             prompt: `En un trapecio $ABCD$ ($BC \\parallel AD$), los lados laterales miden $AB = ${ab}\\text{ cm}$ y $CD = ${cd}\\text{ cm}$. Si las bisectrices interiores de los ángulos $A$ y $D$ se intersecan en un punto $P$ de la base menor $BC$, calcula la longitud de $BC$.`,
             answerNum: bc,
             answerRaw: String(bc),
-            steps: [
-              { text: 'Por ángulos alternos internos entre $BC \\parallel AD$, $\\angle BPA = \\angle PAD = \\angle BAP$, por lo que $\\triangle ABP$ es isósceles ($BP = AB$).' },
-              { text: 'Análogamente, $\\triangle DCP$ es isósceles ($PC = CD$).' },
-              { text: 'Sumamos ambos tramos sobre la base menor:', tex: `BC = BP + PC = ${ab} + ${cd} = ${bc}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Ángulos alternos internos y triángulo isósceles', tex: 'BP = AB,\\quad PC = CD', note: 'Cada bisectriz entre paralelas forma un triángulo isósceles apoyado en la base menor.' },
             ],
+            steps: [
+              { title: 'Formar el primer triángulo isósceles', text: 'Como $BC \\parallel AD$ y $AP$ es bisectriz de $\\angle A$, por alternos internos se cumple $\\angle BPA = \\angle PAD = \\angle BAP$. Por tanto $\\triangle ABP$ es isósceles y $BP = AB$.' },
+              { title: 'Formar el segundo triángulo isósceles', text: 'Análogamente, como $DP$ es bisectriz de $\\angle D$, resulta $\\angle CPD = \\angle PDA = \\angle PDC$, por lo que $\\triangle DCP$ es isósceles y $PC = CD$.' },
+              { title: 'Sumar ambos tramos sobre $BC$', text: 'Como $P$ pertenece al segmento $BC$:', tex: `BC = BP + PC = ${ab} + ${cd} = ${bc}\\text{ cm}` },
+            ],
+            tip: 'Siempre que una bisectriz corte a la paralela opuesta en un trapecio o paralelogramo, busca de inmediato el triángulo isósceles escondido.',
             hint: `ΔABP y ΔDCP son isósceles → BC = ${ab} + ${cd} = ${bc} cm.`,
             ...opt,
           };
@@ -1260,11 +1367,16 @@
           prompt: `En un cuadrado $ABCD$, se ubica un punto $P$ sobre la diagonal $AC$ tal que $AP = ${a}\\text{ cm}$ y $PC = ${b}\\text{ cm}$. Calcula la longitud del segmento $BP$.`,
           answerNum: sim.num,
           answerRaw: rawAns,
-          steps: [
-            { text: `Trazamos la segunda diagonal $BD$, que corta a $AC$ perpendicularmente en su punto medio $O$. Como $AC = ${a + b}\\text{ cm}$, se tiene $AO = BO = ${(a + b) / 2}\\text{ cm}$.` },
-            { text: 'Calculamos la distancia $OP$:', tex: `OP = ${(a + b) / 2} - ${a} = ${(b - a) / 2}\\text{ cm}` },
-            { text: 'Aplicamos Pitágoras en el triángulo rectángulo $BOP$:', tex: `BP = \\sqrt{${(a + b) / 2}^2 + ${(b - a) / 2}^2} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Diagonales del cuadrado', tex: 'AC \\perp BD,\\quad AO = BO = \\frac{AC}{2}', note: 'Las diagonales de un cuadrado son iguales, perpendiculares y se bisecan en el centro $O$.' },
+            { name: 'Teorema de Pitágoras en $\\triangle BOP$', tex: 'BP^2 = BO^2 + OP^2', note: 'Donde $O$ es el centro del cuadrado.' },
           ],
+          steps: [
+            { title: 'Trazar la segunda diagonal $BD$', text: `Trazamos $BD$, que corta perpendicularmente a $AC$ en su punto medio $O$. Como $AC = ${a} + ${b} = ${a + b}\\text{ cm}$, las semidiagonales miden:`, tex: `AO = BO = \\frac{${a + b}}{2} = ${(a + b) / 2}\\text{ cm}` },
+            { title: 'Hallar el cateto $OP$', text: 'Restamos $AP$ de la semidiagonal $AO$ para obtener la distancia de $P$ al centro $O$:', tex: `OP = ${(a + b) / 2} - ${a} = ${(b - a) / 2}\\text{ cm}` },
+            { title: 'Aplicar Pitágoras en $\\triangle BOP$', text: 'Como $BO \\perp AC$, hallamos la hipotenusa $BP$ y simplificamos la raíz:', tex: `BP = \\sqrt{${(a + b) / 2}^2 + ${(b - a) / 2}^2} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+          ],
+          tip: 'En un cuadrado, cuando te den un punto sobre una diagonal, traza siempre la otra diagonal: aparece un ángulo de $90^\\circ$ en el centro.',
           hint: `BO = ${(a + b) / 2} cm, OP = ${(b - a) / 2} cm → BP = √${sq} = ${rawAns} cm.`,
           ...opt,
         };
@@ -1309,11 +1421,16 @@
               : `Una circunferencia es tangente a una recta horizontal en $T$ y pasa por un punto $P$ situado a $${h}\\text{ cm}$ sobre la recta y a $${d}\\text{ cm}$ horizontalmente de $T$. Halla el radio de la circunferencia.`,
             answerNum: num / den,
             answerRaw: rawAns,
-            steps: [
-              { text: `Sea $R$ el radio. El centro $O$ está a altura $R$ sobre el piso, por lo que su distancia vertical a la esquina del escalón es $R - ${h}$ y la horizontal es $${d}$.` },
-              { text: 'Aplicamos Pitágoras en el triángulo rectángulo formado con el radio $OP = R$:', tex: `(R - ${h})^2 + ${d}^2 = R^2` },
-              { text: 'Desarrollamos y despejamos $R$:', tex: `${2 * h}R = ${d}^2 + ${h}^2 \\implies R = ${texAns}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Radio perpendicular a la tangente', tex: 'OT \\perp \\text{piso}', note: 'El centro $O$ se ubica exactamente a altura $R$ sobre el punto de apoyo $T$.' },
+              { name: 'Teorema de Pitágoras', tex: '(R - h)^2 + d^2 = R^2', note: 'Donde $R$ es el radio de la rueda, $h$ la altura del escalón y $d$ la distancia horizontal.' },
             ],
+            steps: [
+              { title: 'Ubicar el centro $O$ y proyectar', text: `Como el radio al punto de tangencia en el piso es vertical, el centro $O$ está a altura $R$. Al trazar la horizontal desde la esquina del escalón hasta $OT$, la diferencia vertical es $R - ${h}$ y la distancia horizontal es $${d}$.` },
+              { title: 'Aplicar Pitágoras al radio $OP = R$', text: 'La hipotenusa del triángulo rectángulo formado es el radio hacia la esquina del escalón:', tex: `(R - ${h})^2 + ${d}^2 = R^2` },
+              { title: 'Desarrollar y despejar $R$', text: 'Al expandir el binomio se cancela $R^2$ en ambos lados, quedando una ecuación lineal:', tex: `R^2 - ${2 * h}R + ${h * h} + ${d * d} = R^2 \\implies ${2 * h}R = ${num} \\implies R = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'No temas al cuadrado $(R - h)^2 = R^2 - 2Rh + h^2$: el $R^2$ siempre se cancela y despejas $R$ en un solo paso.',
             hint: `(R − ${h})² + ${d}² = R² → R = (${d}² + ${h}²)/(2·${h}) = ${rawAns} cm.`,
             ...opt,
           };
@@ -1339,11 +1456,15 @@
           prompt: `Dos circunferencias exteriores de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ tienen sus centros separados por una distancia de $${d}\\text{ cm}$. Calcula la longitud del segmento tangente común exterior.`,
           answerNum: t,
           answerRaw: String(t),
-          steps: [
-            { text: 'Trazamos los radios a los puntos de tangencia y una paralela a la tangente común desde el centro menor.' },
-            { text: 'Se forma un triángulo rectángulo de hipotenusa $d$, un cateto $R - r$ y el otro cateto $t$:', tex: `t = \\sqrt{${d}^2 - (${R} - ${r})^2} = \\sqrt{${d * d - diffR * diffR}}` },
-            { text: 'Extraemos la raíz:', tex: `t = ${t}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Tangente común exterior', tex: 't = \\sqrt{d^2 - (R - r)^2}', note: 'Donde $d$ es la distancia entre centros y $R, r$ los radios de ambas circunferencias.' },
           ],
+          steps: [
+            { title: 'Trazar radios a los puntos de tangencia', text: 'Los radios $R$ y $r$ trazados hacia los puntos de tangencia son perpendiculares a la tangente común exterior.' },
+            { title: 'Formar el rectángulo y triángulo rectángulo auxiliar', text: 'Trazando desde el centro menor una paralela a la tangente común, se forma un triángulo rectángulo de hipotenusa $d = ${d}\\text{ cm}$ y un cateto igual a $R - r = ${R} - ${r} = ${diffR}\\text{ cm}$.' },
+            { title: 'Calcular $t$ por Pitágoras', text: 'El otro cateto coincide con el segmento tangente común $t$:', tex: `t = \\sqrt{${d}^2 - (${R} - ${r})^2} = \\sqrt{${d * d - diffR * diffR}} = ${t}\\text{ cm}` },
+          ],
+          tip: 'Usa $(R - r)$ cuando la tangente es común EXTERIOR, y $(R + r)$ solo cuando la tangente es común INTERIOR (cruzada).',
           hint: `t = √(${d}² − (${R}−${r})²) = ${t} cm.`,
           ...opt,
         };
@@ -1385,11 +1506,16 @@
             prompt: `En un rombo se inscribe una circunferencia. El punto de tangencia en uno de los lados lo divide en dos segmentos de $${m}\\text{ cm}$ y $${n}\\text{ cm}$. Calcula el diámetro de la circunferencia.`,
             answerNum: dNum,
             answerRaw: dRaw,
-            steps: [
-              { text: 'En un rombo, las diagonales se cortan perpendicularmente en el centro $O$ de la circunferencia inscrita, y el radio al punto de tangencia es la altura relativa a la hipotenusa (el lado).' },
-              { text: 'Por relaciones métricas en el triángulo rectángulo:', tex: `r^2 = ${m} \\cdot ${n} = ${m * n} \\implies r = ${sim.tex}\\text{ cm}` },
-              { text: 'El diámetro es el doble del radio:', tex: `D = 2r = ${dTex}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Relación métrica de la altura en triángulo rectángulo', tex: 'r^2 = m \\cdot n', note: 'En el triángulo rectángulo formado por las semidiagonales y el lado del rombo, el inradio $r$ es la altura relativa a la hipotenusa.' },
+              { name: 'Diámetro de la circunferencia', tex: 'D = 2r', note: 'El diámetro siempre equivale al doble del radio.' },
             ],
+            steps: [
+              { title: 'Identificar el triángulo rectángulo en el rombo', text: 'Las diagonales del rombo se cortan perpendicularmente en el centro $O$ de la circunferencia inscrita, y el radio al punto de tangencia es perpendicular al lado.' },
+              { title: 'Hallar el inradio $r$', text: 'Por relaciones métricas en el triángulo rectángulo, el cuadrado de la altura $r$ iguala al producto de las proyecciones $m$ y $n$:', tex: `r^2 = ${m} \\cdot ${n} = ${m * n} \\implies r = ${sim.tex}\\text{ cm}` },
+              { title: 'Duplicar para obtener el diámetro', text: 'Como el enunciado pide el diámetro y no el radio:', tex: `D = 2r = ${dTex}\\text{ cm}` },
+            ],
+            tip: 'Error clásico de examen: marcar $r = \\sqrt{mn}$ olvidando multiplicar por $2$ cuando piden el diámetro.',
             hint: `r = √(${m}·${n}) = √${m * n} cm → D = 2r = ${dRaw} cm.`,
             ...opt,
           };
@@ -1431,11 +1557,16 @@
           prompt: `En un trapecio isósceles circunscrito a una circunferencia, sus bases miden $${B}\\text{ cm}$ y $${b}\\text{ cm}$. Calcula el radio de dicha circunferencia.`,
           answerNum: rNum,
           answerRaw: rRaw,
-          steps: [
-            { text: 'Como los 4 lados son tangentes, la suma de las bases iguala a la suma de los lados laterales iguales $L$:', tex: `2L = ${B} + ${b} \\implies L = ${formatFrac(B + b, 2)}\\text{ cm}` },
-            { text: 'La altura del trapecio equivale al diámetro $2r$, y por Pitágoras con la semidiferencia $\\frac{B - b}{2}$:', tex: `2r = \\sqrt{L^2 - \\left(\\frac{${B} - ${b}}{2}\\right)^2} = \\sqrt{${B} \\cdot ${b}} = ${sim.tex}\\text{ cm}` },
-            { text: 'Dividimos entre 2 para obtener el radio:', tex: `r = ${rTex}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Teorema de Pitot', tex: '2L = B + b', note: 'En todo cuadrilátero circunscrito, la suma de lados opuestos es igual; al ser isósceles, ambos lados laterales miden $L$.' },
+            { name: 'Inradio de trapecio isósceles circunscrito', tex: '2r = \\sqrt{B \\cdot b} \\implies r = \\frac{\\sqrt{B \\cdot b}}{2}', note: 'La altura del trapecio coincide con el diámetro $2r$ de la circunferencia inscrita.' },
           ],
+          steps: [
+            { title: 'Hallar el lado lateral $L$ por Pitot', text: 'Como el trapecio está circunscrito, la suma de las bases iguala a la suma de los dos lados laterales iguales:', tex: `2L = ${B} + ${b} \\implies L = ${formatFrac(B + b, 2)}\\text{ cm}` },
+            { title: 'Aplicar Pitágoras para la altura $2r$', text: 'Al bajar las alturas desde la base menor, la proyección en la base mayor es $\\frac{B - b}{2}$ y la altura equivale al diámetro $2r$:', tex: `2r = \\sqrt{L^2 - \\left(\\frac{${B} - ${b}}{2}\\right)^2} = \\sqrt{${B} \\cdot ${b}} = ${sim.tex}\\text{ cm}` },
+            { title: 'Dividir entre $2$ para el radio', text: 'El radio es la mitad de la altura del trapecio:', tex: `r = ${rTex}\\text{ cm}` },
+          ],
+          tip: 'Atajo PUCP: en todo trapecio isósceles circunscrito, la altura es la media geométrica de las bases ($h = \\sqrt{Bb}$) y el radio es la mitad.',
           hint: `Altura 2r = √(${B}·${b}) → r = ${rRaw} cm.`,
           ...opt,
         };
@@ -1474,13 +1605,17 @@
             params: { r: Math.max(4, Math.round(sim.num / 2)) },
             prompt: `Desde un punto exterior $P$ se trazan la tangente $PT$ ($T$ punto de tangencia) y la secante $PAB$ a una circunferencia. Si $PA = ${pa}\\text{ cm}$ y la cuerda $AB = ${ab}\\text{ cm}$, calcula $PT$.`,
             answerNum: sim.num,
-            answerRaw: rawAns,
-            steps: [
-              { text: 'Calculamos el segmento secante completo $PB$:', tex: `PB = PA + AB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
-              { text: 'Aplicamos la relación de potencia del punto $P$:', tex: `PT^2 = PA \\cdot PB = ${pa} \\cdot ${pb} = ${pa * pb}` },
-              { text: 'Extraemos la raíz cuadrada:', tex: `PT = ${sim.tex}\\text{ cm}` },
+            answerRaw: sim.raw,
+            formulasUsed: [
+              { name: 'Teorema de la tangente y la secante (Potencia)', tex: 'PT^2 = PA \\cdot PB', note: 'Donde $PA$ es la parte externa de la secante y $PB = PA + AB$ es la secante completa.' },
             ],
-            hint: `PT² = ${pa}·(${pa}+${ab}) = ${pa * pb} → PT = ${rawAns} cm.`,
+            steps: [
+              { title: 'Calcular la secante completa $PB$', text: 'Sumamos el tramo externo $PA$ y la cuerda interna $AB$ para obtener toda la secante $PB$:', tex: `PB = PA + AB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
+              { title: 'Aplicar potencia del punto $P$', text: 'Igualamos el cuadrado de la tangente al producto de la parte externa por la secante total:', tex: `PT^2 = PA \\cdot PB = ${pa} \\cdot ${pb} = ${pa * pb}` },
+              { title: 'Extraer y simplificar la raíz', text: 'Tomamos raíz cuadrada positiva:', tex: `PT = \\sqrt{${pa * pb}} = ${sim.tex}\\text{ cm}` },
+            ],
+            tip: 'Error clásico: multiplicar $PA \\cdot AB$ en lugar de $PA \\cdot PB$. Recuerda siempre incluir toda la secante desde $P$ hasta el segundo corte.',
+            hint: `PT² = ${pa}·(${pa}+${ab}) = ${pa * pb} → PT = ${sim.raw} cm.`,
             ...opt,
           };
         }
@@ -1515,11 +1650,15 @@
           prompt: `Una circunferencia pasa por dos vértices consecutivos de un cuadrado de lado $${a}\\text{ cm}$ y es tangente al lado opuesto. Halla el radio de la circunferencia.`,
           answerNum: num / 8,
           answerRaw: rawAns,
-          steps: [
-            { text: `Por simetría, el centro $O$ dista $\\frac{${a}}{2}$ de los lados perpendiculares al lado tangente y $R$ de dicho lado, por lo que su distancia al lado de los vértices es $|${a} - R|$.` },
-            { text: 'Aplicamos Pitágoras con el radio hacia uno de los vértices:', tex: `(${a} - R)^2 + \\left(\\frac{${a}}{2}\\right)^2 = R^2` },
-            { text: 'Desarrollamos y despejamos $R$:', tex: `${a}^2 - ${2 * a}R + \\frac{${a * a}}{4} = 0 \\implies R = \\frac{5(${a})}{8} = ${texAns}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Teorema de Pitágoras con simetría', tex: '(a - R)^2 + \\left(\\frac{a}{2}\\right)^2 = R^2', note: 'Donde $a$ es el lado del cuadrado y $R$ el radio de la circunferencia.' },
           ],
+          steps: [
+            { title: 'Ubicar el centro $O$ por simetría', text: `Por simetría, el centro $O$ dista $\\frac{${a}}{2}$ de los dos lados perpendiculares al lado tangente, y dista $R$ del lado tangente, por lo que su distancia al lado de los vértices es $|${a} - R|$.` },
+            { title: 'Plantear Pitágoras hacia un vértice', text: 'El radio $R$ hacia uno de los vértices forma la hipotenusa del triángulo rectángulo:', tex: `(${a} - R)^2 + \\left(\\frac{${a}}{2}\\right)^2 = R^2` },
+            { title: 'Desarrollar y despejar $R$', text: 'Al expandir se cancela $R^2$, quedando la relación clásica $R = \\frac{5a}{8}$:', tex: `${a}^2 - ${2 * a}R + \\frac{${a * a}}{4} = 0 \\implies R = \\frac{5(${a})}{8} = ${texAns}\\text{ cm}` },
+          ],
+          tip: 'Propiedad clásica PUCP: el radio de esta circunferencia siempre es $\\frac{5}{8}$ del lado del cuadrado.',
           hint: `(a − R)² + (a/2)² = R² → R = 5a/8 = ${rawAns} cm.`,
           ...opt,
         };
@@ -1554,10 +1693,16 @@
             prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PDC$ a una circunferencia ($A$ entre $P$ y $B$; $D$ entre $P$ y $C$) formando un ángulo $\\angle BPC = ${alpha}^\\circ$. Si el arco $\\widehat{AD}$ mide $${cd}^\\circ$, calcula la medida del ángulo $\\theta$ formado al cortarse las cuerdas $AC$ y $BD$ frente a los arcos $\\widehat{BC}$ y $\\widehat{AD}$.`,
             answerNum: theta,
             answerRaw: String(theta),
-            steps: [
-              { text: 'Por ángulo exterior, hallamos el arco mayor $\\widehat{BC}$:', tex: `${alpha}^\\circ = \\frac{m\\widehat{BC} - ${cd}^\\circ}{2} \\implies m\\widehat{BC} = ${ab}^\\circ` },
-              { text: 'El ángulo interior entre las cuerdas $AC$ y $BD$ es la semisuma de los arcos opuestos:', tex: `\\theta = \\frac{${ab}^\\circ + ${cd}^\\circ}{2} = ${theta}^\\circ` },
+            formulasUsed: [
+              { name: 'Ángulo exterior entre secantes', tex: '\\alpha = \\frac{m\\widehat{BC} - m\\widehat{AD}}{2}', note: 'Es la semidiferencia entre el arco mayor lejano y el arco menor cercano.' },
+              { name: 'Ángulo interior entre cuerdas', tex: '\\theta = \\frac{m\\widehat{BC} + m\\widehat{AD}}{2}', note: 'Es la semisuma de los dos arcos opuestos al ángulo interior.' },
             ],
+            steps: [
+              { title: 'Hallar el arco mayor $\\widehat{BC}$', text: `Aplicamos la fórmula del ángulo exterior con $\\angle BPC = ${alpha}^\\circ$ y $m\\widehat{AD} = ${cd}^\\circ$:`, tex: `${alpha}^\\circ = \\frac{m\\widehat{BC} - ${cd}^\\circ}{2} \\implies m\\widehat{BC} = ${ab}^\\circ` },
+              { title: 'Identificar los arcos opuestos a $\\theta$', text: `Las cuerdas $AC$ y $BD$ se cortan en el interior de la circunferencia dejando frente a $\\theta$ los arcos $\\widehat{BC} = ${ab}^\\circ$ y $\\widehat{AD} = ${cd}^\\circ$.` },
+              { title: 'Calcular el ángulo interior $\\theta$', text: 'Aplicamos la semisuma de los dos arcos opuestos:', tex: `\\theta = \\frac{${ab}^\\circ + ${cd}^\\circ}{2} = ${theta}^\\circ` },
+            ],
+            tip: 'Como atajo directo: cuando tengas ambos ángulos sobre los mismos arcos, el ángulo interior siempre supera al exterior en la medida del arco menor ($\\theta = \\alpha + m\\widehat{AD}$).',
             hint: `m(BC) = 2(${alpha}°) + ${cd}° = ${ab}° → θ = (${ab}° + ${cd}°)/2 = ${theta}°.`,
             ...opt,
           };
@@ -1582,11 +1727,15 @@
           prompt: `Dos cuerdas $AB$ y $CD$ se cortan perpendicularmente dentro de una circunferencia. Si los arcos opuestos $\\widehat{AC}$ y $\\widehat{BD}$ miden $(${a}x + ${b})^\\circ$ y $(${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)})^\\circ$, calcula el valor de $x$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'Como las cuerdas son perpendiculares, el ángulo interior mide $90^\\circ$:', tex: `90^\\circ = \\frac{m\\widehat{AC} + m\\widehat{BD}}{2} \\implies m\\widehat{AC} + m\\widehat{BD} = 180^\\circ` },
-            { text: 'Sumamos las expresiones de ambos arcos:', tex: `(${a}x + ${b}) + (${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)}) = 180` },
-            { text: 'Resolvemos la ecuación lineal:', tex: `${a + c}x = ${(a + c) * x} \\implies x = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulo interior en la circunferencia', tex: '90^\\circ = \\frac{m\\widehat{AC} + m\\widehat{BD}}{2}', note: 'Al cortarse perpendicularmente, el ángulo interior mide $90^\\circ$, por lo que los arcos opuestos suman $180^\\circ$.' },
           ],
+          steps: [
+            { title: 'Igualar la suma de arcos a $180^\\circ$', text: 'Como las cuerdas forman $90^\\circ$, la semisuma de los arcos opuestos es $90^\\circ$:', tex: `\\frac{m\\widehat{AC} + m\\widehat{BD}}{2} = 90^\\circ \\implies m\\widehat{AC} + m\\widehat{BD} = 180^\\circ` },
+            { title: 'Sustituir las expresiones algebraicas', text: 'Sumamos ambos arcos e igualamos a $180$:', tex: `(${a}x + ${b}) + (${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)}) = 180` },
+            { title: 'Resolver para $x$', text: 'Agrupamos los términos semejantes y despejamos:', tex: `${a + c}x = ${(a + c) * x} \\implies x = ${x}^\\circ` },
+          ],
+          tip: 'Cuerdas perpendiculares siempre implican que la suma de arcos opuestos vale $180^\\circ$ (nunca $90^\\circ$).',
           hint: `m(AC) + m(BD) = 180° → ${a + c}x = ${(a + c) * x}° → x = ${x}°.`,
           ...opt,
         };
@@ -1624,10 +1773,15 @@
             prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, $G$ es el baricentro y $M$ es el punto medio de $BC$. Calcula el área de la región ${askBgc ? 'triangular $BGC$' : 'triangular $AGM$'}.`,
             answerNum: ans,
             answerRaw: String(ans),
-            steps: [
-              { text: 'Las tres medianas dividen al triángulo en $6$ regiones triangulares de igual área, cada una igual a $\\frac{1}{6}$ del área total.' },
-              { text: askBgc ? 'La región $\\triangle BGC$ reúne $2$ de esas $6$ regiones (es decir, $\\frac{1}{3}$ del total):' : 'La región $\\triangle AGM$ corresponde directamente a $1$ de las $6$ regiones:', tex: askBgc ? `A_{\\triangle BGC} = \\frac{${areaTotal}}{3} = ${ans}\\text{ cm}^2` : `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${ans}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Reparto de áreas por las tres medianas', tex: 'A_{\\text{subtriángulo}} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas concurren en el baricentro $G$ y dividen al triángulo en $6$ regiones de igual área.' },
             ],
+            steps: [
+              { title: 'Dividir el área total en $6$ partes iguales', text: `Al trazar las tres medianas hacia el baricentro $G$, cada una de las $6$ regiones elementales tiene área $\\frac{${areaTotal}}{6} = ${areaAgm}\\text{ cm}^2$.` },
+              { title: askBgc ? 'Reunir las regiones de $\\triangle BGC$' : 'Identificar la región $\\triangle AGM$', text: askBgc ? 'Como $GM$ es mediana de $\\triangle BGC$, este triángulo reúne $2$ de las $6$ regiones elementales (un tercio del total):' : 'El triángulo $AGM$ corresponde directamente a una sola de las $6$ regiones elementales:' },
+              { title: 'Calcular el área pedida', text: 'Evaluamos la fracción del área total:', tex: askBgc ? `A_{\\triangle BGC} = \\frac{${areaTotal}}{3} = ${ans}\\text{ cm}^2` : `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${ans}\\text{ cm}^2` },
+            ],
+            tip: 'Ten siempre presente el mapa de sextos del baricentro: cada triángulo pequeño vale $S/6$ y los tres grandes ($AGB, BGC, AGC$) valen $S/3$ cada uno.',
             hint: `Las 3 medianas dividen el área en 6 partes iguales de ${areaAgm} cm² → pedido = ${ans} cm².`,
             ...opt,
           };
@@ -1654,11 +1808,15 @@
             : `En un triángulo $ABC$ donde $AC = ${ac}\\text{ cm}$, se traza $MN \\parallel AC$ ($M \\in AB, N \\in BC$) dividiendo al triángulo en dos regiones cuyas áreas están en relación de $${p}$ a $${q}$ (de arriba hacia abajo). Calcula $MN$.`,
           answerNum: mn,
           answerRaw: String(mn),
-          steps: [
-            { text: 'La razón entre el área del triángulo superior $\\triangle MBN$ y el área total $\\triangle ABC$ es:', tex: `\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\frac{${p}}{${p} + ${q}} = \\frac{${p}}{${p + q}}` },
-            { text: 'Por semejanza ($\\%triangle MBN \\sim \\triangle ABC$), la razón de áreas es el cuadrado de la razón de lados:'.replace('%', ''), tex: `\\left(\\frac{MN}{${ac}}\\right)^2 = \\frac{${p}}{${p + q}} \\implies \\frac{MN}{${ac}} = \\frac{${m}}{${n}}` },
-            { text: 'Despejamos $MN$:', tex: `MN = ${mn}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Relación de áreas en triángulos semejantes', tex: '\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\left(\\frac{MN}{AC}\\right)^2', note: 'Cuando dos figuras son semejantes, la razón de sus áreas es el cuadrado de la razón de sus lados homólogos.' },
           ],
+          steps: [
+            { title: 'Comparar con el área TOTAL (no con el trapecio)', text: `El triángulo superior $\\triangle MBN$ y el trapecio inferior no son semejantes; debemos comparar $\\triangle MBN$ con el triángulo completo $\\triangle ABC$, cuya área proporcional es $${p} + ${q} = ${p + q}$:`, tex: `\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\frac{${p}}{${p} + ${q}} = \\frac{${p}}{${p + q}}` },
+            { title: 'Igualar al cuadrado de la razón de lados', text: 'Como $MN \\parallel AC$, tenemos $\\triangle MBN \\sim \\triangle ABC$, por lo que tomamos raíz cuadrada a la razón de áreas:', tex: `\\left(\\frac{MN}{${ac}}\\right)^2 = \\frac{${p}}{${p + q}} \\implies \\frac{MN}{${ac}} = \\frac{${m}}{${n}}` },
+            { title: 'Despejar $MN$', text: `Multiplicamos por $${ac}$:`, tex: `MN = ${ac} \\cdot \\frac{${m}}{${n}} = ${mn}\\text{ cm}` },
+          ],
+          tip: 'Error clásico PUCP: dividir $p$ entre $q$ en vez de $p$ entre $(p+q)$. La semejanza siempre compara parte superior entre el TOTAL.',
           hint: `(MN/${ac})² = ${p}/${p + q} → MN/${ac} = ${m}/${n} → MN = ${mn} cm.`,
           ...opt,
         };
@@ -1710,11 +1868,16 @@
             prompt: `Los lados de un triángulo miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$. Calcula el radio de la circunferencia inscrita en dicho triángulo.`,
             answerNum: S / p,
             answerRaw: rawAns,
-            steps: [
-              { text: 'Calculamos el semiperímetro $p$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
-              { text: 'Calculamos el área $S$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
-              { text: 'Despejamos el inradio de $S = p \\cdot r$:', tex: `r = \\frac{${S}}{${p}} = ${texAns}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Donde $p = \\frac{a + b + c}{2}$ es el semiperímetro del triángulo.' },
+              { name: 'Área en función del inradio', tex: 'S = p \\cdot r', note: 'Donde $r$ es el radio de la circunferencia inscrita (inradio).' },
             ],
+            steps: [
+              { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
+              { title: 'Hallar el área $S$ por Herón', text: 'Sustituimos $p$ y las diferencias $(p - a)$, $(p - b)$, $(p - c)$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+              { title: 'Despejar el inradio $r$', text: 'Dividimos el área total $S$ entre el semiperímetro $p$:', tex: `r = \\frac{S}{p} = \\frac{${S}}{${p}} = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'En la fórmula $S = p\\cdot r$, usa el SEMIPERÍMETRO $p$, nunca el perímetro completo $2p$.',
             hint: `p = ${p} cm, S = ${S} cm² → r = S/p = ${rawAns} cm.`,
             ...opt,
           };
@@ -1741,10 +1904,16 @@
             prompt: `En un triángulo $ABC$ de lados $AB = ${a}\\text{ cm}$, $BC = ${b}\\text{ cm}$ y $AC = ${c}\\text{ cm}$, $G$ es el baricentro y $M$ el punto medio de $BC$. Halla el área del triángulo $AGM$.`,
             answerNum: S / 6,
             answerRaw: rawAns,
-            steps: [
-              { text: `Hallamos el semiperímetro $p = ${p}\\text{ cm}$ y el área total del triángulo:` , tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
-              { text: 'Como $AM$ es mediana y $G$ el baricentro, $\\triangle AGM$ es $\\frac{1}{6}$ del área total:', tex: `A_{\\triangle AGM} = \\frac{${S}}{6} = ${texAns}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Calcula el área total $S$ a partir de los tres lados y el semiperímetro $p$.' },
+              { name: 'Fracción de área del baricentro', tex: 'A_{\\triangle AGM} = \\frac{S}{6}', note: 'El triángulo formado por un vértice, el baricentro $G$ y el punto medio del lado opuesto equivale a un sexto del área total.' },
             ],
+            steps: [
+              { title: 'Hallar el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
+              { title: 'Calcular el área total $\\triangle ABC$', text: 'Aplicamos Herón con los tres factores $(p - \\text{lado})$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+              { title: 'Tomar la sexta parte para $\\triangle AGM$', text: 'Como $AM$ es mediana y $G$ divide la mediana en razón $2:1$, $\\triangle AGM$ es $\\frac{1}{6}$ del área total:', tex: `A_{\\triangle AGM} = \\frac{${S}}{6} = ${texAns}\\text{ cm}^2` },
+            ],
+            tip: 'Combina Herón para el total con la regla de sextos del baricentro; nunca intentes hallar la longitud de la mediana $AM$ manualmente.',
             hint: `S_total = ${S} cm² → A(ΔAGM) = ${S}/6 = ${rawAns} cm².`,
             ...opt,
           };
@@ -1763,10 +1932,15 @@
           prompt: `Calcula el área de un triángulo cuyos lados miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$.`,
           answerNum: S,
           answerRaw: String(S),
-          steps: [
-            { text: 'Calculamos el semiperímetro $p$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
-            { text: 'Aplicamos el producto con los tres factores $(p - \\text{lado})$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Donde $a, b, c$ son los tres lados y $p = \\frac{a + b + c}{2}$ es el semiperímetro.' },
           ],
+          steps: [
+            { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
+            { title: 'Calcular los tres factores $(p - \\text{lado})$', text: `Restamos cada lado de $${p}$: $${p} - ${a} = ${p - a}$, $${p} - ${b} = ${p - b}$ y $${p} - ${c} = ${p - c}$.` },
+            { title: 'Extraer la raíz cuadrada del producto', text: 'Agrupamos los factores cuadrados antes de multiplicar:', tex: `S = \\sqrt{${p} \\cdot ${p - a} \\cdot ${p - b} \\cdot ${p - c}} = ${S}\\text{ cm}^2` },
+          ],
+          tip: 'No multipliques los cuatro números de golpe: factorízalos en cuadrados perfectos dentro de la raíz para calcular en segundos.',
           hint: `p = ${p} cm → S = √(${p}·${p - a}·${p - b}·${p - c}) = ${S} cm².`,
           ...opt,
         };
@@ -1803,10 +1977,16 @@
               : `Un rombo tiene un perímetro de $${perim}\\text{ m}$ y el diámetro de su circunferencia inscrita mide $${D}\\text{ m}$. Calcula el área del rombo.`,
             answerNum: area,
             answerRaw: String(area),
-            steps: [
-              { text: 'Calculamos la longitud de cada lado del rombo:', tex: `L = \\frac{${perim}}{4} = ${L}\\text{ m}` },
-              { text: 'La altura del rombo coincide con el diámetro de la circunferencia inscrita ($h = D$):', tex: `S = L \\cdot h = ${L} \\cdot ${D} = ${area}\\text{ m}^2` },
+            formulasUsed: [
+              { name: 'Perímetro del rombo', tex: '2p = 4L', note: 'Los cuatro lados del rombo tienen igual longitud $L$.' },
+              { name: 'Área del rombo (base por altura)', tex: 'S = L \\cdot h = L \\cdot D', note: 'La altura del rombo coincide con el diámetro $D = 2r$ de la circunferencia inscrita.' },
             ],
+            steps: [
+              { title: 'Hallar el lado $L$ del rombo', text: `Dividimos el perímetro total $${perim}\\text{ m}$ entre $4$:`, tex: `L = \\frac{${perim}}{4} = ${L}\\text{ m}` },
+              { title: 'Identificar la altura del rombo', text: `Al ser tangente a los cuatro lados paralelos dos a dos, el diámetro de la circunferencia inscrita ($D = ${D}\\text{ m}$) es exactamente la altura $h$ del rombo.` },
+              { title: 'Multiplicar base por altura', text: 'Calculamos el área como paralelogramo (base $\\times$ altura):', tex: `S = L \\cdot D = ${L} \\cdot ${D} = ${area}\\text{ m}^2` },
+            ],
+            tip: 'En cualquier cuadrilátero circunscrito también se cumple $S = p\\cdot r$, que en el rombo equivale a $2L \\cdot \\frac{D}{2} = L\\cdot D$.',
             hint: `Lado L = ${perim}/4 = ${L} m, altura = ${D} m → Área = ${area} m².`,
             ...opt,
           };
@@ -1834,11 +2014,16 @@
             : `El perímetro de un rectángulo mide $${perim}\\text{ m}$ y su diagonal mide $${d}\\text{ m}$. Calcula el área de la región rectangular.`,
           answerNum: area,
           answerRaw: String(area),
-          steps: [
-            { text: 'Si los lados son $a$ y $b$, tenemos $a + b = \\frac{P}{2}$ y $a^2 + b^2 = d^2$:', tex: `a + b = ${a + b},\\; a^2 + b^2 = ${d * d}` },
-            { text: 'Elevamos al cuadrado $a + b$ para despejar $ab$:', tex: `(a + b)^2 = a^2 + b^2 + 2ab \\implies ${(a + b) * (a + b)} = ${d * d} + 2S` },
-            { text: 'Calculamos el área $S = ab$:', tex: `S = \\frac{${(a + b) * (a + b) - d * d}}{2} = ${area}\\text{ m}^2` },
+          formulasUsed: [
+            { name: 'Perímetro y Pitágoras en el rectángulo', tex: 'a + b = \\frac{P}{2},\\quad a^2 + b^2 = d^2', note: 'Donde $a, b$ son los lados del rectángulo, $P$ el perímetro y $d$ la diagonal.' },
+            { name: 'Identidad del binomio al cuadrado', tex: '(a + b)^2 = a^2 + b^2 + 2ab', note: 'Permite despejar directamente el área $S = ab$ sin hallar los lados por separado.' },
           ],
+          steps: [
+            { title: 'Obtener el semiperímetro $a + b$ y $a^2 + b^2$', text: 'Dividimos el perímetro entre $2$ y aplicamos Pitágoras con la diagonal:', tex: `a + b = \\frac{${perim}}{2} = ${a + b},\\quad a^2 + b^2 = ${d}^2 = ${d * d}` },
+            { title: 'Elevar $(a + b)$ al cuadrado', text: 'Usamos el producto notable $(a + b)^2 = (a^2 + b^2) + 2S$ para hacer aparecer $2S = 2ab$:', tex: `${(a + b) * (a + b)} = ${d * d} + 2S` },
+            { title: 'Despejar el área $S$', text: 'Restamos y dividimos entre $2$:', tex: `S = \\frac{${(a + b) * (a + b)} - ${d * d}}{2} = ${area}\\text{ m}^2` },
+          ],
+          tip: 'No pierdas tiempo resolviendo ecuaciones cuadráticas para hallar $a$ y $b$: con $(a+b)^2 - (a^2+b^2) = 2S$ sale en 15 segundos.',
           hint: `(a+b)² − (a²+b²) = 2S → (${a + b}² − ${d}²)/2 = ${area} m².`,
           ...opt,
         };
@@ -1885,11 +2070,16 @@
             prompt: `Un sector circular de ángulo central $${theta}^\\circ$ tiene la misma área que un círculo de $${rVal}\\text{ cm}$ de radio. Calcula el radio $R$ del sector circular.`,
             answerNum: simR.num,
             answerRaw: rRaw,
-            steps: [
-              { text: 'Igualamos las áreas de ambas figuras:' , tex: `\\frac{\\pi R^2 \\cdot ${theta}^\\circ}{360^\\circ} = \\pi (${rVal})^2` },
-              { text: `Simplificamos $\\pi$ y la fracción $\\frac{${theta}^\\circ}{360^\\circ} = \\frac{1}{${ratio}}$:`, tex: `R^2 = ${ratio} \\cdot ${rVal * rVal} = ${sqR}` },
-              { text: 'Extraemos la raíz:', tex: `R = ${simR.tex}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Área del sector circular', tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}', note: 'Donde $R$ es el radio del sector y $\\theta$ su ángulo central en grados.' },
+              { name: 'Área del círculo', tex: 'A_{\\text{círculo}} = \\pi r^2', note: 'Dos figuras son equivalentes cuando tienen exactamente la misma área.' },
             ],
+            steps: [
+              { title: 'Igualar ambas áreas', text: `Planteamos la equivalencia entre el área del sector de radio $R$ y el círculo de radio $r = ${rVal}\\text{ cm}$:`, tex: `\\frac{\\pi R^2 \\cdot ${theta}^\\circ}{360^\\circ} = \\pi (${rVal})^2` },
+              { title: 'Simplificar $\\pi$ y la fracción angular', text: `Como $\\frac{${theta}^\\circ}{360^\\circ} = \\frac{1}{${ratio}}$, multiplicamos por $${ratio}$ para despejar $R^2$:`, tex: `R^2 = ${ratio} \\cdot ${rVal * rVal} = ${sqR}` },
+              { title: 'Extraer y simplificar la raíz', text: 'Tomamos raíz cuadrada positiva:', tex: `R = \\sqrt{${sqR}} = ${simR.tex}\\text{ cm}` },
+            ],
+            tip: 'En geometría PUCP, "figuras equivalentes" significa igual ÁREA (no igual perímetro).',
             hint: `R²/${ratio} = ${rVal}² → R = √${sqR} = ${rRaw} cm.`,
             ...opt,
           };
@@ -1922,11 +2112,16 @@
               : `Tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región comprendida entre los tres arcos.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
-            steps: [
-              { text: `Al unir los tres centros se forma un triángulo equilátero de lado $L = 2r = ${2 * r}\\text{ cm}$, cuya área es:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${coefR3}\\sqrt{3}\\text{ cm}^2` },
-              { text: 'Dentro del triángulo quedan $3$ sectores circulares de $60^\\circ$ cada uno, que juntos forman un semicírculo de radio $r$:', tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
-              { text: 'Restamos para hallar el área encerrada:', tex: `A = ${coefR3}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{L^2\\sqrt{3}}{4}', note: 'Al unir los tres centros se forma un triángulo equilátero de lado $L = 2r$.' },
+              { name: 'Área de sectores circulares', tex: 'A_{\\text{sectores}} = 3\\cdot\\frac{\\pi r^2 \\cdot 60^\\circ}{360^\\circ} = \\frac{\\pi r^2}{2}', note: 'Los tres sectores internos de $60^\\circ$ suman juntos un semicírculo de radio $r$.' },
             ],
+            steps: [
+              { title: 'Unir los centros para formar el triángulo equilátero', text: `Como las circunferencias son tangentes de radio $r = ${r}\\text{ cm}$, la distancia entre cada par de centros es $L = 2r = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${coefR3}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Calcular el área de los tres sectores internos', text: 'Cada ángulo del triángulo equilátero mide $60^\\circ$, por lo que los tres sectores juntos equivalen a $180^\\circ$ (medio círculo):', tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
+              { title: 'Restar y factorizar el resultado', text: 'A la región triangular le restamos el semicírculo interior:', tex: `A = ${coefR3}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Tres sectores de $60^\\circ$ del mismo radio siempre forman medio círculo ($\\frac{\\pi r^2}{2}$): evita calcular cada sector por separado.',
             hint: `Δ equilátero de lado ${2 * r} menos semicírculo de radio ${r} → ${ansRaw} cm².`,
             ...opt,
           };
@@ -1956,11 +2151,16 @@
             : `Calcula el área exacta de un círculo inscrito en un sector circular de radio $${R}\\text{ cm}$ y ángulo central de $60^\\circ$.`,
           answerNum: coef * Math.PI,
           answerRaw: rawAns,
-          steps: [
-            { text: 'La bisectriz del ángulo de $60^\\circ$ pasa por el centro del círculo inscrito (radio $r$), formando un ángulo de $30^\\circ$ con el radio del sector.' },
-            { text: 'En el triángulo rectángulo formado, la hipotenusa es $R - r$ y el cateto opuesto a $30^\\circ$ es $r$:', tex: `\\sin 30^\\circ = \\frac{r}{R - r} = \\frac{1}{2} \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
-            { text: 'Calculamos el área del círculo inscrito:', tex: `A = \\pi(${r})^2 = ${texAns}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Triángulo rectángulo notable de $30^\\circ$', tex: '\\sin 30^\\circ = \\frac{r}{R - r} = \\frac{1}{2} \\implies r = \\frac{R}{3}', note: 'Donde $R$ es el radio del sector de $60^\\circ$ y $r$ el radio del círculo inscrito.' },
+            { name: 'Área del círculo', tex: 'A = \\pi r^2', note: 'Área de la región circular recortada.' },
           ],
+          steps: [
+            { title: 'Trazar la bisectriz de $60^\\circ$ y el radio al punto de tangencia', text: 'La bisectriz pasa por el centro del círculo inscrito (a distancia $R - r$ del vértice) y forma $30^\\circ$ con el radio del sector, generando un triángulo rectángulo con cateto opuesto $r$.' },
+            { title: 'Hallar el radio $r$ del círculo inscrito', text: 'Aplicamos la razón $\\sin 30^\\circ = \\frac{1}{2}$:', tex: `\\frac{r}{${R} - r} = \\frac{1}{2} \\implies 2r = ${R} - r \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
+            { title: 'Calcular el área del círculo', text: 'Reemplazamos $r$ en $\\pi r^2$:', tex: `A = \\pi(${r})^2 = ${texAns}\\text{ cm}^2` },
+          ],
+          tip: 'Memoriza este resultado clave de examen: en un sector de $60^\\circ$, el radio del círculo inscrito siempre es exactamente la TERCERA PARTE ($R/3$).',
           hint: `sen(30°) = r/(R−r) → r = R/3 = ${r} cm → A = ${rawAns} cm².`,
           ...opt,
         };
@@ -1998,10 +2198,16 @@
           prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula la medida del ángulo $x$ mostrado en la figura.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'Como el rayo es perpendicular a la recta oblicua, la diferencia entre ambos ángulos es $90^\\circ$:', tex: `${m}\\alpha - ${n}\\alpha = 90^\\circ \\implies ${k}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
-            { text: 'Calculamos el ángulo pedido:', tex: `x = 180^\\circ - ${n}(${alpha}^\\circ) = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulo recto entre rectas perpendiculares', tex: 'm\\alpha - n\\alpha = 90^\\circ', note: 'La diferencia entre el ángulo mayor y su opuesto agudo equivale al ángulo recto formado por el rayo perpendicular.' },
+            { name: 'Par lineal suplementario', tex: 'x + n\\alpha = 180^\\circ', note: 'Dos ángulos adyacentes sobre una misma recta suman $180^\\circ$.' },
           ],
+          steps: [
+            { title: 'Relacionar los ángulos con el ángulo recto', text: `Como el rayo forma $90^\\circ$ con la recta oblicua, al comparar $${m}\\alpha$ con $${n}\\alpha$ su diferencia es exactamente $90^\\circ$:`, tex: `${m}\\alpha - ${n}\\alpha = 90^\\circ` },
+            { title: 'Despejar $\\alpha$', text: `Reducimos y dividimos entre $${k}$:`, tex: `${k}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            { title: 'Calcular el suplemento $x$', text: `El ángulo $x$ y el ángulo agudo $${n}\\alpha = ${n * alpha}^\\circ$ forman un par lineal sobre la recta:`, tex: `x = 180^\\circ - ${n * alpha}^\\circ = ${x}^\\circ` },
+          ],
+          tip: 'No te detengas al hallar $\\alpha$: verifica siempre si la incógnita $x$ es el ángulo agudo o su suplemento sobre la recta.',
           hint: `(${m} − ${n})α = 90° → α = ${alpha}° → x = 180° − ${n * alpha}° = ${x}°.`,
           ...opt,
         };
@@ -2035,10 +2241,15 @@
           prompt: `Del gráfico adjunto, las rectas $L_1$ y $L_2$ son paralelas. Si los ángulos agudos superiores miden $${beta}^\\circ$ y $${gamma}^\\circ$, halla el valor del ángulo $x$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'Trazamos por el vértice inferior una recta auxiliar paralela a $L_1$ y $L_2$.' },
-            { text: 'Por ángulos alternos internos, $x$ resulta igual a la suma de ambos ángulos agudos:', tex: `x = ${beta}^\\circ + ${gamma}^\\circ = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulos alternos internos entre paralelas', tex: 'x = \\beta + \\gamma', note: 'Al trazar una paralela auxiliar por el vértice inferior, $x$ se descompone en la suma de ambos ángulos agudos.' },
           ],
+          steps: [
+            { title: 'Trazar una paralela auxiliar', text: 'Por el vértice inferior de la quebrada trazamos una recta auxiliar $L_3 \\parallel L_1 \\parallel L_2$, dividiendo $x$ en dos partes.' },
+            { title: 'Trasladar por alternos internos', text: `La parte izquierda de $x$ iguala a $${beta}^\\circ$ y la parte derecha iguala a $${gamma}^\\circ$ por ser alternos internos.` },
+            { title: 'Sumar ambas partes', text: 'Reunimos ambos ángulos para hallar $x$:', tex: `x = ${beta}^\\circ + ${gamma}^\\circ = ${x}^\\circ` },
+          ],
+          tip: 'Cada vez que veas un vértice entre dos paralelas, traza mentalmente una tercera paralela por ese vértice: el problema sale en una línea.',
           hint: `x = ${beta}° + ${gamma}° = ${x}°.`,
           ...opt,
         };
@@ -2084,10 +2295,15 @@
             prompt: `En la figura, $L_1 \\parallel L_2$ y los ángulos internos señalados $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, respectivamente. Calcula el valor exacto de $\\frac{x + y}{z}$.`,
             answerNum: num / r,
             answerRaw: rawAns,
-            steps: [
-              { text: `Expresamos los ángulos en función de una constante $k$: $x = ${p}k$, $y = ${q}k$, $z = ${r}k$.` },
-              { text: 'Sustituimos en la razón pedida y simplificamos:', tex: `\\frac{x + y}{z} = \\frac{${p}k + ${q}k}{${r}k} = ${texAns}` },
+            formulasUsed: [
+              { name: 'Proporcionalidad angular', tex: '\\frac{x}{p} = \\frac{y}{q} = \\frac{z}{r} = k', note: 'Permite expresar cada ángulo en función de una sola constante $k$ que luego se cancela en la razón.' },
             ],
+            steps: [
+              { title: 'Parametrizar con una constante $k$', text: `Como $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, los escribimos con la misma constante $k > 0$:`, tex: `x = ${p}k,\\quad y = ${q}k,\\quad z = ${r}k` },
+              { title: 'Sumar el numerador', text: 'Reemplazamos $x$ e $y$ en la suma pedida:', tex: `x + y = ${p}k + ${q}k = ${num}k` },
+              { title: 'Dividir entre $z$ y simplificar', text: 'La constante $k$ se simplifica y reducimos la fracción:', tex: `\\frac{x + y}{z} = \\frac{${num}k}{${r}k} = ${texAns}` },
+            ],
+            tip: 'En razones homogéneas como $\\frac{x+y}{z}$, nunca necesitas hallar $k$ en grados: $k$ siempre se cancela arriba y abajo.',
             hint: `x+y = (${p}+${q})k, z = ${r}k → (x+y)/z = ${rawAns}.`,
             ...opt,
           };
@@ -2117,10 +2333,15 @@
           prompt: `En el gráfico, $L_1 \\parallel L_2$ y se muestra una quebrada con un segmento perpendicular a $L_1$. Si los ángulos agudos sucesivos miden $${a}\\alpha$, $${b}\\alpha$ y $${c}\\alpha$ completando el ángulo recto respecto a la perpendicular, halla $\\alpha$.`,
           answerNum: alpha,
           answerRaw: String(alpha),
-          steps: [
-            { text: 'Por ángulos entre paralelas y la perpendicular trazada a $L_1$, la suma de los tres ángulos iguala a $90^\\circ$:', tex: `${a}\\alpha + ${b}\\alpha + ${c}\\alpha = 90^\\circ` },
-            { text: 'Despejamos $\\alpha$:', tex: `${sum}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+          formulasUsed: [
+            { name: 'Escalera entre paralelas perpendiculares', tex: '\\alpha_1 + \\alpha_2 + \\dots + \\alpha_n = 90^\\circ', note: 'Cuando una quebrada parte paralela a $L_1$ y termina perpendicular a ella, la suma de sus giros agudos es $90^\\circ$.' },
           ],
+          steps: [
+            { title: 'Identificar la suma total de giros', text: 'Al trazar paralelas a $L_1$ por cada quiebre, los ángulos agudos se acumulan hasta formar el ángulo de $90^\\circ$ con la perpendicular.' },
+            { title: 'Plantear la ecuación en $\\alpha$', text: 'Sumamos los tres ángulos sucesivos e igualamos a $90^\\circ$:', tex: `${a}\\alpha + ${b}\\alpha + ${c}\\alpha = 90^\\circ \\implies ${sum}\\alpha = 90^\\circ` },
+            { title: 'Despejar $\\alpha$', text: `Dividimos $90^\\circ$ entre $${sum}$:`, tex: `\\alpha = \\frac{90^\\circ}{${sum}} = ${alpha}^\\circ` },
+          ],
+          tip: 'Si la escalera llega hasta otra paralela sumaría $180^\\circ$, pero al llegar a una perpendicular a $L_1$ la suma se detiene en $90^\\circ$.',
           hint: `(${a} + ${b} + ${c})α = 90° → α = ${alpha}°.`,
           ...opt,
         };
@@ -2170,11 +2391,15 @@
           prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b === 1 ? 'x' : b + 'x'}$. Calcula $${askLabel}$.`,
           answerNum: ans,
           answerRaw: String(ans),
-          steps: [
-            { text: 'Por la propiedad de la poligonal entre paralelas, los ángulos hacia la izquierda suman igual al ángulo recto central:' , tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} = 90^\\circ` },
-            { text: 'Despejamos $x$:', tex: `${sum}x = 90^\\circ \\implies x = ${x}^\\circ` },
-            ...(askMode !== 'x' ? [{ text: `Calculamos el ángulo pedido ($${askLabel}$):`, tex: `${askLabel} = ${ans}^\\circ` }] : []),
+          formulasUsed: [
+            { name: 'Propiedad del ángulo recto entre paralelas', tex: 'ax + bx = 90^\\circ', note: 'Los dos ángulos agudos que miran hacia la izquierda suman igual que el ángulo recto central.' },
           ],
+          steps: [
+            { title: 'Aplicar la relación entre paralelas', text: 'Por el vértice donde las secantes son perpendiculares, la suma de los ángulos hacia la izquierda iguala a $90^\\circ$:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} = 90^\\circ` },
+            { title: 'Despejar $x$', text: `Sumamos los coeficientes (${a} + ${b} = ${sum}) y dividimos:`, tex: `${sum}x = 90^\\circ \\implies x = ${x}^\\circ` },
+            { title: 'Verificar la incógnita pedida', text: askMode === 'x' ? `La pregunta pide directamente $x = ${x}^\\circ$.` : `Multiplicamos por el coeficiente pedido para hallar $${askLabel}$:`, tex: askMode === 'x' ? `x = ${x}^\\circ` : `${askLabel} = ${ans}^\\circ` },
+          ],
+          tip: 'Lee con atención si el problema pide $x$ o uno de los ángulos múltiples ($ax$ o $bx$) antes de marcar la alternativa.',
           hint: `(${a} + ${b})x = 90° → x = ${x}°${askMode !== 'x' ? ` → ${askLabel} = ${ans}°` : ''}.`,
           ...opt,
         };
@@ -2211,10 +2436,16 @@
             : `En la figura, $\\triangle ABC$ es isósceles con $AB = BC$ y $m\\angle ACB = ${beta}^\\circ$. Si se traza $CM \\perp AC$ cumpliéndose $BM = MC$, halla $x = m\\angle BMC$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: `Como $CM \\perp AC$ y $m\\angle ACB = ${beta}^\\circ$, el ángulo $\\angle BCM$ mide $90^\\circ - ${beta}^\\circ = ${90 - beta}^\\circ$.` },
-            { text: `En el triángulo isósceles $BMC$ ($BM = MC$), los ángulos en $B$ y $C$ son iguales a $${90 - beta}^\\circ$:`, tex: `x = 180^\\circ - 2(${90 - beta}^\\circ) = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Triángulo isósceles', tex: 'BM = MC \\implies m\\angle MBC = m\\angle MCB', note: 'A lados iguales se oponen ángulos iguales en $\\triangle BMC$.' },
+            { name: 'Suma de ángulos internos', tex: '\\alpha + \\beta + \\gamma = 180^\\circ', note: 'La suma de los tres ángulos interiores de todo triángulo es $180^\\circ$.' },
           ],
+          steps: [
+            { title: 'Calcular $\\angle BCM$', text: `Como $CM \\perp AC$ ($90^\\circ$) y $m\\angle ACB = ${beta}^\\circ$, la diferencia nos da el ángulo interior del triángulo $BMC$ en $C$:`, tex: `m\\angle BCM = 90^\\circ - ${beta}^\\circ = ${90 - beta}^\\circ` },
+            { title: 'Usar la condición $BM = MC$', text: `El triángulo $BMC$ es isósceles con base $BC$, por lo que sus ángulos en la base son iguales: $m\\angle MBC = m\\angle MCB = ${90 - beta}^\\circ$.` },
+            { title: 'Hallar el ángulo en $M$', text: 'Restamos ambos ángulos iguales de $180^\\circ$:', tex: `x = 180^\\circ - 2(${90 - beta}^\\circ) = ${x}^\\circ` },
+          ],
+          tip: 'Si un ángulo del triángulo isósceles mide $90^\\circ - \\beta$, el ángulo desigual siempre vale $2\\beta$ (muy útil para ganar segundos en admisión).',
           hint: `∠BCM = 90° − ${beta}° = ${90 - beta}° → en ΔBMC isósceles, x = 2(${beta}°) = ${x}°.`,
           ...opt,
         };
@@ -2248,10 +2479,16 @@
           prompt: `En la figura adjunta, en el triángulo $MPQ$ se tiene $m\\angle Q = ${Q}^\\circ$. Los ángulos exteriores en $M$ y $P$ quedan divididos por rayos en partes $(2\\alpha, \\alpha, \\alpha)$ y $(2\\beta, \\beta, \\beta)$ respectivamente, cortándose los rayos internos en $R$. Calcula $x = m\\angle MRP$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'La suma de dos ángulos exteriores en $M$ y $P$ equivale a $180^\\circ + Q$:', tex: `4\\alpha + 4\\beta = 180^\\circ + ${Q}^\\circ = ${180 + Q}^\\circ \\implies \\alpha + \\beta = ${45 + k}^\\circ` },
-            { text: 'En el triángulo $MRP$, despejamos $x$:', tex: `x = 180^\\circ - (\\alpha + \\beta) = 180^\\circ - ${45 + k}^\\circ = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Suma de dos ángulos exteriores', tex: 'E_M + E_P = 180^\\circ + m\\angle Q', note: 'La suma de dos ángulos exteriores de un triángulo equivale a $180^\\circ$ más el tercer ángulo interior.' },
+            { name: 'Suma interna en $\\triangle MRP$', tex: 'x + \\alpha + \\beta = 180^\\circ', note: 'Permite despejar $x$ en función de la suma $\\alpha + \\beta$.' },
           ],
+          steps: [
+            { title: 'Sumar los ángulos exteriores en $M$ y $P$', text: 'Los ángulos exteriores completos miden $4\\alpha$ y $4\\beta$. Por propiedad del triángulo $MPQ$, su suma equivale a $180^\\circ + Q$:', tex: `4\\alpha + 4\\beta = 180^\\circ + ${Q}^\\circ = ${180 + Q}^\\circ` },
+            { title: 'Obtener $\\alpha + \\beta$', text: 'Dividimos toda la ecuación entre $4$ para hallar la suma de los ángulos internos en $\\triangle MRP$:', tex: `\\alpha + \\beta = \\frac{${180 + Q}^\\circ}{4} = ${45 + k}^\\circ` },
+            { title: 'Calcular $x$ en $\\triangle MRP$', text: 'Restamos $\\alpha + \\beta$ de $180^\\circ$:', tex: `x = 180^\\circ - ${45 + k}^\\circ = ${x}^\\circ` },
+          ],
+          tip: 'No necesitas hallar $\\alpha$ y $\\beta$ por separado: trabaja siempre en bloque con la suma $(\\alpha + \\beta)$.',
           hint: `4(α+β) = 180° + ${Q}° → α+β = ${45 + k}° → x = 180° − ${45 + k}° = ${x}°.`,
           ...opt,
         };
@@ -2286,10 +2523,16 @@
             prompt: `En la figura, las bisectrices exteriores de los ángulos $A$ y $C$ de un triángulo $ABC$ (con $m\\angle B = ${B}^\\circ$) son cortadas por el segmento $PR$. Si uno de los ángulos formados mide $${phi}^\\circ$, calcula el otro ángulo $\\alpha$.`,
             answerNum: alpha,
             answerRaw: String(alpha),
-            steps: [
-              { text: 'El ángulo agudo formado por las bisectrices exteriores en el punto de encuentro $E$ mide:', tex: `m\\angle AEC = 90^\\circ - \\frac{${B}^\\circ}{2} = ${90 - B / 2}^\\circ` },
-              { text: 'En $\\triangle PRE$, la suma de ángulos interiores es $180^\\circ$:', tex: `\\alpha + ${phi}^\\circ = 90^\\circ + \\frac{${B}^\\circ}{2} = ${90 + B / 2}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            formulasUsed: [
+              { name: 'Ángulo entre dos bisectrices exteriores', tex: 'm\\angle E = 90^\\circ - \\frac{m\\angle B}{2}', note: 'Donde $E$ es el excentro (corte de las bisectrices exteriores de $A$ y $C$).' },
+              { name: 'Suma interna en $\\triangle PRE$', tex: '\\alpha + \\phi + m\\angle E = 180^\\circ', note: 'Conduce a la relación directa $\\alpha + \\phi = 90^\\circ + \\frac{m\\angle B}{2}$.' },
             ],
+            steps: [
+              { title: 'Hallar el ángulo en el excentro $E$', text: 'Las bisectrices exteriores de $A$ y $C$ se cortan formando un ángulo agudo igual a $90^\\circ - \\frac{\\angle B}{2}$:', tex: `m\\angle AEC = 90^\\circ - \\frac{${B}^\\circ}{2} = ${90 - B / 2}^\\circ` },
+              { title: 'Aplicar suma de ángulos en $\\triangle PRE$', text: 'En el triángulo formado por el segmento $PR$ y las dos bisectrices, los tres ángulos suman $180^\\circ$:', tex: `\\alpha + ${phi}^\\circ + ${90 - B / 2}^\\circ = 180^\\circ` },
+              { title: 'Despejar $\\alpha$', text: `Restamos $${phi + 90 - B / 2}^\\circ$ de $180^\\circ$:`, tex: `\\alpha = ${90 + B / 2}^\\circ - ${phi}^\\circ = ${alpha}^\\circ` },
+            ],
+            tip: 'Cuidado con los signos: el ángulo en el excentro lleva $-\\frac{\\angle B}{2}$, pero la suma $\\angle P + \\angle R$ lleva $+\\frac{\\angle B}{2}$.',
             hint: `∠P + ∠R = 90° + ${B}°/2 = ${90 + B / 2}° → α = ${alpha}°.`,
             ...opt,
           };
@@ -2319,10 +2562,16 @@
           prompt: `Del gráfico, en el triángulo $ABC$ se cumple $m\\angle B = ${safeB}^\\circ$. Las bisectrices exteriores en $A$ y $C$ son cortadas por un segmento $PR$ determinando ángulos de $${p}x$ y $${q}x$. Halla $x$.`,
           answerNum: safeX,
           answerRaw: String(safeX),
-          steps: [
-            { text: 'La suma de los ángulos en $P$ y $R$ cumple:', tex: `${p}x + ${q}x = 90^\\circ + \\frac{${safeB}^\\circ}{2} = ${safeTotal}^\\circ` },
-            { text: 'Despejamos $x$:', tex: `${sum}x = ${safeTotal}^\\circ \\implies x = ${safeX}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulo en el excentro', tex: 'm\\angle E = 90^\\circ - \\frac{m\\angle B}{2}', note: 'Ángulo formado al intersectarse las bisectrices exteriores de $A$ y $C$.' },
+            { name: 'Relación en $\\triangle PRE$', tex: 'm\\angle P + m\\angle R = 90^\\circ + \\frac{m\\angle B}{2}', note: 'Suma de los otros dos ángulos del triángulo que contiene al excentro $E$.' },
           ],
+          steps: [
+            { title: 'Calcular el ángulo en el excentro $E$', text: `Con $m\\angle B = ${safeB}^\\circ$, el tercer ángulo de $\\triangle PRE$ mide $90^\\circ - \\frac{${safeB}^\\circ}{2} = ${90 - safeB / 2}^\\circ$.` },
+            { title: 'Plantear la suma en $\\triangle PRE$', text: 'La suma de los ángulos en $P$ y $R$ equivale a $180^\\circ - m\\angle E = 90^\\circ + \\frac{m\\angle B}{2}$:', tex: `${p}x + ${q}x = 90^\\circ + \\frac{${safeB}^\\circ}{2} = ${safeTotal}^\\circ` },
+            { title: 'Despejar $x$', text: `Dividimos $${safeTotal}^\\circ$ entre $${sum}$:`, tex: `${sum}x = ${safeTotal}^\\circ \\implies x = ${safeX}^\\circ` },
+          ],
+          tip: 'Si ya conoces $\\angle B$, calcula de frente $90^\\circ + \\frac{\\angle B}{2}$ y iguálalo a la suma de los ángulos en $P$ y $R$.',
           hint: `(${p}+${q})x = 90° + ${safeB}°/2 = ${safeTotal}° → x = ${safeX}°.`,
           ...opt,
         };
@@ -2370,11 +2619,16 @@
           prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $AC = ${L}\\text{ cm}$, calcula $PQ$.`,
           answerNum: pqNum,
           answerRaw: pqRaw,
-          steps: [
-            { text: `Trazamos por $Q$ la paralela $QM$ a $AC$ ($M$ punto medio de $BC$): $QM = \\frac{${L}}{2} = ${qm}\\text{ cm}$ y $m\\angle QMB = ${cfg.c}^\\circ$.` },
-            { text: `Como $m\\angle P + m\\angle QMB = ${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, el triángulo $PQM$ es rectángulo en $Q$.` },
-            { text: `Por triángulo notable de $${cfg.p}^\\circ$ y $${cfg.c}^\\circ$ con cateto $QM = ${qm}\\text{ cm}$:`, tex: `PQ = ${pqTex}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad QM = \\frac{AC}{2}', note: 'El segmento que une los puntos medios de dos lados mide la mitad del tercer lado y es paralelo a él.' },
+            { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite aplicar proporciones exactas de $30^\\circ\\text{--}60^\\circ$ o $37^\\circ\\text{--}53^\\circ$.' },
           ],
+          steps: [
+            { title: 'Trazar la base media auxiliar $QM$', text: `Ubicamos $M$ como punto medio de $BC$ y trazamos $QM$. Por base media, $QM \\parallel AC$, su longitud es la mitad de $AC$ y traslada el ángulo $C$:`, tex: `QM = \\frac{${L}}{2} = ${qm}\\text{ cm},\\quad m\\angle QMB = ${cfg.c}^\\circ` },
+            { title: 'Descubrir el ángulo recto en $Q$', text: `En el triángulo $PQM$, los ángulos en $P$ y $M$ suman $${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, lo que obliga a que $m\\angle PQM = 90^\\circ$.` },
+            { title: 'Aplicar el triángulo notable', text: `En el triángulo rectángulo $PQM$ de ángulos $${cfg.p}^\\circ$ y $${cfg.c}^\\circ$, conocemos el cateto $QM = ${qm}\\text{ cm}$ y despejamos $PQ$:`, tex: `PQ = ${pqTex}\\text{ cm}` },
+          ],
+          tip: 'Cuando veas un punto medio aislado y dos ángulos complementarios ($30^\\circ/60^\\circ$ o $37^\\circ/53^\\circ$), traza la base media para fabricar el triángulo rectángulo.',
           hint: `QM = ${L}/2 = ${qm} cm y ∠PQM = 90° → PQ = ${pqRaw} cm.`,
           ...opt,
         };
@@ -2412,11 +2666,16 @@
           prompt: `En la figura se acopla el rectángulo $ABCD$ al romboide $BEFC$ de modo que $m\\angle CAD = ${theta}^\\circ$ y $m\\angle EFC = ${90 - theta}^\\circ$. Si $CF = ${cf}\\text{ cm}$ y la diagonal $AC = ${ac}\\text{ cm}$, calcula $ED$.`,
           answerNum: ed,
           answerRaw: String(ed),
-          steps: [
-            { text: `Por simetría de diagonales en el rectángulo, $BD = AC = ${ac}\\text{ cm}$ y $m\\angle BDA = ${theta}^\\circ$.` },
-            { text: `Como $BE \\parallel CF$ y $m\\angle EFC = ${90 - theta}^\\circ$, el ángulo entre $BE$ (de longitud $CF = ${cf}\\text{ cm}$) y $BD$ resulta $90^\\circ$.` },
-            { text: 'Aplicamos Pitágoras en el triángulo rectángulo $EBD$:', tex: `ED = \\sqrt{${cf}^2 + ${ac}^2} = ${ed}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Diagonales del rectángulo', tex: 'BD = AC', note: 'Las diagonales de todo rectángulo tienen la misma longitud y forman triángulos isósceles con los lados.' },
+            { name: 'Teorema de Pitágoras', tex: 'ED^2 = BE^2 + BD^2', note: 'Aplicado en $\\triangle EBD$ una vez demostrado que $m\\angle EBD = 90^\\circ$.' },
           ],
+          steps: [
+            { title: 'Trasladar la diagonal $AC$ a $BD$', text: `En el rectángulo $ABCD$, las diagonales son iguales ($BD = AC = ${ac}\\text{ cm}$) y por simetría $m\\angle BDA = m\\angle CAD = ${theta}^\\circ$, de modo que $m\\angle CBD = ${theta}^\\circ$.` },
+            { title: 'Demostrar que $\\angle EBD = 90^\\circ$', text: `En el romboide $BEFC$, $BE = CF = ${cf}\\text{ cm}$ y $m\\angle EBC = m\\angle EFC = ${90 - theta}^\\circ$. Al sumar con $\\angle CBD$ resulta $m\\angle EBD = (${90 - theta}^\\circ) + ${theta}^\\circ = 90^\\circ$.` },
+            { title: 'Aplicar Pitágoras en $\\triangle EBD$', text: 'Con catetos $BE = ${cf}\\text{ cm}$ y $BD = ${ac}\\text{ cm}$, hallamos $ED$:', tex: `ED = \\sqrt{${cf}^2 + ${ac}^2} = ${ed}\\text{ cm}` },
+          ],
+          tip: 'Cuando veas un rectángulo pegado a un romboide con ángulos complementarios ($\\theta$ y $90^\\circ - \\theta$), busca el ángulo recto sumando ambos en el vértice común.',
           hint: `∠EBD = 90°, BE = CF = ${cf} cm, BD = AC = ${ac} cm → ED = ${ed} cm.`,
           ...opt,
         };
@@ -2458,10 +2717,15 @@
           prompt: `En el trapecio rectángulo $ABCD$ mostrado (recto en $A$ y $B$), $M$ es punto medio de $CD$ y se traza $MH \\perp AD$. Si el ángulo entre $BM$ y la vertical es complementario a $x = m\\angle CBM$ y la distancia $MH$ es ${cfg.ratio} $BM$ (con $BM = ${bm}\\text{ cm}$), determina $x$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: `Por ser $M$ punto medio del lado oblicuo $CD$, el segmento $MH$ proyecta la semialtura y forma con $BM$ un triángulo rectángulo notable de $${x}^\\circ$.` },
-            { text: `De la razón dada entre $MH$ y $BM = ${bm}\\text{ cm}$, identificamos el ángulo pedido:`, tex: `x = m\\angle CBM = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Proyección ortogonal y triángulo notable', tex: '\\sin(x) = \\frac{MH}{BM}', note: 'En el triángulo rectángulo auxiliar formado con la proyección $MH$ y el segmento $BM$.' },
           ],
+          steps: [
+            { title: 'Proyectar $B$ sobre $MH$', text: 'Al trazar $MH \\perp AD$ y la vertical desde $B$, se forma un triángulo rectángulo cuya hipotenusa es $BM = ${bm}\\text{ cm}$ y su cateto opuesto a $x$ mide $MH = ${mh}\\text{ cm}$.' },
+            { title: 'Calcular la razón trigonométrica', text: 'Dividimos la longitud de $MH$ entre la hipotenusa $BM$:', tex: `\\sin(x) = \\frac{${mh}}{${bm}}` },
+            { title: 'Identificar el ángulo notable', text: `Reconociendo el triángulo rectángulo notable correspondiente, obtenemos el ángulo agudo pedido:`, tex: `x = m\\angle CBM = ${x}^\\circ` },
+          ],
+          tip: 'En trapecios rectángulos con punto medio en el lado oblicuo, recuerda las razones notables ($\\frac{1}{2} \\to 30^\\circ$, $\\frac{3}{5} \\to 37^\\circ$, $\\frac{4}{5} \\to 53^\\circ$, $1 \\to 45^\\circ$).',
           hint: `Triángulo rectángulo notable con BM = ${bm} cm → x = ${x}°.`,
           ...opt,
         };
@@ -2506,10 +2770,15 @@
             prompt: `En un paralelogramo $ABCD$, se ubica un punto $E$ sobre $BC$ tal que $BE = ${be}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$. Si $AE$ corta a la diagonal $BD$ en $O$, halla la razón $\\frac{BO}{OD}$.`,
             answerNum: be / ad,
             answerRaw: rawAns,
-            steps: [
-              { text: `Como $BC \\parallel AD$, se tiene $AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}$.` },
-              { text: 'Por semejanza $\\triangle BOE \\sim \\triangle DOA$:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = ${texAns}` },
+            formulasUsed: [
+              { name: 'Semejanza en paralelogramo (Criterio AA)', tex: '\\triangle BOE \\sim \\triangle DOA \\implies \\frac{BO}{OD} = \\frac{BE}{AD}', note: 'Los ángulos alternos internos entre $BC \\parallel AD$ y opuestos por el vértice en $O$ garantizan la semejanza.' },
             ],
+            steps: [
+              { title: 'Hallar la longitud del lado opuesto $AD$', text: `En todo paralelogramo los lados opuestos son iguales, así que sumamos $BE + EC$:`, tex: `AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}` },
+              { title: 'Establecer la semejanza $\\triangle BOE \\sim \\triangle DOA$', text: 'Como $BE \\parallel AD$, los pares de ángulos alternos internos son congruentes, formando una mariposa semejante en torno a $O$.' },
+              { title: 'Calcular la razón $\\frac{BO}{OD}$', text: 'Igualamos la razón de segmentos sobre la diagonal con la razón de bases paralelas:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}} = ${texAns}` },
+            ],
+            tip: 'No confundas $BE/EC$ con $BE/AD$: en la semejanza con el lado completo $AD$ debes usar $BC = BE + EC$ en el denominador.',
             hint: `ΔBOE ~ ΔDOA → BO/OD = BE/AD = ${be}/${ad} = ${rawAns}.`,
             ...opt,
           };
@@ -2540,10 +2809,15 @@
           prompt: `En la figura, $ABCD$ es un paralelogramo y la secante $APFG$ corta a $BD$ en $P$, a $BC$ en $F$ y a la prolongación de $DC$ en $G$. Si $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$, calcula $FG$.`,
           answerNum: fg,
           answerRaw: String(fg),
-          steps: [
-            { text: 'Por semejanza entre los triángulos formados con los lados paralelos ($BC \\parallel AD$ y $AB \\parallel DG$):', tex: `AP^2 = PF \\cdot PG \\implies ${ap}^2 = ${pf} \\cdot PG \\implies PG = ${pg}\\text{ cm}` },
-            { text: 'Restamos $PF$ para obtener $FG$:', tex: `FG = PG - PF = ${pg} - ${pf} = ${fg}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Propiedad de la secante en paralelogramo', tex: 'AP^2 = PF \\cdot PG', note: 'Se deduce al combinar las semejanzas $\\triangle APD \\sim \\triangle FPB$ y $\\triangle APB \\sim \\triangle GPD$.' },
           ],
+          steps: [
+            { title: 'Relacionar las dos semejanzas en torno a $P$', text: 'Por $BF \\parallel AD$ tenemos $\\frac{AP}{PF} = \\frac{DP}{PB}$, y por $AB \\parallel DG$ tenemos $\\frac{PG}{AP} = \\frac{DP}{PB}$. Igualando ambas razones resulta $AP^2 = PF \\cdot PG$.' },
+            { title: 'Despejar el segmento total $PG$', text: `Sustituimos $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$:`, tex: `${ap}^2 = ${pf} \\cdot PG \\implies PG = \\frac{${ap * ap}}{${pf}} = ${pg}\\text{ cm}` },
+            { title: 'Calcular $FG$', text: 'Como $F$ está entre $P$ y $G$, restamos $PF$ de $PG$:', tex: `FG = PG - PF = ${pg} - ${pf} = ${fg}\\text{ cm}` },
+          ],
+          tip: 'Recuerda que $AP^2 = PF\\cdot PG$ usa el segmento completo $PG = PF + FG$, nunca $FG$ directamente.',
           hint: `AP² = PF·PG → PG = ${ap}²/${pf} = ${pg} → FG = ${pg} − ${pf} = ${fg} cm.`,
           ...opt,
         };
@@ -2577,10 +2851,16 @@
           prompt: `Desde un punto exterior $P$ se trazan las tangentes $PA$ y $PB$ a una circunferencia. Se traza una perpendicular desde $A$ hacia la recta tangente en $B$, determinando con la cuerda $AB$ un ángulo de $45^\\circ - \\beta$ (tal que $m\\angle PAB = 45^\\circ + \\beta$, con $\\beta = ${beta}^\\circ$). Calcula $x = m\\angle APB$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: `Como $PA = PB$, el triángulo $PAB$ es isósceles con $m\\angle PAB = m\\angle PBA = 45^\\circ + ${beta}^\\circ = ${45 + beta}^\\circ$.` },
-            { text: 'Por suma de ángulos interiores en $\\triangle PAB$:', tex: `x = 180^\\circ - 2(${45 + beta}^\\circ) = 90^\\circ - 2(${beta}^\\circ) = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Tangentes iguales desde un punto exterior', tex: 'PA = PB \\implies m\\angle PAB = m\\angle PBA', note: 'Las dos tangentes trazadas desde $P$ tienen igual longitud y forman un triángulo isósceles $PAB$.' },
+            { name: 'Suma interna en $\\triangle PAB$', tex: 'x + 2\\cdot m\\angle PAB = 180^\\circ', note: 'Permite despejar el ángulo exterior $x = m\\angle APB$.' },
           ],
+          steps: [
+            { title: 'Identificar el triángulo isósceles $PAB$', text: `Como $PA$ y $PB$ son tangentes desde $P$, se cumple $PA = PB$, por lo que ambos ángulos en la base $AB$ son iguales:` },
+            { title: 'Evaluar el ángulo en la base $AB$', text: `Con $\\beta = ${beta}^\\circ$, cada ángulo basal mide:`, tex: `m\\angle PAB = m\\angle PBA = 45^\\circ + ${beta}^\\circ = ${45 + beta}^\\circ` },
+            { title: 'Despejar $x$ en $\\triangle PAB$', text: 'Restamos el doble del ángulo basal de $180^\\circ$:', tex: `x = 180^\\circ - 2(${45 + beta}^\\circ) = 90^\\circ - 2(${beta}^\\circ) = ${x}^\\circ` },
+          ],
+          tip: 'Siempre que tengas dos tangentes desde un punto exterior $P$, marca al instante $PA = PB$ para aprovechar la simetría isósceles.',
           hint: `∠PAB = ∠PBA = 45° + ${beta}° → x = 90° − 2(${beta}°) = ${x}°.`,
           ...opt,
         };
@@ -2636,10 +2916,15 @@
             prompt: `En la figura, un hexágono convexo está circunscrito a una circunferencia. Sus lados alternos impares miden $${a === 1 ? 'x' : a + 'x'}\\text{ cm}$, $${b === 1 ? 'x' : b + 'x'}\\text{ cm}$ y $${c === 1 ? 'x' : c + 'x'}\\text{ cm}$, mientras que los lados pares miden $${l2}\\text{ cm}$, $${l4}\\text{ cm}$ y $${safeL6}\\text{ cm}$. Calcula $x$.`,
             answerNum: safeX,
             answerRaw: String(safeX),
-            steps: [
-              { text: 'Por tangentes iguales desde cada vértice, la suma de los lados alternos es igual:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} + ${c === 1 ? 'x' : c + 'x'} = ${l2} + ${l4} + ${safeL6}` },
-              { text: 'Reducimos y despejamos $x$:', tex: `${a + b + c}x = ${l2 + l4 + safeL6} \\implies x = ${safeX}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Generalización de Pitot (Hexágono circunscrito)', tex: 'L_1 + L_3 + L_5 = L_2 + L_4 + L_6', note: 'En todo polígono de número par de lados circunscrito, la suma de los lados alternos impares iguala a la de los pares.' },
             ],
+            steps: [
+              { title: 'Justificar por tangentes iguales', text: 'Desde cada uno de los $6$ vértices salen dos segmentos tangentes iguales hacia la circunferencia; al agrupar los lados alternos, cada par de tangentes aparece una vez en cada lado de la igualdad.' },
+              { title: 'Plantear la ecuación de lados alternos', text: 'Igualamos la suma de los tres lados impares con la de los tres lados pares:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} + ${c === 1 ? 'x' : c + 'x'} = ${l2} + ${l4} + ${safeL6}` },
+              { title: 'Despejar $x$', text: `Sumamos ambos lados y dividimos entre $${a + b + c}$:`, tex: `${a + b + c}x = ${l2 + l4 + safeL6} \\implies x = ${safeX}\\text{ cm}` },
+            ],
+            tip: 'La propiedad de Pitot no es exclusiva de cuadriláteros: funciona en cualquier polígono circunscrito con número PAR de lados (6, 8, ...).',
             hint: `(${a}+${b}+${c})x = ${l2}+${l4}+${safeL6} → x = ${safeX} cm.`,
             ...opt,
           };
@@ -2661,10 +2946,16 @@
           prompt: `En la semicircunferencia mostrada de diámetro $AB$, las cuerdas desde los extremos $A$ y $B$ se cruzan dejando un arco superior $\\widehat{CD}$ de medida $${alpha}^\\circ$. Calcula la medida del ángulo agudo $x$ formado en su intersección.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'En la semicircunferencia, los arcos laterales suman $180^\\circ - ' + alpha + '^\\circ = ' + (180 - alpha) + '^\\circ$.' },
-            { text: 'El ángulo inscrito/interior formado por las cuerdas cruzadas equivale a la semisuma de dichos arcos:', tex: `x = \\frac{180^\\circ - ${alpha}^\\circ}{2} = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Arco de la semicircunferencia', tex: 'm\\widehat{AC} + m\\widehat{CD} + m\\widehat{DB} = 180^\\circ', note: 'La semicircunferencia completa mide $180^\\circ$.' },
+            { name: 'Ángulo interior en la circunferencia', tex: 'x = \\frac{m\\widehat{AC} + m\\widehat{DB}}{2}', note: 'El ángulo agudo en el cruce de las cuerdas es la semisuma de los dos arcos laterales.' },
           ],
+          steps: [
+            { title: 'Identificar la medida de la semicircunferencia', text: `Como $AB$ es diámetro, el arco superior completo $\\widehat{AB}$ mide $180^\\circ$.` },
+            { title: 'Hallar la suma de los arcos laterales', text: `Restando el arco central $\\widehat{CD} = ${alpha}^\\circ$ de $180^\\circ$, los arcos laterales $\\widehat{AC}$ y $\\widehat{DB}$ suman:`, tex: `m\\widehat{AC} + m\\widehat{DB} = 180^\\circ - ${alpha}^\\circ = ${180 - alpha}^\\circ` },
+            { title: 'Aplicar la fórmula del ángulo interior', text: 'El ángulo agudo $x$ en la intersección de las cuerdas es la semisuma de dichos arcos:', tex: `x = \\frac{${180 - alpha}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          tip: 'También puedes unir $C$ con $B$ y usar ángulo inscrito: $\\angle CBD = \\frac{\\alpha}{2}$ y $\\angle ACB = 90^\\circ$, dando $x = 90^\\circ - \\frac{\\alpha}{2}$.',
           hint: `x = (180° − ${alpha}°)/2 = ${x}°.`,
           ...opt,
         };
@@ -2720,12 +3011,18 @@
             ...(level !== 'deco' ? { diagram: { type: 'met_tangente_cuerdas', data: { pa: `${ab}`, ab: `${bc}`, pt: 'AT' } } } : {}),
             prompt: `En el gráfico adjunto, $AT$ es tangente a la circunferencia y la secante $ABCD$ es cortada en $C$ por la cuerda $TQ$. Si $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$, $TC = ${tc}\\text{ cm}$ y $CQ = ${cq}\\text{ cm}$, halla la longitud de $AT$.`,
             answerNum: sim.num,
-            answerRaw: rawAns,
-            steps: [
-              { text: 'Por el teorema de las cuerdas en la intersección $C$, hallamos $CD$:', tex: `BC \\cdot CD = TC \\cdot CQ \\implies ${bc} \\cdot CD = ${tc} \\cdot ${cq} \\implies CD = ${cd}\\text{ cm}` },
-              { text: `Calculamos el segmento secante total $AD = ${ab} + ${bc} + ${cd} = ${ad}\\text{ cm}$ y aplicamos potencia en $A$:`, tex: `AT^2 = AB \\cdot AD = ${ab} \\cdot ${ad} = ${sq} \\implies AT = ${sim.tex}\\text{ cm}` },
+            answerRaw: sim.raw,
+            formulasUsed: [
+              { name: 'Teorema de las cuerdas', tex: 'BC \\cdot CD = TC \\cdot CQ', note: 'Para dos cuerdas que se cortan en un punto interior $C$, los productos de sus segmentos son iguales.' },
+              { name: 'Teorema de la tangente y secante', tex: 'AT^2 = AB \\cdot AD', note: 'Donde $AD = AB + BC + CD$ es la secante completa desde el punto exterior $A$.' },
             ],
-            hint: `CD = (${tc}·${cq})/${bc} = ${cd} → AT = √(${ab}·${ad}) = ${rawAns} cm.`,
+            steps: [
+              { title: 'Calcular $CD$ por teorema de las cuerdas', text: 'En la intersección interior $C$ de las cuerdas $BD$ y $TQ$, igualamos los productos de segmentos:', tex: `${bc} \\cdot CD = ${tc} \\cdot ${cq} \\implies CD = \\frac{${tc * cq}}{${bc}} = ${cd}\\text{ cm}` },
+              { title: 'Obtener la secante total $AD$', text: 'Sumamos los tres tramos consecutivos desde $A$ hasta $D$:', tex: `AD = AB + BC + CD = ${ab} + ${bc} + ${cd} = ${ad}\\text{ cm}` },
+              { title: 'Hallar $AT$ por potencia desde $A$', text: 'Aplicamos $AT^2 = AB \\cdot AD$ y simplificamos la raíz:', tex: `AT = \\sqrt{${ab} \\cdot ${ad}} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+            ],
+            tip: 'Resuelve en orden: primero cuerdas adentro para hallar $CD$, luego potencia afuera con toda la secante $AD$.',
+            hint: `CD = (${tc}·${cq})/${bc} = ${cd} → AT = √(${ab}·${ad}) = ${sim.raw} cm.`,
             ...opt,
           };
         }
@@ -2749,10 +3046,15 @@
           prompt: `En la figura, dos pares de secantes determinan tres arcos consecutivos $\\widehat{AB} = ${arcMin}^\\circ$, $\\widehat{CD}$ y $\\widehat{EF} = ${arcMax}^\\circ$. Si el ángulo exterior entre los dos primeros arcos mide $x$ y entre los dos últimos mide $${k === 1 ? 'x' : k + 'x'}$, calcula $x$.`,
           answerNum: x,
           answerRaw: String(x),
-          steps: [
-            { text: 'Por ángulo exterior, expresamos el arco intermedio $\\widehat{CD}$:', tex: `m\\widehat{CD} = ${arcMin}^\\circ + 2x` },
-            { text: 'Aplicamos el ángulo exterior con el arco mayor:', tex: `${k === 1 ? 'x' : k + 'x'} = \\frac{${arcMax}^\\circ - (${arcMin}^\\circ + 2x)}{2} \\implies ${2 * k + 2}x = ${arcMax - arcMin}^\\circ \\implies x = ${x}^\\circ` },
+          formulasUsed: [
+            { name: 'Ángulo exterior entre dos secantes', tex: '\\alpha = \\frac{\\text{Arco mayor} - \\text{Arco menor}}{2}', note: 'Aplica la semidiferencia a cada par de secantes que comparten el arco intermedio $\\widehat{CD}$.' },
           ],
+          steps: [
+            { title: 'Expresar el arco intermedio $\\widehat{CD}$', text: `Del primer ángulo exterior $x$ entre $\\widehat{CD}$ y $\\widehat{AB} = ${arcMin}^\\circ$:`, tex: `x = \\frac{m\\widehat{CD} - ${arcMin}^\\circ}{2} \\implies m\\widehat{CD} = ${arcMin}^\\circ + 2x` },
+            { title: 'Plantear la ecuación del segundo ángulo exterior', text: `Con el arco mayor $\\widehat{EF} = ${arcMax}^\\circ$ y el arco intermedio $\\widehat{CD}$:`, tex: `${k === 1 ? 'x' : k + 'x'} = \\frac{${arcMax}^\\circ - (${arcMin}^\\circ + 2x)}{2}` },
+            { title: 'Despejar $x$', text: `Multiplicamos por $2$ y agrupamos las $x$ (${2 * k}x + 2x = ${2 * k + 2}x):`, tex: `${2 * k + 2}x = ${arcMax - arcMin}^\\circ \\implies x = ${x}^\\circ` },
+          ],
+          tip: 'Como atajo rápido, la diferencia entre los arcos extremos $\\widehat{EF} - \\widehat{AB}$ siempre iguala al doble de la suma de los ángulos exteriores.',
           hint: `m(CD) = ${arcMin}° + 2x → ${2 * k + 2}x = ${arcMax - arcMin}° → x = ${x}°.`,
           ...opt,
         };
@@ -2795,11 +3097,16 @@
             prompt: `En el rombo mostrado de lado $${2 * R}\\text{ cm}$ y ángulos interiores de $60^\\circ$ y $120^\\circ$, se trazan cuatro sectores circulares centrados en cada vértice de radio $${R}\\text{ cm}$. Calcula el área de la región central sombreada.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
-            steps: [
-              { text: `El área del rombo de lado $L = ${2 * R}\\text{ cm}$ y ángulo $60^\\circ$ es:`, tex: `A_{\\text{rombo}} = (${2 * R})^2\\sin 60^\\circ = ${2 * r2}\\sqrt{3}\\text{ cm}^2` },
-              { text: 'Los cuatro sectores suman $2(60^\\circ) + 2(120^\\circ) = 360^\\circ$, formando un círculo completo de radio $R = ' + R + '$:', tex: `A_{\\text{sectores}} = \\pi(${R})^2 = ${r2}\\pi\\text{ cm}^2` },
-              { text: 'Restamos para hallar el área sombreada:', tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Área del rombo por ángulo interior', tex: 'A_{\\text{rombo}} = L^2 \\sin(\\theta)', note: 'Donde $L = 2R$ es el lado del rombo y $\\theta = 60^\\circ$ su ángulo agudo.' },
+              { name: 'Suma de los cuatro sectores', tex: 'A_{\\text{4 sectores}} = \\frac{\\pi R^2(60^\\circ + 120^\\circ + 60^\\circ + 120^\\circ)}{360^\\circ} = \\pi R^2', note: 'Los cuatro ángulos interiores de todo cuadrilátero suman $360^\\circ$, formando un círculo completo de radio $R$.' },
             ],
+            steps: [
+              { title: 'Calcular el área del rombo', text: `Con lado $L = ${2 * R}\\text{ cm}$ y ángulo agudo $60^\\circ$, hallamos el área total del rombo:`, tex: `A_{\\text{rombo}} = (${2 * R})^2\\sin 60^\\circ = ${4 * r2}\\cdot\\frac{\\sqrt{3}}{2} = ${2 * r2}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Reunir los cuatro sectores circulares', text: `Como los cuatro vértices tienen radios iguales ($R = ${R}\\text{ cm}$) y sus ángulos suman $360^\\circ$, los cuatro sectores juntos forman un círculo completo:`, tex: `A_{\\text{sectores}} = \\pi(${R})^2 = ${r2}\\pi\\text{ cm}^2` },
+              { title: 'Restar para el área sombreada', text: 'Al rombo le quitamos el círculo equivalente:', tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'En cualquier cuadrilátero con 4 sectores iguales centrados en sus vértices, la suma de los 4 sectores siempre equivale a UN círculo completo ($\\pi R^2$).',
             hint: `Rombo ${2 * r2}√3 menos círculo ${r2}π → ${ansRaw} cm².`,
             ...opt,
           };
@@ -2830,11 +3137,16 @@
             prompt: `En la figura, las tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región sombreada entre ellas.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
-            steps: [
-              { text: `El triángulo equilátero que une los centros tiene lado $2r = ${2 * r}\\text{ cm}$ y área $${r * r}\\sqrt{3}\\text{ cm}^2$.` },
-              { text: `Los $3$ sectores de $60^\\circ$ suman un semicírculo de área $${coef}\\pi\\text{ cm}^2$.` },
-              { text: 'Restamos ambas áreas:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{(2r)^2\\sqrt{3}}{4} = r^2\\sqrt{3}', note: 'Los centros forman un triángulo equilátero de lado $2r$.' },
+              { name: 'Suma de tres sectores de $60^\\circ$', tex: 'A_{\\text{sectores}} = \\frac{\\pi r^2}{2}', note: 'Tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo).' },
             ],
+            steps: [
+              { title: 'Calcular el área del triángulo de centros', text: `Al unir los centros se forma un triángulo equilátero de lado $2r = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${r * r}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Calcular el área de los tres sectores internos', text: `Los tres sectores de $60^\\circ$ equivalen a medio círculo de radio $r = ${r}\\text{ cm}$:`, tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
+              { title: 'Restar y factorizar', text: 'Restamos el semicírculo del triángulo equilátero:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'En tres círculos iguales tangentes dos a dos, el área encerrada siempre tiene la forma $\\frac{r^2}{2}(2\\sqrt{3} - \\pi)$.',
             hint: `Δ equilátero menos semicírculo → ${ansRaw} cm².`,
             ...opt,
           };
@@ -2864,11 +3176,16 @@
           prompt: `En el gráfico adjunto, un triángulo equilátero tiene lado $2r = ${2 * r}\\text{ cm}$ y se recorta en uno de sus vértices un sector circular de radio $r = ${r}\\text{ cm}$ y $60^\\circ$. Calcula el área exacta de la región restante.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
-          steps: [
-            { text: `El área del triángulo equilátero de lado $${2 * r}\\text{ cm}$ es $${r2}\\sqrt{3}\\text{ cm}^2$.` },
-            { text: `El área del sector circular de $60^\\circ$ y radio $${r}\\text{ cm}$ es $\\frac{\\pi(${r})^2}{6} = ${piCoef}\\pi\\text{ cm}^2$.` },
-            { text: 'Restamos para hallar el área pedida:', tex: `S = ${r2}\\sqrt{3} - ${piCoef}\\pi = ${ansTex}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{L^2\\sqrt{3}}{4}', note: 'Donde $L = 2r$ es la longitud del lado del triángulo.' },
+            { name: 'Área del sector circular de $60^\\circ$', tex: 'A_{\\text{sector}} = \\frac{\\pi r^2 \\cdot 60^\\circ}{360^\\circ} = \\frac{\\pi r^2}{6}', note: 'Un sector de $60^\\circ$ equivale exactamente a la sexta parte del círculo.' },
           ],
+          steps: [
+            { title: 'Calcular el área del triángulo equilátero', text: `Con lado $L = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${r2}\\sqrt{3}\\text{ cm}^2` },
+            { title: 'Calcular el área del sector recortado', text: `Un ángulo de $60^\\circ$ representa $\\frac{1}{6}$ del círculo completo de radio $r = ${r}\\text{ cm}$:`, tex: `A_{\\text{sector}} = \\frac{\\pi(${r})^2}{6} = ${piCoef}\\pi\\text{ cm}^2` },
+            { title: 'Restar el sector y factorizar', text: 'Al área del triángulo le restamos el sector circular:', tex: `S = ${r2}\\sqrt{3} - ${piCoef}\\pi = ${ansTex}\\text{ cm}^2` },
+          ],
+          tip: 'Antes de operar con grados, simplifica $\\frac{60^\\circ}{360^\\circ} = \\frac{1}{6}$ para evitar números grandes.',
           hint: `${r2}√3 − ${piCoef}π = ${ansRaw} cm².`,
           ...opt,
         };
@@ -2927,10 +3244,16 @@
             prompt: `En el gráfico, un semicírculo cuyo diámetro está contenido en $AC$ es tangente a los lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$ de un triángulo $ABC$ de área $${S}\\text{ cm}^2$. Halla el área exacta del semicírculo.`,
             answerNum: (coefNum / coefDen) * Math.PI,
             answerRaw: rawAns,
-            steps: [
-              { text: 'Dividiendo $\\triangle ABC$ por la ceviana desde $B$ al centro del semicírculo, el radio $r$ es la altura de ambos subtriángulos:' , tex: `S = \\frac{AB\\cdot r}{2} + \\frac{BC\\cdot r}{2} \\implies r = \\frac{2S}{AB + BC} = ${formatFrac(num, den)}\\text{ cm}` },
-              { text: 'Calculamos el área del semicírculo:', tex: `A_{\\text{semi}} = \\frac{\\pi r^2}{2} = ${texAns}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Descomposición de áreas por ceviana al centro', tex: 'S = \\frac{AB\\cdot r}{2} + \\frac{BC\\cdot r}{2} \\implies r = \\frac{2S}{AB + BC}', note: 'Al unir el centro del semicírculo con $B$, el radio $r$ actúa como altura de $\\triangle ABO$ y $\\triangle BCO$.' },
+              { name: 'Área del semicírculo', tex: 'A_{\\text{semi}} = \\frac{\\pi r^2}{2}', note: 'Mitad del área del círculo de radio $r$.' },
             ],
+            steps: [
+              { title: 'Unir el vértice $B$ con el centro $O$ del semicírculo', text: 'Al trazar $BO$, $\\triangle ABC$ queda dividido en $\\triangle ABO$ y $\\triangle BCO$, cuyas alturas relativas a $AB$ y $BC$ miden exactamente $r$ (por tangencia).' },
+              { title: 'Despejar el radio $r$', text: `Sumamos ambas áreas e igualamos al área total $S = ${S}\\text{ cm}^2$:`, tex: `\\frac{${ab}\\cdot r}{2} + \\frac{${bc}\\cdot r}{2} = ${S} \\implies r = \\frac{2(${S})}{${ab} + ${bc}} = ${formatFrac(num, den)}\\text{ cm}` },
+              { title: 'Calcular el área del semicírculo', text: 'Elevamos $r$ al cuadrado y multiplicamos por $\\frac{\\pi}{2}$:', tex: `A_{\\text{semi}} = \\frac{\\pi r^2}{2} = ${texAns}\\text{ cm}^2` },
+            ],
+            tip: 'En semicírculos inscritos tangentes a dos lados, une siempre el centro con el vértice opuesto y suma las áreas de los dos subtriángulos.',
             hint: `r = 2(${S})/(${ab}+${bc}) → A = πr²/2 = ${rawAns} cm².`,
             ...opt,
           };
@@ -2960,10 +3283,16 @@
             prompt: `En la figura, el círculo sombreado está inscrito en el sector circular de radio $R = ${R}\\text{ cm}$ y ángulo central $60^\\circ$. Calcula el área exacta del círculo.`,
             answerNum: coef * Math.PI,
             answerRaw: ansRaw,
-            steps: [
-              { text: 'La bisectriz de $60^\\circ$ forma un triángulo rectángulo con $\\sin 30^\\circ = \\frac{r}{R - r}$:', tex: `r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
-              { text: 'Calculamos el área del círculo:', tex: `A = \\pi(${r})^2 = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Inradio en sector de $60^\\circ$', tex: '\\sin 30^\\circ = \\frac{r}{R - r} \\implies r = \\frac{R}{3}', note: 'La bisectriz del ángulo de $60^\\circ$ genera un triángulo notable de $30^\\circ$.' },
+              { name: 'Área del círculo', tex: 'A = \\pi r^2', note: 'Área de la región circular sombreada.' },
             ],
+            steps: [
+              { title: 'Trazar la bisectriz del ángulo de $60^\\circ$', text: 'El centro del círculo inscrito está sobre la bisectriz, a distancia $R - r$ del vértice del sector, y forma $30^\\circ$ con los radios.' },
+              { title: 'Despejar $r$ con $\\sin 30^\\circ = \\frac{1}{2}$', text: `Igualamos la razón trigonométrica en el triángulo rectángulo formado:`, tex: `\\frac{r}{${R} - r} = \\frac{1}{2} \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
+              { title: 'Calcular el área del círculo sombreado', text: 'Elevamos $r$ al cuadrado y multiplicamos por $\\pi$:', tex: `A = \\pi(${r})^2 = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Recuerda el atajo: para un sector de $60^\\circ$, $r = R/3$; no lo confundas con un cuadrante ($90^\\circ$), donde $r = R(\\sqrt{2} - 1)$.',
             hint: `r = R/3 = ${r} cm → A = ${ansRaw} cm².`,
             ...opt,
           };
@@ -2999,10 +3328,16 @@
           prompt: `En el cuadrante circular $AOB$ mostrado de radio $2r = ${2 * r}\\text{ cm}$, se traza el semicírculo interior de diámetro $OB$ y la tangente horizontal superior. Calcula el área exacta de la región sombreada comprendida entre el arco mayor y el semicírculo.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
-          steps: [
-            { text: `El cuadrante tiene radio $${2 * r}\\text{ cm}$ y el semicírculo tiene radio $r = ${r}\\text{ cm}$.` },
-            { text: 'Por corte de la tangente horizontal a distancia $r$, el ángulo central en el cuadrante es $60^\\circ$ y se resta un triángulo equilátero/rectángulo de área $\\frac{r^2\\sqrt{3}}{2}$:' , tex: `S = \\frac{2\\pi(${r})^2}{3} - \\frac{(${r})^2\\sqrt{3}}{2} = ${ansTex}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Área del sector circular', tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}', note: 'Donde $R = 2r$ para el cuadrante y $\\theta$ es el ángulo central.' },
+            { name: 'Área del triángulo rectángulo notable ($30^\\circ\\text{--}60^\\circ$)', tex: 'A_{\\triangle} = \\frac{r \\cdot r\\sqrt{3}}{2} = \\frac{r^2\\sqrt{3}}{2}', note: 'Aparece al unir el origen $O$ con el punto de corte de la tangente horizontal.' },
           ],
+          steps: [
+            { title: 'Identificar los radios y el ángulo de $60^\\circ$', text: `El cuadrante tiene radio $R = 2r = ${2 * r}\\text{ cm}$ y el semicírculo tiene radio $r = ${r}\\text{ cm}$. La tangente horizontal superior pasa a distancia $r$ de $OB$, por lo que $\\sin(\\theta) = \\frac{r}{2r} = \\frac{1}{2} \\implies \\theta = 30^\\circ$ (dejando $60^\\circ$ respecto a $OA$).` },
+            { title: 'Descomponer la región sombreada', text: 'Restando el sector/semicírculo interior y el triángulo notable de catetos $r$ y $r\\sqrt{3}$, el área pedida combina el sector de $60^\\circ$ de radio $2r$ (equivalente a $\\frac{2\\pi r^2}{3}$) menos $\\frac{r^2\\sqrt{3}}{2}$.' },
+            { title: 'Evaluar la expresión exacta', text: `Sustituimos $r = ${r}\\text{ cm}$:`, tex: `S = \\frac{2\\pi(${r})^2}{3} - \\frac{(${r})^2\\sqrt{3}}{2} = ${ansTex}\\text{ cm}^2` },
+          ],
+          tip: 'Cuando una tangente paralela al radio corta a un arco de radio $2r$ a distancia $r$, siempre aparece el triángulo notable de $30^\\circ\\text{--}60^\\circ$.',
           hint: `S = 2πr²/3 − r²√3/2 = ${ansRaw} cm².`,
           ...opt,
         };
@@ -4838,11 +5173,16 @@
             prompt: `Dos avenidas rectilíneas paralelas están conectadas por una ciclovía quebrada en tres tramos. Los ángulos agudos que forma la ciclovía hacia el este miden $${p}x$ y $${q}x$, mientras que los orientados hacia el oeste miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. ${askObtuse ? 'Calcula la medida del ángulo obtuso suplementario al ángulo de $' + (r === 1 ? 'x' : r + 'x') + '$.' : 'Determina el valor de $x$.'}`,
             answerNum: targetAngle,
             answerRaw: String(targetAngle),
-            steps: [
-              { text: 'Por ángulos entre rectas paralelas, la suma de los ángulos orientados hacia el este iguala a la de los orientados hacia el oeste:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
-              { text: 'Despejamos $x$:', tex: `${p + q - r}x = ${theta}^\\circ \\implies x = ${x}^\\circ` },
-              ...(askObtuse ? [{ text: 'Calculamos el ángulo suplementario pedido:', tex: `180^\\circ - ${r}(${x}^\\circ) = ${targetAngle}^\\circ` }] : []),
+            formulasUsed: [
+              { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{este}} = \\sum \\beta_{\\text{oeste}}', note: 'En trayectorias entre avenidas paralelas, la suma de giros hacia un sentido iguala a la del sentido contrario.' },
+              ...(askObtuse ? [{ name: 'Ángulos suplementarios', tex: 'S(\\gamma) = 180^\\circ - \\gamma', note: 'El ángulo obtuso adyacente completa $180^\\circ$ con el ángulo agudo.' }] : []),
             ],
+            steps: [
+              { title: 'Modelar el desvío entre paralelas', text: 'Igualamos la suma de los ángulos agudos hacia el este con los orientados hacia el oeste:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
+              { title: 'Despejar la variable $x$', text: `Agrupamos los términos con $x$ (${p + q}x - ${r}x = ${p + q - r}x):`, tex: `${p + q - r}x = ${theta}^\\circ \\implies x = ${x}^\\circ` },
+              { title: 'Responder la pregunta exacta', text: askObtuse ? `Como piden el suplemento obtuso del ángulo de $${r === 1 ? 'x' : r + 'x'} = ${r * x}^\\circ$, restamos de $180^\\circ$:` : `El valor pedido es directamente $x$:`, tex: askObtuse ? `180^\\circ - ${r * x}^\\circ = ${targetAngle}^\\circ` : `x = ${x}^\\circ` },
+            ],
+            tip: 'En problemas DECO urbanos, traduce "hacia el este / oeste" a izquierda / derecha del serrucho y revisa si preguntan por $x$ o por su suplemento.',
             hint: `(${p}+${q})x = ${r}x + ${theta}° → x = ${x}°${askObtuse ? ` → suplemento = ${targetAngle}°` : ''}.`,
             ...opt,
           };
@@ -4876,13 +5216,19 @@
             : `En una avenida rectilínea se encuentran cuatro paraderos consecutivos $A$, $B$, $C$ y $D$ de modo que $AD = ${ad}\\text{ m}$ y $BC = ${bc}\\text{ m}$. Si $M$ y $N$ son los puntos medios de los tramos extremos $AB$ y $CD$, ¿qué distancia separa a $M$ de $N$?`,
           answerNum: ans,
           answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Distancia entre puntos medios de segmentos extremos', tex: 'MN = \\frac{AB}{2} + BC + \\frac{CD}{2} = \\frac{AD + BC}{2}', note: 'Donde $M$ y $N$ son puntos medios de $AB$ y $CD$, y $BC$ es el tramo central compartido.' },
+          ],
           steps: [
-            { text: 'La distancia entre los puntos medios $M$ y $N$ suma la mitad de los tramos extremos más el tramo central $BC$:', tex: `MN = \\frac{AB}{2} + BC + \\frac{CD}{2} = \\frac{AD + BC}{2}` },
+            { title: 'Descomponer el segmento $MN$', text: 'La distancia entre las casetas $M$ y $N$ reúne la segunda mitad de $AB$, todo el tramo central $BC$ y la primera mitad de $CD$:', tex: 'MN = \\frac{AB}{2} + BC + \\frac{CD}{2}' },
+            { title: 'Expresar en función de $AD$ y $BC$', text: 'Como $AB + CD = AD - BC$, al sustituir obtenemos la relación directa:', tex: 'MN = \\frac{AD - BC}{2} + BC = \\frac{AD + BC}{2}' },
             {
-              text: askAd ? 'Despejamos la distancia total $AD$:' : 'Sustituimos los datos conocidos:',
+              title: askAd ? 'Despejar $AD$' : 'Calcular $MN$',
+              text: askAd ? 'Reemplazamos $MN$ y $BC$ para hallar la distancia total entre los paraderos extremos:' : 'Sustituimos $AD$ y $BC$ directamente:',
               tex: askAd ? `AD = 2(${mn}) - ${bc} = ${ad}\\text{ m}` : `MN = \\frac{${ad} + ${bc}}{2} = ${mn}\\text{ m}`,
             },
           ],
+          tip: 'No intentes adivinar cuánto miden $AB$ y $CD$ por separado: su suma siempre queda determinada por $AD - BC$.',
           hint: `MN = (AD + BC)/2 → ${askAd ? `AD = 2(${mn}) − ${bc} = ${ad} m` : `MN = (${ad}+${bc})/2 = ${mn} m`}.`,
           ...opt,
         };
