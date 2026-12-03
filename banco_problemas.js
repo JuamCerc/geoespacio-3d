@@ -3384,11 +3384,16 @@
               prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, se unen los centros $T$, $O$ y $P$ de tres caras concurrentes en un mismo vértice. Si el área del triángulo $TOP$ es $${sTex}\\text{ cm}^2$, calcula el volumen del cubo.`,
               answerNum: vol,
               answerRaw: String(vol),
-              steps: [
-                { text: 'Cada lado del triángulo $TOP$ une dos centros de caras adyacentes y mide $\\frac{a\\sqrt{2}}{2}$, por lo que es equilátero:' , tex: `S_{TOP} = \\frac{(a\\sqrt{2}/2)^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8}` },
-                { text: `Igualamos con $${sTex}\\text{ cm}^2$ para hallar la arista $a$:` , tex: `\\frac{a^2}{8} = ${coef} \\implies a = ${a}\\text{ cm}` },
-                { text: 'Calculamos el volumen del cubo:', tex: `V = ${a}^3 = ${vol}\\text{ cm}^3` },
+              formulasUsed: [
+                { name: 'Segmento entre centros de caras adyacentes', tex: 'L = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo y $L$ la distancia entre centros de dos caras concurrentes.' },
+                { name: 'Área del triángulo equilátero y volumen del cubo', tex: 'S_{\\triangle} = \\frac{L^2\\sqrt{3}}{4},\\quad V = a^3', note: 'Al sustituir $L = a\\sqrt{2}/2$ se obtiene $S_{TOP} = a^2\\sqrt{3}/8$.' },
               ],
+              steps: [
+                { title: 'Identificar la naturaleza del triángulo $TOP$', text: 'Cada lado de $\\triangle TOP$ une los centros de dos caras adyacentes del cubo. Si trazamos las paralelas medias en el triángulo formado por las diagonales de esas caras, cada lado mide $L = \\frac{a\\sqrt{2}}{2}$, por lo que $\\triangle TOP$ es equilátero:' , tex: `S_{TOP} = \\frac{(a\\sqrt{2}/2)^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8}` },
+                { title: 'Despejar la arista $a$ del cubo', text: `Igualamos esta expresión con el área dada ($${sTex}\\text{ cm}^2$):`, tex: `\\frac{a^2\\sqrt{3}}{8} = ${sTex} \\implies a^2 = ${8 * coef} \\implies a = ${a}\\text{ cm}` },
+                { title: 'Calcular el volumen del cubo', text: 'Elevamos la arista encontrada al cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
+              ],
+              tip: 'Recuerda que el segmento que une centros de caras adyacentes mide $a\\sqrt{2}/2$, exactamente la mitad de la diagonal de una cara.',
               hint: `S_TOP = a²√3/8 = ${coef}√3 → a = ${a} cm → V = ${vol} cm³.`,
               ...opt,
             };
@@ -3420,10 +3425,16 @@
             prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$ cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo $\\triangle BEG$ formado al unir tres vértices no consecutivos dos a dos.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
-            steps: [
-              { text: 'Cada lado del triángulo es la diagonal de una cara cuadrada del cubo:', tex: `L = a\\sqrt{2} = ${a}\\sqrt{2}\\text{ cm}` },
-              { text: 'Como los tres lados son iguales, el triángulo es equilátero y su área es:', tex: `S = \\frac{L^2\\sqrt{3}}{4} = \\frac{(${a}\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{${2 * a * a}\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Diagonal de una cara del cubo', tex: 'd_{\\text{cara}} = a\\sqrt{2}', note: 'Donde $a$ es la arista de cada cara cuadrada.' },
+              { name: 'Área del triángulo equilátero', tex: 'S = \\frac{L^2\\sqrt{3}}{4}', note: 'Con $L = a\\sqrt{2}$ resulta la fórmula directa $S = a^2\\sqrt{3}/2$.' },
             ],
+            steps: [
+              { title: 'Determinar la longitud de los lados', text: 'Al unir tres vértices no consecutivos ($B$, $E$ y $G$), cada segmento ($BE$, $EG$ y $BG$) es la diagonal de una cara cuadrada del cubo:', tex: `L = a\\sqrt{2} = ${a}\\sqrt{2}\\text{ cm}` },
+              { title: 'Reconocer el triángulo equilátero', text: 'Como los tres lados miden lo mismo ($' + a + '\\sqrt{2}\\text{ cm}$), $\\triangle BEG$ es un triángulo equilátero.' },
+              { title: 'Calcular el área exacta', text: 'Aplicamos la fórmula del área del triángulo equilátero:', tex: `S = \\frac{L^2\\sqrt{3}}{4} = \\frac{(${a}\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{${2 * a * a}\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Al unir tres vértices alternados de un cubo siempre obtienes un triángulo equilátero de lado $a\\sqrt{2}$, nunca un triángulo rectángulo.',
             hint: `Triángulo equilátero de lado ${a}√2 cm → S = (${a}²√3)/2 = ${ansRaw} cm².`,
             ...opt,
           };
@@ -3455,10 +3466,16 @@
               prompt: `Al unir los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista se forma un octaedro regular inscrito. Calcula el volumen de dicho octaedro.`,
               answerNum: vol,
               answerRaw: String(vol),
-              steps: [
-                { text: 'La arista del octaedro inscrito une los centros de dos caras adyacentes del cubo:', tex: `l = \\frac{a\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
-                { text: 'El volumen del octaedro regular en función de su arista $l$ (o de $a$) es:', tex: `V_{\\text{oct}} = \\frac{l^3\\sqrt{2}}{3} = \\frac{a^3}{6} = \\frac{${a}^3}{6} = ${vol}\\text{ cm}^3` },
+              formulasUsed: [
+                { name: 'Arista del octaedro conjugado', tex: 'l = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo circunscrito y $l$ la del octaedro inscrito.' },
+                { name: 'Volumen del octaedro regular', tex: 'V_{\\text{oct}} = \\frac{l^3\\sqrt{2}}{3} = \\frac{a^3}{6}', note: 'Equivale a la sexta parte del volumen del cubo que lo contiene.' },
               ],
+              steps: [
+                { title: 'Hallar la arista del octaedro inscrito', text: 'La arista $l$ del octaedro une los centros de dos caras contiguas del cubo, formando un triángulo rectángulo isósceles de catetos $a/2$:', tex: `l = \\frac{a\\sqrt{2}}{2} = \\frac{${a}\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
+                { title: 'Descomponer en dos pirámides', text: 'El octaedro se divide por su plano ecuatorial en dos pirámides cuadrangulares de base $l^2 = \\frac{a^2}{2}$ y altura $\\frac{a}{2}$.' },
+                { title: 'Calcular el volumen total', text: 'Sumamos el volumen de ambas pirámides (o aplicamos directamente $V_{\\text{oct}} = \\frac{a^3}{6}$):', tex: `V_{\\text{oct}} = 2\\cdot\\frac{1}{3}\\left(\\frac{a^2}{2}\\right)\\left(\\frac{a}{2}\\right) = \\frac{a^3}{6} = \\frac{${a}^3}{6} = ${vol}\\text{ cm}^3` },
+              ],
+              tip: 'El octaedro conjugado ocupa exactamente $1/6$ del volumen del cubo; memorizar $V = a^3/6$ ahorra mucho tiempo en examen.',
               hint: `Octaedro inscrito en cubo de arista ${a} cm: V = a³/6 = ${vol} cm³.`,
               ...opt,
             };
@@ -3488,10 +3505,16 @@
             prompt: `Un octaedro regular tiene sus vértices en los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista. Halla el área total exacta del octaedro.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
-            steps: [
-              { text: 'La arista $l$ del octaedro inscrito mide la mitad de la diagonal de una cara del cubo:', tex: `l = \\frac{a\\sqrt{2}}{2} \\implies l^2 = \\frac{a^2}{2}` },
-              { text: 'Sustituimos en el área total de las $8$ caras equiláteras del octaedro:', tex: `A_{\\text{oct}} = 2l^2\\sqrt{3} = 2\\left(\\frac{${a}^2}{2}\\right)\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Arista del octaedro conjugado', tex: 'l = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo y $l$ la del octaedro inscrito.' },
+              { name: 'Área total del octaedro regular', tex: 'A_{\\text{oct}} = 8\\cdot\\frac{l^2\\sqrt{3}}{4} = 2l^2\\sqrt{3}', note: 'El octaedro está formado por $8$ triángulos equiláteros congruentes de lado $l$.' },
             ],
+            steps: [
+              { title: 'Relacionar las aristas $l$ y $a$', text: 'Cada arista $l$ del octaedro une centros de caras adyacentes del cubo, por lo que mide la mitad de la diagonal de una cara:', tex: `l = \\frac{a\\sqrt{2}}{2} \\implies l^2 = \\frac{a^2}{2}` },
+              { title: 'Expresar el área de las $8$ caras', text: 'El área total de un octaedro regular es $8$ veces el área de un triángulo equilátero de lado $l$, es decir $2l^2\\sqrt{3}$.' },
+              { title: 'Sustituir $a = ' + a + '\\text{ cm}$', text: 'Reemplazamos $l^2 = a^2/2$ para obtener el área exacta:', tex: `A_{\\text{oct}} = 2\\left(\\frac{${a}^2}{2}\\right)\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'En función de la arista $a$ del cubo, el área del octaedro inscrito se simplifica directamente a $a^2\\sqrt{3}$.',
             hint: `l = a√2/2 → A = 2l²√3 = a²√3 = ${ansRaw} cm².`,
             ...opt,
           };
@@ -3521,10 +3544,16 @@
             prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, $O$ es el centro de la cara $CDHG$ y la distancia $AO$ mide $${d}\\text{ cm}$. Calcula el área total del hexaedro.`,
             answerNum: areaT,
             answerRaw: String(areaT),
-            steps: [
-              { text: 'Por Pitágoras en el espacio, la distancia del vértice $A$ al centro $O$ de la cara opuesta cumple:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2}` },
-              { text: 'Despejamos $a^2$ y multiplicamos por $6$ para hallar el área total:', tex: `A_T = 6a^2 = 4d^2 = 4(${d})^2 = ${areaT}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Pitágoras en el espacio (centro-vértice)', tex: 'd^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2}', note: 'Donde $a$ es la arista del cubo y $d$ la distancia del centro de una cara a un vértice opuesto.' },
+              { name: 'Área total del hexaedro regular', tex: 'A_T = 6a^2', note: 'Suma de las áreas de las $6$ caras cuadradas de lado $a$.' },
             ],
+            steps: [
+              { title: 'Formar el triángulo rectángulo auxiliar', text: 'Proyectamos el segmento $AO$ sobre la cara $CDHG$ (o bajamos la perpendicular desde $O$ a la arista $AD$): los catetos miden la arista $a$ y la semidiagonal de una cara $\\frac{a\\sqrt{2}}{2}$.' },
+              { title: 'Aplicar Pitágoras en el espacio', text: 'Relacionamos $d = AO$ con la arista $a$:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = a^2 + \\frac{a^2}{2} = \\frac{3a^2}{2}` },
+              { title: 'Despejar $6a^2$ sin hallar $a$', text: `Multiplicamos por $4$ ambos lados para obtener directamente el área total ($6a^2 = 4d^2$):`, tex: `A_T = 6a^2 = 4(${d})^2 = ${areaT}\\text{ cm}^2` },
+            ],
+            tip: 'No necesitas despejar $a$ con radicales: de $d^2 = \\frac{3}{2}a^2$ pasa directo a $A_T = 6a^2 = 4d^2$.',
             hint: `d² = 3a²/2 → A_T = 6a² = 4d² = 4(${d}²) = ${areaT} cm².`,
             ...opt,
           };
@@ -3557,11 +3586,16 @@
             prompt: `En un cubo, la distancia desde el centro de una cara hasta un vértice de la cara opuesta mide $${dTex}\\text{ cm}$. Calcula el volumen del cubo.`,
             answerNum: vol,
             answerRaw: String(vol),
-            steps: [
-              { text: 'Por el teorema de Pitágoras en el espacio, con catetos $a$ y la semidiagonal de la cara $\\frac{a\\sqrt{2}}{2}$:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2} \\implies d = \\frac{a\\sqrt{6}}{2}` },
-              { text: `Igualamos con el dato $${dTex}\\text{ cm}$ para hallar la arista $a$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-              { text: 'Calculamos el volumen del cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Distancia centro de cara a vértice opuesto', tex: 'd = \\frac{a\\sqrt{6}}{2}', note: 'Resulta de Pitágoras entre la arista $a$ y la semidiagonal de una cara $a\\sqrt{2}/2$.' },
+              { name: 'Volumen del cubo', tex: 'V = a^3', note: 'Donde $a$ es la longitud de la arista.' },
             ],
+            steps: [
+              { title: 'Plantear el triángulo rectángulo espacial', text: 'El segmento $d$ es la hipotenusa de un triángulo rectángulo cuyos catetos son la arista $a$ (perpendicular entre caras opuestas) y la mitad de la diagonal de la cara ($\\frac{a\\sqrt{2}}{2}$):', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2} \\implies d = \\frac{a\\sqrt{6}}{2}` },
+              { title: 'Despejar la arista $a$', text: `Igualamos con el dato $d = ${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+              { title: 'Calcular el volumen del cubo', text: 'Elevamos la arista al cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'No confundas la diagonal del cubo ($a\\sqrt{3}$) con la distancia centro-vértice opuesto ($a\\sqrt{6}/2$).',
             hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → V = ${vol} cm³.`,
             ...opt,
           };
@@ -3589,11 +3623,16 @@
           prompt: `En un hexaedro regular, la distancia del centro de una cara a un vértice de la cara opuesta es $${dTex}\\text{ cm}$. Halla el área total del hexaedro.`,
           answerNum: areaT,
           answerRaw: String(areaT),
-          steps: [
-            { text: 'La distancia entre el centro de una cara y un vértice opuesto cumple:', tex: `d = \\sqrt{a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{6}}{2}` },
-            { text: 'Despejamos la arista $a$:', tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-            { text: 'Calculamos el área total de las $6$ caras:', tex: `A_T = 6a^2 = 6(${a})^2 = ${areaT}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Distancia centro de cara a vértice opuesto', tex: 'd = \\frac{a\\sqrt{6}}{2}', note: 'Donde $a$ es la arista del hexaedro regular.' },
+            { name: 'Área total del cubo', tex: 'A_T = 6a^2', note: 'Suma de las $6$ caras cuadradas congruentes.' },
           ],
+          steps: [
+            { title: 'Relacionar $d$ con la arista $a$', text: 'Por Pitágoras entre una arista $a$ y la semidiagonal de una cara ($\\frac{a\\sqrt{2}}{2}$):', tex: `d = \\sqrt{a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{6}}{2}` },
+            { title: 'Despejar la arista $a$', text: `Igualamos con $${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+            { title: 'Calcular el área total', text: 'Multiplicamos por $6$ el área de una cara:', tex: `A_T = 6a^2 = 6(${a})^2 = ${areaT}\\text{ cm}^2` },
+          ],
+          tip: 'Verifica si el enunciado pide área total ($6a^2$) o volumen ($a^3$) antes de marcar la alternativa.',
           hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → A_T = 6(${a}²) = ${areaT} cm².`,
           ...opt,
         };
@@ -3638,11 +3677,16 @@
               : `En un octaedro regular, la distancia entre dos vértices opuestos es $${D}\\text{ cm}$. Calcula su volumen.`,
             answerNum: vol,
             answerRaw: String(vol),
-            steps: [
-              { text: 'La diagonal del octaedro regular une dos vértices opuestos y mide $D = a\\sqrt{2}$, descomponiendo el sólido en dos pirámides cuadrangulares de base $a^2$ y altura $\\frac{D}{2}$:' },
-              { text: 'Expresamos el volumen directamente en función de $D$ ($a^2 = \\frac{D^2}{2}$):', tex: `V = 2 \\cdot \\frac{1}{3} a^2 \\left(\\frac{D}{2}\\right) = \\frac{D^3}{6}` },
-              { text: 'Sustituimos $D = ' + D + '$:', tex: `V = \\frac{${D}^3}{6} = ${vol}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Diagonal del octaedro regular', tex: 'D = a\\sqrt{2}', note: 'Donde $a$ es la arista del octaedro y $D$ la distancia entre vértices opuestos.' },
+              { name: 'Volumen del octaedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{3} = \\frac{D^3}{6}', note: 'El octaedro equivale a dos pirámides cuadrangulares de base $a^2 = D^2/2$ y altura $D/2$.' },
             ],
+            steps: [
+              { title: 'Descomponer el octaedro por su plano ecuatorial', text: 'La diagonal $D = a\\sqrt{2}$ une dos vértices opuestos y es perpendicular al cuadrado central de lado $a$. Así, el sólido se divide en dos pirámides cuadrangulares iguales de altura $h = \\frac{D}{2}$.' },
+              { title: 'Expresar el volumen en función de $D$', text: 'Como $D = a\\sqrt{2} \\implies a^2 = \\frac{D^2}{2}$, sumamos ambas pirámides:', tex: `V = 2\\cdot\\frac{1}{3}a^2\\left(\\frac{D}{2}\\right) = \\frac{1}{3}\\left(\\frac{D^2}{2}\\right)D = \\frac{D^3}{6}` },
+              { title: 'Sustituir $D = ' + D + '\\text{ cm}$', text: 'Evaluamos la expresión directamente:', tex: `V = \\frac{${D}^3}{6} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Cuando te den la diagonal $D$ de un octaedro regular, usa $V = D^3/6$ directamente sin pasar por radicales en la arista.',
             hint: `V = D³/6 = ${D}³/6 = ${vol} cm³.`,
             ...opt,
           };
@@ -3678,11 +3722,16 @@
               prompt: `Un poliedro convexo está limitado por $${c3}$ regiones triangulares, $${c4}$ cuadrangulares y $${c5}$ pentagonales. ¿Cuántos vértices posee dicho poliedro?`,
               answerNum: V,
               answerRaw: String(V),
-              steps: [
-                { text: 'Calculamos el número total de caras $C$:', tex: `C = ${c3} + ${c4} + ${c5} = ${C}` },
-                { text: 'Hallamos el número de aristas $A$ (cada arista es compartida por $2$ caras):', tex: `A = \\frac{3(${c3}) + 4(${c4}) + 5(${c5})}{2} = \\frac{${2 * A}}{2} = ${A}` },
-                { text: 'Aplicamos el Teorema de Euler ($C + V = A + 2$):', tex: `V = ${A} + 2 - ${C} = ${V}` },
+              formulasUsed: [
+                { name: 'Conteo de aristas en un poliedro', tex: 'A = \\frac{3c_3 + 4c_4 + 5c_5}{2}', note: 'Cada arista es compartida por exactamente $2$ caras ($c_k$ es la cantidad de caras de $k$ lados).' },
+                { name: 'Teorema de Euler para poliedros convexos', tex: 'C + V = A + 2', note: 'Donde $C$ es el número de caras, $V$ de vértices y $A$ de aristas.' },
               ],
+              steps: [
+                { title: 'Contar el total de caras $C$', text: 'Sumamos la cantidad de caras de cada tipo de polígono:', tex: `C = ${c3} + ${c4} + ${c5} = ${C}` },
+                { title: 'Calcular el número de aristas $A$', text: 'Multiplicamos cada tipo de cara por su número de lados y dividimos entre $2$ porque cada arista une dos caras:', tex: `A = \\frac{3(${c3}) + 4(${c4}) + 5(${c5})}{2} = \\frac{${2 * A}}{2} = ${A}` },
+                { title: 'Aplicar el Teorema de Euler', text: 'Despejamos los vértices $V$ de $C + V = A + 2$:', tex: `V = ${A} + 2 - ${C} = ${V}` },
+              ],
+              tip: 'Nunca olvides dividir entre $2$ al sumar los lados de todas las caras; si no divides, contarás cada arista dos veces.',
               hint: `C = ${C}, A = ${A} → V = A + 2 − C = ${V}.`,
               ...opt,
             };
@@ -3708,11 +3757,16 @@
             prompt: `Un poliedro convexo tiene $${V}$ vértices y sus caras son $${c3}$ triángulos, $${c4}$ cuadriláteros y $x$ pentágonos. Determina el valor de $x$.`,
             answerNum: c5,
             answerRaw: String(c5),
-            steps: [
-              { text: 'Expresamos el total de caras $C$ y aristas $A$ en términos de $x$:', tex: `C = ${c3 + c4} + x,\\quad A = \\frac{3(${c3}) + 4(${c4}) + 5x}{2} = \\frac{${3 * c3 + 4 * c4} + 5x}{2}` },
-              { text: 'Reemplazamos en el Teorema de Euler ($C + V = A + 2$):', tex: `(${c3 + c4} + x) + ${V} = \\frac{${3 * c3 + 4 * c4} + 5x}{2} + 2` },
-              { text: 'Multiplicamos por $2$ y despejamos $x$:', tex: `${2 * (c3 + c4 + V)} + 2x = ${3 * c3 + 4 * c4 + 4} + 5x \\implies 3x = ${3 * c5} \\implies x = ${c5}` },
+            formulasUsed: [
+              { name: 'Conteo de aristas en función de $x$', tex: 'A = \\frac{\\sum k\\,c_k}{2}', note: 'Cada arista pertenece a $2$ caras simultáneamente.' },
+              { name: 'Teorema de Euler', tex: 'C + V = A + 2', note: 'Relaciona caras ($C$), vértices ($V$) y aristas ($A$) de todo poliedro convexo.' },
             ],
+            steps: [
+              { title: 'Expresar $C$ y $A$ en términos de $x$', text: 'Planteamos el total de caras y la mitad de la suma de lados:', tex: `C = ${c3 + c4} + x,\\quad A = \\frac{3(${c3}) + 4(${c4}) + 5x}{2} = \\frac{${3 * c3 + 4 * c4} + 5x}{2}` },
+              { title: 'Sustituir en $C + V = A + 2$', text: 'Reemplazamos $C$, $V = ' + V + '$ y $A$:', tex: `(${c3 + c4} + x) + ${V} = \\frac{${3 * c3 + 4 * c4} + 5x}{2} + 2` },
+              { title: 'Despejar $x$', text: 'Multiplicamos toda la ecuación por $2$ para eliminar denominadores:', tex: `${2 * (c3 + c4 + V)} + 2x = ${3 * c3 + 4 * c4 + 4} + 5x \\implies 3x = ${3 * c5} \\implies x = ${c5}` },
+            ],
+            tip: 'Multiplica toda la ecuación de Euler por $2$ desde el inicio para trabajar solo con enteros y evitar errores de fracciones.',
             hint: `C = ${c3 + c4}+x, A = (${3 * c3 + 4 * c4}+5x)/2 en C+V=A+2 → x = ${c5}.`,
             ...opt,
           };
@@ -3744,10 +3798,16 @@
             prompt: `En un tetraedro regular $A\\text{-}BCD$, $P$ y $Q$ son puntos medios de las aristas opuestas $AB$ y $CD$. Si $PQ = ${d}\\text{ cm}$, calcula el volumen exacto del tetraedro.`,
             answerNum: vol,
             answerRaw: String(vol),
-            steps: [
-              { text: 'La distancia entre los puntos medios de dos aristas opuestas es $d = \\frac{a\\sqrt{2}}{2} \\implies a = d\\sqrt{2}$.' },
-              { text: 'Sustituimos $a = ' + d + '\\sqrt{2}$ en el volumen $V = \\frac{a^3\\sqrt{2}}{12}$:', tex: `V = \\frac{(${d}\\sqrt{2})^3\\sqrt{2}}{12} = \\frac{${d}^3}{3} = ${vol}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Distancia entre aristas opuestas del tetraedro', tex: 'd = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del tetraedro regular y $d = PQ$ une los puntos medios de dos aristas opuestas.' },
+              { name: 'Volumen del tetraedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{12}', note: 'Al sustituir $a = d\\sqrt{2}$ se simplifica a $V = d^3/3$.' },
             ],
+            steps: [
+              { title: 'Relacionar $PQ$ con la arista $a$', text: 'El segmento $PQ$ entre los puntos medios de dos aristas opuestas es perpendicular a ambas y mide $d = \\frac{a\\sqrt{2}}{2}$:', tex: `a = d\\sqrt{2} = ${d}\\sqrt{2}\\text{ cm}` },
+              { title: 'Sustituir en la fórmula del volumen', text: 'Reemplazamos $a = ' + d + '\\sqrt{2}$ en $V = \\frac{a^3\\sqrt{2}}{12}$:', tex: `V = \\frac{(${d}\\sqrt{2})^3\\sqrt{2}}{12} = \\frac{${d}^3\\cdot 2\\sqrt{2}\\cdot\\sqrt{2}}{12} = \\frac{${d}^3}{3}` },
+              { title: 'Calcular el valor numérico', text: 'Evaluamos para $d = ' + d + '\\text{ cm}$:', tex: `V = \\frac{${d}^3}{3} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Si conoces la distancia $d$ entre dos aristas opuestas de un tetraedro regular, su volumen siempre es $d^3/3$.',
             hint: `a = d√2 → V = d³/3 = ${d}³/3 = ${vol} cm³.`,
             ...opt,
           };
@@ -3780,11 +3840,16 @@
           prompt: `En un tetraedro regular $A\\text{-}BCD$, la distancia entre dos aristas opuestas (cruzadas) mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
           answerNum: coef * Math.sqrt(2),
           answerRaw: ansRaw,
-          steps: [
-            { text: 'La menor distancia entre dos aristas opuestas (cruzadas) de un tetraedro regular de arista $a$ es:', tex: `d = \\frac{a\\sqrt{2}}{2}` },
-            { text: `Igualamos con $${dTex}\\text{ cm}$ para hallar la arista $a$:`, tex: `\\frac{a\\sqrt{2}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-            { text: 'Calculamos el volumen del tetraedro regular:', tex: `V = \\frac{a^3\\sqrt{2}}{12} = \\frac{${a}^3\\sqrt{2}}{12} = ${ansTex}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Distancia entre aristas opuestas', tex: 'd = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del tetraedro regular.' },
+            { name: 'Volumen del tetraedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{12}', note: 'Fórmula exacta del volumen en función de la arista $a$.' },
           ],
+          steps: [
+            { title: 'Identificar la fórmula de la distancia mínima', text: 'La menor distancia entre dos aristas cruzadas opuestas de un tetraedro regular une sus puntos medios y vale:', tex: `d = \\frac{a\\sqrt{2}}{2}` },
+            { title: 'Despejar la arista $a$', text: `Igualamos con $${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{2}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
+            { title: 'Calcular el volumen exacto', text: 'Sustituimos $a = ' + a + '\\text{ cm}$ en la fórmula del volumen:', tex: `V = \\frac{${a}^3\\sqrt{2}}{12} = ${ansTex}\\text{ cm}^3` },
+          ],
+          tip: 'En un tetraedro regular, no confundas la altura ($a\\sqrt{6}/3$) con la distancia entre aristas opuestas ($a\\sqrt{2}/2$).',
           hint: `d = a√2/2 = ${3 * k}√2 → a = ${a} cm → V = a³√2/12 = ${ansRaw} cm³.`,
           ...opt,
         };
@@ -3833,11 +3898,16 @@
             prompt: `Las diagonales de las tres caras distintas de un paralelepípedo rectangular miden $${d1.tex}\\text{ cm}$, $${d2.tex}\\text{ cm}$ y $${d3.tex}\\text{ cm}$. Calcula su volumen.`,
             answerNum: vol,
             answerRaw: String(vol),
-            steps: [
-              { text: 'Elevamos al cuadrado cada diagonal de cara:', tex: `a^2+b^2 = ${s1},\\quad b^2+c^2 = ${s2},\\quad a^2+c^2 = ${s3}` },
-              { text: 'Sumamos las tres ecuaciones y dividimos entre $2$:', tex: `a^2+b^2+c^2 = \\frac{${s1}+${s2}+${s3}}{2} = ${a * a + b * b + c * c}` },
-              { text: 'Restando cada ecuación obtenemos $a = ' + a + '$, $b = ' + b + '$, $c = ' + c + '$, por lo que:', tex: `V = a\\cdot b\\cdot c = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Diagonales de las caras del rectoedro', tex: 'd_1^2 = a^2+b^2,\\quad d_2^2 = b^2+c^2,\\quad d_3^2 = a^2+c^2', note: 'Donde $a, b, c$ son las tres dimensiones (aristas) del paralelepípedo rectangular.' },
+              { name: 'Volumen del rectoedro', tex: 'V = a\\cdot b\\cdot c', note: 'Producto de sus tres dimensiones.' },
             ],
+            steps: [
+              { title: 'Elevar al cuadrado las tres diagonales', text: 'Aplicamos el teorema de Pitágoras en cada una de las tres caras distintas:', tex: `a^2+b^2 = ${s1},\\quad b^2+c^2 = ${s2},\\quad a^2+c^2 = ${s3}` },
+              { title: 'Sumar las tres ecuaciones', text: 'Al sumar aparece dos veces cada cuadrado; dividimos entre $2$ para hallar $a^2+b^2+c^2$:', tex: `a^2+b^2+c^2 = \\frac{${s1}+${s2}+${s3}}{2} = ${a * a + b * b + c * c}` },
+              { title: 'Despejar $a, b, c$ y calcular el volumen', text: `Restando cada ecuación de la suma total obtenemos $a = ${a}\\text{ cm}$, $b = ${b}\\text{ cm}$ y $c = ${c}\\text{ cm}$:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Sumar las tres ecuaciones $d_1^2, d_2^2, d_3^2$ y dividir entre $2$ te da la diagonal espacial al cuadrado ($a^2+b^2+c^2$) en un solo paso.',
             hint: `a²+b²+c² = ${a * a + b * b + c * c} → a=${a}, b=${b}, c=${c} → V = ${vol} cm³.`,
             ...opt,
           };
@@ -3872,11 +3942,16 @@
             prompt: `Las tres dimensiones de un paralelepípedo rectangular están en progresión aritmética. Si la suma de todas sus $12$ aristas es $${sumEdges}\\text{ cm}$ y su área total es $${areaT}\\text{ cm}^2$, halla su volumen.`,
             answerNum: vol,
             answerRaw: String(vol),
-            steps: [
-              { text: 'Sean las dimensiones $x - r$, $x$ y $x + r$. De la suma de las $12$ aristas:', tex: `4[(x-r) + x + (x+r)] = ${sumEdges} \\implies 12x = ${sumEdges} \\implies x = ${x}\\text{ cm}` },
-              { text: 'Usamos el área total $A_T = 2(ab + bc + ac)$ para hallar la razón $r$:', tex: `2(3x^2 - r^2) = ${areaT} \\implies 3(${x})^2 - r^2 = ${areaT / 2} \\implies r = ${r}\\text{ cm}` },
-              { text: `Las aristas miden $${a}$, $${b}$ y $${c}\\text{ cm}$; luego el volumen es:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Suma de aristas del rectoedro', tex: 'S_{\\text{aristas}} = 4(a + b + c)', note: 'Un paralelepípedo tiene $4$ aristas de cada una de sus $3$ dimensiones.' },
+              { name: 'Área total y volumen del rectoedro', tex: 'A_T = 2(ab + bc + ac),\\quad V = abc', note: 'Con $a=x-r$, $b=x$, $c=x+r$ se cumple $ab+bc+ac = 3x^2-r^2$.' },
             ],
+            steps: [
+              { title: 'Hallar el término central $x$', text: 'Representamos las aristas como $x-r$, $x$ y $x+r$. Como hay $4$ aristas de cada longitud:', tex: `4[(x-r) + x + (x+r)] = ${sumEdges} \\implies 12x = ${sumEdges} \\implies x = ${x}\\text{ cm}` },
+              { title: 'Calcular la razón $r$ usando el área total', text: 'Reemplazamos $x = ' + x + '$ en $A_T = 2(ab + bc + ac) = 2(3x^2 - r^2)$:', tex: `2(3(${x})^2 - r^2) = ${areaT} \\implies ${3 * x * x} - r^2 = ${areaT / 2} \\implies r = ${r}\\text{ cm}` },
+              { title: 'Calcular el volumen', text: `Las dimensiones son $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Cuando tres términos están en progresión aritmética, escríbelos siempre como $x-r$, $x$, $x+r$ para que la razón $r$ se cancele al sumar.',
             hint: `12x = ${sumEdges} → x = ${x}; 3x² − r² = ${areaT / 2} → r = ${r} → V = ${vol} cm³.`,
             ...opt,
           };
@@ -3917,10 +3992,16 @@
             prompt: `Las tres dimensiones de un paralelepípedo rectangular están en la razón $${p}:${q}:${r}$. Si su diagonal espacial mide $${D}\\text{ cm}$, calcula su área total.`,
             answerNum: areaT,
             answerRaw: String(areaT),
-            steps: [
-              { text: `Expresamos las aristas como $${p}k$, $${q}k$ y $${r}k$ y aplicamos la fórmula de la diagonal:`, tex: `(${p}k)^2 + (${q}k)^2 + (${r}k)^2 = ${D}^2 \\implies ${d0 * d0}k^2 = ${D * D} \\implies k = ${k}` },
-              { text: `Las aristas miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$. Calculamos el área total:`, tex: `A_T = 2(${a}\\cdot${b} + ${b}\\cdot${c} + ${a}\\cdot${c}) = ${areaT}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Diagonal espacial del rectoedro', tex: 'D^2 = a^2 + b^2 + c^2', note: 'Donde $a, b, c$ son las tres aristas perpendiculares entre sí.' },
+              { name: 'Área total del rectoedro', tex: 'A_T = 2(ab + bc + ac)', note: 'Suma del área de los $3$ pares de caras opuestas.' },
             ],
+            steps: [
+              { title: 'Expresar las aristas con constante $k$', text: `Sean las dimensiones $${p}k$, $${q}k$ y $${r}k$. Aplicamos la fórmula de la diagonal espacial:`, tex: `(${p}k)^2 + (${q}k)^2 + (${r}k)^2 = ${D}^2 \\implies ${d0 * d0}k^2 = ${D * D} \\implies k = ${k}` },
+              { title: 'Hallar las dimensiones reales', text: `Multiplicamos por $k = ${k}$: $a = ${a}\\text{ cm}$, $b = ${b}\\text{ cm}$ y $c = ${c}\\text{ cm}$.` },
+              { title: 'Calcular el área total', text: 'Reemplazamos en $A_T = 2(ab + bc + ac)$:', tex: `A_T = 2(${a}\\cdot${b} + ${b}\\cdot${c} + ${a}\\cdot${c}) = ${areaT}\\text{ cm}^2` },
+            ],
+            tip: 'En razones pitagóricas espaciales ($1:2:2 \\to 3$, $2:3:6 \\to 7$, $3:4:12 \\to 13$), recuerda multiplicar cada término por $k$ antes de calcular el área.',
             hint: `(${p}²+${q}²+${r}²)k² = ${D}² → k = ${k} → A_T = ${areaT} cm².`,
             ...opt,
           };
@@ -3947,10 +4028,16 @@
           prompt: `En un rectoedro, sus tres dimensiones son proporcionales a $${p}$, $${q}$ y $${r}$. Si su diagonal mide $${D}\\text{ cm}$, determina su volumen.`,
           answerNum: vol,
           answerRaw: String(vol),
-          steps: [
-            { text: `Sea $k$ la constante de proporcionalidad; la diagonal cumple:`, tex: `D = k\\sqrt{${p}^2 + ${q}^2 + ${r}^2} = ${d0}k = ${D} \\implies k = ${k}` },
-            { text: `Las dimensiones son $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$, luego:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Diagonal espacial del rectoedro', tex: 'D = \\sqrt{a^2 + b^2 + c^2}', note: 'Donde $a, b, c$ son las dimensiones del paralelepípedo.' },
+            { name: 'Volumen del rectoedro', tex: 'V = a\\cdot b\\cdot c', note: 'Producto de las tres aristas concurrentes.' },
           ],
+          steps: [
+            { title: 'Hallar la constante de proporcionalidad $k$', text: `Planteamos $a = ${p}k$, $b = ${q}k$, $c = ${r}k$ en la diagonal espacial:`, tex: `D = k\\sqrt{${p}^2 + ${q}^2 + ${r}^2} = ${d0}k = ${D} \\implies k = ${k}` },
+            { title: 'Obtener las tres dimensiones', text: `Sustituyendo $k = ${k}$, las aristas miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$.` },
+            { title: 'Calcular el volumen', text: 'Multiplicamos las tres dimensiones:', tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+          ],
+          tip: 'Memoriza la terna $1^2+2^2+2^2=3^2$ y $2^2+3^2+6^2=7^2$: aparecen constantemente en rectoedros PUCP.',
           hint: `D = ${d0}k = ${D} → k = ${k} → V = ${a}·${b}·${c} = ${vol} cm³.`,
           ...opt,
         };
@@ -4003,10 +4090,16 @@
             prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de $${h}\\text{ cm}$ de altura cuya diagonal mide $${D}\\text{ cm}$. Calcula el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
-            steps: [
-              { text: 'La base del rectángulo de desarrollo es el perímetro de la base triangular ($3a$):', tex: `3a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
-              { text: 'Calculamos el volumen del prisma multiplicando el área del triángulo equilátero por la altura $h$:', tex: `V = \\frac{${a}^2\\sqrt{3}}{4}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Desarrollo lateral de un prisma recto', tex: 'D_{\\text{lat}}^2 = P_{\\text{base}}^2 + h^2', note: 'Al abrir la superficie lateral se forma un rectángulo de base igual al perímetro $P_{\\text{base}}$ y altura $h$.' },
+              { name: 'Volumen del prisma triangular regular', tex: 'V = \\frac{a^2\\sqrt{3}}{4}\\cdot h', note: 'Donde $a$ es la arista básica del triángulo equilátero y $h$ la altura del prisma.' },
             ],
+            steps: [
+              { title: 'Hallar el perímetro de la base por Pitágoras', text: 'El desarrollo lateral es un rectángulo cuya base coincide con el perímetro del triángulo equilátero ($P_{\\text{base}} = 3a$) y su altura es $h = ' + h + '\\text{ cm}$:', tex: `3a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { title: 'Calcular el área de la base equilátera', text: `Con arista básica $a = ${a}\\text{ cm}$, el área de la base triangular es:`, tex: `A_B = \\frac{a^2\\sqrt{3}}{4} = \\frac{${a}^2\\sqrt{3}}{4} = ${(a * a) / 4}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Multiplicar por la altura del prisma', text: `Calculamos el volumen $V = A_B\\cdot h$:`, tex: `V = \\frac{${a}^2\\sqrt{3}}{4}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            ],
+            tip: 'Al desenrollar un prisma recto, la base del rectángulo es el perímetro completo de la base ($3a$ si es triangular, $6a$ si es hexagonal), no una sola arista.',
             hint: `Perímetro = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
             ...opt,
           };
@@ -4047,10 +4140,16 @@
             prompt: `Al desarrollar la superficie lateral de un prisma hexagonal regular se obtiene un rectángulo de $${h}\\text{ cm}$ de altura y $${D}\\text{ cm}$ de diagonal. Determina el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
-            steps: [
-              { text: 'Hallamos el perímetro de la base hexagonal ($6a$) mediante Pitágoras:', tex: `6a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
-              { text: 'Calculamos el volumen del prisma hexagonal regular:', tex: `V = \\frac{3(${a})^2\\sqrt{3}}{2}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Desarrollo lateral del prisma recto', tex: 'P_{\\text{base}} = \\sqrt{D_{\\text{lat}}^2 - h^2}', note: 'En un prisma hexagonal regular, $P_{\\text{base}} = 6a$.' },
+              { name: 'Volumen del prisma hexagonal regular', tex: 'V = \\left(6\\cdot\\frac{a^2\\sqrt{3}}{4}\\right)h = \\frac{3a^2\\sqrt{3}}{2}\\cdot h', note: 'El hexágono regular equivale a $6$ triángulos equiláteros de lado $a$.' },
             ],
+            steps: [
+              { title: 'Obtener el perímetro de la base hexagonal', text: 'En el rectángulo del desarrollo lateral aplicamos Pitágoras para hallar la base $6a$:', tex: `6a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { title: 'Calcular el área del hexágono regular', text: `Un hexágono regular de lado $a = ${a}\\text{ cm}$ equivale a $6$ triángulos equiláteros:`, tex: `A_B = \\frac{3(${a})^2\\sqrt{3}}{2} = ${(3 * a * a) / 2}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Calcular el volumen del prisma', text: `Multiplicamos el área de la base por la altura $h = ${h}\\text{ cm}$:`, tex: `V = \\frac{3(${a})^2\\sqrt{3}}{2}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            ],
+            tip: 'En un prisma hexagonal regular, divide el perímetro obtenido entre $6$ para hallar $a$, y usa $A_B = \\frac{3}{2}a^2\\sqrt{3}$.',
             hint: `6a = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
             ...opt,
           };
@@ -4089,11 +4188,16 @@
           prompt: `Un acuario rectangular de $${a}\\text{ cm}$ de ancho, $${b}\\text{ cm}$ de largo y $${H}\\text{ cm}$ de altura contiene exactamente $${litros}\\text{ litros}$ de agua. ¿A cuántos centímetros del borde superior llega el nivel del agua?`,
           answerNum: freeH,
           answerRaw: String(freeH),
-          steps: [
-            { text: 'Convertimos el volumen de agua a $\\text{cm}^3$ ($1\\text{ L} = 1000\\text{ cm}^3$):', tex: `V_{\\text{agua}} = ${litros} \\times 1000 = ${litros * 1000}\\text{ cm}^3` },
-            { text: 'Hallamos la altura que alcanza el agua dentro del acuario:', tex: `h_{\\text{agua}} = \\frac{${litros * 1000}}{${a}\\cdot${b}} = ${hW}\\text{ cm}` },
-            { text: 'Restamos de la altura total para obtener la distancia al borde:', tex: `h_{\\text{libre}} = ${H} - ${hW} = ${freeH}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Conversión de litros a centímetros cúbicos', tex: '1\\text{ L} = 1000\\text{ cm}^3', note: 'Equivalencia necesaria para trabajar todas las dimensiones en centímetros.' },
+            { name: 'Volumen de líquido en prisma rectangular', tex: 'V_{\\text{agua}} = a\\cdot b\\cdot h_{\\text{agua}}', note: 'Donde $a$ y $b$ son los lados de la base y $h_{\\text{agua}}$ la altura que alcanza el agua.' },
           ],
+          steps: [
+            { title: 'Convertir los litros a $\\text{cm}^3$', text: 'Como las dimensiones del acuario están en centímetros, multiplicamos por $1000$:', tex: `V_{\\text{agua}} = ${litros} \\times 1000 = ${litros * 1000}\\text{ cm}^3` },
+            { title: 'Calcular la altura del agua $h_{\\text{agua}}$', text: `Dividimos el volumen de agua entre el área de la base ($${a}\\times ${b}\\text{ cm}^2$):`, tex: `h_{\\text{agua}} = \\frac{${litros * 1000}}{${a}\\cdot${b}} = ${hW}\\text{ cm}` },
+            { title: 'Restar de la altura total del acuario', text: 'La distancia desde la superficie del agua hasta el borde superior es:', tex: `h_{\\text{libre}} = ${H} - ${hW} = ${freeH}\\text{ cm}` },
+          ],
+          tip: 'Convierte siempre los litros a $\\text{cm}^3$ ($\\times 1000$) y revisa si preguntan por el nivel del agua o por el espacio libre hasta el borde.',
           hint: `V = ${litros * 1000} cm³ → h_agua = ${hW} cm → libre = ${H} − ${hW} = ${freeH} cm.`,
           ...opt,
         };
@@ -4139,10 +4243,16 @@
               prompt: `Una pirámide cuadrangular regular tiene todas sus caras laterales formadas por triángulos equiláteros de $${a}\\text{ cm}$ de lado. Calcula su volumen exacto.`,
               answerNum: coef * Math.sqrt(2),
               answerRaw: ansRaw,
-              steps: [
-                { text: 'La semidiagonal de la base cuadrada es $\\frac{a\\sqrt{2}}{2}$ y la arista lateral mide $a$. Por Pitágoras, la altura es:', tex: `h = \\sqrt{a^2 - \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
-                { text: 'Calculamos el volumen de la pirámide:', tex: `V = \\frac{1}{3} a^2 h = \\frac{${a}^2 \\cdot ${3 * k}\\sqrt{2}}{3} = ${ansTex}\\text{ cm}^3` },
+              formulasUsed: [
+                { name: 'Altura de la pirámide cuadrangular equilátera', tex: 'h = \\sqrt{a^2 - \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2}', note: 'Triángulo rectángulo formado por la altura $h$, la semidiagonal de la base $a\\sqrt{2}/2$ y la arista lateral $a$.' },
+                { name: 'Volumen de la pirámide', tex: 'V = \\frac{1}{3}A_{\\text{base}}\\cdot h = \\frac{1}{3}a^2 h', note: 'Donde $a$ es el lado de la base cuadrada y $h$ la altura.' },
               ],
+              steps: [
+                { title: 'Trazar el triángulo rectángulo auxiliar', text: 'La altura $VO = h$ cae en el centro $O$ de la base cuadrada, cuya distancia a un vértice (semidiagonal) es $\\frac{a\\sqrt{2}}{2}$. La hipotenusa es la arista lateral $a = ' + a + '\\text{ cm}$.' },
+                { title: 'Calcular la altura $h$ por Pitágoras', text: 'Aplicamos el teorema de Pitágoras en ese triángulo rectángulo:', tex: `h = \\sqrt{a^2 - \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
+                { title: 'Calcular el volumen de la pirámide', text: 'Multiplicamos un tercio del área de la base ($a^2$) por la altura $h$:', tex: `V = \\frac{1}{3}(${a})^2(${3 * k}\\sqrt{2}) = ${ansTex}\\text{ cm}^3` },
+              ],
+              tip: 'En toda pirámide no olvides el factor $\\frac{1}{3}$ al calcular el volumen; sin él obtendrías el del prisma equivalente.',
               hint: `h = a√2/2 = ${3 * k}√2 cm → V = a³√2/6 = ${ansRaw} cm³.`,
               ...opt,
             };
@@ -4173,11 +4283,16 @@
             prompt: `Calcula el área total exacta de una pirámide cuadrangular regular cuya arista básica mide $${a}\\text{ cm}$ si sus cuatro caras laterales son triángulos equiláteros.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
-            steps: [
-              { text: 'El área de la base cuadrada es $A_B = a^2 = ' + a2 + '\\text{ cm}^2$.' },
-              { text: 'Las $4$ caras laterales son triángulos equiláteros de lado $a$:', tex: `A_L = 4\\cdot\\frac{a^2\\sqrt{3}}{4} = ${a2}\\sqrt{3}\\text{ cm}^2` },
-              { text: 'Sumamos base y área lateral:', tex: `A_T = ${a2} + ${a2}\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Área de la base cuadrada', tex: 'A_B = a^2', note: 'Donde $a$ es la arista básica.' },
+              { name: 'Área lateral con caras equiláteras', tex: 'A_L = 4\\cdot\\frac{a^2\\sqrt{3}}{4} = a^2\\sqrt{3}', note: 'Suma de las $4$ caras laterales triangulares equiláteras de lado $a$.' },
             ],
+            steps: [
+              { title: 'Calcular el área de la base', text: 'La base es un cuadrado de lado $a = ' + a + '\\text{ cm}$:', tex: `A_B = ${a}^2 = ${a2}\\text{ cm}^2` },
+              { title: 'Calcular el área lateral', text: 'Las $4$ caras laterales son triángulos equiláteros de lado $a$:', tex: `A_L = 4\\cdot\\frac{${a}^2\\sqrt{3}}{4} = ${a2}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Sumar base y área lateral', text: 'Factorizamos $' + a2 + '$ para obtener el área total:', tex: `A_T = A_B + A_L = ${a2} + ${a2}\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Si piden área total, suma siempre el área de la base al área lateral; factorizar $a^2$ te ayuda a identificar la alternativa correcta.',
             hint: `Base a² = ${a2} más 4 triángulos equiláteros = ${ansRaw} cm².`,
             ...opt,
           };
@@ -4215,11 +4330,18 @@
               : `De un bloque paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se talla y extrae la mayor pirámide posible que comparte la base de $${a}\\times ${b}\\text{ cm}$ y tiene la misma altura. ¿Qué volumen de material queda?`,
             answerNum: ans,
             answerRaw: String(ans),
-            steps: [
-              { text: 'Calculamos el volumen inicial del ortoedro:', tex: `V_{\\text{ort}} = ${a}\\cdot${b}\\cdot${h} = ${vTotal}\\text{ cm}^3` },
-              { text: 'La pirámide inscrita con igual base y altura tiene un tercio del volumen:', tex: `V_{\\text{pir}} = \\frac{${vTotal}}{3} = ${vPir}\\text{ cm}^3` },
-              ...(askPir ? [] : [{ text: 'El volumen restante es:', tex: `V_{\\text{rest}} = ${vTotal} - ${vPir} = ${vRest}\\text{ cm}^3` }]),
+            formulasUsed: [
+              { name: 'Volumen del ortoedro', tex: 'V_{\\text{ort}} = a\\cdot b\\cdot h', note: 'Producto de sus tres dimensiones.' },
+              { name: 'Volumen de la pirámide inscrita', tex: 'V_{\\text{pir}} = \\frac{1}{3}A_{\\text{base}}\\cdot h = \\frac{1}{3}V_{\\text{ort}}', note: 'Al compartir base y altura, ocupa exactamente un tercio del prisma.' },
             ],
+            steps: [
+              { title: 'Calcular el volumen del ortoedro completo', text: 'Multiplicamos las tres dimensiones del bloque:', tex: `V_{\\text{ort}} = ${a}\\cdot${b}\\cdot${h} = ${vTotal}\\text{ cm}^3` },
+              { title: 'Hallar el volumen de la pirámide inscrita', text: 'Como comparte la misma base y altura que el ortoedro, su volumen es la tercera parte:', tex: `V_{\\text{pir}} = \\frac{${vTotal}}{3} = ${vPir}\\text{ cm}^3` },
+              ...(askPir
+                ? [{ title: 'Confirmar el volumen pedido', text: 'El volumen de la pirámide inscrita es directamente:', tex: `V_{\\text{pir}} = ${vPir}\\text{ cm}^3` }]
+                : [{ title: 'Restar para obtener el material sobrante', text: 'Al extraer la pirámide quedan los dos tercios restantes del bloque:', tex: `V_{\\text{rest}} = ${vTotal} - ${vPir} = ${vRest}\\text{ cm}^3` }]),
+            ],
+            tip: 'Toda pirámide con la misma base y altura que un prisma ocupa $\\frac{1}{3}$ de su volumen, dejando $\\frac{2}{3}$ como sólido restante.',
             hint: askPir ? `V_pir = (1/3)(${a}·${b}·${h}) = ${vPir} cm³.` : `V_rest = (2/3)(${a}·${b}·${h}) = ${vRest} cm³.`,
             ...opt,
           };
@@ -4260,11 +4382,17 @@
           prompt: `Una pirámide cuadrangular regular tiene $${a}\\text{ cm}$ de arista básica y un volumen de $${vol}\\text{ cm}^3$. Halla su ${askTot ? 'área total' : 'área lateral'}.`,
           answerNum: ans,
           answerRaw: String(ans),
-          steps: [
-            { text: 'Despejamos la altura $h$ a partir del volumen:', tex: `\\frac{${a}^2\\cdot h}{3} = ${vol} \\implies h = ${h}\\text{ cm}` },
-            { text: 'Calculamos la apotema de la pirámide ($ap$) con la mitad de la arista básica ($a/2 = ' + a / 2 + '$):', tex: `ap = \\sqrt{${h}^2 + ${a / 2}^2} = ${ap}\\text{ cm}` },
-            { text: askTot ? 'Calculamos el área total ($A_T = a^2 + 2a\\cdot ap$):' : 'Calculamos el área lateral ($A_L = 2a\\cdot ap$):', tex: askTot ? `A_T = ${a}^2 + 2(${a})(${ap}) = ${aTot}\\text{ cm}^2` : `A_L = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Volumen de la pirámide cuadrangular', tex: 'V = \\frac{a^2 h}{3}', note: 'Donde $a$ es la arista básica y $h$ la altura.' },
+            { name: 'Apotema de la pirámide regular', tex: 'ap^2 = h^2 + \\left(\\frac{a}{2}\\right)^2', note: 'Triángulo rectángulo entre la altura $h$, la apotema de la base $a/2$ y la apotema lateral $ap$.' },
+            { name: askTot ? 'Área total de la pirámide' : 'Área lateral de la pirámide', tex: askTot ? 'A_T = a^2 + 2a\\cdot ap' : 'A_L = p_{\\text{base}}\\cdot ap = 2a\\cdot ap', note: 'Donde $p_{\\text{base}} = 2a$ es el semiperímetro de la base cuadrada.' },
           ],
+          steps: [
+            { title: 'Despejar la altura $h$ desde el volumen', text: 'Sustituimos $a = ' + a + '\\text{ cm}$ y $V = ' + vol + '\\text{ cm}^3$ en $V = \\frac{a^2 h}{3}$:', tex: `\\frac{${a}^2\\cdot h}{3} = ${vol} \\implies h = ${h}\\text{ cm}` },
+            { title: 'Hallar la apotema $ap$ de la pirámide', text: `Formamos el triángulo rectángulo con la altura $h = ${h}\\text{ cm}$ y la apotema de la base $a/2 = ${a / 2}\\text{ cm}$:`, tex: `ap = \\sqrt{${h}^2 + ${a / 2}^2} = ${ap}\\text{ cm}` },
+            { title: askTot ? 'Calcular el área total' : 'Calcular el área lateral', text: askTot ? 'Sumamos el área de la base cuadrada ($a^2$) y las $4$ caras triangulares ($2a\\cdot ap$):' : 'Multiplicamos el semiperímetro de la base ($2a$) por la apotema ($ap$):', tex: askTot ? `A_T = ${a}^2 + 2(${a})(${ap}) = ${aTot}\\text{ cm}^2` : `A_L = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          ],
+          tip: 'No confundas la altura $h$ de la pirámide con la apotema $ap$ de sus caras: el área lateral siempre usa $ap$.',
           hint: `h = ${h} cm → ap = ${ap} cm → ${askTot ? `A_T = ${aTot}` : `A_L = ${aLat}`} cm².`,
           ...opt,
         };
@@ -4311,11 +4439,16 @@
             prompt: `Las bases cuadradas de un tronco de pirámide regular miden $${a}\\text{ cm}$ y $${a2}\\text{ cm}$ de lado, y su altura es $${h0}\\text{ cm}$. Calcula su área lateral.`,
             answerNum: aLat,
             answerRaw: String(aLat),
-            steps: [
-              { text: 'Calculamos la proyección horizontal entre las aristas básicas:', tex: `d = \\frac{${a} - ${a2}}{2} = ${da}\\text{ cm}` },
-              { text: 'Hallamos la apotema del tronco por Pitágoras:', tex: `ap = \\sqrt{${h0}^2 + ${da}^2} = ${ap0}\\text{ cm}` },
-              { text: 'Calculamos el área lateral ($4$ trapecios isósceles):', tex: `A_L = 2(${a} + ${a2})(${ap0}) = ${aLat}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Apotema del tronco de pirámide regular', tex: 'ap = \\sqrt{h^2 + \\left(\\frac{a - a_2}{2}\\right)^2}', note: 'Donde $h$ es la altura del tronco, y $a, a_2$ son las aristas de las bases cuadrada mayor y menor.' },
+              { name: 'Área lateral del tronco regular', tex: 'A_L = (p_1 + p_2)\\cdot ap = 2(a + a_2)\\,ap', note: 'Suma de los $4$ trapecios isósceles congruentes de bases $a$ y $a_2$.' },
             ],
+            steps: [
+              { title: 'Hallar el cateto horizontal del trapecio rectángulo', text: 'Al bajar la altura desde el borde de la base menor hacia la base mayor, la diferencia de semiaristas es:', tex: `d = \\frac{${a} - ${a2}}{2} = ${da}\\text{ cm}` },
+              { title: 'Calcular la apotema $ap$ del tronco', text: 'Aplicamos el teorema de Pitágoras con la altura $h = ' + h0 + '\\text{ cm}$ y $d = ' + da + '\\text{ cm}$:', tex: `ap = \\sqrt{${h0}^2 + ${da}^2} = ${ap0}\\text{ cm}` },
+              { title: 'Calcular el área lateral', text: 'Sumamos el área de los $4$ trapecios laterales usando $A_L = 2(a + a_2)ap$:', tex: `A_L = 2(${a} + ${a2})(${ap0}) = ${aLat}\\text{ cm}^2` },
+            ],
+            tip: 'En un tronco de pirámide regular, el cateto horizontal es la diferencia de apotemas de las bases ($\\frac{a-a_2}{2}$), nunca la diferencia completa $a-a_2$.',
             hint: `d = ${da} cm → ap = ${ap0} cm → A_L = 2(${a}+${a2})(${ap0}) = ${aLat} cm².`,
             ...opt,
           };
@@ -4353,10 +4486,15 @@
             prompt: `Un tronco de cono circular recto tiene radios de bases $${R}\\text{ cm}$ y $${r}\\text{ cm}$, y una altura de $${h}\\text{ cm}$. Determina su volumen exacto.`,
             answerNum: coef * Math.PI,
             answerRaw: ansRaw,
-            steps: [
-              { text: 'Aplicamos la fórmula del volumen del tronco de cono:', tex: `V = \\frac{\\pi\\cdot ${h}}{3}\\left(${R}^2 + ${r}^2 + ${R}\\cdot${r}\\right)` },
-              { text: 'Operamos y simplificamos:', tex: `V = ${h / 3}\\pi(${R * R + r * r + R * r}) = ${ansTex}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Volumen del tronco de cono recto', tex: 'V = \\frac{\\pi h}{3}(R^2 + r^2 + Rr)', note: 'Donde $R$ y $r$ son los radios de las bases y $h$ es la altura perpendicular.' },
             ],
+            steps: [
+              { title: 'Identificar los parámetros del tronco', text: `Tenemos radio mayor $R = ${R}\\text{ cm}$, radio menor $r = ${r}\\text{ cm}$ y altura $h = ${h}\\text{ cm}$.` },
+              { title: 'Sustituir en la fórmula del volumen', text: 'Reemplazamos en $V = \\frac{\\pi h}{3}(R^2 + r^2 + Rr)$ sin olvidar el término cruzado $Rr$:', tex: `V = \\frac{\\pi\\cdot ${h}}{3}\\left(${R}^2 + ${r}^2 + ${R}\\cdot${r}\\right)` },
+              { title: 'Operar y simplificar', text: 'Calculamos la suma interna y multiplicamos por $\\frac{' + h + '}{3}\\pi$:', tex: `V = ${h / 3}\\pi(${R * R} + ${r * r} + ${R * r}) = ${h / 3}\\pi(${R * R + r * r + R * r}) = ${ansTex}\\text{ cm}^3` },
+            ],
+            tip: 'El error más común en el tronco de cono es olvidar el término cruzado $+Rr$ dentro del paréntesis.',
             hint: `V = (π·${h}/3)(${R}² + ${r}² + ${R}·${r}) = ${ansRaw} cm³.`,
             ...opt,
           };
@@ -4390,11 +4528,16 @@
             prompt: `Una pirámide de $${vTotal}\\text{ cm}^3$ de volumen se corta mediante dos planos paralelos a la base que trisecan su altura en tres partes iguales. Calcula el volumen del ${askBot ? 'sólido inferior (mayor tronco)' : 'tronco intermedio'}.`,
             answerNum: ans,
             answerRaw: String(ans),
-            steps: [
-              { text: 'Las alturas desde el vértice están en razón $1:2:3$, por lo que los volúmenes acumulados están en razón $1^3:2^3:3^3 = 1:8:27$.' },
-              { text: 'Los tres sólidos resultantes tienen volúmenes proporcionales a $1$, $8-1=7$ y $27-8=19$:' },
-              { text: `Como $27k = ${vTotal} \\implies k = ${c}$, el volumen pedido es:`, tex: askBot ? `V_{\\text{inf}} = 19(${c}) = ${vBot}\\text{ cm}^3` : `V_{\\text{med}} = 7(${c}) = ${vMid}\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Semejanza de volúmenes (relación cúbica)', tex: '\\frac{V_1}{V_2} = k^3', note: 'Cuando dos sólidos son semejantes con razón lineal $k$, sus volúmenes están en razón $k^3$.' },
+              { name: 'Proporción por trisección de altura', tex: 'V_{\\text{sup}} : V_{\\text{med}} : V_{\\text{inf}} = 1 : 7 : 19', note: 'Resulta de restar los cubos acumulados $1^3=1$, $2^3=8$ y $3^3=27$.' },
             ],
+            steps: [
+              { title: 'Comparar los sólidos semejantes desde el vértice', text: 'Las alturas medidas desde el vértice hasta los dos planos y hasta la base están en razón $1:2:3$. Como los volúmenes crecen con el cubo de la razón lineal, los volúmenes acumulados están en razón $1^3:2^3:3^3 = 1:8:27$.' },
+              { title: 'Obtener el volumen de cada tramo por diferencia', text: 'El cono/pirámide superior mide $1k$, el tronco intermedio mide $8k - 1k = 7k$, y el tronco inferior mide $27k - 8k = 19k$.' },
+              { title: 'Hallar la constante $k$ y responder', text: `Igualamos el total $27k = ${vTotal} \\implies k = ${c}$:`, tex: askBot ? `V_{\\text{inf}} = 19(${c}) = ${vBot}\\text{ cm}^3` : `V_{\\text{med}} = 7(${c}) = ${vMid}\\text{ cm}^3` },
+            ],
+            tip: 'En trisección de altura de pirámides o conos, eleva al cubo ($1:8:27$) y resta para obtener $1:7:19$; nunca eleves al cuadrado.',
             hint: `Razón de trisección 1:7:19 sobre 27k = ${vTotal} → ${ans} cm³.`,
             ...opt,
           };
@@ -4428,11 +4571,16 @@
           prompt: `Un cono de $${vTotal}\\text{ cm}^3$ de volumen se corta con un plano paralelo a la base que divide la altura, desde el vértice hacia la base, en la razón $${m}:${n}$. Calcula el volumen del tronco de cono resultante.`,
           answerNum: vTronco,
           answerRaw: String(vTronco),
-          steps: [
-            { text: `La razón entre la altura del cono superior y la altura total es $k = \\frac{${m}}{${m} + ${n}} = \\frac{${m}}{${m + n}}$.` },
-            { text: 'Por semejanza de sólidos, el volumen del cono superior es:', tex: `V_{\\text{sup}} = \\left(\\frac{${m}}{${m + n}}\\right)^3 \\cdot ${vTotal} = \\frac{${topCube}}{${totCube}}\\cdot ${vTotal} = ${vTop}\\text{ cm}^3` },
-            { text: 'Restamos del volumen total para hallar el tronco:', tex: `V_{\\text{tronco}} = ${vTotal} - ${vTop} = ${vTronco}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Relación cúbica de volúmenes semejantes', tex: '\\frac{V_{\\text{sup}}}{V_{\\text{total}}} = \\left(\\frac{h_1}{H}\\right)^3 = k^3', note: 'Donde $h_1$ es la altura del cono superior y $H$ la altura total.' },
+            { name: 'Volumen del tronco resultante', tex: 'V_{\\text{tronco}} = V_{\\text{total}} - V_{\\text{sup}}', note: 'Diferencia entre el cono original y el cono superior retirado.' },
           ],
+          steps: [
+            { title: 'Hallar la razón de semejanza lineal $k$', text: `La altura del cono superior es $${m}$ partes y la total es $${m} + ${n} = ${m + n}$ partes:`, tex: `k = \\frac{h_1}{H} = \\frac{${m}}{${m + n}}` },
+            { title: 'Calcular el volumen del cono superior', text: 'Elevamos la razón lineal al cubo ($k^3$) y multiplicamos por el volumen total:', tex: `V_{\\text{sup}} = \\left(\\frac{${m}}{${m + n}}\\right)^3 \\cdot ${vTotal} = \\frac{${topCube}}{${totCube}}\\cdot ${vTotal} = ${vTop}\\text{ cm}^3` },
+            { title: 'Restar para obtener el tronco de cono', text: 'El volumen del tronco inferior es:', tex: `V_{\\text{tronco}} = ${vTotal} - ${vTop} = ${vTronco}\\text{ cm}^3` },
+          ],
+          tip: 'Cuidado con la razón: si divide la altura en razón $m:n$, la altura total es $m+n$, no $n$; y recuerda elevar al cubo, no al cuadrado.',
           hint: `k = ${m}/${m + n} → V_sup = (${topCube}/${totCube})·${vTotal} = ${vTop} → V_tronco = ${vTronco} cm³.`,
           ...opt,
         };
@@ -4479,10 +4627,16 @@
             prompt: `Un rodillo cilíndrico de pintor tiene $${r}\\text{ cm}$ de radio y $${L}\\text{ cm}$ de largo. Si da exactamente $${numTurns}$ ${half ? 'vueltas' : 'vueltas completas'} sin resbalar sobre una pared, ¿qué área exacta cubre?`,
             answerNum: coef * Math.PI,
             answerRaw: ansRaw,
-            steps: [
-              { text: 'En cada vuelta completa, el rodillo cubre su área lateral:', tex: `A_{\\text{vuelta}} = 2\\pi r L = 2\\pi(${r})(${L}) = ${2 * r * L}\\pi\\text{ cm}^2` },
-              { text: `Multiplicamos por las $${numTurns}$ vueltas:`, tex: `A_{\\text{total}} = ${numTurns}\\cdot ${2 * r * L}\\pi = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Área lateral del cilindro recto', tex: 'A_L = 2\\pi r L', note: 'Superficie que cubre un rodillo de radio $r$ y largo $L$ en cada vuelta completa.' },
+              { name: 'Área total cubierta en $k$ vueltas', tex: 'A_{\\text{total}} = k\\cdot A_L', note: 'Donde $k$ es el número de vueltas sin resbalar.' },
             ],
+            steps: [
+              { title: 'Calcular el área cubierta en una vuelta', text: 'En cada giro completo, el rodillo pinta un rectángulo de ancho $L = ' + L + '\\text{ cm}$ y largo igual a su perímetro $2\\pi r$:', tex: `A_{\\text{vuelta}} = 2\\pi(${r})(${L}) = ${2 * r * L}\\pi\\text{ cm}^2` },
+              { title: 'Multiplicar por el número de vueltas', text: `Como da $${numTurns}$ vueltas sin resbalar:`, tex: `A_{\\text{total}} = ${numTurns}\\cdot ${2 * r * L}\\pi = ${ansTex}\\text{ cm}^2` },
+              { title: 'Verificar la unidad solicitada', text: 'El resultado exacto expresado en función de $\\pi$ es:', tex: `A_{\\text{total}} = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Al rodar sin resbalar, un cilindro cubre su área lateral ($2\\pi r L$) por vuelta, no el área de sus bases.',
             hint: `1 vuelta = 2π(${r})(${L}) = ${2 * r * L}π cm² → ×${numTurns} = ${ansRaw} cm².`,
             ...opt,
           };
@@ -4524,11 +4678,18 @@
           prompt: `En un recipiente cilíndrico de $${R}\\text{ cm}$ de radio que contiene agua, se sumergen por completo $${n}$ esferas metálicas idénticas, haciendo subir el nivel del agua $${dh}\\text{ cm}$ sin rebalsar. Halla el ${askDiam ? 'diámetro' : 'radio'} de cada esfera.`,
           answerNum: ans,
           answerRaw: String(ans),
-          steps: [
-            { text: 'El volumen de agua desplazado iguala al volumen total de las $' + n + '$ esferas:', tex: `\\pi(${R})^2(${dh}) = ${n}\\cdot\\frac{4}{3}\\pi r^3` },
-            { text: 'Simplificamos $\\pi$ y despejamos $r^3$:', tex: `r^3 = \\frac{3\\cdot ${R * R}\\cdot ${dh}}{4\\cdot ${n}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
-            ...(askDiam ? [{ text: 'El diámetro de cada esfera es el doble del radio:', tex: `d = 2(${r}) = ${2 * r}\\text{ cm}` }] : []),
+          formulasUsed: [
+            { name: 'Principio de Arquímedes (volumen desalojado)', tex: 'V_{\\text{desalojado}} = \\pi R^2\\Delta h', note: 'Donde $R$ es el radio del cilindro y $\\Delta h$ el ascenso del nivel del agua.' },
+            { name: 'Volumen de $n$ esferas idénticas', tex: 'V_{\\text{esferas}} = n\\cdot\\frac{4}{3}\\pi r^3', note: 'Donde $r$ es el radio de cada esfera sumergida.' },
           ],
+          steps: [
+            { title: 'Igualar el volumen desalojado con el de las esferas', text: `El cilindro adicional de altura $\\Delta h = ${dh}\\text{ cm}$ equivale al volumen total de las $${n}$ esferas:`, tex: `\\pi(${R})^2(${dh}) = ${n}\\cdot\\frac{4}{3}\\pi r^3` },
+            { title: 'Simplificar $\\pi$ y despejar $r$', text: 'Cancelamos $\\pi$ en ambos miembros y extraemos la raíz cúbica:', tex: `r^3 = \\frac{3\\cdot ${R * R}\\cdot ${dh}}{4\\cdot ${n}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+            ...(askDiam
+              ? [{ title: 'Convertir radio a diámetro', text: 'Como el enunciado pide el diámetro de cada esfera, multiplicamos el radio por $2$:', tex: `d = 2r = 2(${r}) = ${2 * r}\\text{ cm}` }]
+              : [{ title: 'Confirmar el radio pedido', text: 'El radio de cada esfera metálica es directamente:', tex: `r = ${r}\\text{ cm}` }]),
+          ],
+          tip: 'Lee con atención si te piden el radio $r$ o el diámetro $2r$ al final, y recuerda que solo importa $\\Delta h$ (lo que sube el agua), no la altura inicial.',
           hint: `R²·Δh = (4n/3)r³ → r³ = ${r * r * r} → r = ${r} cm${askDiam ? ` → d = ${2 * r} cm` : ''}.`,
           ...opt,
         };
@@ -4577,11 +4738,16 @@
             prompt: `Un cilindro circular recto tiene $${h0}\\text{ cm}$ de altura. Si su radio se aumenta en $${d}\\text{ cm}$, su volumen aumenta en la misma cantidad que si su altura se hubiera aumentado en $${d}\\text{ cm}$. Calcula el radio inicial $R$ del cilindro.`,
             answerNum: R,
             answerRaw: String(R),
-            steps: [
-              { text: 'Igualamos los volúmenes obtenidos tras cada incremento:', tex: `\\pi(R + ${d})^2(${h0}) = \\pi R^2(${h0} + ${d})` },
-              { text: 'Simplificamos $\\pi$, desarrollamos y dividimos entre $' + d + '$:', tex: `R^2 - ${2 * h0}R - ${d * h0} = 0` },
-              { text: 'Factorizamos la ecuación cuadrática (tomando la raíz positiva):', tex: `(R - ${R})(R + ${R - 2 * h0 === 0 ? 1 : (d * h0) / R}) = 0 \\implies R = ${R}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Volumen del cilindro circular recto', tex: 'V = \\pi R^2 h', note: 'Donde $R$ es el radio de la base y $h$ la altura del cilindro.' },
+              { name: 'Ecuación de variación equivalente', tex: '\\pi(R+d)^2 h_0 = \\pi R^2(h_0+d)', note: 'Igualar el volumen tras aumentar $d$ al radio o $d$ a la altura produce $R^2 - 2h_0 R - d h_0 = 0$.' },
             ],
+            steps: [
+              { title: 'Igualar los dos volúmenes modificados', text: 'Como el volumen inicial es el mismo, igualamos directamente los nuevos volúmenes tras cada incremento de $' + d + '\\text{ cm}$:', tex: `\\pi(R + ${d})^2(${h0}) = \\pi R^2(${h0} + ${d})` },
+              { title: 'Simplificar a una ecuación cuadrática', text: `Cancelamos $\\pi$, desarrollamos $(R + ${d})^2$ y dividimos toda la ecuación entre $${d}$:`, tex: `R^2 - ${2 * h0}R - ${d * h0} = 0` },
+              { title: 'Factorizar y elegir la solución positiva', text: 'Factorizamos (el radio debe ser positivo, $R > 0$):', tex: `(R - ${R})(R + ${R - 2 * h0 === 0 ? 1 : (d * h0) / R}) = 0 \\implies R = ${R}\\text{ cm}` },
+            ],
+            tip: 'En problemas de variación equivalente de cilindro, cancela $\\pi$ y $d$ desde el inicio para llegar directo a $R^2 - 2h_0 R - d h_0 = 0$.',
             hint: `R² − ${2 * h0}R − ${d * h0} = 0 → R = ${R} cm.`,
             ...opt,
           };
@@ -4622,11 +4788,16 @@
           prompt: `En un cilindro circular recto de área total $S = ${sCoef}\\pi\\text{ cm}^2$, su radio $r$ y su altura $h$ verifican $\\frac{1}{r} + \\frac{1}{h} = \\frac{1}{${k}}\\text{ cm}^{-1}$. Calcula el volumen exacto del cilindro.`,
           answerNum: vCoef * Math.PI,
           answerRaw: ansRaw,
-          steps: [
-            { text: 'De la condición armónica despejamos $rh$ en función de $r + h$:', tex: `\\frac{r + h}{rh} = \\frac{1}{${k}} \\implies rh = ${k}(r + h)` },
-            { text: 'Relacionamos el área total $S = 2\\pi r(r + h)$ con el volumen $V = \\pi r^2 h$:', tex: `V = \\pi r(rh) = \\pi r\\cdot ${k}(r+h) = \\frac{S\\cdot ${k}}{2}` },
-            { text: 'Reemplazamos $S = ' + sCoef + '\\pi$:', tex: `V = \\frac{${sCoef}\\pi \\cdot ${k}}{2} = ${ansTex}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Área total del cilindro recto', tex: 'S = 2\\pi r(r + h)', note: 'Suma del área lateral ($2\\pi rh$) y las dos bases ($2\\pi r^2$).' },
+            { name: 'Relación armónica y volumen', tex: '\\frac{1}{r} + \\frac{1}{h} = \\frac{1}{k} \\implies rh = k(r+h),\\quad V = \\pi r^2 h', note: 'Permite expresar $V = \\frac{S\\cdot k}{2}$ sin hallar $r$ y $h$ por separado.' },
           ],
+          steps: [
+            { title: 'Despejar $rh$ de la condición armónica', text: 'Sumamos las fracciones en $\\frac{1}{r} + \\frac{1}{h} = \\frac{1}{' + k + '}$:', tex: `\\frac{r + h}{rh} = \\frac{1}{${k}} \\implies rh = ${k}(r + h)` },
+            { title: 'Conectar el volumen $V$ con el área total $S$', text: 'Reescribimos $V = \\pi r^2 h = \\pi r(rh)$ y sustituimos $rh = ' + k + '(r + h)$:', tex: `V = \\pi r\\cdot ${k}(r + h) = \\frac{k}{2}\\cdot [2\\pi r(r + h)] = \\frac{S\\cdot ${k}}{2}` },
+            { title: 'Evaluar con $S = ' + sCoef + '\\pi\\text{ cm}^2$', text: 'Sustituimos el dato del área total:', tex: `V = \\frac{${sCoef}\\pi \\cdot ${k}}{2} = ${ansTex}\\text{ cm}^3` },
+          ],
+          tip: 'No intentes resolver el sistema para $r$ y $h$ por separado: sustituye $rh = k(r+h)$ dentro de $V = \\pi r(rh)$ y aparecerá $S/2$ al instante.',
           hint: `rh = ${k}(r+h) → V = S·${k}/2 = ${ansRaw} cm³.`,
           ...opt,
         };
@@ -4668,11 +4839,16 @@
             prompt: `Un cilindro circular recto está inscrito en un cono recto de volumen $${vCono}\\pi\\text{ cm}^3$, de modo que la base del cilindro es el círculo inscrito en un triángulo equilátero inscrito en la base del cono. Halla el volumen del cilindro.`,
             answerNum: vCil * Math.PI,
             answerRaw: `${vCil}π`,
-            steps: [
-              { text: 'En la base circular de radio $R$, el inradio del triángulo equilátero inscrito mide la mitad del circunradio:', tex: `r_{\\text{cil}} = \\frac{R}{2}` },
-              { text: 'Por semejanza de triángulos en la sección axial del cono, la altura del cilindro es $h_{\\text{cil}} = \\frac{H}{2}$.' },
-              { text: 'Calculamos la razón de volúmenes:', tex: `V_{\\text{cil}} = \\pi\\left(\\frac{R}{2}\\right)^2\\left(\\frac{H}{2}\\right) = \\frac{1}{8}\\pi R^2 H = \\frac{3}{8}V_{\\text{cono}} = \\frac{3}{8}(${vCono}\\pi) = ${vCil}\\pi\\text{ cm}^3` },
+            formulasUsed: [
+              { name: 'Inradio de un triángulo equilátero inscrito', tex: 'r_{\\text{cil}} = \\frac{R}{2}', note: 'En una circunferencia de radio $R$, el inradio del triángulo equilátero inscrito mide la mitad del circunradio.' },
+              { name: 'Semejanza axial y razón de volúmenes', tex: 'h_{\\text{cil}} = \\frac{H}{2},\\quad V_{\\text{cil}} = \\frac{3}{8}V_{\\text{cono}}', note: 'Donde $H$ es la altura del cono y $V_{\\text{cono}} = \\frac{1}{3}\\pi R^2 H$.' },
             ],
+            steps: [
+              { title: 'Hallar el radio del cilindro en la base', text: 'Un triángulo equilátero inscrito en un círculo de radio $R$ tiene apotema (inradio) igual a $\\frac{R}{2}$, por lo que la base del cilindro tiene radio:', tex: `r_{\\text{cil}} = \\frac{R}{2}` },
+              { title: 'Hallar la altura del cilindro por semejanza', text: 'En la sección axial del cono, el triángulo superior es semejante al cono completo en razón $\\frac{r_{\\text{cil}}}{R} = \\frac{1}{2}$, así que la altura del cilindro es $h_{\\text{cil}} = \\frac{H}{2}$.' },
+              { title: 'Comparar los volúmenes', text: 'Expresamos $V_{\\text{cil}}$ en términos de $V_{\\text{cono}} = \\frac{1}{3}\\pi R^2 H$:', tex: `V_{\\text{cil}} = \\pi\\left(\\frac{R}{2}\\right)^2\\left(\\frac{H}{2}\\right) = \\frac{1}{8}\\pi R^2 H = \\frac{3}{8}V_{\\text{cono}} = \\frac{3}{8}(${vCono}\\pi) = ${vCil}\\pi\\text{ cm}^3` },
+            ],
+            tip: 'Recuerda que el volumen del cono lleva $\\frac{1}{3}$ y el del cilindro no; por eso $\\frac{1}{8}\\pi R^2 H$ equivale a $\\frac{3}{8}$ del cono, no a $\\frac{1}{8}$.',
             hint: `r_cil = R/2 y h_cil = H/2 → V_cil = (3/8)V_cono = ${vCil}π cm³.`,
             ...opt,
           };
@@ -4714,11 +4890,16 @@
               prompt: `La superficie lateral de un cono recto se desarrolla en un sector circular de $${g}\\text{ cm}$ de radio y $${spec.theta}^\\circ$ de ángulo central. Calcula el volumen exacto del cono.`,
               answerNum: vCoef * Math.PI,
               answerRaw: ansRaw,
-              steps: [
-                { text: 'Igualamos la longitud del arco del sector con el perímetro de la base del cono:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
-                { text: 'Con la generatriz $g = ' + g + '$ y el radio $r = ' + r + '$, hallamos la altura $h$:', tex: `h = \\sqrt{${g}^2 - ${r}^2} = ${h}\\text{ cm}` },
-                { text: 'Calculamos el volumen del cono:', tex: `V = \\frac{\\pi(${r})^2(${h})}{3} = ${ansTex}\\text{ cm}^3` },
+              formulasUsed: [
+                { name: 'Desarrollo lateral del cono', tex: 'r = g\\cdot\\frac{\\theta}{360^\\circ}', note: 'Donde $g$ es el radio del sector (generatriz), $\\theta$ su ángulo central y $r$ el radio de la base.' },
+                { name: 'Altura y volumen del cono recto', tex: 'h = \\sqrt{g^2 - r^2},\\quad V = \\frac{\\pi r^2 h}{3}', note: 'Relación pitagórica en la sección axial del cono.' },
               ],
+              steps: [
+                { title: 'Hallar el radio $r$ de la base', text: 'La longitud del arco del sector circular coincide con el perímetro $2\\pi r$ de la base:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+                { title: 'Calcular la altura $h$ por Pitágoras', text: `Con la generatriz $g = ${g}\\text{ cm}$ y el radio $r = ${r}\\text{ cm}$:`, tex: `h = \\sqrt{${g}^2 - ${r}^2} = ${h}\\text{ cm}` },
+                { title: 'Calcular el volumen del cono', text: 'Sustituimos $r$ y $h$ en $V = \\frac{\\pi r^2 h}{3}$:', tex: `V = \\frac{\\pi(${r})^2(${h})}{3} = ${ansTex}\\text{ cm}^3` },
+              ],
+              tip: 'El radio del sector circular que forma el desarrollo es siempre la generatriz $g$ del cono, nunca el radio $r$ de la base ni la altura $h$.',
               hint: `r = (${spec.theta}/360)·${g} = ${r} → h = ${h} → V = ${ansRaw} cm³.`,
               ...opt,
             };
@@ -4746,10 +4927,16 @@
             prompt: `Con un sector circular de $${g}\\text{ cm}$ de radio y $${spec.theta}^\\circ$ de ángulo central se construye la superficie lateral de un cono recto. Halla el área total exacta del cono cerrado.`,
             answerNum: aTotCoef * Math.PI,
             answerRaw: ansRaw,
-            steps: [
-              { text: 'Calculamos el radio de la base del cono:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
-              { text: 'Sumamos el área lateral ($\\pi rg$) y el área de la base ($\\pi r^2$):', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Desarrollo lateral del cono', tex: 'r = g\\cdot\\frac{\\theta}{360^\\circ}', note: 'Relaciona el radio $r$ de la base con la generatriz $g$ y el ángulo $\\theta$.' },
+              { name: 'Área total del cono recto', tex: 'A_T = \\pi r g + \\pi r^2 = \\pi r(r + g)', note: 'Suma del área lateral y el área del círculo de la base.' },
             ],
+            steps: [
+              { title: 'Calcular el radio $r$ de la base', text: 'Igualamos la longitud del arco del sector con el perímetro de la base:', tex: `r = \\frac{${spec.theta}^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+              { title: 'Identificar la generatriz $g$', text: `El radio del sector circular es la generatriz del cono: $g = ${g}\\text{ cm}$.` },
+              { title: 'Calcular el área total del cono cerrado', text: 'Sumamos el área lateral ($\\pi r g$) y el área de la base ($\\pi r^2$):', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Si piden área total del cono cerrado, no olvides sumar la tapa circular ($\\pi r^2$) al área del sector ($\\pi r g$).',
             hint: `r = ${r} cm → A_T = π(${r})(${r}+${g}) = ${ansRaw} cm².`,
             ...opt,
           };
@@ -4779,10 +4966,16 @@
           prompt: `Un semicírculo de $${g}\\text{ cm}$ de radio se enrolla para formar la superficie lateral de un cono circular recto. Determina el área total exacta del cono (incluyendo su base).`,
           answerNum: aTotCoef * Math.PI,
           answerRaw: ansRaw,
-          steps: [
-            { text: 'Al ser un semicírculo ($180^\\circ$), el radio de la base es la mitad de la generatriz $g = ' + g + '$:', tex: `r = \\frac{180^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
-            { text: 'Calculamos el área total ($A_T = \\pi r(r + g)$):', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Cono formado por un semicírculo', tex: 'r = \\frac{180^\\circ}{360^\\circ}g = \\frac{g}{2}', note: 'Como el arco es medio círculo ($180^\\circ$), resulta $g = 2r$ (cono equilátero).' },
+            { name: 'Área total del cono', tex: 'A_T = \\pi r(r + g) = 3\\pi r^2', note: 'Incluye el área lateral ($\\pi r g = 2\\pi r^2$) más la base ($\\pi r^2$).' },
           ],
+          steps: [
+            { title: 'Hallar el radio $r$ de la base', text: `Al enrollar un semicírculo ($\\theta = 180^\\circ$) de radio $g = ${g}\\text{ cm}$, el radio de la base es la mitad:`, tex: `r = \\frac{180^\\circ}{360^\\circ}\\cdot ${g} = ${r}\\text{ cm}` },
+            { title: 'Reconocer el cono equilátero', text: `Como $g = 2r$, su sección axial es un triángulo equilátero y el área lateral vale $2\\pi r^2$.` },
+            { title: 'Sumar la base para el área total', text: 'Aplicamos $A_T = \\pi r(r + g)$:', tex: `A_T = \\pi(${r})(${r} + ${g}) = ${ansTex}\\text{ cm}^2` },
+          ],
+          tip: 'Un semicírculo siempre genera un cono equilátero ($g = 2r$), cuya área total es simplemente $3\\pi r^2$.',
           hint: `r = ${g}/2 = ${r} cm → A_T = π(${r})(${r}+${g}) = ${ansRaw} cm².`,
           ...opt,
         };
@@ -4840,11 +5033,16 @@
             prompt: `Una esfera es cortada por dos planos paralelos situados a un mismo lado del centro y distantes $${d}\\text{ cm}$ entre sí. Si las secciones obtenidas tienen áreas de $${a1}\\pi\\text{ cm}^2$ y $${a2}\\pi\\text{ cm}^2$, halla el área de la superficie esférica.`,
             answerNum: areaSup * Math.PI,
             answerRaw: `${areaSup}π`,
-            steps: [
-              { text: `De las áreas de las secciones, sus radios son $r_1 = ${r1}\\text{ cm}$ y $r_2 = ${r2}\\text{ cm}$.` },
-              { text: 'Si $x$ es la distancia del centro al plano más cercano:', tex: `x^2 + ${r1}^2 = (x + ${d})^2 + ${r2}^2 \\implies 2(${d})x = ${a1} - ${a2} - ${d * d} \\implies x = ${x}\\text{ cm}` },
-              { text: 'Hallamos $R^2$ y el área de la esfera:', tex: `R^2 = ${x}^2 + ${r1}^2 = ${R * R} \\implies A = 4\\pi R^2 = ${areaSup}\\pi\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Relación pitagórica en secciones paralelas de la esfera', tex: 'R^2 = x^2 + r_1^2 = (x + d)^2 + r_2^2', note: 'Donde $R$ es el radio de la esfera, $r_1, r_2$ los radios de las secciones, $x$ la distancia al plano cercano y $d$ la separación entre planos.' },
+              { name: 'Área de la superficie esférica', tex: 'A = 4\\pi R^2', note: 'Área total de la esfera de radio $R$.' },
             ],
+            steps: [
+              { title: 'Hallar los radios de las dos secciones', text: 'Igualando cada área circular con $\\pi r^2$, obtenemos:', tex: `r_1 = \\sqrt{${a1}} = ${r1}\\text{ cm},\\quad r_2 = \\sqrt{${a2}} = ${r2}\\text{ cm}` },
+              { title: 'Plantear el sistema con Pitágoras', text: 'Sea $x$ la distancia del centro al plano más cercano (de mayor sección); el otro plano está a distancia $x + ' + d + '$:', tex: `x^2 + ${r1}^2 = (x + ${d})^2 + ${r2}^2 \\implies 2(${d})x = ${a1} - ${a2} - ${d * d} \\implies x = ${x}\\text{ cm}` },
+              { title: 'Calcular $R^2$ y el área de la esfera', text: 'Sustituimos $x = ' + x + '$ para hallar $R^2$ y multiplicamos por $4\\pi$:', tex: `R^2 = ${x}^2 + ${r1}^2 = ${R * R} \\implies A = 4\\pi(${R * R}) = ${areaSup}\\pi\\text{ cm}^2` },
+            ],
+            tip: 'La sección de mayor área siempre está más cerca del centro de la esfera ($x < x+d$). Si estuvieran a lados opuestos del centro, la suma sería $x + y = d$.',
             hint: `r₁=${r1}, r₂=${r2}, x=${x} → R=${R} cm → A = 4πR² = ${areaSup}π cm².`,
             ...opt,
           };
@@ -4888,11 +5086,16 @@
             prompt: `Un taller funde una cuña esférica maciza de bronce de $${R}\\text{ cm}$ de radio y $${theta}^\\circ$ de ángulo diedro para fabricar $${N}$ canicas esféricas iguales sin desperdicio. ¿Cuál es el área superficial exacta de cada canica?`,
             answerNum: areaCanica * Math.PI,
             answerRaw: `${areaCanica}π`,
-            steps: [
-              { text: 'Igualamos el volumen de la cuña esférica con el de las $' + N + '$ canicas de radio $r$:', tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
-              { text: 'Despejamos $r$:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
-              { text: 'Calculamos el área superficial de una canica:', tex: `A = 4\\pi(${r})^2 = ${areaCanica}\\pi\\text{ cm}^2` },
+            formulasUsed: [
+              { name: 'Volumen de la cuña esférica', tex: 'V_{\\text{cuña}} = \\frac{\\theta}{360^\\circ}\\cdot\\frac{4}{3}\\pi R^3', note: 'Fracción del volumen de la esfera de radio $R$ correspondiente al ángulo diedro $\\theta$.' },
+              { name: 'Conservación del volumen y área esférica', tex: 'V_{\\text{cuña}} = N\\cdot\\frac{4}{3}\\pi r^3,\\quad A = 4\\pi r^2', note: 'Donde $N$ es el número de canicas y $r$ su radio.' },
             ],
+            steps: [
+              { title: 'Igualar el volumen fundido con el de las canicas', text: `Al no haber desperdicio, el volumen de la cuña iguala al de las $${N}$ canicas de radio $r$:`, tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
+              { title: 'Cancelar $\\frac{4}{3}\\pi$ y despejar $r$', text: 'Extraemos la raíz cúbica:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+              { title: 'Calcular el área superficial de cada canica', text: 'Reemplazamos $r = ' + r + '\\text{ cm}$ en $A = 4\\pi r^2$:', tex: `A = 4\\pi(${r})^2 = ${areaCanica}\\pi\\text{ cm}^2` },
+            ],
+            tip: 'En fundición de sólidos se conserva siempre el volumen, nunca el área superficial.',
             hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm → A = ${areaCanica}π cm².`,
             ...opt,
           };
@@ -4918,10 +5121,16 @@
           prompt: `Se funde una pieza metálica con forma de cuña esférica de $${R}\\text{ cm}$ de radio y $${theta}^\\circ$ de ángulo diedro para moldear $${N}$ esferas sólidas idénticas. Calcula el radio de cada esfera obtenida.`,
           answerNum: r,
           answerRaw: String(r),
-          steps: [
-            { text: 'Conservando el volumen total del metal:', tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
-            { text: 'Simplificamos $\\frac{4}{3}\\pi$ y extraemos la raíz cúbica:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r} \\implies r = ${r}\\text{ cm}` },
+          formulasUsed: [
+            { name: 'Volumen de la cuña esférica', tex: 'V_{\\text{cuña}} = \\frac{\\theta}{360^\\circ}\\cdot\\frac{4}{3}\\pi R^3', note: 'Donde $R$ es el radio de la esfera original y $\\theta$ el ángulo diedro en grados.' },
+            { name: 'Conservación del volumen al fundir', tex: 'V_{\\text{cuña}} = N\\cdot\\frac{4}{3}\\pi r^3', note: 'Donde $N$ es la cantidad de esferas nuevas de radio $r$.' },
           ],
+          steps: [
+            { title: 'Plantear la conservación de volumen', text: `Igualamos el volumen de la cuña esférica con el de las $${N}$ esferas pequeñas:`, tex: `\\frac{${theta}^\\circ}{360^\\circ}\\cdot\\frac{4}{3}\\pi(${R})^3 = ${N}\\cdot\\frac{4}{3}\\pi r^3` },
+            { title: 'Simplificar factores comunes', text: 'Cancelamos $\\frac{4}{3}\\pi$ en ambos lados de la ecuación:', tex: `r^3 = \\frac{${theta}\\cdot ${R * R * R}}{360\\cdot ${N}} = ${r * r * r}` },
+            { title: 'Extraer la raíz cúbica', text: 'Obtenemos el radio de cada nueva esfera:', tex: `r = \\sqrt[3]{${r * r * r}} = ${r}\\text{ cm}` },
+          ],
+          tip: 'Simplifica $\\frac{4}{3}\\pi$ antes de multiplicar números grandes; solo necesitas igualar $\\frac{\\theta}{360}R^3 = N r^3$.',
           hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm.`,
           ...opt,
         };
@@ -4977,11 +5186,17 @@
           prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $${dadoName} = ${catDado}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
           answerNum: vol,
           answerRaw: String(vol),
-          steps: [
-            { text: 'Sea $M\'$ el punto medio de $BC$. Como $\\triangle ABC$ es rectángulo en $A$, la mediana relativa a la hipotenusa mide $AM\' = \\frac{L}{2}$ y la altura del prisma es $MM\' = L$.' },
-            { text: 'Por Pitágoras en $\\triangle AM\'M$:', tex: `AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
-            { text: `En $\\triangle ABC$ hallamos $${otroName} = \\sqrt{${L}^2 - ${catDado}^2} = ${catOtro}\\text{ cm}$ y calculamos el volumen:`, tex: `V = \\frac{${catDado}\\cdot${catOtro}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Mediana relativa a la hipotenusa', tex: 'AM\' = \\frac{BC}{2} = \\frac{L}{2}', note: 'En el triángulo rectángulo $ABC$ (recto en $A$), la mediana al punto medio $M\'$ de la hipotenusa $BC = L$ mide la mitad.' },
+            { name: 'Teorema de Pitágoras en el espacio y volumen del prisma', tex: 'AM^2 = \\left(\\frac{L}{2}\\right)^2 + L^2,\\quad V = \\frac{AB\\cdot AC}{2}\\cdot L', note: 'Donde $L$ es tanto la hipotenusa de la base como la altura del prisma.' },
           ],
+          steps: [
+            { title: 'Trazar el triángulo rectángulo auxiliar $AM\'M$', text: 'Proyectamos $M$ sobre la base en el punto medio $M\'$ de $BC$. Como $\\triangle ABC$ es rectángulo en $A$ e hipotenusa $BC = L$, la mediana mide $AM\' = \\frac{L}{2}$ y la arista lateral mide $MM\' = L$.' },
+            { title: 'Hallar el lado $L$ por Pitágoras', text: 'Aplicamos Pitágoras en el triángulo rectángulo $\\triangle AM\'M$ (recto en $M\'$):', tex: `AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
+            { title: 'Hallar el otro cateto de la base', text: `En $\\triangle ABC$ conocemos la hipotenusa $BC = ${L}\\text{ cm}$ y el cateto $${dadoName} = ${catDado}\\text{ cm}$:`, tex: `${otroName} = \\sqrt{${L}^2 - ${catDado}^2} = ${catOtro}\\text{ cm}` },
+            { title: 'Calcular el volumen del prisma', text: 'Multiplicamos el área de la base triangular rectángula por la altura $L$:', tex: `V = \\frac{${catDado}\\cdot${catOtro}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
+          ],
+          tip: 'Cuando una cara lateral es un cuadrado de lado $L$, la altura del prisma y la arista básica compartida miden lo mismo ($L$).',
           hint: `AM = L√5/2 → L = ${L}, ${otroName} = ${catOtro} cm → V = (${catDado}·${catOtro}/2)·${L} = ${vol} cm³.`,
           ...opt,
         };
@@ -5039,10 +5254,16 @@
           prompt: `En la pirámide cuadrangular regular mostrada de altura $VO$, la perpendicular trazada desde el centro $O$ de la base hacia la apotema de una cara lateral la divide en dos segmentos de longitudes $m = ${m}\\text{ cm}$ (desde el vértice $V$) y $n = ${n}\\text{ cm}$ (hacia la arista básica). Calcula el área lateral de la pirámide.`,
           answerNum: aLat,
           answerRaw: String(aLat),
-          steps: [
-            { text: `La apotema de la pirámide mide $ap = ${m} + ${n} = ${ap}\\text{ cm}$. Por relaciones métricas en el triángulo rectángulo $VOH$ ($OH = \\frac{a}{2}$):`, tex: `\\left(\\frac{a}{2}\\right)^2 = ${n}(${m} + ${n}) = ${halfA * halfA} \\implies \\frac{a}{2} = ${halfA}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
-            { text: 'Calculamos el área lateral ($4$ caras triangulares):', tex: `A_L = 2a\\cdot ap = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          formulasUsed: [
+            { name: 'Relación métrica del cateto en triángulo rectángulo', tex: 'OH^2 = n\\cdot VH \\implies \\left(\\frac{a}{2}\\right)^2 = n(m+n)', note: 'En $\\triangle VOH$ (recto en $O$), el cateto $OH = a/2$ es media proporcional entre su proyección $n$ y la hipotenusa $VH = m+n$.' },
+            { name: 'Área lateral de la pirámide cuadrangular regular', tex: 'A_L = p_{\\text{base}}\\cdot ap = 2a\\cdot ap', note: 'Donde $p_{\\text{base}} = 2a$ es el semiperímetro de la base cuadrada y $ap = m+n$.' },
           ],
+          steps: [
+            { title: 'Identificar la apotema total de la pirámide', text: `La apotema $VH$ de la cara lateral es la suma de los dos segmentos:`, tex: `ap = m + n = ${m} + ${n} = ${ap}\\text{ cm}` },
+            { title: 'Aplicar relaciones métricas en $\\triangle VOH$', text: 'En el triángulo rectángulo $VOH$, la apotema de la base es $OH = \\frac{a}{2}$ y su proyección sobre la hipotenusa $VH$ es $n = ' + n + '\\text{ cm}$:', tex: `\\left(\\frac{a}{2}\\right)^2 = ${n}(${m} + ${n}) = ${halfA * halfA} \\implies \\frac{a}{2} = ${halfA}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+            { title: 'Calcular el área lateral de la pirámide', text: 'Multiplicamos el semiperímetro de la base ($2a$) por la apotema ($ap$):', tex: `A_L = 2a\\cdot ap = 2(${a})(${ap}) = ${aLat}\\text{ cm}^2` },
+          ],
+          tip: 'En $\\triangle VOH$, la proyección de $OH$ sobre $VH$ es el segmento adyacente a la arista básica ($n$), no el adyacente al vértice ($m$).',
           hint: `a/2 = √(${n}·${ap}) = ${halfA} → a = ${a} cm → A_L = 2(${a})(${ap}) = ${aLat} cm².`,
           ...opt,
         };
@@ -5086,10 +5307,16 @@
             prompt: `Una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R$ (con base equilátera $\\triangle ABC$ en el círculo máximo y vértice $V$ en el polo). Si el volumen de la pirámide es $${volTex}\\text{ cm}^3$, halla el radio $R$ de la semiesfera.`,
             answerNum: R,
             answerRaw: String(R),
-            steps: [
-              { text: 'La base equilátera inscrita tiene lado $l = R\\sqrt{3}$ y área $A_B = \\frac{3R^2\\sqrt{3}}{4}$, mientras la altura es $h = R$:' , tex: `V = \\frac{1}{3}\\left(\\frac{3R^2\\sqrt{3}}{4}\\right)R = \\frac{R^3\\sqrt{3}}{4}` },
-              { text: `Igualamos con $${volTex}\\text{ cm}^3$ y despejamos $R$:`, tex: `\\frac{R^3}{4} = ${coef} \\implies R^3 = ${R * R * R} \\implies R = ${R}\\text{ cm}` },
+            formulasUsed: [
+              { name: 'Triángulo equilátero inscrito en circunferencia', tex: 'l = R\\sqrt{3},\\quad A_B = \\frac{l^2\\sqrt{3}}{4} = \\frac{3R^2\\sqrt{3}}{4}', note: 'Donde $R$ es el radio del círculo máximo de la semiesfera y $l$ el lado de la base equilátera.' },
+              { name: 'Volumen de la pirámide inscrita', tex: 'V = \\frac{1}{3}A_B\\cdot h = \\frac{R^3\\sqrt{3}}{4}', note: 'Como el vértice $V$ está en el polo, la altura coincide con el radio ($h = R$).' },
             ],
+            steps: [
+              { title: 'Expresar la base y la altura en función de $R$', text: 'El triángulo equilátero $\\triangle ABC$ inscrito en la circunferencia máxima de radio $R$ tiene lado $l = R\\sqrt{3}$, por lo que su área es $A_B = \\frac{3R^2\\sqrt{3}}{4}$, y la altura de la pirámide es $h = R$.' },
+              { title: 'Plantear la fórmula del volumen', text: 'Sustituimos $A_B$ y $h = R$ en $V = \\frac{1}{3}A_B\\cdot h$:', tex: `V = \\frac{1}{3}\\left(\\frac{3R^2\\sqrt{3}}{4}\\right)R = \\frac{R^3\\sqrt{3}}{4}` },
+              { title: 'Despejar el radio $R$', text: `Igualamos con el volumen dado ($${volTex}\\text{ cm}^3$) y extraemos la raíz cúbica:`, tex: `\\frac{R^3\\sqrt{3}}{4} = ${volTex} \\implies R^3 = ${R * R * R} \\implies R = ${R}\\text{ cm}` },
+            ],
+            tip: 'En una semiesfera, todo vértice situado en el polo superior está a distancia $R$ del plano ecuatorial, así que la altura es directamente $h = R$.',
             hint: `V = R³√3/4 = ${coef}√3 → R³ = ${R * R * R} → R = ${R} cm.`,
             ...opt,
           };
@@ -5124,10 +5351,16 @@
           prompt: `En la figura, una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R = ${R}\\text{ cm}$, de modo que su base equilátera $\\triangle ABC$ está inscrita en el círculo máximo y su vértice $V$ coincide con el polo de la semiesfera. Calcula el volumen exacto de la pirámide.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
-          steps: [
-            { text: `El lado del triángulo equilátero inscrito en la circunferencia de radio $R = ${R}\\text{ cm}$ es $l = R\\sqrt{3}$ y su área es $A_B = \\frac{3R^2\\sqrt{3}}{4}$.` },
-            { text: `La altura de la pirámide coincide con el radio de la semiesfera ($h = ${R}\\text{ cm}$):`, tex: `V = \\frac{1}{3}\\left(\\frac{3(${R})^2\\sqrt{3}}{4}\\right)(${R}) = ${ansTex}\\text{ cm}^3` },
+          formulasUsed: [
+            { name: 'Triángulo equilátero inscrito', tex: 'l = R\\sqrt{3},\\quad A_B = \\frac{3R^2\\sqrt{3}}{4}', note: 'Donde $R$ es el radio de la semiesfera y $l$ el lado de la base triangular.' },
+            { name: 'Volumen de la pirámide', tex: 'V = \\frac{1}{3}A_B\\cdot h', note: 'Con altura $h = R$ (radio vertical al polo).' },
           ],
+          steps: [
+            { title: 'Calcular el área de la base equilátera', text: `El lado del triángulo equilátero inscrito en la circunferencia de radio $R = ${R}\\text{ cm}$ es $l = R\\sqrt{3}$:`, tex: `A_B = \\frac{(R\\sqrt{3})^2\\sqrt{3}}{4} = \\frac{3(${R})^2\\sqrt{3}}{4}` },
+            { title: 'Identificar la altura $h$ de la pirámide', text: `Como $V$ coincide con el polo de la semiesfera, la altura perpendicular a la base es $h = R = ${R}\\text{ cm}$.` },
+            { title: 'Calcular el volumen exacto', text: 'Multiplicamos un tercio del área de la base por $h$:', tex: `V = \\frac{1}{3}\\left(\\frac{3(${R})^2\\sqrt{3}}{4}\\right)(${R}) = \\frac{${R}^3\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^3` },
+          ],
+          tip: 'El $3$ del área de la base ($\\frac{3R^2\\sqrt{3}}{4}$) se cancela con el $\\frac{1}{3}$ del volumen de la pirámide, dejando $\\frac{R^3\\sqrt{3}}{4}$.',
           hint: `A_B = 3R²√3/4 y h = R → V = R³√3/4 = ${ansRaw} cm³.`,
           ...opt,
         };
