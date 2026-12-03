@@ -844,6 +844,7 @@
         generateBatch(12, st.exTopic, st.exLevel);
         list = getFilteredExercises();
       }
+      renderExercisesGrid();
       if (list.length && (!st.activeEx || !list.some((e) => e.id === st.activeEx.id))) {
         selectExercise(list[0], false);
       } else {
@@ -863,6 +864,7 @@
 
     dom.btnGenDeco.addEventListener('click', () => {
       const batch = generateBatch(12, st.exTopic, st.exLevel);
+      renderExercisesGrid();
       if (batch.length) selectExercise(batch[0], false);
     });
   }
@@ -902,6 +904,8 @@
       const card = document.createElement('div');
       card.role = 'button';
       card.tabIndex = 0;
+      card.dataset.exId = String(prob.id);
+      card.dataset.exLevel = String(prob.level || 'deco');
       card.className = `fg-glass fg-interactive cursor-pointer text-left p-3.5 rounded-2xl flex flex-col gap-2 ${
         active
           ? isDeco
@@ -955,6 +959,25 @@
     }
 
     GeoApp.refreshIcons?.();
+  }
+
+  function syncActiveGridHighlight() {
+    if (!dom.exercisesGrid) return;
+    const cards = dom.exercisesGrid.querySelectorAll('[data-ex-id]');
+    cards.forEach((card) => {
+      const isActive = Boolean(st.activeEx && String(st.activeEx.id) === card.dataset.exId);
+      const isDeco = card.dataset.exLevel === 'deco';
+      card.classList.toggle('ring-1', isActive);
+      card.classList.toggle('ring-amber-400/70', isActive && isDeco);
+      card.classList.toggle('!border-amber-400/70', isActive && isDeco);
+      card.classList.toggle('ring-sky-400/70', isActive && !isDeco);
+      card.classList.toggle('!border-sky-400/70', isActive && !isDeco);
+      if (isActive && st.exStatus) {
+        card.dataset.exStatus = st.exStatus;
+      } else if (isActive) {
+        delete card.dataset.exStatus;
+      }
+    });
   }
 
   function renderExercisesUI() {
@@ -1087,7 +1110,7 @@
       }
     }
 
-    renderExercisesGrid();
+    syncActiveGridHighlight();
   }
 
 
@@ -1096,6 +1119,12 @@
   /* ==================== INICIALIZACIÓN ==================== */
 
   function init() {
+    if (exercisesInitialized) {
+      renderExercisesUI();
+      renderNotebookExBar();
+      return;
+    }
+
     // Barra de ejercicio dentro del Cuaderno
     dom.nbExBar = document.getElementById('notebook-ex-bar');
     dom.nbExNum = document.getElementById('notebook-ex-num');
@@ -1145,6 +1174,7 @@
       const fresh = generateProblem(st.exTopic, st.exLevel, st.activeEx.tplId);
       const idx = EXERCISES.findIndex((e) => e.id === st.activeEx.id);
       if (idx >= 0) EXERCISES[idx] = fresh;
+      renderExercisesGrid();
       selectExercise(fresh, false);
     });
     dom.btnExSolveNb?.addEventListener('click', solveInNotebook);
@@ -1181,10 +1211,13 @@
       renderExercisesUI();
     });
 
+    renderExercisesGrid();
     renderExercisesUI();
     renderNotebookExBar();
+    exercisesInitialized = true;
   }
 
+  let exercisesInitialized = false;
   let formulasInitDone = false;
 
   GeoApp.ejercicios = {
