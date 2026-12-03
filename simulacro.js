@@ -441,6 +441,8 @@
 
         <div id="sim-q-prompt" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
 
+        <div id="sim-q-diagram" class="hidden py-1"></div>
+
         <div id="sim-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40">
@@ -465,6 +467,16 @@
 
     renderMath(panel.querySelector('#sim-q-title'), prob.title);
     renderMath(panel.querySelector('#sim-q-prompt'), prob.prompt);
+
+    const diagBox = panel.querySelector('#sim-q-diagram');
+    if (diagBox) {
+      if (prob.diagram && prob.level !== 'deco' && GeoApp.problemDiagrams?.has?.(prob.diagram.type)) {
+        GeoApp.problemDiagrams.render(diagBox, prob.diagram);
+      } else {
+        diagBox.innerHTML = '';
+        diagBox.classList.add('hidden');
+      }
+    }
 
     const optBox = panel.querySelector('#sim-q-options');
     const selectedOpt = state.answers[idx];
@@ -675,6 +687,8 @@
 
           <div data-sim-rev-prompt class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
 
+          <div data-sim-rev-diagram class="hidden py-1"></div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div class="px-3 py-2 rounded-xl bg-slate-200/45 dark:bg-slate-800/50">
               <span class="opacity-65">Tu respuesta: </span>
@@ -714,6 +728,16 @@
 
         renderMath(card.querySelector('[data-sim-rev-title]'), q.title);
         renderMath(card.querySelector('[data-sim-rev-prompt]'), q.prompt);
+
+        const revDiag = card.querySelector('[data-sim-rev-diagram]');
+        if (revDiag) {
+          if (q.diagram && q.level !== 'deco' && GeoApp.problemDiagrams?.has?.(q.diagram.type)) {
+            GeoApp.problemDiagrams.render(revDiag, q.diagram);
+          } else {
+            revDiag.innerHTML = '';
+            revDiag.classList.add('hidden');
+          }
+        }
 
         const chosenEl = card.querySelector('[data-sim-rev-chosen]');
         if (chosenOpt) {

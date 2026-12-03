@@ -146,6 +146,7 @@
         unit: built.unit || tpl.unit,
         tex: built.tex || tpl.tex,
         params: built.params,
+        diagram: built.diagram || null,
         prompt: built.prompt,
         answerNum: built.answerNum,
         answerRaw: built.answerRaw,
@@ -431,6 +432,7 @@
       details.id = 'nb-ex-details';
       details.className = 'flex flex-col gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/40 w-full';
       details.innerHTML = `
+        <div id="nb-ex-diagram" class="hidden max-w-[260px] mx-auto w-full"></div>
         <div id="nb-ex-options" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         <p id="nb-ex-hint" class="hidden text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl"></p>
       `;
@@ -506,6 +508,7 @@
       dom.nbExLead = lead;
       dom.btnNbExToggle = btnMin;
       dom.nbExDetails = details;
+      dom.nbExDiagram = details.querySelector('#nb-ex-diagram');
       dom.nbExOptions = details.querySelector('#nb-ex-options');
       dom.nbExHint = details.querySelector('#nb-ex-hint');
     }
@@ -561,6 +564,24 @@
         dom.nbExStatus.classList.remove('hidden', 'text-emerald-500', 'text-rose-500');
         dom.nbExStatus.classList.add(st.exStatus === 'ok' ? 'text-emerald-500' : 'text-rose-500');
         dom.nbExStatus.textContent = st.exStatus === 'ok' ? '✓' : `✗ (${prob.answerLabel})`;
+      }
+    }
+
+    if (dom.nbExDiagram) {
+      const showNbDiag =
+        expanded &&
+        Boolean(prob.diagram && prob.level !== 'deco' && GeoApp.problemDiagrams?.has?.(prob.diagram.type));
+      if (showNbDiag) {
+        if (dom.nbExDiagram.dataset.probId !== String(prob.id)) {
+          GeoApp.problemDiagrams.render(dom.nbExDiagram, prob.diagram);
+          dom.nbExDiagram.dataset.probId = String(prob.id);
+        } else {
+          dom.nbExDiagram.classList.remove('hidden');
+        }
+      } else {
+        dom.nbExDiagram.innerHTML = '';
+        delete dom.nbExDiagram.dataset.probId;
+        dom.nbExDiagram.classList.add('hidden');
       }
     }
 
@@ -639,6 +660,7 @@
     function mountActiveProblemControls() {
     if (!dom.exPrompt || !dom.exPrompt.parentElement) return;
     if (document.getElementById('ex-active-footer')) {
+      dom.exDiagramBox = document.getElementById('ex-diagram-box');
       dom.exOptionsBox = document.getElementById('ex-options-box');
       dom.btnExGraph = document.getElementById('btn-ex-graph');
       dom.btnExStepsToggle = document.getElementById('btn-ex-steps-toggle');
@@ -694,11 +716,16 @@
     body.className = 'flex flex-col gap-3';
     dom.exPrompt.className = 'text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200';
 
+    const diagramBox = document.createElement('div');
+    diagramBox.id = 'ex-diagram-box';
+    diagramBox.className = 'hidden py-1';
+    dom.exDiagramBox = diagramBox;
+
     const optBox = document.createElement('div');
     optBox.id = 'ex-options-box';
     optBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
     dom.exOptionsBox = optBox;
-    body.append(dom.exPrompt, optBox);
+    body.append(dom.exPrompt, diagramBox, optBox);
 
     const footer = document.createElement('div');
     footer.id = 'ex-active-footer';
@@ -996,6 +1023,21 @@
     if (dom.exScoreOk) dom.exScoreOk.textContent = String(st.exScore.ok);
     if (dom.exScoreTotal) dom.exScoreTotal.textContent = String(st.exScore.total);
     if (dom.exPrompt) renderInlineMath(dom.exPrompt, prob.prompt);
+
+    if (dom.exDiagramBox) {
+      if (prob.diagram && prob.level !== 'deco' && GeoApp.problemDiagrams?.has?.(prob.diagram.type)) {
+        if (dom.exDiagramBox.dataset.probId !== String(prob.id)) {
+          GeoApp.problemDiagrams.render(dom.exDiagramBox, prob.diagram);
+          dom.exDiagramBox.dataset.probId = String(prob.id);
+        } else {
+          dom.exDiagramBox.classList.remove('hidden');
+        }
+      } else {
+        dom.exDiagramBox.innerHTML = '';
+        delete dom.exDiagramBox.dataset.probId;
+        dom.exDiagramBox.classList.add('hidden');
+      }
+    }
 
     if (dom.exInput) {
       dom.exInput.placeholder = `Respuesta (${prob.unit})`;
