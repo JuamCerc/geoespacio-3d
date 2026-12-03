@@ -487,1049 +487,1596 @@
 
   // 3. Plantillas multi-objetivo combinables (20 plantillas × 3 metas × 4 clueModes)
   const PROBLEM_TEMPLATES = [
-    // 1. Segmentos y Ángulos · Puntos medios encadenados
+    // ==================== 1. SEGMENTOS Y ÁNGULOS (3 plantillas PUCP) ====================
     {
-      tplId: 'seg_puntos_medios',
+      tplId: 'pucp_ang_comp_supl',
       topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['mn', 'bc', 'costo'],
-      title: 'Segmentos y puntos medios',
-      graphKey: 'segmentos',
-      unit: 'm',
-      tex: 'MN = \\frac{AB}{2} + BC + \\frac{CD}{2}',
-      build({ isDeco, targetId, clueMode }) {
-        const p = pickOne([3, 4, 5, 6]);
-        const r = pickOne([3, 4, 5, 6].filter((v) => v !== p));
-        const q = pickOne([2, 3, 4, 5]);
-        const ab = 2 * p, bc = 2 * q, cd = 2 * r, ad = ab + bc + cd;
-        const mn = p + bc + r;
-        const rel = describeRelation('AB', ab, 'CD', cd, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} marca cuatro puntos A, B, C y D en orden sobre ${pickOne(STORY_BANK.vias)} de ${ad} m (AD = ${ad} m).`,
-          `Sobre una recta se ubican los puntos consecutivos A, B, C y D tales que AD = ${ad} m.`
-        );
-
-        if (targetId === 'bc') {
-          const opt = buildOptions(bc, [p + r, mn, Math.abs(ab - cd) + 2], 'm');
-          return {
-            title: 'Tramo central en segmentos consecutivos',
-            params: { a: ab, b: bc, c: cd },
-            prompt: `${lead} Se sabe que ${rel.text}. ¿Cuánto mide el tramo central BC?`,
-            answerNum: bc,
-            answerRaw: String(bc),
-            hint: `${rel.hint}Luego BC = ${ad} − (${ab} + ${cd}) = ${bc} m.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'costo') {
-          const price = pickOne([15, 20, 25]);
-          const fixed = pickOne([30, 50]);
-          const ans = mn * price + fixed;
-          const opt = buildOptions(ans, [mn * price, (p + r) * price + fixed, ad * price], 'S/');
-          return {
-            title: 'Cableado entre puntos medios',
-            unit: 'S/',
-            params: { a: ab, b: bc, c: cd },
-            prompt: `${lead} Se sabe que ${rel.text}. Si se tiende cable entre los puntos medios M de AB y N de CD a S/ ${price} por metro más S/ ${fixed} de instalación, ¿cuánto se paga?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}BC = ${bc} m → MN = ${p} + ${bc} + ${r} = ${mn} m. Total = ${mn}×${price} + ${fixed} = S/ ${ans}.`,
-            ...opt,
-          };
-        }
-
-        const opt = buildOptions(mn, [p + r, p + q + r, ad - p], 'm');
-        return {
-          params: { a: ab, b: bc, c: cd },
-          prompt: `${lead} Se sabe que ${rel.text}. Si M es punto medio de AB y N es punto medio de CD, calcula la distancia MN.`,
-          answerNum: mn,
-          answerRaw: String(mn),
-          hint: `${rel.hint}BC = ${ad} − ${ab} − ${cd} = ${bc} m. Entonces MN = ${p} + ${bc} + ${r} = ${mn} m.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 2. Segmentos y Ángulos · Paralelas + Complemento/Suplemento
-    {
-      tplId: 'ang_paralelas_comp',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      clueModes: ['razon', 'exceso', 'fraccion'],
-      targets: ['x_dir', 'supl_comp', 'doble_supl'],
-      title: 'Ángulos entre rectas paralelas',
+      levels: ['esencial', 'intermedio'],
+      targets: ['sc', 'cs_obtuso', 'alpha'],
+      title: 'Complemento y suplemento de un ángulo',
       graphKey: 'angulos',
       unit: '°',
-      tex: 'x = \\alpha + \\beta,\\; C_x = 90^\\circ - x,\\; S_\\theta = 180^\\circ - \\theta',
-      build({ isDeco, targetId, clueMode }) {
-        const alpha = pickOne([20, 24, 28, 32, 36]);
-        const beta = pickOne([18, 22, 26, 30, 34].filter((v) => v !== alpha));
-        const x = alpha + beta;
-        const rel = describeRelation('α', alpha, 'β', beta, '°', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} revisa un soporte en zigzag entre dos rieles paralelos L₁ ∥ L₂, donde los ángulos a la izquierda son α y β y forman un ángulo x a la derecha.`,
-          `Entre dos rectas paralelas L₁ ∥ L₂ se traza una poligonal cuyos ángulos hacia la izquierda son α y β, formando un ángulo x hacia la derecha.`
-        );
-
-        if (targetId === 'x_dir') {
-          const opt = buildOptions(x, [180 - x, 90 - x, Math.abs(alpha - beta) + 12], '°');
+      tex: 'C(\\alpha) = 90^\\circ - \\alpha,\\; S(\\alpha) = 180^\\circ - \\alpha',
+      build({ targetId }) {
+        if (targetId === 'cs_obtuso') {
+          const beta = randInt(102, 166);
+          const k = randInt(2, 4);
+          const cs = beta - 90;
+          const sBeta = 180 - beta;
+          const rhs = sBeta + k * cs;
+          const opt = buildSmartOptions({
+            correctTex: String(cs),
+            correctRaw: String(cs),
+            correctNum: cs,
+            distractors: [sBeta, beta, 180 - cs, cs + 10],
+            unit: '°',
+          });
           return {
-            title: 'Ángulo central entre paralelas',
-            tex: 'x = \\alpha + \\beta',
-            params: { angle: x },
-            prompt: `${lead} Si ${rel.text}, ¿cuánto mide el ángulo x?`,
-            answerNum: x,
-            answerRaw: String(x),
-            hint: `${rel.hint}Por ángulos entre paralelas: x = ${alpha}° + ${beta}° = ${x}°.`,
+            title: 'Ecuación con complemento y suplemento',
+            params: { angle: cs, beta: sBeta },
+            prompt: `Para un ángulo obtuso $\\beta$ se cumple que $S(\\beta) + ${k}\\cdot C(S(\\beta)) = ${rhs}^\\circ$. Calcula $C(S(\\beta))$.`,
+            answerNum: cs,
+            answerRaw: String(cs),
+            steps: [
+              { text: 'Expresamos $S(\\beta)$ y $C(S(\\beta))$ en función de $\\beta$:', tex: 'S(\\beta) = 180^\\circ - \\beta,\\; C(S(\\beta)) = 90^\\circ - (180^\\circ - \\beta) = \\beta - 90^\\circ' },
+              { text: `Reemplazamos en la ecuación dada y despejamos $\\beta$:`, tex: `(180^\\circ - \\beta) + ${k}(\\beta - 90^\\circ) = ${rhs}^\\circ \\implies \\beta = ${beta}^\\circ` },
+              { text: 'Calculamos el valor pedido:', tex: `C(S(\\beta)) = ${beta}^\\circ - 90^\\circ = ${cs}^\\circ` },
+            ],
+            hint: `S(β) = 180° − β y C(S(β)) = β − 90° → β = ${beta}° → C(S(β)) = ${cs}°.`,
             ...opt,
           };
         }
 
-        if (targetId === 'doble_supl') {
-          const ans = 180 - 2 * x;
-          const opt = buildOptions(ans, [180 - x, 2 * x, 90 - x], '°');
+        const alpha = randInt(14, 76);
+        if (targetId === 'alpha') {
+          const a = randInt(2, 4);
+          const b = pickOne([1, 2, 3].filter((v) => v !== a));
+          const rhs = a * (90 - alpha) + b * (180 - alpha);
+          const opt = buildSmartOptions({
+            correctTex: String(alpha),
+            correctRaw: String(alpha),
+            correctNum: alpha,
+            distractors: [90 - alpha, 180 - alpha, 90 + alpha, alpha + 12],
+            unit: '°',
+          });
           return {
-            title: 'Paralelas y suplemento del doble',
-            tex: 'x = \\alpha + \\beta,\\; S_{2x} = 180^\\circ - 2x',
-            params: { angle: x },
-            prompt: `${lead} Sabiendo que ${rel.text}, calcula el suplemento de 2x.`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}x = ${alpha}° + ${beta}° = ${x}° → 2x = ${2 * x}° → S = 180° − ${2 * x}° = ${ans}°.`,
+            title: 'Ecuación lineal de complemento y suplemento',
+            params: { angle: alpha, beta: 90 - alpha },
+            prompt: `Si un ángulo agudo $\\alpha$ satisface $${a}\\cdot C(\\alpha) + ${b === 1 ? '' : b + '\\cdot '}S(\\alpha) = ${rhs}^\\circ$, determina la medida de $\\alpha$.`,
+            answerNum: alpha,
+            answerRaw: String(alpha),
+            steps: [
+              { text: 'Sustituimos $C(\\alpha) = 90^\\circ - \\alpha$ y $S(\\alpha) = 180^\\circ - \\alpha$:', tex: `${a}(90^\\circ - \\alpha) + ${b}(180^\\circ - \\alpha) = ${rhs}^\\circ` },
+              { text: 'Agrupamos los términos con $\\alpha$:', tex: `${a * 90 + b * 180}^\\circ - ${a + b}\\alpha = ${rhs}^\\circ \\implies ${a + b}\\alpha = ${(a + b) * alpha}^\\circ` },
+              { text: 'Dividimos para obtener $\\alpha$:', tex: `\\alpha = ${alpha}^\\circ` },
+            ],
+            hint: `${a}(90° − α) + ${b}(180° − α) = ${rhs}° → α = ${alpha}°.`,
             ...opt,
           };
         }
 
-        const d = pickOne([10, 12, 15, 20]);
-        const cx = 90 - x;
-        const theta = cx + d;
-        const ans = 180 - theta;
-        const opt = buildOptions(ans, [theta, 90 + x, 90 + x + d], '°');
+        const k = randInt(2, 4);
+        const rhs = (180 - alpha) + k * (90 - alpha);
+        const sc = 90 + alpha;
+        const opt = buildSmartOptions({
+          correctTex: String(sc),
+          correctRaw: String(sc),
+          correctNum: sc,
+          distractors: [alpha, 90 - alpha, 180 - alpha, sc - 10],
+          unit: '°',
+        });
         return {
-          title: 'Paralelas, complemento y suplemento',
-          params: { angle: x },
-          prompt: `${lead} Si ${rel.text}, y otro ángulo θ excede en ${d}° al complemento de x, halla el suplemento de θ.`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}x = ${x}° → C_x = ${cx}° → θ = ${cx}° + ${d}° = ${theta}° → S_θ = 180° − ${theta}° = ${ans}°.`,
+          title: 'Suplemento del complemento de un ángulo',
+          params: { angle: alpha, beta: 90 - alpha },
+          prompt: `Para un ángulo agudo $\\alpha$ se cumple que $S(\\alpha) + ${k}\\cdot C(\\alpha) = ${rhs}^\\circ$. Halla $SC(\\alpha)$.`,
+          answerNum: sc,
+          answerRaw: String(sc),
+          steps: [
+            { text: 'Planteamos la ecuación con $S(\\alpha) = 180^\\circ - \\alpha$ y $C(\\alpha) = 90^\\circ - \\alpha$:', tex: `(180^\\circ - \\alpha) + ${k}(90^\\circ - \\alpha) = ${rhs}^\\circ` },
+            { text: 'Resolvemos para $\\alpha$:', tex: `${180 + 90 * k}^\\circ - ${k + 1}\\alpha = ${rhs}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            { text: 'Calculamos $SC(\\alpha) = 180^\\circ - (90^\\circ - \\alpha) = 90^\\circ + \\alpha$:', tex: `SC(\\alpha) = 90^\\circ + ${alpha}^\\circ = ${sc}^\\circ` },
+          ],
+          hint: `Despejando α = ${alpha}° → SC(α) = 90° + ${alpha}° = ${sc}°.`,
           ...opt,
         };
       },
     },
 
-    // 3. Triángulos · Pitágoras + Perímetro + Presupuesto/Descuento
     {
-      tplId: 'tri_pitagoras_costo',
+      tplId: 'pucp_ang_consecutivos',
+      topic: 'Segmentos y Ángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['bisectrices', 'angulo_central'],
+      title: 'Ángulos consecutivos y bisectrices',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'm\\angle MON = \\frac{m\\angle AOB}{2} + m\\angle BOC + \\frac{m\\angle COD}{2}',
+      build({ targetId }) {
+        let a = randInt(2, 6);
+        let b = randInt(2, 7);
+        let c = randInt(2, 6);
+        if ((a + c) % 2 !== 0) c += 1;
+        const g = gcd(gcd(a, b), c);
+        a /= g; b /= g; c /= g;
+        const sumRatio = a + b + c;
+        const kMax = Math.max(3, Math.floor(168 / sumRatio));
+        const k = randInt(3, Math.min(12, kMax)) * ((a + c) % 2 === 0 ? 1 : 2);
+        const aod = sumRatio * k;
+        const boc = b * k;
+        const mon = ((a + c) * k) / 2 + boc;
+
+        if (targetId === 'angulo_central') {
+          const opt = buildSmartOptions({
+            correctTex: String(boc),
+            correctRaw: String(boc),
+            correctNum: boc,
+            distractors: [a * k, c * k, mon, boc + k],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo central a partir de bisectrices extremas',
+            params: { angle: boc, beta: Math.max(10, 180 - boc) },
+            prompt: `Se tienen los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ cuyas medidas son proporcionales a $${a}$, $${b}$ y $${c}$, respectivamente. Si el ángulo formado por las bisectrices de $\\angle AOB$ y $\\angle COD$ mide $${mon}^\\circ$, calcula $m\\angle BOC$.`,
+            answerNum: boc,
+            answerRaw: String(boc),
+            steps: [
+              { text: `Asignamos una constante $k$: $m\\angle AOB = ${a}k$, $m\\angle BOC = ${b}k$, $m\\angle COD = ${c}k$.` },
+              { text: 'El ángulo entre las bisectrices extremas suma las mitades de los extremos más el central:', tex: `\\frac{${a}k}{2} + ${b}k + \\frac{${c}k}{2} = ${mon}^\\circ \\implies ${formatFrac(a + 2 * b + c, 2)}k = ${mon}^\\circ` },
+              { text: `Obtenemos $k = ${k}^\\circ$ y calculamos $m\\angle BOC$:`, tex: `m\\angle BOC = ${b}(${k}^\\circ) = ${boc}^\\circ` },
+            ],
+            hint: `(${a}/2 + ${b} + ${c}/2)k = ${mon}° → k = ${k}° → m∠BOC = ${boc}°.`,
+            ...opt,
+          };
+        }
+
+        const opt = buildSmartOptions({
+          correctTex: String(mon),
+          correctRaw: String(mon),
+          correctNum: mon,
+          distractors: [aod, Math.round(aod / 2), ((a + c) * k) / 2, mon - k],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo entre bisectrices de ángulos consecutivos',
+          params: { angle: mon, beta: Math.max(10, 180 - mon) },
+          prompt: `En los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ se cumple que $\\frac{m\\angle AOB}{${a}} = \\frac{m\\angle BOC}{${b}} = \\frac{m\\angle COD}{${c}}$ y $m\\angle AOD = ${aod}^\\circ$. Halla la medida del ángulo que forman las bisectrices de $\\angle AOB$ y $\\angle COD$.`,
+          answerNum: mon,
+          answerRaw: String(mon),
+          steps: [
+            { text: `Sea $k$ la constante de proporcionalidad: $(${a} + ${b} + ${c})k = ${aod}^\\circ \\implies k = ${k}^\\circ$.` },
+            { text: 'Calculamos cada ángulo:', tex: `m\\angle AOB = ${a * k}^\\circ,\\; m\\angle BOC = ${boc}^\\circ,\\; m\\angle COD = ${c * k}^\\circ` },
+            { text: 'Sumamos la mitad de los ángulos extremos y el ángulo central:', tex: `\\theta = \\frac{${a * k}^\\circ}{2} + ${boc}^\\circ + \\frac{${c * k}^\\circ}{2} = ${mon}^\\circ` },
+          ],
+          hint: `k = ${k}° → θ = ${a * k}°/2 + ${boc}° + ${c * k}°/2 = ${mon}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_paralelas_poligonal',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['hallar_x', 'razon_angulos'],
+      title: 'Poligonal entre rectas paralelas',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}',
+      build({ targetId }) {
+        if (targetId === 'razon_angulos') {
+          const p = randInt(2, 5);
+          const q = randInt(2, 5);
+          const z = randInt(2, 6);
+          const num = p + q;
+          const texAns = formatFrac(num, z);
+          const g = gcd(num, z);
+          const rawAns = g === z ? String(num / z) : `${num / g}/${z / g}`;
+          const sampleTheta = randInt(8, 14);
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / z,
+            distractors: [
+              { tex: formatFrac(z, num), raw: `${z}/${num}`, num: z / num },
+              { tex: formatFrac(Math.abs(p - q) || 1, z), raw: `${Math.abs(p - q) || 1}/${z}`, num: (Math.abs(p - q) || 1) / z },
+              { tex: formatFrac(num + 1, z), raw: `${num + 1}/${z}`, num: (num + 1) / z },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Razón angular en poligonal entre paralelas',
+            unit: '',
+            params: { angle: p * sampleTheta, beta: q * sampleTheta },
+            prompt: `Entre dos rectas paralelas $L_1 \\parallel L_2$ se traza una línea poligonal cuyos ángulos agudos hacia la izquierda miden $${p}\\theta$ y $${q}\\theta$, y hacia la derecha miden $${z}\\phi$. Halla la razón $\\frac{\\phi}{\\theta}$.`,
+            answerNum: num / z,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Igualamos la suma de ángulos orientados a la izquierda con los orientados a la derecha:', tex: `${p}\\theta + ${q}\\theta = ${z}\\phi` },
+              { text: 'Reducimos la expresión:', tex: `${num}\\theta = ${z}\\phi` },
+              { text: 'Despejamos la razón pedida:', tex: `\\frac{\\phi}{\\theta} = ${texAns}` },
+            ],
+            hint: `(${p} + ${q})θ = ${z}φ → φ/θ = ${rawAns}.`,
+            ...opt,
+          };
+        }
+
+        const x = randInt(8, 22);
+        const p = randInt(2, 4);
+        const q = randInt(2, 5);
+        const r = randInt(1, p + q - 1);
+        const theta = (p + q - r) * x;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [Math.round(theta / (p + q)), x + 4, Math.max(2, x - 3), r * x],
+          unit: '°',
+        });
+        return {
+          title: 'Cálculo angular en poligonal entre paralelas',
+          params: { angle: p * x, beta: q * x },
+          prompt: `Dos rectas paralelas $L_1 \\parallel L_2$ están unidas por una poligonal quebrada. Los ángulos agudos que apuntan hacia la izquierda miden $${p}x$ y $${q}x$, mientras que los que apuntan hacia la derecha miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. Calcula $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Por ángulos entre paralelas, la suma de los ángulos hacia la izquierda iguala a la de la derecha:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
+            { text: 'Reducimos términos semejantes:', tex: `${p + q - r}x = ${theta}^\\circ` },
+            { text: 'Despejamos $x$:', tex: `x = ${x}^\\circ` },
+          ],
+          hint: `(${p} + ${q})x = ${r}x + ${theta}° → ${p + q - r}x = ${theta}° → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    // ==================== 2. TRIÁNGULOS (5 plantillas PUCP) ====================
+    {
+      tplId: 'pucp_tri_existencia',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['hip', 'costo', 'descuento'],
-      title: 'Triángulo rectángulo y Pitágoras',
+      levels: ['esencial', 'intermedio', 'deco'],
+      targets: ['min_perim_pa', 'isosceles_unico'],
+      title: 'Existencia triangular y perímetro',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: '|a - b| < c < a + b',
+      build({ isDeco, targetId }) {
+        if (targetId === 'isosceles_unico') {
+          const a = randInt(4, 13);
+          const b = 2 * a + randInt(1, 6);
+          const perim = 2 * b + a;
+          const opt = buildSmartOptions({
+            correctTex: String(perim),
+            correctRaw: String(perim),
+            correctNum: perim,
+            distractors: [2 * a + b, a + b, 3 * b, perim + 2],
+            unit: 'cm',
+          });
+          return {
+            title: 'Perímetro único en triángulo isósceles',
+            params: { a: b, b: b, c: a },
+            prompt: isDeco
+              ? `Un carpintero corta tres listones para armar un soporte triangular isósceles usando medidas enteras de $${a}\\text{ cm}$ y $${b}\\text{ cm}$. ¿Cuál es el único perímetro posible del soporte?`
+              : `Las longitudes de dos lados de un triángulo isósceles son $${a}\\text{ cm}$ y $${b}\\text{ cm}$. Determina el perímetro del triángulo.`,
+            answerNum: perim,
+            answerRaw: String(perim),
+            steps: [
+              { text: `Probamos el caso de lados iguales a $${a}\\text{ cm}$: como $${a} + ${a} = ${2 * a} < ${b}$, no cumple la desigualdad triangular.` },
+              { text: `Probamos el caso de lados iguales a $${b}\\text{ cm}$: $${b} + ${a} > ${b}$ y $${b} + ${b} > ${a}$, sí existe.` },
+              { text: 'Calculamos el perímetro:', tex: `2p = ${b} + ${b} + ${a} = ${perim}\\text{ cm}` },
+            ],
+            hint: `Solo (${b}, ${b}, ${a}) cumple existencia → perímetro = ${perim} cm.`,
+            ...opt,
+          };
+        }
+
+        const r = randInt(3, 14);
+        const aMin = 2 * r + 1;
+        const l1 = aMin - r;
+        const l3 = aMin + r;
+        const perim = 3 * aMin;
+        const opt = buildSmartOptions({
+          correctTex: String(perim),
+          correctRaw: String(perim),
+          correctNum: perim,
+          distractors: [3 * (2 * r), 3 * (aMin + 1), 3 * (r + 1), perim - 3],
+          unit: 'cm',
+        });
+        return {
+          title: 'Mínimo perímetro con lados en progresión aritmética',
+          params: { a: l1, b: aMin, c: l3 },
+          prompt: `Los lados de un triángulo tienen longitudes enteras en progresión aritmética de razón $${r}\\text{ cm}$. Calcula el mínimo perímetro entero que puede tener dicho triángulo.`,
+          answerNum: perim,
+          answerRaw: String(perim),
+          steps: [
+            { text: `Expresamos los lados como $a - ${r}$, $a$ y $a + ${r}$ ($a \\in \\mathbb{Z}^+$).` },
+            { text: 'Aplicamos la condición de existencia entre el lado mayor y los otros dos:', tex: `(a - ${r}) + a > a + ${r} \\implies a > ${2 * r}` },
+            { text: `El menor entero para $a$ es $${aMin}$, por lo que los lados son $${l1}, ${aMin}, ${l3}$:`, tex: `2p_{\\min} = 3(${aMin}) = ${perim}\\text{ cm}` },
+          ],
+          hint: `(a − ${r}) + a > a + ${r} → a > ${2 * r} → a_mín = ${aMin} → 2p_mín = ${perim} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_tri_lineas_notables',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['hm_acutangulo', 'mediatrices_rect'],
+      title: 'Líneas notables en el triángulo',
       graphKey: 'triangulo_rect',
-      unit: 'S/',
-      tex: 'c = \\sqrt{a^2 + b^2},\\; P = a + b + c',
-      build({ isDeco, targetId, clueMode }) {
-        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15]]);
-        const k = pickOne([1, 2]);
-        const a = a0 * k, b = b0 * k, c = c0 * k;
-        const perim = a + b + c;
-        const rel = describeRelation('el cateto menor', a, 'el cateto mayor', b, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} prepara ${pickOne(STORY_BANK.piezas)} en forma de triángulo rectángulo donde ${rel.text}.`,
-          `En un triángulo rectángulo, ${rel.text}.`
-        );
-
-        if (targetId === 'hip') {
-          const opt = buildOptions(c, [a + b, c + 2, Math.max(2, c - 2)], 'm');
+      unit: 'cm',
+      tex: 'HM = \\frac{|HC - AH|}{2}',
+      build({ targetId }) {
+        if (targetId === 'mediatrices_rect') {
+          const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+          const k = randInt(1, 5);
+          const am = k * a0;
+          const nc = k * b0;
+          const mn = k * c0;
+          const opt = buildSmartOptions({
+            correctTex: String(mn),
+            correctRaw: String(mn),
+            correctNum: mn,
+            distractors: [am + nc, Math.abs(nc - am), Math.round((am + nc) / 2), mn + k],
+            unit: 'cm',
+          });
           return {
-            title: 'Hipotenusa de triángulo rectángulo',
-            unit: 'm',
-            tex: 'c = \\sqrt{a^2 + b^2}',
-            params: { a, b, c },
-            prompt: `${lead} ¿Cuánto mide su hipotenusa?`,
-            answerNum: c,
-            answerRaw: String(c),
-            hint: `${rel.hint}Por Pitágoras: c = √(${a}² + ${b}²) = ${c} m.`,
+            title: 'Segmento en hipotenusa de triángulo rectángulo',
+            graphKey: 'triangulo_rect',
+            params: { a: am + 4, b: nc + 4, c: am + nc + mn },
+            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), se ubican los puntos $M$ y $N$ sobre la hipotenusa $AC$ (en el orden $A, M, N, C$) de modo que $m\\angle MBN = 45^\\circ$. Si $AM = ${am}\\text{ cm}$ y $NC = ${nc}\\text{ cm}$, calcula $MN$.`,
+            answerNum: mn,
+            answerRaw: String(mn),
+            steps: [
+              { text: 'Al rotar $\\triangle ABM$ un ángulo de $90^\\circ$ alrededor de $B$, $BA$ coincide con $BC$ y se forma un triángulo rectángulo congruente.' },
+              { text: 'El ángulo entre los catetos $AM$ y $NC$ trasladados resulta $90^\\circ$ y la hipotenusa es $MN$:', tex: `MN^2 = AM^2 + NC^2 = ${am}^2 + ${nc}^2` },
+              { text: 'Calculamos la raíz:', tex: `MN = \\sqrt{${am * am + nc * nc}} = ${mn}\\text{ cm}` },
+            ],
+            hint: `MN = √(${am}² + ${nc}²) = ${mn} cm.`,
             ...opt,
           };
         }
 
-        if (targetId === 'descuento') {
-          const price = pickOne([20, 30, 40]);
-          const disc = pickOne([10, 20]);
-          const base = perim * price;
-          const ans = (base * (100 - disc)) / 100;
-          const opt = buildOptions(ans, [base, ((a + b) * price * (100 - disc)) / 100, ans + price], 'S/');
-          return {
-            title: 'Perímetro triangular con descuento',
-            params: { a, b, c },
-            prompt: `${lead} Si se bordea todo el perímetro a S/ ${price} el metro y la ferretería aplica un ${disc}% de descuento, ¿cuánto se paga al final?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}Hipotenusa c = ${c} m → Perímetro = ${perim} m. Sin descuento: S/ ${base}; con ${disc}% menos: S/ ${ans}.`,
-            ...opt,
-          };
-        }
-
-        const price = pickOne([15, 20, 25]);
-        const fixed = pickOne([40, 50, 60]);
-        const ans = perim * price + fixed;
-        const opt = buildOptions(ans, [perim * price, (a + b) * price + fixed, (a + c) * price + fixed], 'S/');
+        const ah = randInt(3, 14);
+        const diff = 2 * randInt(2, 11);
+        const hc = ah + diff;
+        const hm = diff / 2;
+        const ac = ah + hc;
+        const opt = buildSmartOptions({
+          correctTex: String(hm),
+          correctRaw: String(hm),
+          correctNum: hm,
+          distractors: [diff, Math.round(ac / 2), hm + 2, ah],
+          unit: 'cm',
+        });
         return {
-          title: 'Marco triangular y costo total',
-          params: { a, b, c },
-          prompt: `${lead} Si se cubre todo el borde a S/ ${price} por metro más S/ ${fixed} por el armado, ¿cuál es el gasto total?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}c = √(${a}² + ${b}²) = ${c} m → Perímetro = ${perim} m. Costo = ${perim}×${price} + ${fixed} = S/ ${ans}.`,
+          title: 'Distancia entre altura y mediana',
+          graphKey: 'triangulo_oblicuo',
+          params: { a: Math.max(6, ah + 3), b: Math.max(8, hc + 2), c: ac },
+          prompt: `En un triángulo acutángulo $ABC$ se trazan la altura $BH$ y la mediana $BM$ relativas al lado $AC$. Si $AH = ${ah}\\text{ cm}$ y $HC = ${hc}\\text{ cm}$, halla la longitud del segmento $HM$.`,
+          answerNum: hm,
+          answerRaw: String(hm),
+          steps: [
+            { text: 'Calculamos la longitud total del lado $AC$ y la posición del punto medio $M$:', tex: `AC = ${ah} + ${hc} = ${ac}\\text{ cm} \\implies AM = \\frac{${ac}}{2} = ${ac / 2}\\text{ cm}` },
+            { text: 'Restamos $AH$ de $AM$ para hallar $HM$:', tex: `HM = |AM - AH| = \\left|${ac / 2} - ${ah}\\right| = ${hm}\\text{ cm}` },
+          ],
+          hint: `AM = (${ah}+${hc})/2 = ${ac / 2} cm → HM = ${ac / 2} − ${ah} = ${hm} cm.`,
           ...opt,
         };
       },
     },
 
-    // 4. Triángulos · Semejanza de sombras
     {
-      tplId: 'tri_semejanza_torre',
+      tplId: 'pucp_tri_puntos_notables',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['neta', 'total', 'nueva_sombra'],
-      title: 'Semejanza de triángulos y sombras',
+      levels: ['avanzado'],
+      targets: ['medianas_perp', 'ortocentro_circuncentro'],
+      title: 'Puntos notables: baricentro, ortocentro y circuncentro',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'AG = \\frac{2}{3}AM,\\; BH = 2\\cdot OM',
+      build({ targetId }) {
+        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+        if (targetId === 'ortocentro_circuncentro') {
+          const k = randInt(1, 4);
+          const om = k * a0;
+          const bh = 2 * om;
+          const cm = k * b0;
+          const ac = 2 * cm;
+          const R = k * c0;
+          const opt = buildSmartOptions({
+            correctTex: String(R),
+            correctRaw: String(R),
+            correctNum: R,
+            distractors: [bh, Math.round(Math.hypot(bh, cm)), cm + om, R + k],
+            unit: 'cm',
+          });
+          return {
+            title: 'Relación entre ortocentro y circuncentro',
+            params: { a: Math.max(5, R - 1), b: Math.max(6, R), c: ac },
+            prompt: `En un triángulo acutángulo $ABC$ de ortocentro $H$ y circuncentro $O$, se sabe que $BH = ${bh}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$. Calcula el circunradio del triángulo $ABC$.`,
+            answerNum: R,
+            answerRaw: String(R),
+            steps: [
+              { text: 'Si $M$ es el punto medio de $AC$, la distancia del circuncentro al lado $AC$ es la mitad de $BH$:', tex: `OM = \\frac{BH}{2} = \\frac{${bh}}{2} = ${om}\\text{ cm}` },
+              { text: `Como $OM \\perp AC$, en el triángulo rectángulo $OMC$ tenemos $CM = \\frac{AC}{2} = ${cm}\\text{ cm}$.` },
+              { text: 'El circunradio $R = OC$ se obtiene por Pitágoras:', tex: `R = \\sqrt{${om}^2 + ${cm}^2} = ${R}\\text{ cm}` },
+            ],
+            hint: `OM = BH/2 = ${om} cm, CM = ${cm} cm → R = √(${om}² + ${cm}²) = ${R} cm.`,
+            ...opt,
+          };
+        }
+
+        const k = randInt(1, 4);
+        const ag = 2 * k * a0;
+        const bg = 2 * k * b0;
+        const am = 3 * k * a0;
+        const bn = 3 * k * b0;
+        const ab = 2 * k * c0;
+        const opt = buildSmartOptions({
+          correctTex: String(ab),
+          correctRaw: String(ab),
+          correctNum: ab,
+          distractors: [k * c0, 3 * k * c0, ag + bg, ab + 2 * k],
+          unit: 'cm',
+        });
+        return {
+          title: 'Medianas perpendiculares y baricentro',
+          params: { a: ab, b: Math.max(6, am), c: Math.max(6, bn) },
+          prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB$.`,
+          answerNum: ab,
+          answerRaw: String(ab),
+          steps: [
+            { text: 'El punto de corte es el baricentro $G$, que divide cada mediana en razón $2:1$ desde el vértice:', tex: `AG = \\frac{2}{3}(${am}) = ${ag}\\text{ cm},\\; BG = \\frac{2}{3}(${bn}) = ${bg}\\text{ cm}` },
+            { text: 'Como $AM \\perp BN$, $\\triangle AGB$ es rectángulo en $G$:', tex: `AB = \\sqrt{${ag}^2 + ${bg}^2} = ${ab}\\text{ cm}` },
+          ],
+          hint: `AG = ${ag} cm, BG = ${bg} cm → AB = √(${ag}² + ${bg}²) = ${ab} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_tri_semejanza',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['cuadrado_inscrito', 'prolongacion_trapecio'],
+      title: 'Semejanza de triángulos',
       graphKey: 'triangulo_oblicuo',
       unit: 'm',
-      tex: '\\frac{H}{h_1} = \\frac{s_2}{s_1}',
-      build({ isDeco, targetId, clueMode }) {
-        const obj = pickOne(['una antena', 'un faro', 'una estatua', 'un árbol']);
-        const h1 = pickOne([2, 3, 4, 5]);
-        const s1 = pickOne([3, 4, 5, 6].filter((v) => v !== h1));
-        const scale = pickOne([3, 4, 5]);
-        const e = pickOne([1, 2]);
-        const s2 = s1 * scale;
-        const hTot = h1 * scale;
-        const rel = describeRelation('la altura de un poste', h1, 'su sombra', s1, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `A la misma hora del día, ${pickOne(STORY_BANK.personas).toLowerCase()} comprueba que ${rel.text}.`,
-          `En el mismo instante, ${rel.text}.`
-        );
-
-        if (targetId === 'total') {
-          const opt = buildOptions(hTot, [hTot + h1, hTot - h1, s2], 'm');
+      tex: 'L = \\frac{b \\cdot h}{b + h}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'prolongacion_trapecio') {
+          const b = randInt(4, 12);
+          const B = b + randInt(3, 10);
+          const h = randInt(4, 14);
+          const num = b * h;
+          const den = B - b;
+          const g = gcd(num, den);
+          const texAns = formatFrac(num, den);
+          const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / den,
+            distractors: [
+              { tex: formatFrac(B * h, den), raw: `${(B * h) / gcd(B * h, den)}/${den / gcd(B * h, den)}`, num: (B * h) / den },
+              { tex: formatFrac(num, B + b), raw: `${num / gcd(num, B + b)}/${(B + b) / gcd(num, B + b)}`, num: num / (B + b) },
+              { tex: formatFrac(B * h, B + b), raw: `${(B * h) / gcd(B * h, B + b)}/${(B + b) / gcd(B * h, B + b)}`, num: (B * h) / (B + b) },
+            ],
+            unit: 'm',
+          });
           return {
-            title: 'Altura por semejanza de sombras',
-            params: { a: hTot, b: s2, c: Math.round(Math.hypot(hTot, s2)) },
-            prompt: `${lead} Si cerca de ahí ${obj} proyecta una sombra de ${s2} m, ¿cuál es su altura?`,
-            answerNum: hTot,
-            answerRaw: String(hTot),
-            hint: `${rel.hint}Razón k = ${s2}/${s1} = ${scale} → Altura = ${h1}×${scale} = ${hTot} m.`,
+            title: 'Prolongación de lados en un trapecio',
+            graphKey: 'trapecio',
+            params: { B, b, h },
+            prompt: isDeco
+              ? `Un muro de contención tiene sección trapezoidal de base mayor $${B}\\text{ m}$, base menor superior $${b}\\text{ m}$ y altura $${h}\\text{ m}$. Si se prolongan sus lados laterales inclinados hasta intersectarse, ¿a qué altura sobre la base menor se encuentra el punto de cruce?`
+              : `En un trapecio de bases $${B}\\text{ m}$ y $${b}\\text{ m}$ y altura $${h}\\text{ m}$, se prolongan los lados no paralelos hasta cortarse en un punto $P$. Calcula la altura del triángulo formado sobre la base menor.`,
+            answerNum: num / den,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Sea $H$ la altura del triángulo superior sobre la base menor. Por paralelismo de bases, el triángulo superior y el triángulo total son semejantes:' , tex: `\\frac{H}{H + ${h}} = \\frac{${b}}{${B}}` },
+              { text: 'Multiplicamos en cruz y despejamos $H$:', tex: `${B}H = ${b}H + ${b * h} \\implies ${den}H = ${num}` },
+              { text: 'Simplificamos:', tex: `H = ${texAns}\\text{ m}` },
+            ],
+            hint: `H/(H + ${h}) = ${b}/${B} → H = ${rawAns} m.`,
             ...opt,
           };
         }
 
-        if (targetId === 'nueva_sombra') {
-          const ans = s2 + s1;
-          const opt = buildOptions(ans, [s2, s2 + h1, s2 + 2 * s1], 'm');
-          return {
-            title: 'Proyección de sombra al aumentar altura',
-            params: { a: hTot + h1, b: ans, c: Math.round(Math.hypot(hTot + h1, ans)) },
-            prompt: `${lead} Si ${obj} mide ${hTot} m y se le coloca encima una extensión de ${h1} m, ¿cuánto medirá su sombra total a esa misma hora?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}Altura total = ${hTot} + ${h1} = ${hTot + h1} m (${scale + 1} veces el poste). Sombra = ${s1}×${scale + 1} = ${ans} m.`,
-            ...opt,
-          };
-        }
-
-        const ans = hTot - e;
-        const opt = buildOptions(ans, [hTot, hTot + e, Math.max(2, ans - h1)], 'm');
+        const b = randInt(6, 18);
+        const h = randInt(4, 15);
+        const num = b * h;
+        const den = b + h;
+        const g = gcd(num, den);
+        const texAns = formatFrac(num, den);
+        const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: num / den,
+          distractors: [
+            { tex: formatFrac(num, 2), raw: num % 2 === 0 ? String(num / 2) : `${num}/2`, num: num / 2 },
+            { tex: formatFrac(b + h, 2), raw: (b + h) % 2 === 0 ? String((b + h) / 2) : `${b + h}/2`, num: (b + h) / 2 },
+            { tex: formatFrac(Math.abs(b - h) || 2, 2), raw: String((Math.abs(b - h) || 2) / 2), num: (Math.abs(b - h) || 2) / 2 },
+          ],
+          unit: 'm',
+        });
         return {
-          title: 'Semejanza de sombras y altura neta',
-          tex: '\\frac{H_{\\text{tot}}}{h_1} = \\frac{s_2}{s_1},\\; H = H_{\\text{tot}} - e',
-          params: { a: hTot, b: s2, c: Math.round(Math.hypot(hTot, s2)) },
-          prompt: `${lead} Al lado, ${obj} sobre una base de ${e} m proyecta una sombra total de ${s2} m. ¿Cuál es la altura de ${obj} sin contar la base?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}k = ${s2}/${s1} = ${scale} → Altura total = ${hTot} m. Restando la base (${e} m): ${ans} m.`,
+          title: 'Cuadrado inscrito en un triángulo',
+          params: { a: b, b: h, c: Math.max(b, h) + 2 },
+          prompt: isDeco
+            ? `Un diseñador coloca una ventana cuadrada dentro de un frontón triangular de $${b}\\text{ m}$ de base y $${h}\\text{ m}$ de altura, apoyando un lado del cuadrado sobre la base y sus otros dos vértices en los lados inclinados. ¿Cuánto mide el lado de la ventana?`
+            : `En un triángulo cuya base mide $${b}\\text{ m}$ y su altura relativa mide $${h}\\text{ m}$, se inscribe un cuadrado con un lado contenido en dicha base. Calcula el lado del cuadrado.`,
+          answerNum: num / den,
+          answerRaw: rawAns,
+          steps: [
+            { text: 'Sea $L$ el lado del cuadrado. El triángulo superior sobre el cuadrado es semejante al triángulo total:', tex: `\\frac{${h} - L}{${h}} = \\frac{L}{${b}}` },
+            { text: 'Resolvemos la proporción:', tex: `${b}(${h} - L) = ${h}L \\implies ${num} = (${b} + ${h})L` },
+            { text: 'Despejamos $L$:', tex: `L = ${texAns}\\text{ m}` },
+          ],
+          hint: `(h − L)/h = L/b → L = (${b}·${h})/(${b}+${h}) = ${rawAns} m.`,
           ...opt,
         };
       },
     },
 
-    // 5. [NUEVA] Triángulos · Relaciones métricas en triángulo rectángulo
     {
-      tplId: 'tri_relaciones_metricas',
+      tplId: 'pucp_tri_proporcionalidad',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['altura', 'area', 'costo_viga'],
-      title: 'Relaciones métricas en triángulo rectángulo',
-      graphKey: 'triangulo_rect',
-      unit: 'm',
-      tex: 'h^2 = m\\cdot n,\\; A = \\frac{(m+n)h}{2}',
-      build({ isDeco, targetId, clueMode }) {
-        const [m, n, h] = pickOne([
-          [4, 9, 6],
-          [4, 16, 8],
-          [9, 16, 12],
-          [3, 12, 6],
-          [2, 8, 4],
-          [5, 20, 10],
-          [8, 18, 12],
-          [9, 25, 15],
-        ]);
-        const c = m + n;
-        const area = (c * h) / 2;
-        const rel = describeRelation('la proyección menor', m, 'la proyección mayor', n, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `En el diseño de un techo triangular rectángulo, ${pickOne(STORY_BANK.personas).toLowerCase()} coloca una columna desde el ángulo recto hasta la base, dividiéndola en dos tramos donde ${rel.text}.`,
-          `En un triángulo rectángulo, la altura trazada desde el ángulo recto divide a la hipotenusa en dos segmentos tales que ${rel.text}.`
-        );
-
-        if (targetId === 'area') {
-          const opt = buildOptions(area, [c * h, m * n, area + h], 'm²');
+      levels: ['intermedio', 'deco'],
+      targets: ['romboide_alturas', 'incentro_razon'],
+      title: 'Proporcionalidad geométrica',
+      graphKey: 'cuadrilatero',
+      unit: 'cm',
+      tex: 'AB\\cdot h_1 = BC\\cdot h_2',
+      build({ isDeco, targetId }) {
+        if (targetId === 'incentro_razon') {
+          const ab = randInt(5, 14);
+          const bc = randInt(5, 14);
+          const maxC = ab + bc - 2;
+          const minC = Math.abs(ab - bc) + 2;
+          const ac = randInt(Math.max(4, minC), Math.max(4, maxC));
+          const num = ab + bc;
+          const g = gcd(num, ac);
+          const texAns = formatFrac(num, ac);
+          const rawAns = g === ac ? String(num / ac) : `${num / g}/${ac / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / ac,
+            distractors: [
+              { tex: formatFrac(ac, num), raw: `${ac / g}/${num / g}`, num: ac / num },
+              { tex: formatFrac(ab, bc), raw: `${ab / gcd(ab, bc)}/${bc / gcd(ab, bc)}`, num: ab / bc },
+              { tex: formatFrac(num + ac, ac), raw: `${(num + ac) / gcd(num + ac, ac)}/${ac / gcd(num + ac, ac)}`, num: (num + ac) / ac },
+            ],
+            unit: '',
+          });
           return {
-            title: 'Área mediante relaciones métricas',
-            unit: 'm²',
-            params: { a: Math.round(Math.hypot(m, h)), b: Math.round(Math.hypot(n, h)), c },
-            prompt: `${lead} Calcula el área del triángulo rectángulo.`,
-            answerNum: area,
-            answerRaw: String(area),
-            hint: `${rel.hint}h = √(${m}×${n}) = ${h} m y la hipotenusa es ${m} + ${n} = ${c} m. Área = (${c}×${h})/2 = ${area} m².`,
+            title: 'Razón determinada por el incentro',
+            graphKey: 'triangulo_oblicuo',
+            unit: '',
+            params: { a: ab, b: bc, c: ac },
+            prompt: `En un triángulo $ABC$ de incentro $I$ y lados $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, se traza la bisectriz interior $BD$ ($D \\in AC$). Calcula la razón $\\frac{IB}{ID}$.`,
+            answerNum: num / ac,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Por la propiedad de la bisectriz interior $BD$, los segmentos $AD$ y $DC$ son proporcionales a $AB$ y $BC$.' },
+              { text: 'En $\\triangle ABD$, $AI$ es bisectriz interior, lo que conduce a la razón del incentro:', tex: `\\frac{IB}{ID} = \\frac{AB + BC}{AC}` },
+              { text: 'Sustituimos los lados y simplificamos:', tex: `\\frac{IB}{ID} = \\frac{${ab} + ${bc}}{${ac}} = ${texAns}` },
+            ],
+            hint: `IB/ID = (AB + BC)/AC = (${ab} + ${bc})/${ac} = ${rawAns}.`,
             ...opt,
           };
         }
 
-        if (targetId === 'costo_viga') {
-          const price = pickOne([25, 30, 40]);
-          const fixed = pickOne([50, 80]);
-          const ans = h * price + fixed;
-          const opt = buildOptions(ans, [h * price, c * price + fixed, Math.round((m + n) / 2) * price + fixed], 'S/');
-          return {
-            title: 'Columna interior y presupuesto',
-            unit: 'S/',
-            tex: 'h = \\sqrt{m\\cdot n}',
-            params: { a: Math.round(Math.hypot(m, h)), b: Math.round(Math.hypot(n, h)), c },
-            prompt: `${lead} Si cada metro de esa columna vertical cuesta S/ ${price} y la fijación cuesta S/ ${fixed}, ¿cuánto cuesta instalarla?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}Por relaciones métricas, h = √(${m}×${n}) = ${h} m. Costo = ${h}×${price} + ${fixed} = S/ ${ans}.`,
-            ...opt,
-          };
-        }
-
-        const opt = buildOptions(h, [Math.round((m + n) / 2), m + n, h + 2], 'm');
+        const k = randInt(2, 5);
+        const ab = k * randInt(4, 7);
+        const bc = k * randInt(3, 6);
+        const h1 = randInt(3, 8) * (bc / gcd(ab, bc));
+        const h2 = (ab * h1) / bc;
+        const opt = buildSmartOptions({
+          correctTex: String(h2),
+          correctRaw: String(h2),
+          correctNum: h2,
+          distractors: [Math.round((bc * h1) / ab), h1 + Math.abs(ab - bc), Math.round((ab + bc) / 2), h2 + 2],
+          unit: 'cm',
+        });
         return {
-          title: 'Altura relativa a la hipotenusa',
-          tex: 'h^2 = m\\cdot n',
-          params: { a: Math.round(Math.hypot(m, h)), b: Math.round(Math.hypot(n, h)), c },
-          prompt: `${lead} ¿Cuánto mide esa altura?`,
-          answerNum: h,
-          answerRaw: String(h),
-          hint: `${rel.hint}Por relaciones métricas: h² = ${m}×${n} = ${m * n} → h = ${h} m.`,
+          title: 'Alturas en un romboide',
+          params: { a: ab, b: bc, h: Math.min(h1, h2) },
+          prompt: isDeco
+            ? `Una pieza metálica en forma de romboide $ABCD$ tiene lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$. Si la distancia perpendicular entre los lados de longitud $AB$ es $${h1}\\text{ cm}$, ¿cuál es la distancia entre los otros dos lados opuestos?`
+            : `En un paralelogramo $ABCD$, $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$. Si la altura relativa al lado $AB$ mide $${h1}\\text{ cm}$, calcula la altura relativa al lado $BC$.`,
+          answerNum: h2,
+          answerRaw: String(h2),
+          steps: [
+            { text: 'Expresamos el área del paralelogramo tomando como base cada par de lados:' , tex: `\\text{Área} = AB \\cdot h_1 = BC \\cdot h_2` },
+            { text: 'Reemplazamos los valores conocidos:', tex: `${ab} \\cdot ${h1} = ${bc} \\cdot h_2` },
+            { text: 'Despejamos $h_2$:', tex: `h_2 = \\frac{${ab * h1}}{${bc}} = ${h2}\\text{ cm}` },
+          ],
+          hint: `${ab} × ${h1} = ${bc} × h₂ → h₂ = ${h2} cm.`,
           ...opt,
         };
       },
     },
 
-    // 6. Polígonos y Cuadriláteros · Trapecio isósceles
+    // ==================== 3. POLÍGONOS Y CUADRILÁTEROS (3 plantillas PUCP) ====================
     {
-      tplId: 'cuad_trapecio_isosceles',
+      tplId: 'pucp_poli_regulares',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['area', 'perim', 'base_mayor'],
-      title: 'Trapecio isósceles: Pitágoras y medidas',
-      graphKey: 'trapecio',
-      unit: 'm²',
-      tex: 'dx = \\sqrt{L^2 - h^2},\\; B = b + 2dx,\\; A = \\frac{B+b}{2}h',
-      build({ isDeco, targetId, clueMode }) {
-        const [dx, h, L] = pickOne([[3, 4, 5], [6, 8, 10], [5, 12, 13]]);
-        const b = pickOne([4, 6, 8, 10].filter((v) => v !== h));
-        const B = b + 2 * dx;
-        const area = (b + dx) * h;
-        const perim = B + b + 2 * L;
-        const rel = describeRelation('la base menor', b, 'la altura', h, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} diseña una fachada en forma de trapecio isósceles donde ${rel.text}, y cada lado inclinado mide ${L} m.`,
-          `En un trapecio isósceles, ${rel.text}, y cada lado lateral mide ${L} m.`
-        );
-
-        if (targetId === 'perim') {
-          const opt = buildOptions(perim, [B + b + L, B + b + 2 * h, perim - 2 * dx], 'm');
-          return {
-            title: 'Perímetro de un trapecio isósceles',
-            unit: 'm',
-            tex: 'dx = \\sqrt{L^2 - h^2},\\; P = B + b + 2L',
-            params: { B, b, h },
-            prompt: `${lead} ¿Cuál es su perímetro total?`,
-            answerNum: perim,
-            answerRaw: String(perim),
-            hint: `${rel.hint}dx = √(${L}² − ${h}²) = ${dx} m → B = ${b} + 2(${dx}) = ${B} m. Perímetro = ${B} + ${b} + 2(${L}) = ${perim} m.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'base_mayor') {
-          const opt = buildOptions(B, [b + dx, b + 2 * h, b + 2 * L], 'm');
-          return {
-            title: 'Base mayor de un trapecio isósceles',
-            unit: 'm',
-            tex: 'B = b + 2\\sqrt{L^2 - h^2}',
-            params: { B, b, h },
-            prompt: `${lead} ¿Cuánto mide la base mayor?`,
-            answerNum: B,
-            answerRaw: String(B),
-            hint: `${rel.hint}Cada extremo proyecta dx = √(${L}² − ${h}²) = ${dx} m. Luego B = ${b} + 2(${dx}) = ${B} m.`,
-            ...opt,
-          };
-        }
-
-        const opt = buildOptions(area, [2 * area, (b + dx) * L, b * h], 'm²');
-        return {
-          title: 'Área de un trapecio isósceles',
-          params: { B, b, h },
-          prompt: `${lead} Calcula el área exacta del trapecio.`,
-          answerNum: area,
-          answerRaw: String(area),
-          hint: `${rel.hint}dx = √(${L}² − ${h}²) = ${dx} m → B = ${B} m. Área = ((${B}+${b})/2)×${h} = ${area} m².`,
-          ...opt,
-        };
-      },
-    },
-
-    // 7. Polígonos y Cuadriláteros · Polígono regular
-    {
-      tplId: 'poli_diagonales_costo',
-      topic: 'Polígonos y Cuadriláteros',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      clueModes: ['razon', 'exceso', 'equivalencia'],
-      targets: ['diagonales', 'costo', 'perim'],
-      title: 'Polígono regular: ángulos y diagonales',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['int_ext', 'var_diagonales', 'suma_desde_diag'],
+      title: 'Polígonos convexos y regulares',
       graphKey: 'poligono',
-      unit: 'S/',
-      tex: 'S_i = 180^\\circ(n-2),\\; D = \\frac{n(n-3)}{2}',
-      build({ isDeco, targetId, clueMode }) {
-        const n = pickOne([6, 8, 9, 10, 12]);
-        const si = 180 * (n - 2);
-        const intA = si / n;
-        const extA = 360 / n;
+      unit: '',
+      tex: 'D = \\frac{n(n-3)}{2},\\; S_i = 180^\\circ(n-2)',
+      build({ targetId }) {
+        if (targetId === 'var_diagonales') {
+          const n = randInt(5, 16);
+          const m = randInt(2, 5);
+          const d1 = (n * (n - 3)) / 2;
+          const d2 = ((n + m) * (n + m - 3)) / 2;
+          const delta = d2 - d1;
+          const opt = buildSmartOptions({
+            correctTex: String(n),
+            correctRaw: String(n),
+            correctNum: n,
+            distractors: [n + m, Math.max(4, n - m), n + 2, delta],
+            unit: 'lados',
+          });
+          return {
+            title: 'Variación del número de diagonales',
+            unit: 'lados',
+            params: { n, a: 4 },
+            prompt: `Si el número de lados de un polígono convexo aumenta en $${m}$, su número total de diagonales aumenta en $${delta}$. ¿Cuántos lados tiene el polígono original?`,
+            answerNum: n,
+            answerRaw: String(n),
+            steps: [
+              { text: `Planteamos la diferencia entre las diagonales con $n + ${m}$ lados y con $n$ lados:`, tex: `\\frac{(n + ${m})(n + ${m - 3})}{2} - \\frac{n(n - 3)}{2} = ${delta}` },
+              { text: 'Desarrollamos y simplificamos el numerador:', tex: `${2 * m}n + ${m * (m - 3)} = ${2 * delta}` },
+              { text: 'Despejamos $n$:', tex: `n = ${n}` },
+            ],
+            hint: `D(n+${m}) − D(n) = ${delta} → n = ${n} lados.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'suma_desde_diag') {
+          const n = randInt(6, 18);
+          const d = (n * (n - 3)) / 2;
+          const si = 180 * (n - 2);
+          const opt = buildSmartOptions({
+            correctTex: String(si),
+            correctRaw: String(si),
+            correctNum: si,
+            distractors: [180 * n, 180 * (n - 3), 180 * (n - 1), si + 180],
+            unit: '°',
+          });
+          return {
+            title: 'Suma de ángulos internos desde diagonales',
+            unit: '°',
+            params: { n, a: 4 },
+            prompt: `Un polígono convexo posee exactamente $${d}$ diagonales en total. Calcula la suma de las medidas de sus ángulos interiores.`,
+            answerNum: si,
+            answerRaw: String(si),
+            steps: [
+              { text: 'Hallamos el número de lados $n$ a partir del total de diagonales:', tex: `\\frac{n(n - 3)}{2} = ${d} \\implies n(n - 3) = ${2 * d} \\implies n = ${n}` },
+              { text: 'Calculamos la suma de ángulos interiores:', tex: `S_i = 180^\\circ(${n} - 2) = ${si}^\\circ` },
+            ],
+            hint: `n(n−3)/2 = ${d} → n = ${n} → S_i = 180°(${n}−2) = ${si}°.`,
+            ...opt,
+          };
+        }
+
+        const k = randInt(2, 8);
+        const n = 2 * k + 2;
         const d = (n * (n - 3)) / 2;
-        const side = pickOne([4, 5, 6, 8]);
+        const opt = buildSmartOptions({
+          correctTex: String(d),
+          correctRaw: String(d),
+          correctNum: d,
+          distractors: [n, n * (n - 3), ((n + 2) * (n - 1)) / 2, d + n],
+          unit: 'diagonales',
+        });
+        return {
+          title: 'Polígono regular: ángulo interior y exterior',
+          unit: 'diagonales',
+          params: { n, a: 4 },
+          prompt: `En un polígono regular, la medida de un ángulo interior es $${k}$ veces la medida de un ángulo exterior. ¿Cuántas diagonales tiene en total?`,
+          answerNum: d,
+          answerRaw: String(d),
+          steps: [
+            { text: `Como un ángulo interior y uno exterior en el mismo vértice suman $180^\\circ$, tenemos $i = ${k}e$ y $i + e = 180^\\circ$.` },
+            { text: 'Hallamos el ángulo exterior y el número de lados $n$:', tex: `${k + 1}e = 180^\\circ \\implies e = \\frac{360^\\circ}{n} \\implies n = ${n}` },
+            { text: 'Calculamos el número total de diagonales:', tex: `D = \\frac{${n}(${n} - 3)}{2} = ${d}` },
+          ],
+          hint: `i = ${k}e y i+e = 180° → n = ${n} → D = ${n}(${n}−3)/2 = ${d}.`,
+          ...opt,
+        };
+      },
+    },
 
-        let clueTxt = `tiene ${n} lados`;
-        let clueHint = '';
-        if (clueMode === 'razon') {
-          const g = gcd(intA, extA);
-          clueTxt = `su ángulo interior y exterior están en relación de ${intA / g} a ${extA / g}`;
-          clueHint = `Ángulos ${intA / g}k + ${extA / g}k = 180° → e = ${extA}° → n = 360°/${extA}° = ${n}. `;
-        } else if (clueMode === 'exceso') {
-          clueTxt = `su ángulo interior excede a su ángulo exterior en ${intA - extA}°`;
-          clueHint = `i + e = 180° y i − e = ${intA - extA}° → e = ${extA}° → n = ${n}. `;
-        } else if (clueMode === 'equivalencia') {
-          clueTxt = `la suma de sus ángulos interiores es ${si}°`;
-          clueHint = `180°(n − 2) = ${si}° → n = ${n}. `;
-        }
-
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} proyecta ${pickOne(STORY_BANK.plazas)} en forma de polígono regular donde ${clueTxt}.`,
-          `En un polígono regular se cumple que ${clueTxt}.`
-        );
-
-        if (targetId === 'diagonales') {
-          const opt = buildOptions(d, [n * (n - 3), (n * (n - 1)) / 2, d + n], 'diagonales');
-          return {
-            title: 'Total de diagonales en polígono regular',
-            unit: 'diagonales',
-            params: { n, a: side },
-            prompt: `${lead} ¿Cuántas diagonales tiene en total?`,
-            answerNum: d,
-            answerRaw: String(d),
-            hint: `${clueHint}Diagonales D = ${n}(${n} − 3)/2 = ${d}.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'perim') {
-          const perim = n * side;
-          const opt = buildOptions(perim, [(n - 1) * side, (n + 1) * side, d * side], 'm');
-          return {
-            title: 'Perímetro de un polígono regular',
+    {
+      tplId: 'pucp_cuad_rombo_trapecio',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['rombo_perim', 'trapecio_diag_perp'],
+      title: 'Rombo y trapecio métrico',
+      graphKey: 'cuadrilatero',
+      unit: 'm',
+      tex: 'B + b = \\sqrt{d_1^2 + d_2^2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'trapecio_diag_perp') {
+          const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+          const k = randInt(1, 3);
+          const d1 = 2 * k * a0;
+          const d2 = 2 * k * b0;
+          const sumBases = 2 * k * c0;
+          const med = sumBases / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(med),
+            correctRaw: String(med),
+            correctNum: med,
+            distractors: [sumBases, Math.round((d1 + d2) / 2), med + k, d2],
             unit: 'm',
-            tex: '2p = n\\cdot a',
-            params: { n, a: side },
-            prompt: `${lead} Si cada lado mide ${side} m, ¿cuál es su perímetro?`,
-            answerNum: perim,
-            answerRaw: String(perim),
-            hint: `${clueHint}Perímetro = ${n}×${side} = ${perim} m.`,
+          });
+          return {
+            title: 'Mediana de un trapecio con diagonales perpendiculares',
+            graphKey: 'trapecio',
+            params: { B: Math.round(sumBases * 0.65), b: Math.round(sumBases * 0.35), h: Math.round((d1 * d2) / sumBases) },
+            prompt: `En un trapecio cuyas diagonales son perpendiculares entre sí y miden $${d1}\\text{ m}$ y $${d2}\\text{ m}$, calcula la longitud de su mediana.`,
+            answerNum: med,
+            answerRaw: String(med),
+            steps: [
+              { text: 'Trazamos por un vértice de la base menor una paralela a una diagonal hasta cortar a la prolongación de la base mayor.' },
+              { text: 'Se forma un triángulo rectángulo de catetos $d_1, d_2$ e hipotenusa $B + b$:', tex: `B + b = \\sqrt{${d1}^2 + ${d2}^2} = ${sumBases}\\text{ m}` },
+              { text: 'La mediana del trapecio es la semisuma de las bases:', tex: `m = \\frac{B + b}{2} = \\frac{${sumBases}}{2} = ${med}\\text{ m}` },
+            ],
+            hint: `B + b = √(${d1}² + ${d2}²) = ${sumBases} m → mediana = ${med} m.`,
             ...opt,
           };
         }
 
-        const cDiag = pickOne([10, 15, 20]);
-        const cVert = pickOne([10, 20, 25]);
-        const ans = d * cDiag + n * cVert;
-        const opt = buildOptions(ans, [d * cDiag, n * (n - 3) * cDiag + n * cVert, ans + n * cDiag], 'S/');
+        const cfg = pickOne([
+          { ang: 120, agudo: 60, type: 'r3' },
+          { ang: 135, agudo: 45, type: 'r2' },
+          { ang: 127, agudo: 53, type: '53' },
+          { ang: 143, agudo: 37, type: '37' },
+        ]);
+        const k = randInt(2, 6);
+        let h, sideTex, sideRaw, sideNum, perimTex, perimRaw, perimNum;
+        if (cfg.type === 'r3') {
+          h = 3 * k;
+          const sCoef = 2 * k;
+          sideTex = `${sCoef}\\sqrt{3}`;
+          sideRaw = `${sCoef}√3`;
+          sideNum = sCoef * Math.sqrt(3);
+          perimTex = `${4 * sCoef}\\sqrt{3}`;
+          perimRaw = `${4 * sCoef}√3`;
+          perimNum = 4 * sideNum;
+        } else if (cfg.type === 'r2') {
+          h = 2 * k;
+          const sCoef = 2 * k;
+          sideTex = `${sCoef}\\sqrt{2}`;
+          sideRaw = `${sCoef}√2`;
+          sideNum = sCoef * Math.sqrt(2);
+          perimTex = `${4 * sCoef}\\sqrt{2}`;
+          perimRaw = `${4 * sCoef}√2`;
+          perimNum = 4 * sideNum;
+        } else if (cfg.type === '53') {
+          h = 4 * k;
+          const side = 5 * k;
+          sideTex = String(side);
+          sideRaw = String(side);
+          sideNum = side;
+          perimTex = String(4 * side);
+          perimRaw = String(4 * side);
+          perimNum = 4 * side;
+        } else {
+          h = 3 * k;
+          const side = 5 * k;
+          sideTex = String(side);
+          sideRaw = String(side);
+          sideNum = side;
+          perimTex = String(4 * side);
+          perimRaw = String(4 * side);
+          perimNum = 4 * side;
+        }
+
+        const opt = buildSmartOptions({
+          correctTex: perimTex,
+          correctRaw: perimRaw,
+          correctNum: perimNum,
+          distractors: [
+            { tex: sideTex, raw: sideRaw, num: sideNum },
+            { tex: String(4 * h), raw: String(4 * h), num: 4 * h },
+            { tex: String(2 * h), raw: String(2 * h), num: 2 * h },
+          ],
+          unit: 'm',
+        });
         return {
-          title: 'Presupuesto en diagonales y vértices',
-          params: { n, a: side },
-          prompt: `${lead} Si se coloca una guirnalda por cada diagonal (S/ ${cDiag} c/u) y una luz en cada vértice (S/ ${cVert} c/u), ¿cuál es el gasto total?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${clueHint}D = ${d}. Total = ${d}×${cDiag} + ${n}×${cVert} = S/ ${ans}.`,
+          title: 'Perímetro de un rombo por ángulo notable',
+          params: { a: Math.round(sideNum), b: Math.round(sideNum), h },
+          prompt: isDeco
+            ? `Un parque tiene forma de rombo con un ángulo interior de $${cfg.ang}^\\circ$ y una distancia perpendicular de $${h}\\text{ m}$ entre dos lados opuestos. ¿Cuál es el perímetro del parque?`
+            : `En un rombo, uno de sus ángulos interiores mide $${cfg.ang}^\\circ$ y la distancia entre dos lados opuestos es $${h}\\text{ m}$. Calcula su perímetro.`,
+          answerNum: perimNum,
+          answerRaw: perimRaw,
+          steps: [
+            { text: `El ángulo agudo adyacente mide $180^\\circ - ${cfg.ang}^\\circ = ${cfg.agudo}^\\circ$.` },
+            { text: `Al trazar la altura $h = ${h}\\text{ m}$ entre lados opuestos, se forma un triángulo rectángulo notable de $${cfg.agudo}^\\circ$ cuya hipotenusa es el lado $L$:` , tex: `L = \\frac{${h}}{\\sin ${cfg.agudo}^\\circ} = ${sideTex}\\text{ m}` },
+            { text: 'Multiplicamos por 4 para hallar el perímetro:', tex: `2p = 4(${sideTex}) = ${perimTex}\\text{ m}` },
+          ],
+          hint: `Ángulo agudo = ${cfg.agudo}°, lado L = ${sideRaw} m → perímetro = ${perimRaw} m.`,
           ...opt,
         };
       },
     },
 
-    // 8. Circunferencia · Poncelet
     {
-      tplId: 'circ_poncelet_vueltas',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['vueltas', 'area_cir', 'diam'],
-      title: 'Teorema de Poncelet y círculo inscrito',
-      graphKey: 'circunferencia',
-      unit: 'm',
-      tex: 'a + b = c + 2r,\\; L = 2\\pi r',
-      build({ isDeco, targetId, clueMode }) {
-        const [a, b, c] = pickOne([[6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [10, 24, 26]]);
-        const r = (a + b - c) / 2;
-        const rel = describeRelation('el cateto menor', a, 'el cateto mayor', b, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `Dentro de ${pickOne(STORY_BANK.terrenos)} triangular rectángulo, ${pickOne(STORY_BANK.personas).toLowerCase()} dibuja una pileta circular tangente a los tres lados; ${rel.text}.`,
-          `En un triángulo rectángulo, ${rel.text}, y contiene una circunferencia inscrita.`
-        );
-
-        if (targetId === 'diam') {
-          const diam = 2 * r;
-          const opt = buildOptions(diam, [r, diam + 2, r + 3], 'm');
+      tplId: 'pucp_cuad_trazos',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['punto_diag_cuad', 'trapecio_bisectrices'],
+      title: 'Trazos auxiliares en cuadriláteros',
+      graphKey: 'cuadrilatero',
+      unit: 'cm',
+      tex: 'BP = \\sqrt{\\frac{a^2 + b^2}{2}}',
+      build({ targetId }) {
+        if (targetId === 'trapecio_bisectrices') {
+          const ab = randInt(5, 16);
+          const cd = randInt(4, 15);
+          const bc = ab + cd;
+          const ad = bc + randInt(4, 14);
+          const med = (ad + bc) / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(bc),
+            correctRaw: String(bc),
+            correctNum: bc,
+            distractors: [Math.abs(ab - cd) || 2, med, ad - bc, bc + 2],
+            unit: 'cm',
+          });
           return {
-            title: 'Diámetro del círculo inscrito (Poncelet)',
-            tex: 'a + b = c + D',
-            params: { r },
-            prompt: `${lead} ¿Cuánto mide el diámetro del círculo inscrito?`,
-            answerNum: diam,
-            answerRaw: String(diam),
-            hint: `${rel.hint}Hipotenusa c = ${c} m. Por Poncelet: ${a} + ${b} = ${c} + 2r → diámetro 2r = ${diam} m.`,
+            title: 'Bisectrices concurrentes en la base menor',
+            graphKey: 'trapecio',
+            params: { B: ad, b: bc, h: Math.max(3, Math.min(ab, cd) - 1) },
+            prompt: `En un trapecio $ABCD$ ($BC \\parallel AD$), los lados laterales miden $AB = ${ab}\\text{ cm}$ y $CD = ${cd}\\text{ cm}$. Si las bisectrices interiores de los ángulos $A$ y $D$ se intersecan en un punto $P$ de la base menor $BC$, calcula la longitud de $BC$.`,
+            answerNum: bc,
+            answerRaw: String(bc),
+            steps: [
+              { text: 'Por ángulos alternos internos entre $BC \\parallel AD$, $\\angle BPA = \\angle PAD = \\angle BAP$, por lo que $\\triangle ABP$ es isósceles ($BP = AB$).' },
+              { text: 'Análogamente, $\\triangle DCP$ es isósceles ($PC = CD$).' },
+              { text: 'Sumamos ambos tramos sobre la base menor:', tex: `BC = BP + PC = ${ab} + ${cd} = ${bc}\\text{ cm}` },
+            ],
+            hint: `ΔABP y ΔDCP son isósceles → BC = ${ab} + ${cd} = ${bc} cm.`,
             ...opt,
           };
         }
 
-        if (targetId === 'area_cir') {
-          const ansStr = `${r * r}π`;
-          const opt = buildOptions(ansStr, [`${2 * r}π`, `${4 * r * r}π`, `${(r + 1) * (r + 1)}π`], 'm²');
-          return {
-            title: 'Área del círculo inscrito (Poncelet)',
-            unit: 'm²',
-            tex: 'a + b = c + 2r,\\; A = \\pi r^2',
-            params: { r },
-            prompt: `${lead} ¿Cuál es el área exacta del círculo inscrito?`,
-            answerNum: r * r * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}c = ${c} m → Poncelet: r = (${a}+${b}−${c})/2 = ${r} m. Área = π(${r}²) = ${ansStr} m².`,
-            ...opt,
-          };
-        }
-
-        const v = pickOne([2, 3, 4, 5]);
-        const kAns = 2 * v * r;
-        const ansStr = `${kAns}π`;
-        const opt = buildOptions(ansStr, [`${2 * r}π`, `${v * r}π`, `${4 * v * r}π`], 'm');
+        const a = randInt(2, 12);
+        const b = a + 2 * randInt(2, 8);
+        const sq = (a * a + b * b) / 2;
+        const sim = simplifySqrt(sq);
+        const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
+        const sideApprox = Math.round((a + b) / Math.SQRT2);
+        const opt = buildSmartOptions({
+          correctTex: sim.tex,
+          correctRaw: rawAns,
+          correctNum: sim.num,
+          distractors: [
+            { tex: String((a + b) / 2), raw: String((a + b) / 2), num: (a + b) / 2 },
+            { tex: String((b - a) / 2), raw: String((b - a) / 2), num: (b - a) / 2 },
+            { tex: simplifySqrt(a * a + b * b).tex, raw: `${a}²+${b}²`, num: Math.hypot(a, b) },
+          ],
+          unit: 'cm',
+        });
         return {
-          title: 'Borde circular inscrito y vueltas',
-          tex: 'a + b = c + 2r,\\; L = v\\cdot 2\\pi r',
-          params: { r },
-          prompt: `${lead} Si se rodea el borde circular con ${v} vueltas de luces, ¿cuántos metros exactos de cable se necesitan?`,
-          answerNum: kAns * Math.PI,
-          answerRaw: ansStr,
-          hint: `${rel.hint}c = ${c} m → r = ${r} m. En ${v} vueltas: ${v}×(2π·${r}) = ${ansStr} m.`,
+          title: 'Distancia a un vértice desde la diagonal del cuadrado',
+          params: { a: sideApprox, b: sideApprox, h: sideApprox },
+          prompt: `En un cuadrado $ABCD$, se ubica un punto $P$ sobre la diagonal $AC$ tal que $AP = ${a}\\text{ cm}$ y $PC = ${b}\\text{ cm}$. Calcula la longitud del segmento $BP$.`,
+          answerNum: sim.num,
+          answerRaw: rawAns,
+          steps: [
+            { text: `Trazamos la segunda diagonal $BD$, que corta a $AC$ perpendicularmente en su punto medio $O$. Como $AC = ${a + b}\\text{ cm}$, se tiene $AO = BO = ${(a + b) / 2}\\text{ cm}$.` },
+            { text: 'Calculamos la distancia $OP$:', tex: `OP = ${(a + b) / 2} - ${a} = ${(b - a) / 2}\\text{ cm}` },
+            { text: 'Aplicamos Pitágoras en el triángulo rectángulo $BOP$:', tex: `BP = \\sqrt{${(a + b) / 2}^2 + ${(b - a) / 2}^2} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+          ],
+          hint: `BO = ${(a + b) / 2} cm, OP = ${(b - a) / 2} cm → BP = √${sq} = ${rawAns} cm.`,
           ...opt,
         };
       },
     },
 
-    // 9. Circunferencia · Tangente y Secante
+    // ==================== 4. CIRCUNFERENCIA (4 plantillas PUCP) ====================
     {
-      tplId: 'circ_tangente_secante',
+      tplId: 'pucp_circ_tangente_rueda',
       topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['pt', 'costo', 'suma'],
-      title: 'Teorema de la tangente y secante',
-      graphKey: 'circunferencia',
-      unit: 'm',
-      tex: 'PT^2 = PB \\cdot PA',
-      build({ isDeco, targetId, clueMode }) {
-        const [pb, ba, pt] = pickOne([[4, 5, 6], [4, 12, 8], [3, 24, 9], [2, 16, 6], [5, 15, 10], [9, 7, 12], [8, 10, 12]]);
-        const pa = pb + ba;
-        const rel = describeRelation('el tramo exterior PB', pb, 'la cuerda interna BA', ba, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `Desde un punto P fuera de una rotonda circular salen una vía tangente PT y una vía secante PBA donde ${rel.text}.`,
-          `Desde un punto exterior P a una circunferencia se trazan la tangente PT y la secante PBA, donde ${rel.text}.`
-        );
-
-        if (targetId === 'costo') {
-          const price = pickOne([15, 20, 25]);
-          const fixed = pickOne([40, 60, 80]);
-          const ans = pt * price + fixed;
-          const opt = buildOptions(ans, [pt * price, pa * price + fixed, Math.round((pb + pa) / 2) * price + fixed], 'S/');
-          return {
-            title: 'Vía tangente y costo de obra',
-            unit: 'S/',
-            params: { r: Math.max(3, Math.round(ba / 2)) },
-            prompt: `${lead} Si pavimentar PT cuesta S/ ${price} el metro más S/ ${fixed} de señalización, ¿cuál es el costo total?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}PA = ${pb} + ${ba} = ${pa} m → PT = √(${pb}×${pa}) = ${pt} m. Costo = ${pt}×${price} + ${fixed} = S/ ${ans}.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'suma') {
-          const ans = pt + pb;
-          const opt = buildOptions(ans, [pt, pa, pt + ba], 'm');
-          return {
-            title: 'Tramos exteriores tangente y secante',
-            params: { r: Math.max(3, Math.round(ba / 2)) },
-            prompt: `${lead} Calcula la suma de los tramos exteriores PT + PB.`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `${rel.hint}PA = ${pa} m → PT = √(${pb}×${pa}) = ${pt} m. Luego PT + PB = ${pt} + ${pb} = ${ans} m.`,
-            ...opt,
-          };
-        }
-
-        const opt = buildOptions(pt, [Math.round((pb + pa) / 2), pa, pt + 2], 'm');
-        return {
-          params: { r: Math.max(3, Math.round(ba / 2)) },
-          prompt: `${lead} ¿Cuánto mide el segmento tangente PT?`,
-          answerNum: pt,
-          answerRaw: String(pt),
-          hint: `${rel.hint}Secante total PA = ${pb} + ${ba} = ${pa} m → PT = √(${pb}×${pa}) = ${pt} m.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 10. [NUEVA] Circunferencia · Teorema de Cuerdas y Pitot
-    {
-      tplId: 'circ_cuerdas_pitot',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['cuerdas_tramo', 'cuerdas_total', 'pitot_perim'],
-      title: 'Cuerdas secantes y teorema de Pitot',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['tangente_comun', 'rueda_escalon'],
+      title: 'Tangencia y distancias entre circunferencias',
       graphKey: 'circunferencia',
       unit: 'cm',
-      tex: 'AP\\cdot PB = CP\\cdot PD,\\; a + c = b + d',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'pitot_perim') {
-          const a = pickOne([6, 8, 9, 10, 12]);
-          const c = pickOne([7, 10, 11, 13, 14].filter((v) => v !== a));
-          const sum = a + c;
-          const perim = 2 * sum;
-          const rel = describeRelation('un lado', a, 'su lado opuesto', c, 'm', clueMode);
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} cerca un parque circular con cuatro tramos rectos que tocan el borde circular; se sabe que ${rel.text}.`,
-            `Un cuadrilátero está circunscrito a una circunferencia y se sabe que ${rel.text}.`
-          );
-          const opt = buildOptions(perim, [sum, perim + 4, perim - 4], 'm');
+      tex: 't = \\sqrt{d^2 - (R - r)^2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'rueda_escalon') {
+          const h = randInt(3, 12);
+          const d = randInt(h + 2, h + 16);
+          const num = d * d + h * h;
+          const den = 2 * h;
+          const g = gcd(num, den);
+          const texAns = formatFrac(num, den);
+          const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / den,
+            distractors: [
+              { tex: formatFrac(num, h), raw: `${num / gcd(num, h)}/${h / gcd(num, h)}`, num: num / h },
+              { tex: formatFrac(d * d - h * h, den), raw: `${(d * d - h * h) / gcd(d * d - h * h, den)}/${den / gcd(d * d - h * h, den)}`, num: (d * d - h * h) / den },
+              { tex: String(d + h), raw: String(d + h), num: d + h },
+            ],
+            unit: 'cm',
+          });
           return {
-            title: 'Perímetro circunscrito (Teorema de Pitot)',
-            unit: 'm',
-            tex: 'a + c = b + d,\\; P = 2(a + c)',
-            params: { r: 4 },
-            prompt: `${lead} ¿Cuál es el perímetro total del cuadrilátero?`,
-            answerNum: perim,
-            answerRaw: String(perim),
-            hint: `${rel.hint}Por Pitot, los otros dos lados también suman ${sum} m. Perímetro = 2(${sum}) = ${perim} m.`,
+            title: 'Rueda apoyada contra un escalón',
+            params: { r: Math.max(4, Math.round(num / den)) },
+            prompt: isDeco
+              ? `Una rueda circular descansa sobre el piso horizontal y topa contra la esquina superior de un escalón rectangular de $${h}\\text{ cm}$ de altura. Si la distancia horizontal entre el punto de apoyo en el piso y la cara vertical del escalón es $${d}\\text{ cm}$, calcula el radio de la rueda.`
+              : `Una circunferencia es tangente a una recta horizontal en $T$ y pasa por un punto $P$ situado a $${h}\\text{ cm}$ sobre la recta y a $${d}\\text{ cm}$ horizontalmente de $T$. Halla el radio de la circunferencia.`,
+            answerNum: num / den,
+            answerRaw: rawAns,
+            steps: [
+              { text: `Sea $R$ el radio. El centro $O$ está a altura $R$ sobre el piso, por lo que su distancia vertical a la esquina del escalón es $R - ${h}$ y la horizontal es $${d}$.` },
+              { text: 'Aplicamos Pitágoras en el triángulo rectángulo formado con el radio $OP = R$:', tex: `(R - ${h})^2 + ${d}^2 = R^2` },
+              { text: 'Desarrollamos y despejamos $R$:', tex: `${2 * h}R = ${d}^2 + ${h}^2 \\implies R = ${texAns}\\text{ cm}` },
+            ],
+            hint: `(R − ${h})² + ${d}² = R² → R = (${d}² + ${h}²)/(2·${h}) = ${rawAns} cm.`,
             ...opt,
           };
         }
 
-        const [ap, pb, cp, pd] = pickOne([
-          [4, 9, 6, 6],
-          [3, 12, 4, 9],
-          [6, 8, 4, 12],
-          [5, 12, 6, 10],
-          [4, 15, 6, 10],
-          [8, 9, 6, 12],
-          [4, 10, 5, 8],
-        ]);
-        const rel = describeRelation('el tramo AP', ap, 'el tramo PB', pb, 'cm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `Dos varillas rectas AB y CD se cruzan en P dentro de un aro circular; ${rel.text} y CP = ${cp} cm.`,
-          `En una circunferencia, dos cuerdas AB y CD se intersecan en P de modo que ${rel.text} y CP = ${cp} cm.`
-        );
+        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+        const k = randInt(1, 3);
+        const diffR = k * a0;
+        const t = k * b0;
+        const d = k * c0;
+        const r = randInt(2, Math.max(3, Math.floor((d - diffR - 2) / 2)));
+        const R = r + diffR;
+        const opt = buildSmartOptions({
+          correctTex: String(t),
+          correctRaw: String(t),
+          correctNum: t,
+          distractors: [Math.round(Math.hypot(d, diffR)), d - (R - r), t + k, R + r],
+          unit: 'cm',
+        });
+        return {
+          title: 'Tangente común exterior a dos circunferencias',
+          params: { r: R, r2: r },
+          prompt: `Dos circunferencias exteriores de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ tienen sus centros separados por una distancia de $${d}\\text{ cm}$. Calcula la longitud del segmento tangente común exterior.`,
+          answerNum: t,
+          answerRaw: String(t),
+          steps: [
+            { text: 'Trazamos los radios a los puntos de tangencia y una paralela a la tangente común desde el centro menor.' },
+            { text: 'Se forma un triángulo rectángulo de hipotenusa $d$, un cateto $R - r$ y el otro cateto $t$:', tex: `t = \\sqrt{${d}^2 - (${R} - ${r})^2} = \\sqrt{${d * d - diffR * diffR}}` },
+            { text: 'Extraemos la raíz:', tex: `t = ${t}\\text{ cm}` },
+          ],
+          hint: `t = √(${d}² − (${R}−${r})²) = ${t} cm.`,
+          ...opt,
+        };
+      },
+    },
 
-        if (targetId === 'cuerdas_total') {
-          const cd = cp + pd;
-          const opt = buildOptions(cd, [pd, ap + pb, cd + 2], 'cm');
+    {
+      tplId: 'pucp_circ_inscrita',
+      topic: 'Circunferencia',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['trapecio_inradio', 'rombo_diametro'],
+      title: 'Circunferencia inscrita en cuadriláteros',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'r = \\frac{\\sqrt{B\\cdot b}}{2},\\; r^2 = m\\cdot n',
+      build({ targetId }) {
+        if (targetId === 'rombo_diametro') {
+          const m = randInt(2, 12);
+          const n = randInt(m + 1, 18);
+          const sim = simplifySqrt(m * n);
+          const dCoef = 2 * sim.coef;
+          const dTex = sim.rad === 1 ? String(dCoef) : `${dCoef}\\sqrt{${sim.rad}}`;
+          const dRaw = sim.rad === 1 ? String(dCoef) : `${dCoef}√${sim.rad}`;
+          const dNum = 2 * sim.num;
+          const opt = buildSmartOptions({
+            correctTex: dTex,
+            correctRaw: dRaw,
+            correctNum: dNum,
+            distractors: [
+              { tex: sim.tex, raw: sim.rad === 1 ? String(sim.coef) : `${sim.coef === 1 ? '' : sim.coef}√${sim.rad}`, num: sim.num },
+              { tex: String(m + n), raw: String(m + n), num: m + n },
+              { tex: String(2 * Math.min(m, n)), raw: String(2 * Math.min(m, n)), num: 2 * Math.min(m, n) },
+            ],
+            unit: 'cm',
+          });
           return {
-            title: 'Longitud total de una cuerda',
-            tex: 'AP\\cdot PB = CP\\cdot PD',
+            title: 'Diámetro inscrito en un rombo',
+            params: { r: Math.max(3, Math.round(sim.num)) },
+            prompt: `En un rombo se inscribe una circunferencia. El punto de tangencia en uno de los lados lo divide en dos segmentos de $${m}\\text{ cm}$ y $${n}\\text{ cm}$. Calcula el diámetro de la circunferencia.`,
+            answerNum: dNum,
+            answerRaw: dRaw,
+            steps: [
+              { text: 'En un rombo, las diagonales se cortan perpendicularmente en el centro $O$ de la circunferencia inscrita, y el radio al punto de tangencia es la altura relativa a la hipotenusa (el lado).' },
+              { text: 'Por relaciones métricas en el triángulo rectángulo:', tex: `r^2 = ${m} \\cdot ${n} = ${m * n} \\implies r = ${sim.tex}\\text{ cm}` },
+              { text: 'El diámetro es el doble del radio:', tex: `D = 2r = ${dTex}\\text{ cm}` },
+            ],
+            hint: `r = √(${m}·${n}) = √${m * n} cm → D = 2r = ${dRaw} cm.`,
+            ...opt,
+          };
+        }
+
+        const b = randInt(4, 12);
+        const B = randInt(b + 4, 24);
+        const sim = simplifySqrt(B * b);
+        const g = gcd(sim.coef, 2);
+        const rNum = sim.num / 2;
+        let rTex, rRaw;
+        if (sim.rad === 1) {
+          rTex = formatFrac(sim.coef, 2);
+          rRaw = sim.coef % 2 === 0 ? String(sim.coef / 2) : `${sim.coef}/2`;
+        } else if (g === 2) {
+          const c2 = sim.coef / 2;
+          rTex = c2 === 1 ? `\\sqrt{${sim.rad}}` : `${c2}\\sqrt{${sim.rad}}`;
+          rRaw = c2 === 1 ? `√${sim.rad}` : `${c2}√${sim.rad}`;
+        } else {
+          const numTex = sim.coef === 1 ? `\\sqrt{${sim.rad}}` : `${sim.coef}\\sqrt{${sim.rad}}`;
+          rTex = `\\frac{${numTex}}{2}`;
+          rRaw = sim.coef === 1 ? `√${sim.rad}/2` : `${sim.coef}√${sim.rad}/2`;
+        }
+        const opt = buildSmartOptions({
+          correctTex: rTex,
+          correctRaw: rRaw,
+          correctNum: rNum,
+          distractors: [
+            { tex: sim.tex, raw: sim.rad === 1 ? String(sim.coef) : `${sim.coef}√${sim.rad}`, num: sim.num },
+            { tex: formatFrac(B + b, 4), raw: `${B + b}/4`, num: (B + b) / 4 },
+            { tex: formatFrac(B - b, 2), raw: `${B - b}/2`, num: (B - b) / 2 },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Inradio de un trapecio isósceles',
+          graphKey: 'trapecio',
+          params: { B, b, h: Math.max(4, Math.round(sim.num)) },
+          prompt: `En un trapecio isósceles circunscrito a una circunferencia, sus bases miden $${B}\\text{ cm}$ y $${b}\\text{ cm}$. Calcula el radio de dicha circunferencia.`,
+          answerNum: rNum,
+          answerRaw: rRaw,
+          steps: [
+            { text: 'Como los 4 lados son tangentes, la suma de las bases iguala a la suma de los lados laterales iguales $L$:', tex: `2L = ${B} + ${b} \\implies L = ${formatFrac(B + b, 2)}\\text{ cm}` },
+            { text: 'La altura del trapecio equivale al diámetro $2r$, y por Pitágoras con la semidiferencia $\\frac{B - b}{2}$:', tex: `2r = \\sqrt{L^2 - \\left(\\frac{${B} - ${b}}{2}\\right)^2} = \\sqrt{${B} \\cdot ${b}} = ${sim.tex}\\text{ cm}` },
+            { text: 'Dividimos entre 2 para obtener el radio:', tex: `r = ${rTex}\\text{ cm}` },
+          ],
+          hint: `Altura 2r = √(${B}·${b}) → r = ${rRaw} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_circ_cuadrado_potencia',
+      topic: 'Circunferencia',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['circ_en_cuadrado', 'potencia_sec_tan'],
+      title: 'Circunferencia, cuadrado y potencia',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'R = \\frac{5a}{8},\\; PT^2 = PA\\cdot PB',
+      build({ targetId }) {
+        if (targetId === 'potencia_sec_tan') {
+          const pa = randInt(3, 12);
+          const ab = randInt(4, 16);
+          const pb = pa + ab;
+          const sim = simplifySqrt(pa * pb);
+          const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
+          const opt = buildSmartOptions({
+            correctTex: sim.tex,
+            correctRaw: rawAns,
+            correctNum: sim.num,
+            distractors: [
+              { tex: simplifySqrt(pa * ab).tex, raw: `√${pa * ab}`, num: Math.sqrt(pa * ab) },
+              { tex: formatFrac(pa + pb, 2), raw: `${pa + pb}/2`, num: (pa + pb) / 2 },
+              { tex: String(ab), raw: String(ab), num: ab },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Tangente y secante desde un punto exterior',
+            params: { r: Math.max(4, Math.round(sim.num / 2)) },
+            prompt: `Desde un punto exterior $P$ se trazan la tangente $PT$ ($T$ punto de tangencia) y la secante $PAB$ a una circunferencia. Si $PA = ${pa}\\text{ cm}$ y la cuerda $AB = ${ab}\\text{ cm}$, calcula $PT$.`,
+            answerNum: sim.num,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Calculamos el segmento secante completo $PB$:', tex: `PB = PA + AB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
+              { text: 'Aplicamos la relación de potencia del punto $P$:', tex: `PT^2 = PA \\cdot PB = ${pa} \\cdot ${pb} = ${pa * pb}` },
+              { text: 'Extraemos la raíz cuadrada:', tex: `PT = ${sim.tex}\\text{ cm}` },
+            ],
+            hint: `PT² = ${pa}·(${pa}+${ab}) = ${pa * pb} → PT = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        const a = randInt(4, 32);
+        const num = 5 * a;
+        const g = gcd(num, 8);
+        const texAns = formatFrac(num, 8);
+        const rawAns = g === 8 ? String(num / 8) : `${num / g}/${8 / g}`;
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: num / 8,
+          distractors: [
+            { tex: formatFrac(a, 2), raw: `${a / gcd(a, 2)}/${2 / gcd(a, 2)}`, num: a / 2 },
+            { tex: formatFrac(3 * a, 4), raw: `${(3 * a) / gcd(3 * a, 4)}/${4 / gcd(3 * a, 4)}`, num: (3 * a) / 4 },
+            { tex: formatFrac(3 * a, 8), raw: `${(3 * a) / gcd(3 * a, 8)}/${8 / gcd(3 * a, 8)}`, num: (3 * a) / 8 },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Circunferencia en un cuadrado',
+          params: { r: Math.max(3, Math.round(num / 8)) },
+          prompt: `Una circunferencia pasa por dos vértices consecutivos de un cuadrado de lado $${a}\\text{ cm}$ y es tangente al lado opuesto. Halla el radio de la circunferencia.`,
+          answerNum: num / 8,
+          answerRaw: rawAns,
+          steps: [
+            { text: `Por simetría, el centro $O$ dista $\\frac{${a}}{2}$ de los lados perpendiculares al lado tangente y $R$ de dicho lado, por lo que su distancia al lado de los vértices es $|${a} - R|$.` },
+            { text: 'Aplicamos Pitágoras con el radio hacia uno de los vértices:', tex: `(${a} - R)^2 + \\left(\\frac{${a}}{2}\\right)^2 = R^2` },
+            { text: 'Desarrollamos y despejamos $R$:', tex: `${a}^2 - ${2 * a}R + \\frac{${a * a}}{4} = 0 \\implies R = \\frac{5(${a})}{8} = ${texAns}\\text{ cm}` },
+          ],
+          hint: `(a − R)² + (a/2)² = R² → R = 5a/8 = ${rawAns} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pucp_circ_angulos',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['cuerdas_perp', 'secantes_cuerdas'],
+      title: 'Ángulos y arcos en la circunferencia',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'x = \\frac{m\\widehat{AB} \\pm m\\widehat{CD}}{2}',
+      build({ targetId }) {
+        if (targetId === 'secantes_cuerdas') {
+          const cd = randInt(24, 68);
+          const alpha = randInt(18, 44);
+          const ab = cd + 2 * alpha;
+          const theta = (ab + cd) / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(theta),
+            correctRaw: String(theta),
+            correctNum: theta,
+            distractors: [ab, Math.round((ab - cd) / 2), 180 - theta, theta + 10],
+            unit: '°',
+          });
+          return {
+            title: 'Secantes exteriores y cruce de cuerdas',
             params: { r: 5 },
-            prompt: `${lead} ¿Cuánto mide la cuerda completa CD?`,
-            answerNum: cd,
-            answerRaw: String(cd),
-            hint: `${rel.hint}Por cuerdas: ${ap}×${pb} = ${cp}×PD → PD = ${pd} cm. Luego CD = ${cp} + ${pd} = ${cd} cm.`,
+            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PDC$ a una circunferencia ($A$ entre $P$ y $B$; $D$ entre $P$ y $C$) formando un ángulo $\\angle BPC = ${alpha}^\\circ$. Si el arco $\\widehat{AD}$ mide $${cd}^\\circ$, calcula la medida del ángulo obtuso o agudo $\\theta$ formado al cortarse las cuerdas $AC$ y $BD$ (frente a los arcos $\\widehat{BC}$ y $\\widehat{AD}$).`,
+            answerNum: theta,
+            answerRaw: String(theta),
+            steps: [
+              { text: 'Por ángulo exterior, hallamos el arco mayor $\\widehat{BC}$:', tex: `${alpha}^\\circ = \\frac{m\\widehat{BC} - ${cd}^\\circ}{2} \\implies m\\widehat{BC} = ${ab}^\\circ` },
+              { text: 'El ángulo interior entre las cuerdas $AC$ y $BD$ es la semisuma de los arcos opuestos:', tex: `\\theta = \\frac{${ab}^\\circ + ${cd}^\\circ}{2} = ${theta}^\\circ` },
+            ],
+            hint: `m(BC) = 2(${alpha}°) + ${cd}° = ${ab}° → θ = (${ab}° + ${cd}°)/2 = ${theta}°.`,
             ...opt,
           };
         }
 
-        const opt = buildOptions(pd, [cp + pd, Math.abs(ap - pb) + cp, pd + 2], 'cm');
+        const x = randInt(12, 34);
+        const a = randInt(2, 4);
+        const c = randInt(1, 3);
+        const b = randInt(6, 20);
+        const d = 180 - (a + c) * x - b;
+        const arc1 = a * x + b;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [Math.round(180 / (a + c)), x + 5, Math.max(4, x - 4), arc1],
+          unit: '°',
+        });
         return {
-          title: 'Teorema de las cuerdas',
-          tex: 'AP\\cdot PB = CP\\cdot PD',
+          title: 'Cuerdas perpendiculares y arcos opuestos',
           params: { r: 5 },
-          prompt: `${lead} ¿Cuánto mide el segmento PD?`,
-          answerNum: pd,
-          answerRaw: String(pd),
-          hint: `${rel.hint}Por teorema de cuerdas: ${ap}×${pb} = ${cp}×PD → PD = ${ap * pb}/${cp} = ${pd} cm.`,
+          prompt: `Dos cuerdas $AB$ y $CD$ se cortan perpendicularmente dentro de una circunferencia. Si los arcos opuestos $\\widehat{AC}$ y $\\widehat{BD}$ miden $(${a}x + ${b})^\\circ$ y $(${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)})^\\circ$, calcula el valor de $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          steps: [
+            { text: 'Como las cuerdas son perpendiculares, el ángulo interior mide $90^\\circ$:', tex: `90^\\circ = \\frac{m\\widehat{AC} + m\\widehat{BD}}{2} \\implies m\\widehat{AC} + m\\widehat{BD} = 180^\\circ` },
+            { text: 'Sumamos las expresiones de ambos arcos:', tex: `(${a}x + ${b}) + (${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)}) = 180` },
+            { text: 'Resolvemos la ecuación lineal:', tex: `${a + c}x = ${(a + c) * x} \\implies x = ${x}^\\circ` },
+          ],
+          hint: `m(AC) + m(BD) = 180° → ${a + c}x = ${(a + c) * x}° → x = ${x}°.`,
           ...opt,
         };
       },
     },
 
-    // 11. Áreas Planas · Región rectangular compuesta
+    // ==================== 5. ÁREAS DE REGIONES PLANAS (4 plantillas PUCP) ====================
     {
-      tplId: 'area_patio_compuesto',
+      tplId: 'pucp_area_razon_paralela',
       topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['area_neta', 'costo', 'costo_desc'],
-      title: 'Área neta de región rectangular',
-      graphKey: 'cuadrilatero',
-      unit: 'S/',
-      tex: 'A_{\\text{neta}} = L\\cdot W - s^2',
-      build({ isDeco, targetId, clueMode }) {
-        const L = pickOne([12, 14, 16, 18]);
-        const W = pickOne([6, 8, 9, 10]);
-        const s = pickOne([2, 3, 4, 5]);
-        const aTot = L * W;
-        const aNet = aTot - s * s;
-        const rel = describeRelation('el largo', L, 'el ancho', W, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `${pickOne(STORY_BANK.personas)} remodela ${pickOne(STORY_BANK.terrenos)} rectangular donde ${rel.text}, dejando al centro una losa cuadrada de ${s} m de lado.`,
-          `Un rectángulo donde ${rel.text} tiene en su interior un cuadrado recortado de ${s} m de lado.`
-        );
-
-        if (targetId === 'area_neta') {
-          const opt = buildOptions(aNet, [aTot, aTot - 4 * s, aTot + s * s], 'm²');
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['paralela_razon', 'baricentro_ceviana'],
+      title: 'Relación de áreas por paralela y baricentro',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: '\\frac{A_1}{A_T} = \\left(\\frac{MN}{AC}\\right)^2',
+      build({ isDeco, targetId }) {
+        if (targetId === 'baricentro_ceviana') {
+          const areaTotal = 6 * randInt(4, 20);
+          const areaBgc = areaTotal / 3;
+          const areaAgm = areaTotal / 6;
+          const askBgc = pickOne([true, false]);
+          const ans = askBgc ? areaBgc : areaAgm;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [areaTotal / 2, askBgc ? areaAgm : areaBgc, areaTotal / 4, ans + 4],
+            unit: 'cm²',
+          });
           return {
-            title: 'Área libre en rectángulo con recorte',
-            unit: 'm²',
-            params: { a: L, b: W, h: W },
-            prompt: `${lead} ¿Cuál es el área de la región libre?`,
-            answerNum: aNet,
-            answerRaw: String(aNet),
-            hint: `${rel.hint}Área total = ${L}×${W} = ${aTot} m². Restando ${s}² = ${s * s} m² quedan ${aNet} m².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'costo_desc') {
-          const price = pickOne([20, 30, 40]);
-          const disc = pickOne([10, 20]);
-          const gross = aNet * price;
-          const ans = (gross * (100 - disc)) / 100;
-          const opt = buildOptions(ans, [gross, (aTot * price * (100 - disc)) / 100, ans + price * 2], 'S/');
-          return {
-            title: 'Área neta con descuento en material',
-            params: { a: L, b: W, h: W },
-            prompt: `${lead} Si el área libre se cubre con césped a S/ ${price} el m² y dan un ${disc}% de descuento, ¿cuánto se paga?`,
+            title: 'Reparto de áreas con el baricentro',
+            unit: 'cm²',
+            params: { a: 7, b: 8, c: 9 },
+            prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, $G$ es el baricentro y $M$ es el punto medio de $BC$. Calcula el área de la región ${askBgc ? 'triangular $BGC$' : 'triangular $AGM$'}.`,
             answerNum: ans,
             answerRaw: String(ans),
-            hint: `${rel.hint}Área libre = ${aTot} − ${s * s} = ${aNet} m². Sin descuento: S/ ${gross}; con ${disc}% menos: S/ ${ans}.`,
+            steps: [
+              { text: 'Las tres medianas dividen al triángulo en $6$ regiones triangulares de igual área, cada una igual a $\\frac{1}{6}$ del área total.' },
+              { text: askBgc ? 'La región $\\triangle BGC$ reúne $2$ de esas $6$ regiones (es decir, $\\frac{1}{3}$ del total):' : 'La región $\\triangle AGM$ corresponde directamente a $1$ de las $6$ regiones:', tex: askBgc ? `A_{\\triangle BGC} = \\frac{${areaTotal}}{3} = ${ans}\\text{ cm}^2` : `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${ans}\\text{ cm}^2` },
+            ],
+            hint: `Las 3 medianas dividen el área en 6 partes iguales de ${areaAgm} cm² → pedido = ${ans} cm².`,
             ...opt,
           };
         }
 
-        const price = pickOne([20, 25, 30]);
-        const ans = aNet * price;
-        const opt = buildOptions(ans, [aTot * price, (aTot - 4 * s) * price, (aTot + s * s) * price], 'S/');
+        const m = randInt(1, 5);
+        const n = m + randInt(1, 4);
+        const p = m * m;
+        const q = n * n - p;
+        const ac = n * randInt(2, 6);
+        const mn = (ac * m) / n;
+        const opt = buildSmartOptions({
+          correctTex: String(mn),
+          correctRaw: String(mn),
+          correctNum: mn,
+          distractors: [Math.round((ac * p) / (p + q)), ac - mn, Math.round((ac * n) / (m + n)), mn + 2],
+          unit: 'cm',
+        });
         return {
-          title: 'Área libre y presupuesto de acabado',
-          params: { a: L, b: W, h: W },
-          prompt: `${lead} Si el resto se cubre con césped sintético a S/ ${price} por m², ¿cuál es el gasto total?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}Área total = ${aTot} m² → Área libre = ${aTot} − ${s * s} = ${aNet} m². Total = ${aNet}×${price} = S/ ${ans}.`,
+          title: 'Paralela que divide un triángulo en razón de áreas',
+          params: { a: ac, b: ac + 2, c: ac + 3 },
+          prompt: isDeco
+            ? `Una lámina triangular $ABC$ de base $AC = ${ac}\\text{ cm}$ se corta mediante un segmento $MN \\parallel AC$ ($M \\in AB, N \\in BC$) de manera que el triángulo superior $MBN$ y el trapecio inferior $AMNC$ tienen áreas en relación de $${p}$ a $${q}$. ¿Cuánto mide $MN$?`
+            : `En un triángulo $ABC$ donde $AC = ${ac}\\text{ cm}$, se traza $MN \\parallel AC$ ($M \\in AB, N \\in BC$) dividiendo al triángulo en dos regiones cuyas áreas están en relación de $${p}$ a $${q}$ (de arriba hacia abajo). Calcula $MN$.`,
+          answerNum: mn,
+          answerRaw: String(mn),
+          steps: [
+            { text: 'La razón entre el área del triángulo superior $\\triangle MBN$ y el área total $\\triangle ABC$ es:', tex: `\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\frac{${p}}{${p} + ${q}} = \\frac{${p}}{${p + q}}` },
+            { text: 'Por semejanza ($\\%triangle MBN \\sim \\triangle ABC$), la razón de áreas es el cuadrado de la razón de lados:'.replace('%', ''), tex: `\\left(\\frac{MN}{${ac}}\\right)^2 = \\frac{${p}}{${p + q}} \\implies \\frac{MN}{${ac}} = \\frac{${m}}{${n}}` },
+            { text: 'Despejamos $MN$:', tex: `MN = ${mn}\\text{ cm}` },
+          ],
+          hint: `(MN/${ac})² = ${p}/${p + q} → MN/${ac} = ${m}/${n} → MN = ${mn} cm.`,
           ...opt,
         };
       },
     },
 
-    // 12. Áreas Planas · Sector y corona circular
     {
-      tplId: 'area_sector_corona',
+      tplId: 'pucp_area_heron_inradio',
       topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['sector_corona', 'corona_total', 'sector_ext'],
-      title: 'Sector y corona circular',
-      graphKey: 'sector_circular',
-      unit: 'm²',
-      tex: 'A = \\frac{\\pi(R^2 - r^2)\\theta}{360^\\circ}',
-      build({ isDeco, targetId, clueMode }) {
-        const [R, r, angle] = pickOne([
-          [6, 4, 90],
-          [8, 4, 90],
-          [10, 6, 90],
-          [12, 8, 90],
-          [6, 3, 120],
-          [9, 6, 120],
-          [12, 6, 120],
-          [8, 6, 180],
-          [10, 8, 180],
-          [10, 6, 180],
+      levels: ['intermedio', 'avanzado'],
+      targets: ['heron_area', 'inradio_tri', 'area_agm'],
+      title: 'Área triangular, Herón e inradio',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm²',
+      tex: 'S = \\sqrt{p(p-a)(p-b)(p-c)},\\; r = \\frac{S}{p}',
+      build({ targetId }) {
+        const fam = pickOne([
+          { sides: [13, 14, 15], area: 84, p: 21 },
+          { sides: [9, 10, 17], area: 36, p: 18 },
+          { sides: [11, 13, 20], area: 66, p: 22 },
+          { sides: [4, 13, 15], area: 24, p: 16 },
         ]);
-        const fullRing = R * R - r * r;
-        const rel = describeRelation('el radio exterior R', R, 'el radio interior r', r, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `En ${pickOne(STORY_BANK.plazas)} circular, una pileta central queda rodeada por un paseo en anillo donde ${rel.text}.`,
-          `Dos circunferencias concéntricas forman una corona circular donde ${rel.text}.`
-        );
+        const k = randInt(1, 3);
+        const a = fam.sides[0] * k;
+        const b = fam.sides[1] * k;
+        const c = fam.sides[2] * k;
+        const p = fam.p * k;
+        const S = fam.area * k * k;
 
-        if (targetId === 'corona_total') {
-          const ansStr = `${fullRing}π`;
-          const opt = buildOptions(ansStr, [`${R * R}π`, `${(R - r) * (R - r)}π`, `${R * R + r * r}π`], 'm²');
+        if (targetId === 'inradio_tri') {
+          const g = gcd(S, p);
+          const texAns = formatFrac(S, p);
+          const rawAns = g === p ? String(S / p) : `${S / g}/${p / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: S / p,
+            distractors: [
+              { tex: formatFrac(S, 2 * p), raw: `${S / gcd(S, 2 * p)}/${(2 * p) / gcd(S, 2 * p)}`, num: S / (2 * p) },
+              { tex: formatFrac(2 * S, p), raw: `${(2 * S) / gcd(2 * S, p)}/${p / gcd(2 * S, p)}`, num: (2 * S) / p },
+              { tex: String(k + 1), raw: String(k + 1), num: k + 1 },
+            ],
+            unit: 'cm',
+          });
           return {
-            title: 'Área exacta de una corona circular',
-            tex: 'A = \\pi(R^2 - r^2)',
-            params: { r: R, r2: r, angle: 360 },
-            prompt: `${lead} ¿Cuál es el área exacta de todo el anillo?`,
-            answerNum: fullRing * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}Corona = π(${R}² − ${r}²) = π(${R * R} − ${r * r}) = ${ansStr} m².`,
+            title: 'Inradio desde los lados del triángulo',
+            unit: 'cm',
+            params: { a, b, c },
+            prompt: `Los lados de un triángulo miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$. Calcula el radio de la circunferencia inscrita en dicho triángulo.`,
+            answerNum: S / p,
+            answerRaw: rawAns,
+            steps: [
+              { text: 'Calculamos el semiperímetro $p$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
+              { text: 'Calculamos el área $S$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+              { text: 'Despejamos el inradio de $S = p \\cdot r$:', tex: `r = \\frac{${S}}{${p}} = ${texAns}\\text{ cm}` },
+            ],
+            hint: `p = ${p} cm, S = ${S} cm² → r = S/p = ${rawAns} cm.`,
             ...opt,
           };
         }
 
-        if (targetId === 'sector_ext') {
-          const coef = (R * R * angle) / 360;
-          const ansStr = `${coef}π`;
-          const opt = buildOptions(ansStr, [`${R * R}π`, `${((fullRing) * angle) / 360}π`, `${2 * coef}π`], 'm²');
+        if (targetId === 'area_agm') {
+          const g = gcd(S, 6);
+          const texAns = formatFrac(S, 6);
+          const rawAns = g === 6 ? String(S / 6) : `${S / g}/${6 / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: S / 6,
+            distractors: [
+              { tex: formatFrac(S, 3), raw: `${S / gcd(S, 3)}/${3 / gcd(S, 3)}`, num: S / 3 },
+              { tex: formatFrac(S, 2), raw: `${S / gcd(S, 2)}/${2 / gcd(S, 2)}`, num: S / 2 },
+              { tex: String(S), raw: String(S), num: S },
+            ],
+            unit: 'cm²',
+          });
           return {
-            title: 'Área de un sector circular',
-            tex: 'A = \\frac{\\pi R^2\\theta}{360^\\circ}',
-            params: { r: R, r2: 0, angle },
-            prompt: `${lead} Si solo consideras el círculo grande de radio R, ¿cuál es el área exacta de un sector de ${angle}°?`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansStr,
-            hint: `${rel.hint}Sector = π(${R}²)(${angle}°/360°) = ${R * R}π / ${360 / angle} = ${ansStr} m².`,
+            title: 'Área parcial con baricentro desde los lados',
+            params: { a, b, c },
+            prompt: `En un triángulo $ABC$ de lados $AB = ${a}\\text{ cm}$, $BC = ${b}\\text{ cm}$ y $AC = ${c}\\text{ cm}$, $G$ es el baricentro y $M$ el punto medio de $BC$. Halla el área del triángulo $AGM$.`,
+            answerNum: S / 6,
+            answerRaw: rawAns,
+            steps: [
+              { text: `Hallamos el semiperímetro $p = ${p}\\text{ cm}$ y el área total del triángulo:` , tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+              { text: 'Como $AM$ es mediana y $G$ el baricentro, $\\triangle AGM$ es $\\frac{1}{6}$ del área total:', tex: `A_{\\triangle AGM} = \\frac{${S}}{6} = ${texAns}\\text{ cm}^2` },
+            ],
+            hint: `S_total = ${S} cm² → A(ΔAGM) = ${S}/6 = ${rawAns} cm².`,
             ...opt,
           };
         }
 
-        const ansCoef = (fullRing * angle) / 360;
-        const ansStr = `${ansCoef}π`;
-        const dOuter = (R * R * angle) / 360;
-        const dWrong = Math.max(1, Math.round(((R - r) * (R - r) * angle) / 360));
-        const opt = buildOptions(ansStr, [`${dOuter}π`, `${dWrong}π`, `${fullRing}π`], 'm²');
+        const opt = buildSmartOptions({
+          correctTex: String(S),
+          correctRaw: String(S),
+          correctNum: S,
+          distractors: [2 * S, Math.round(S / 2), p * k, S + p],
+          unit: 'cm²',
+        });
         return {
-          title: 'Sector de corona circular',
-          params: { r: R, r2: r, angle },
-          prompt: `${lead} Si solo se pavimenta un sector de ${angle}° del anillo, ¿cuál es el área exacta pavimentada?`,
-          answerNum: ansCoef * Math.PI,
-          answerRaw: ansStr,
-          hint: `${rel.hint}Corona = ${fullRing}π m². Fracción ${angle}°/360° = 1/${360 / angle} → ${ansStr} m².`,
+          title: 'Área de un triángulo dados sus tres lados',
+          params: { a, b, c },
+          prompt: `Calcula el área de un triángulo cuyos lados miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$.`,
+          answerNum: S,
+          answerRaw: String(S),
+          steps: [
+            { text: 'Calculamos el semiperímetro $p$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
+            { text: 'Aplicamos el producto con los tres factores $(p - \\text{lado})$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
+          ],
+          hint: `p = ${p} cm → S = √(${p}·${p - a}·${p - b}·${p - c}) = ${S} cm².`,
           ...opt,
         };
       },
     },
 
-    // 13. Áreas Planas · Rombo, relación de áreas y figura recortada
     {
-      tplId: 'area_rombo_relaciones',
+      tplId: 'pucp_area_cuadrangulares',
       topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['rombo', 'ceviana', 'cuad_circ'],
-      title: 'Rombo, reparto de áreas y recorte circular',
+      levels: ['esencial', 'intermedio', 'deco'],
+      targets: ['rect_perim_diag', 'rombo_perim_inradio'],
+      title: 'Áreas cuadrangulares',
       graphKey: 'cuadrilatero',
       unit: 'm²',
-      tex: 'A_{\\diamond} = \\frac{D\\cdot d}{2},\\; \\frac{A_1}{A_2} = \\frac{m}{n}',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'ceviana') {
-          const [m, n] = pickOne([[1, 2], [2, 3], [1, 3], [3, 4], [2, 5]]);
-          const unitArea = pickOne([6, 8, 10, 12, 15]);
-          const total = (m + n) * unitArea;
-          const big = n * unitArea;
-          const small = m * unitArea;
-          const askBig = pickOne([true, false]);
-          const ans = askBig ? big : small;
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} divide un terreno triangular de ${total} m² con un cerco desde un vértice hasta el lado opuesto, partiéndolo en relación de ${m} a ${n}.`,
-            `En un triángulo de ${total} m² de área se traza una ceviana que divide a la base en dos segmentos en relación de ${m} a ${n}.`
-          );
-          const opt = buildOptions(ans, [askBig ? small : big, total / 2, ans + unitArea], 'm²');
+      tex: 'S_{\\text{rect}} = \\frac{(P/2)^2 - d^2}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'rombo_perim_inradio') {
+          const L = randInt(5, 18);
+          const perim = 4 * L;
+          const D = randInt(4, Math.max(5, L - 1));
+          const area = L * D;
+          const opt = buildSmartOptions({
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [Math.round(area / 2), 2 * area, perim * D, area + L],
+            unit: 'm²',
+          });
           return {
-            title: 'Relación de áreas por ceviana',
-            graphKey: 'triangulo_oblicuo',
-            tex: '\\frac{A_1}{A_2} = \\frac{m}{n}',
-            params: { a: 6, b: 7, c: m + n },
-            prompt: `${lead} ¿Cuál es el área de la región ${askBig ? 'mayor' : 'menor'}?`,
-            answerNum: ans,
-            answerRaw: String(ans),
-            hint: `Misma altura → áreas proporcionales: ${m}k + ${n}k = ${total} → k = ${unitArea}. Región pedida = ${ans} m².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'cuad_circ') {
-          const r = pickOne([3, 4, 5, 6, 8]);
-          const L = 2 * r;
-          const eq = describeScalar('el lado del cuadrado', L, 'cm', clueMode === 'directo' ? 'directo' : 'equivalencia');
-          const sq = L * L;
-          const cir = r * r;
-          const ansStr = `${sq} - ${cir}π`;
-          const lead = storyText(
-            isDeco,
-            `De una plancha cuadrada donde ${eq.text}, ${pickOne(STORY_BANK.personas).toLowerCase()} recorta el círculo más grande posible.`,
-            `Dentro de un cuadrado donde ${eq.text} se inscribe un círculo.`
-          );
-          const opt = buildOptions(ansStr, [`${sq} - ${2 * r}π`, `${sq} - ${sq}π`, `${cir} - ${r}π`], 'cm²');
-          return {
-            title: 'Área sobrante entre cuadrado y círculo',
-            graphKey: 'circunferencia',
-            unit: 'cm²',
-            tex: 'A_{\\text{sobra}} = L^2 - \\pi r^2',
-            params: { r },
-            prompt: `${lead} ¿Cuál es el área exacta de la región exterior al círculo?`,
-            answerNum: sq - cir * Math.PI,
-            answerRaw: ansStr,
-            hint: `${eq.hint}Cuadrado = ${L}² = ${sq} cm²; radio r = ${L}/2 = ${r} cm → círculo = ${cir}π cm². Sobra: (${ansStr}) cm².`,
-            ...opt,
-          };
-        }
-
-        const D = pickOne([12, 16, 18, 20, 24]);
-        const d = pickOne([6, 8, 10, 12].filter((v) => v < D));
-        const qty = isDeco ? pickOne([1, 4, 5]) : 1;
-        const a1 = (D * d) / 2;
-        const ans = a1 * qty;
-        const rel = describeRelation('la diagonal mayor', D, 'la diagonal menor', d, 'cm', clueMode);
-        const lead = storyText(
-          isDeco,
-          qty > 1
-            ? `${pickOne(STORY_BANK.personas)} coloca ${qty} baldosas iguales en forma de rombo, donde ${rel.text}.`
-            : `${pickOne(STORY_BANK.personas)} corta un espejo en forma de rombo donde ${rel.text}.`,
-          `En un rombo, ${rel.text}.`
-        );
-        const opt = buildOptions(ans, [D * d * qty, (D + d) * qty, Math.max(4, Math.round(ans / 2))], 'cm²');
-        return {
-          title: qty > 1 ? 'Área total de baldosas en rombo' : 'Área de un rombo',
-          unit: 'cm²',
-          tex: 'A = \\frac{D\\cdot d}{2}',
-          params: { a: Math.round(D / 2), b: Math.round(d / 2), h: Math.round(d / 2) },
-          prompt: `${lead} ¿Cuál es el área ${qty > 1 ? 'total cubierta' : 'del rombo'}?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          hint: `${rel.hint}Área de 1 rombo = (${D}×${d})/2 = ${a1} cm²${qty > 1 ? ` → ×${qty} = ${ans} cm²` : ''}.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 14. Áreas Planas · Equilátero, Polígono regular y Herón
-    {
-      tplId: 'area_poligono_heron',
-      topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['equilatero', 'poligono_reg', 'heron'],
-      title: 'Área de triángulo equilátero, polígono y Herón',
-      graphKey: 'poligono',
-      unit: 'm²',
-      tex: 'A_{\\text{eq}} = \\frac{L^2\\sqrt{3}}{4},\\; A = \\frac{P\\cdot ap}{2}',
-      build({ isDeco, targetId, clueMode }) {
-        if (targetId === 'equilatero') {
-          const L = pickOne([4, 6, 8, 10, 12]);
-          const sc = describeScalar('el lado del triángulo equilátero', L, 'cm', clueMode);
-          const coef = (L * L) / 4;
-          const ansStr = `${coef}√3`;
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} corta una señal en forma de triángulo equilátero donde ${sc.text}.`,
-            `Se tiene un triángulo equilátero en el que ${sc.text}.`
-          );
-          const opt = buildOptions(ansStr, [`${L * L}√3`, `${2 * coef}√3`, `${3 * L}√3`], 'cm²');
-          return {
-            title: 'Área de un triángulo equilátero',
-            graphKey: 'triangulo_oblicuo',
-            unit: 'cm²',
-            tex: 'A = \\frac{L^2\\sqrt{3}}{4}',
-            params: { a: L, b: L, c: L },
-            prompt: `${lead} Calcula su área exacta.`,
-            answerNum: coef * Math.sqrt(3),
-            answerRaw: ansStr,
-            hint: `${sc.hint}Área = (${L}²√3)/4 = ${ansStr} cm².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'heron') {
-          const [a, b, c, p, area] = pickOne([
-            [5, 5, 6, 8, 12],
-            [10, 10, 12, 16, 48],
-            [13, 13, 10, 18, 60],
-            [13, 14, 15, 21, 84],
-            [15, 15, 18, 24, 108],
-          ]);
-          const lead = storyText(
-            isDeco,
-            `${pickOne(STORY_BANK.personas)} mide un terreno triangular cuyos bordes miden ${a} m, ${b} m y ${c} m.`,
-            `Un triángulo tiene lados de ${a} m, ${b} m y ${c} m.`
-          );
-          const opt = buildOptions(area, [2 * area, a + b + c, Math.round(area * 0.75)], 'm²');
-          return {
-            title: 'Área triangular con tres lados (Herón)',
-            graphKey: 'triangulo_oblicuo',
-            tex: 'A = \\sqrt{p(p-a)(p-b)(p-c)}',
-            params: { a, b, c },
-            prompt: `${lead} ¿Cuál es su área exacta?`,
+            title: 'Área de un rombo por perímetro e inradio',
+            params: { a: L, b: L, h: D },
+            prompt: isDeco
+              ? `Un mosaico con forma de rombo tiene $${perim}\\text{ m}$ de perímetro y contiene en su interior una circunferencia tangente a sus cuatro lados de $${D}\\text{ m}$ de diámetro. ¿Cuál es el área del mosaico?`
+              : `Un rombo tiene un perímetro de $${perim}\\text{ m}$ y el diámetro de su circunferencia inscrita mide $${D}\\text{ m}$. Calcula el área del rombo.`,
             answerNum: area,
             answerRaw: String(area),
-            hint: `Semiperímetro p = (${a}+${b}+${c})/2 = ${p} m. Por Herón: √(${p}×${p - a}×${p - b}×${p - c}) = ${area} m².`,
+            steps: [
+              { text: 'Calculamos la longitud de cada lado del rombo:', tex: `L = \\frac{${perim}}{4} = ${L}\\text{ m}` },
+              { text: 'La altura del rombo coincide con el diámetro de la circunferencia inscrita ($h = D$):', tex: `S = L \\cdot h = ${L} \\cdot ${D} = ${area}\\text{ m}^2` },
+            ],
+            hint: `Lado L = ${perim}/4 = ${L} m, altura = ${D} m → Área = ${area} m².`,
             ...opt,
           };
         }
 
-        const [n, name] = pickOne([
-          [5, 'pentágono regular'],
-          [6, 'hexágono regular'],
-          [8, 'octógono regular'],
-          [10, 'decágono regular'],
-        ]);
-        const side = pickOne([4, 6, 8, 10]);
-        const ap = pickOne([3, 5, 7, 9]);
-        const perim = n * side;
-        const area = (perim * ap) / 2;
-        const rel = describeRelation('su lado', side, 'su apotema', ap, 'm', clueMode);
-        const lead = storyText(
-          isDeco,
-          `El piso de un quiosco tiene forma de ${name} donde ${rel.text}.`,
-          `En un ${name}, ${rel.text}.`
-        );
-        const opt = buildOptions(area, [perim * ap, side * ap, area + perim], 'm²');
+        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
+        const k = randInt(1, 4);
+        const a = k * a0;
+        const b = k * b0;
+        const d = k * c0;
+        const perim = 2 * (a + b);
+        const area = a * b;
+        const opt = buildSmartOptions({
+          correctTex: String(area),
+          correctRaw: String(area),
+          correctNum: area,
+          distractors: [2 * area, a * d, b * d, (a + b) * d],
+          unit: 'm²',
+        });
         return {
-          title: 'Área de un polígono regular',
-          tex: 'A = \\frac{n\\cdot a\\cdot ap}{2}',
-          params: { n, a: side },
-          prompt: `${lead} ¿Cuál es su área total?`,
+          title: 'Área rectangular desde perímetro y diagonal',
+          params: { a, b, h: b },
+          prompt: isDeco
+            ? `Un terreno rectangular está cercado con $${perim}\\text{ m}$ de malla y un camino diagonal lo cruza de esquina a esquina midiendo $${d}\\text{ m}$. ¿Cuál es el área del terreno?`
+            : `El perímetro de un rectángulo mide $${perim}\\text{ m}$ y su diagonal mide $${d}\\text{ m}$. Calcula el área de la región rectangular.`,
           answerNum: area,
           answerRaw: String(area),
-          hint: `${rel.hint}Perímetro P = ${n}×${side} = ${perim} m → Área = (${perim}×${ap})/2 = ${area} m².`,
+          steps: [
+            { text: 'Si los lados son $a$ y $b$, tenemos $a + b = \\frac{P}{2}$ y $a^2 + b^2 = d^2$:', tex: `a + b = ${a + b},\\; a^2 + b^2 = ${d * d}` },
+            { text: 'Elevamos al cuadrado $a + b$ para despejar $ab$:', tex: `(a + b)^2 = a^2 + b^2 + 2ab \\implies ${(a + b) * (a + b)} = ${d * d} + 2S` },
+            { text: 'Calculamos el área $S = ab$:', tex: `S = \\frac{${(a + b) * (a + b) - d * d}}{2} = ${area}\\text{ m}^2` },
+          ],
+          hint: `(a+b)² − (a²+b²) = 2S → (${a + b}² − ${d}²)/2 = ${area} m².`,
           ...opt,
         };
       },
     },
 
+    {
+      tplId: 'pucp_area_circulares',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['circ_en_sector60', 'equiv_circ_sector', 'tres_arcos_eq'],
+      title: 'Áreas de regiones circulares y sombreadas',
+      graphKey: 'sector_circular',
+      unit: 'cm²',
+      tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'equiv_circ_sector') {
+          const theta = pickOne([40, 45, 60, 72, 90, 120]);
+          const ratio = 360 / theta; // exact integer: 9, 8, 6, 5, 4, 3
+          const m = randInt(2, 6);
+          const sim = simplifySqrt(ratio);
+          const R = m * sim.coef;
+          // Wait: pi * r^2 = pi * R^2 / ratio -> R = r * sqrt(ratio) -> better give R and ask r, or pick r and ratio square (40°->9, 90°->4)!
+          // Let's pick theta from [40, 90] for clean integer r, or give R = k * ratio and ask r = k * sqrt(ratio) cleanly via simplifySqrt!
+          const rVal = m;
+          const sqR = rVal * rVal * ratio;
+          const simR = simplifySqrt(sqR);
+          const rRaw = simR.rad === 1 ? String(simR.coef) : (simR.coef === 1 ? `√${simR.rad}` : `${simR.coef}√${simR.rad}`);
+          const opt = buildSmartOptions({
+            correctTex: simR.tex,
+            correctRaw: rRaw,
+            correctNum: simR.num,
+            distractors: [
+              { tex: String(rVal * ratio), raw: String(rVal * ratio), num: rVal * ratio },
+              { tex: String(rVal * 2), raw: String(rVal * 2), num: rVal * 2 },
+              { tex: simplifySqrt(rVal * ratio).tex, raw: `√${rVal * ratio}`, num: Math.sqrt(rVal * ratio) },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Equivalencia entre círculo y sector circular',
+            unit: 'cm',
+            params: { r: Math.max(4, Math.round(simR.num)), r2: 0, angle: theta },
+            prompt: `Un sector circular de ángulo central $${theta}^\\circ$ tiene la misma área que un círculo de $${rVal}\\text{ cm}$ de radio. Calcula el radio $R$ del sector circular.`,
+            answerNum: simR.num,
+            answerRaw: rRaw,
+            steps: [
+              { text: 'Igualamos las áreas de ambas figuras:' , tex: `\\frac{\\pi R^2 \\cdot ${theta}^\\circ}{360^\\circ} = \\pi (${rVal})^2` },
+              { text: `Simplificamos $\\pi$ y la fracción $\\frac{${theta}^\\circ}{360^\\circ} = \\frac{1}{${ratio}}$:`, tex: `R^2 = ${ratio} \\cdot ${rVal * rVal} = ${sqR}` },
+              { text: 'Extraemos la raíz:', tex: `R = ${simR.tex}\\text{ cm}` },
+            ],
+            hint: `R²/${ratio} = ${rVal}² → R = √${sqR} = ${rRaw} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'tres_arcos_eq') {
+          const r = 2 * randInt(2, 8);
+          const coef = (r * r) / 2;
+          const coefR3 = r * r;
+          const ansTex = `${coef}(2\\sqrt{3} - \\pi)`;
+          const ansRaw = `${coef}(2√3 - π)`;
+          const ansNum = coefR3 * (Math.sqrt(3) - Math.PI / 2);
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: ansNum,
+            distractors: [
+              { tex: `${coefR3}(\\sqrt{3} - \\pi)`, raw: `${coefR3}(√3 - π)`, num: coefR3 * (Math.sqrt(3) - Math.PI) },
+              { tex: `${coef}(2\\sqrt{3} - 2\\pi)`, raw: `${coef}(2√3 - 2π)`, num: coef * (2 * Math.sqrt(3) - 2 * Math.PI) },
+              { tex: `${coefR3}(2\\sqrt{3} - \\pi)`, raw: `${coefR3}(2√3 - π)`, num: coefR3 * (2 * Math.sqrt(3) - Math.PI) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Región entre tres circunferencias tangentes',
+            graphKey: 'circunferencia',
+            params: { r },
+            prompt: isDeco
+              ? `Tres monedas circulares idénticas de radio $${r}\\text{ cm}$ se colocan sobre una mesa tocándose mutuamente de dos en dos. Calcula el área exacta de la región triangular curvilínea que queda encerrada entre ellas.`
+              : `Tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región comprendida entre los tres arcos.`,
+            answerNum: ansNum,
+            answerRaw: ansRaw,
+            steps: [
+              { text: `Al unir los tres centros se forma un triángulo equilátero de lado $L = 2r = ${2 * r}\\text{ cm}$, cuya área es:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${coefR3}\\sqrt{3}\\text{ cm}^2` },
+              { text: 'Dentro del triángulo quedan $3$ sectores circulares de $60^\\circ$ cada uno, que juntos forman un semicírculo de radio $r$:', tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
+              { text: 'Restamos para hallar el área encerrada:', tex: `A = ${coefR3}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            ],
+            hint: `Δ equilátero de lado ${2 * r} menos semicírculo de radio ${r} → ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        const R = 3 * randInt(2, 10);
+        const r = R / 3;
+        const coef = r * r;
+        const texAns = formatPi(coef, 1);
+        const rawAns = `${coef}π`;
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: coef * Math.PI,
+          distractors: [
+            { tex: formatPi(R * R, 6), raw: `${(R * R) / 6}π`, num: ((R * R) / 6) * Math.PI },
+            { tex: formatPi(R * R, 4), raw: `${(R * R) / 4}π`, num: ((R * R) / 4) * Math.PI },
+            { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Círculo inscrito en un sector circular de 60°',
+          params: { r: R, r2: 0, angle: 60 },
+          prompt: isDeco
+            ? `Un diseñador recorta el mayor círculo posible dentro de una pieza metálica con forma de sector circular de $${R}\\text{ cm}$ de radio y $60^\\circ$ de ángulo central. ¿Cuál es el área exacta del círculo recortado?`
+            : `Calcula el área exacta de un círculo inscrito en un sector circular de radio $${R}\\text{ cm}$ y ángulo central de $60^\\circ$.`,
+          answerNum: coef * Math.PI,
+          answerRaw: rawAns,
+          steps: [
+            { text: 'La bisectriz del ángulo de $60^\\circ$ pasa por el centro del círculo inscrito (radio $r$), formando un ángulo de $30^\\circ$ con el radio del sector.' },
+            { text: 'En el triángulo rectángulo formado, la hipotenusa es $R - r$ y el cateto opuesto a $30^\\circ$ es $r$:', tex: `\\sin 30^\\circ = \\frac{r}{R - r} = \\frac{1}{2} \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
+            { text: 'Calculamos el área del círculo inscrito:', tex: `A = \\pi(${r})^2 = ${texAns}\\text{ cm}^2` },
+          ],
+          hint: `sen(30°) = r/(R−r) → r = R/3 = ${r} cm → A = ${rawAns} cm².`,
+          ...opt,
+        };
+      },
+    },
     // 15. Geometría del Espacio · Prisma cuadrangular
     {
       tplId: 'esp_prisma_tanque',
