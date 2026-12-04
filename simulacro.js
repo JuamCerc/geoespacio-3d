@@ -523,8 +523,8 @@
         <button type="button" data-sim-preset="${p.id}"
           class="fg-glass fg-interactive text-left p-3.5 rounded-2xl border transition flex flex-col gap-1 ${
             active
-              ? 'ring-1 ring-sky-400/80 !border-sky-400/80 bg-sky-500/10'
-              : 'border-slate-300/40 dark:border-slate-700/50'
+              ? 'ring-1 ring-[var(--geo-accent-border,rgba(56,189,248,0.7))] !border-[var(--geo-accent,#38bdf8)] bg-[var(--geo-accent-soft,rgba(14,165,233,0.12))]'
+              : 'border-[var(--geo-glass-border,rgba(148,163,184,0.35))]'
           }">
           <span class="text-xs sm:text-sm font-bold leading-snug">${p.label}</span>
           <span class="text-[11px] opacity-70">${p.count} preguntas · ${p.minutes} minutos</span>
@@ -553,7 +553,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="flex flex-col gap-1.5 text-xs">
             <span class="font-semibold uppercase tracking-wider opacity-70">2. Tema</span>
-            <select id="sim-topic-select" class="px-3 py-2 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/70 dark:bg-slate-950/60 text-xs sm:text-sm outline-none focus:border-sky-400 transition">
+            <select id="sim-topic-select" class="px-3 py-2 rounded-xl border border-[var(--geo-glass-border,rgba(148,163,184,0.4))] bg-[var(--geo-glass-bg-elevated,rgba(255,255,255,0.72))] text-xs sm:text-sm outline-none focus:border-[var(--geo-accent,#38bdf8)] transition">
               <option value="todos">Todos los temas (Mix PUCP)</option>
               ${topics.map((t) => `<option value="${t}" ${state.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
@@ -561,7 +561,7 @@
 
           <label class="flex flex-col gap-1.5 text-xs">
             <span class="font-semibold uppercase tracking-wider opacity-70">3. Nivel</span>
-            <select id="sim-level-select" class="px-3 py-2 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/70 dark:bg-slate-950/60 text-xs sm:text-sm outline-none focus:border-sky-400 transition">
+            <select id="sim-level-select" class="px-3 py-2 rounded-xl border border-[var(--geo-glass-border,rgba(148,163,184,0.4))] bg-[var(--geo-glass-bg-elevated,rgba(255,255,255,0.72))] text-xs sm:text-sm outline-none focus:border-[var(--geo-accent,#38bdf8)] transition">
               <option value="todos">Mix PUCP (Balanceado)</option>
               ${Object.entries(levels)
                 .map(([k, meta]) => `<option value="${k}" ${state.level === k ? 'selected' : ''}>${meta.label || k}</option>`)
@@ -572,7 +572,7 @@
 
         <div class="flex justify-end pt-2">
           <button type="button" id="sim-btn-start"
-            class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+            class="px-5 py-2.5 rounded-xl bg-[var(--geo-accent,#0ea5e9)] hover:brightness-110 text-[var(--geo-accent-contrast,#ffffff)] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
             <i data-lucide="play" class="w-4 h-4"></i>
             <span>Iniciar Simulacro</span>
           </button>
@@ -643,7 +643,7 @@
         ? 'text-emerald-600 dark:text-emerald-400'
         : stats.trendDelta < 0
         ? 'text-rose-600 dark:text-rose-400'
-        : 'text-sky-600 dark:text-sky-400';
+        : 'text-[var(--geo-accent,#0284c7)]';
 
     const topicBarsHtml = stats.topicSummary
       .map((t) => {
@@ -697,7 +697,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">Simulacros</div>
-            <div class="text-lg font-bold font-mono text-sky-600 dark:text-sky-400">${stats.count}</div>
+            <div class="text-lg font-bold font-mono text-[var(--geo-accent,#0284c7)]">${stats.count}</div>
           </div>
           <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">Promedio general</div>
@@ -799,7 +799,7 @@
             const isAns = state.answers[qIdx] !== null && state.answers[qIdx] !== undefined;
             let cls = 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/50 dark:border-slate-700/60 opacity-75 hover:opacity-100';
             if (isCurr) {
-              cls = 'bg-sky-500 text-white border-sky-500 font-bold shadow-sm';
+              cls = 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)] border-[var(--geo-accent,#0ea5e9)] font-bold shadow-sm';
             } else if (isAns) {
               cls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 font-semibold';
             }
@@ -819,7 +819,7 @@
       ${navMapHtml}
       <div id="sim-question-card" class="fg-glass rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
-          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300">
+          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--geo-accent-soft,rgba(14,165,233,0.15))] text-[var(--geo-accent,#0284c7)]">
             ${prob.topic}
           </span>
           <h3 id="sim-q-title" class="text-sm sm:text-base font-bold leading-snug break-words"></h3>
@@ -834,7 +834,7 @@
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40">
           <button type="button" id="sim-btn-prev" ${idx === 0 ? 'disabled' : ''}
             class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-              idx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400/60'
+              idx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
             }">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
             <span>Anterior</span>
@@ -842,7 +842,7 @@
 
           <button type="button" id="sim-btn-next" ${idx === total - 1 ? 'disabled' : ''}
             class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-              idx === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400/60'
+              idx === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
             }">
             <span>Siguiente</span>
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -872,13 +872,13 @@
       const isChosen = selectedOpt === optIdx;
       btn.className = `flex items-center gap-2.5 px-3.5 py-3 rounded-xl border text-left text-xs sm:text-sm transition ${
         isChosen
-          ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-200 font-semibold ring-1 ring-sky-400/60'
-          : 'fg-glass fg-interactive border-slate-300/40 dark:border-slate-700/50'
+          ? 'border-[var(--geo-accent,#0ea5e9)] bg-[var(--geo-accent-soft,rgba(14,165,233,0.15))] font-semibold ring-1 ring-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
+          : 'fg-glass fg-interactive border-[var(--geo-glass-border,rgba(148,163,184,0.35))]'
       }`;
 
       const badge = document.createElement('span');
       badge.className = `w-6 h-6 rounded-lg font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${
-        isChosen ? 'bg-sky-500 text-white' : 'bg-slate-200/70 dark:bg-slate-800/80'
+        isChosen ? 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)]' : 'bg-slate-200/70 dark:bg-slate-800/80'
       }`;
       badge.textContent = opt.letter;
 
@@ -972,12 +972,12 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="sim-btn-view-history"
-              class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 hover:border-sky-400/60 transition">
+              class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))] transition">
               <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
               <span>Ver historial completo</span>
             </button>
             <button type="button" id="sim-btn-new"
-              class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+              class="px-4 py-2 rounded-xl bg-[var(--geo-accent,#0ea5e9)] hover:brightness-110 text-[var(--geo-accent-contrast,#ffffff)] text-xs font-semibold inline-flex items-center gap-1.5 transition">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>Nuevo simulacro</span>
             </button>
@@ -987,7 +987,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">Puntaje</div>
-            <div class="text-lg font-bold font-mono text-sky-600 dark:text-sky-400">${res.correct} / ${res.total}</div>
+            <div class="text-lg font-bold font-mono text-[var(--geo-accent,#0284c7)]">${res.correct} / ${res.total}</div>
           </div>
           <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">Precisión</div>
@@ -1025,7 +1025,7 @@
         <div class="fg-glass inline-flex items-center gap-1 p-1 rounded-xl">
           <button type="button" data-sim-filter="all"
             class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              state.reviewFilter === 'all' ? 'bg-sky-500 text-white' : 'opacity-75 hover:opacity-100'
+              state.reviewFilter === 'all' ? 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)]' : 'opacity-75 hover:opacity-100'
             }">
             Todas (${res.total})
           </button>
@@ -1097,7 +1097,7 @@
             ${
               hasResolution
                 ? `<button type="button" data-sim-toggle-steps="${i}"
-                    class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-slate-200/60 dark:bg-slate-800/70 hover:border-sky-400/50 transition">
+                    class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-slate-200/60 dark:bg-slate-800/70 hover:border-[var(--geo-accent-border,rgba(56,189,248,0.5))] transition">
                     <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
                     <span>${isExpanded ? 'Ocultar resolución' : 'Ver resolución paso a paso'}</span>
                   </button>`
@@ -1106,7 +1106,7 @@
             ${
               can3D
                 ? `<button type="button" data-sim-3d="${i}"
-                    class="fg-graph-btn px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-300">
+                    class="fg-graph-btn px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--geo-accent,#0284c7)]">
                     <i data-lucide="compass" class="w-3.5 h-3.5"></i>
                     <span>Ver en 3D</span>
                   </button>`

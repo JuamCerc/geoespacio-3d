@@ -2601,15 +2601,19 @@
 
     if (!boundThemeListener && typeof app.on === 'function') {
       boundThemeListener = true;
-      app.on('themeChange', (payload) => {
+      const onTheme = (payload) => {
         const dark =
           typeof payload === 'boolean'
             ? payload
             : typeof payload?.darkMode === 'boolean'
               ? payload.darkMode
-              : isDarkMode();
+              : typeof payload?.isDark === 'boolean'
+                ? payload.isDark
+                : isDarkMode();
         applyTheme(dark);
-      });
+      };
+      app.on('themeChange', onTheme);
+      app.on('themePaletteChange', onTheme);
     }
 
     if (!boundTabListener && typeof app.on === 'function') {

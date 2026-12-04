@@ -92,8 +92,8 @@
         '--svg-fill': 'rgba(56, 189, 248, 0.16)',
         '--svg-accent': '#7DD3FC',
       },
-      scene3d: { bg: 0x0b0f19, gridMain: 0x334155, gridSub: 0x1e293b },
-      sheet: { bg: '#0f172a', grid: 'rgba(148, 163, 184, 0.15)', ink: '#f1f5f9' },
+      scene3d: { bg: 0x0b0f19, gridMain: 0x2b3b55, gridSub: 0x172133 },
+      sheet: { bg: '#0f1626', grid: 'rgba(56, 189, 248, 0.13)', ink: '#f1f5f9' },
     },
     {
       id: 'papel_marfil',
@@ -130,7 +130,7 @@
         '--svg-fill': 'rgba(37, 99, 235, 0.14)',
         '--svg-accent': '#1D4ED8',
       },
-      scene3d: { bg: 0xf6f3ec, gridMain: 0x94a3b8, gridSub: 0xd6d3cd },
+      scene3d: { bg: 0xf6f3ec, gridMain: 0xa69f91, gridSub: 0xded9ce },
       sheet: { bg: '#fffdf9', grid: 'rgba(100, 116, 139, 0.18)', ink: '#1e293b' },
     },
     {
@@ -169,7 +169,7 @@
         '--svg-accent': '#8FBCBB',
       },
       scene3d: { bg: 0x242933, gridMain: 0x4c566a, gridSub: 0x3b4252 },
-      sheet: { bg: '#2e3440', grid: 'rgba(216, 222, 233, 0.14)', ink: '#eceff4' },
+      sheet: { bg: '#2e3440', grid: 'rgba(136, 192, 208, 0.15)', ink: '#eceff4' },
     },
     {
       id: 'pizarra_bosque',
@@ -206,8 +206,8 @@
         '--svg-fill': 'rgba(52, 211, 153, 0.18)',
         '--svg-accent': '#6EE7B7',
       },
-      scene3d: { bg: 0x0d1815, gridMain: 0x2a4d41, gridSub: 0x19332b },
-      sheet: { bg: '#11221d', grid: 'rgba(167, 243, 208, 0.14)', ink: '#ecfdf5' },
+      scene3d: { bg: 0x0d1815, gridMain: 0x264d3f, gridSub: 0x163027 },
+      sheet: { bg: '#10211c', grid: 'rgba(52, 211, 153, 0.14)', ink: '#ecfdf5' },
     },
     {
       id: 'sepia_pergamino',
@@ -244,7 +244,7 @@
         '--svg-fill': 'rgba(194, 65, 12, 0.14)',
         '--svg-accent': '#9A3412',
       },
-      scene3d: { bg: 0xede4d3, gridMain: 0xa69682, gridSub: 0xd4c7b2 },
+      scene3d: { bg: 0xede4d3, gridMain: 0xa8957e, gridSub: 0xd8cab4 },
       sheet: { bg: '#fbf7ee', grid: 'rgba(120, 102, 94, 0.18)', ink: '#2c221e' },
     },
 
@@ -322,8 +322,8 @@
         '--svg-fill': 'rgba(251, 146, 60, 0.18)',
         '--svg-accent': '#FDBA74',
       },
-      scene3d: { bg: 0x1a1018, gridMain: 0x5c364b, gridSub: 0x3b2130 },
-      sheet: { bg: '#23151f', grid: 'rgba(253, 186, 116, 0.14)', ink: '#fff7ed' },
+      scene3d: { bg: 0x1a1018, gridMain: 0x63394e, gridSub: 0x3b202e },
+      sheet: { bg: '#241620', grid: 'rgba(251, 146, 60, 0.15)', ink: '#fff7ed' },
     },
     {
       id: 'tinta_carmesi',
@@ -360,8 +360,8 @@
         '--svg-fill': 'rgba(225, 29, 72, 0.18)',
         '--svg-accent': '#F43F5E',
       },
-      scene3d: { bg: 0x0a0a0c, gridMain: 0x3f3f46, gridSub: 0x27272a },
-      sheet: { bg: '#141419', grid: 'rgba(228, 228, 231, 0.13)', ink: '#fafafa' },
+      scene3d: { bg: 0x0a0a0c, gridMain: 0x47242c, gridSub: 0x26181c },
+      sheet: { bg: '#131317', grid: 'rgba(225, 29, 72, 0.13)', ink: '#fafafa' },
     },
     {
       id: 'amatista_oro',
@@ -398,8 +398,8 @@
         '--svg-fill': 'rgba(234, 179, 8, 0.18)',
         '--svg-accent': '#FDE047',
       },
-      scene3d: { bg: 0x130f1d, gridMain: 0x4c3d6e, gridSub: 0x2d2345 },
-      sheet: { bg: '#1b1529', grid: 'rgba(233, 213, 255, 0.14)', ink: '#faf5ff' },
+      scene3d: { bg: 0x130f1d, gridMain: 0x4e3c6b, gridSub: 0x2d2240 },
+      sheet: { bg: '#1b1529', grid: 'rgba(234, 179, 8, 0.14)', ink: '#faf5ff' },
     },
     {
       id: 'abismo_marino',
@@ -436,8 +436,8 @@
         '--svg-fill': 'rgba(45, 212, 191, 0.18)',
         '--svg-accent': '#5EEAD4',
       },
-      scene3d: { bg: 0x06131f, gridMain: 0x1e4a66, gridSub: 0x112d42 },
-      sheet: { bg: '#0a1e30', grid: 'rgba(153, 246, 228, 0.14)', ink: '#f0fdfa' },
+      scene3d: { bg: 0x06131f, gridMain: 0x1c4b63, gridSub: 0x0f2d3e },
+      sheet: { bg: '#0a1e30', grid: 'rgba(45, 212, 191, 0.14)', ink: '#f0fdfa' },
     },
     {
       id: 'sakura_niebla',
@@ -474,8 +474,8 @@
         '--svg-fill': 'rgba(219, 39, 119, 0.14)',
         '--svg-accent': '#BE185D',
       },
-      scene3d: { bg: 0xfaf5f7, gridMain: 0xb89ca9, gridSub: 0xe2d3da },
-      sheet: { bg: '#ffffff', grid: 'rgba(139, 107, 125, 0.18)', ink: '#3b1d2e' },
+      scene3d: { bg: 0xfaf5f7, gridMain: 0xb896a6, gridSub: 0xe6d6de },
+      sheet: { bg: '#ffffff', grid: 'rgba(219, 39, 119, 0.12)', ink: '#3b1d2e' },
     },
     {
       id: 'matcha_crema',
@@ -512,8 +512,8 @@
         '--svg-fill': 'rgba(77, 124, 15, 0.14)',
         '--svg-accent': '#3F6212',
       },
-      scene3d: { bg: 0xf2f5ee, gridMain: 0x8ea17d, gridSub: 0xd0dbc6 },
-      sheet: { bg: '#fcfdf9', grid: 'rgba(107, 124, 92, 0.18)', ink: '#243318' },
+      scene3d: { bg: 0xf2f5ee, gridMain: 0x8ea17d, gridSub: 0xd2ddc7 },
+      sheet: { bg: '#fcfdf9', grid: 'rgba(77, 124, 15, 0.15)', ink: '#243318' },
     },
   ];
 
@@ -564,6 +564,7 @@
         color: var(--geo-text) !important;
       }
 
+      /* Header y Navegación superior */
       html[data-theme]:not([data-theme="default"]) body > header {
         background: var(--geo-glass-bg) !important;
         backdrop-filter: blur(18px) saturate(145%);
@@ -573,6 +574,125 @@
         color: var(--geo-text) !important;
       }
 
+      html[data-theme]:not([data-theme="default"]) #btn-brand-home > div:first-child {
+        background: var(--geo-accent) !important;
+        color: var(--geo-accent-contrast) !important;
+        box-shadow: var(--geo-glass-specular);
+      }
+
+      html[data-theme]:not([data-theme="default"]) #btn-brand-home > div:first-child svg {
+        color: var(--geo-accent-contrast) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) body > header nav {
+        background: var(--geo-glass-bg-subtle) !important;
+        border-color: var(--geo-glass-border) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #nav-indicator {
+        background: var(--geo-glass-bg-elevated) !important;
+        border: 1px solid var(--geo-glass-border) !important;
+        box-shadow: var(--geo-glass-specular) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) .nav-tab-btn {
+        color: var(--geo-text-muted) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) .nav-tab-btn.text-sky-600 {
+        color: var(--geo-accent) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #btn-fullscreen-web,
+      html[data-theme]:not([data-theme="default"]) #btn-toggle-theme {
+        color: var(--geo-text) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #btn-fullscreen-web:hover,
+      html[data-theme]:not([data-theme="default"]) #btn-toggle-theme:hover {
+        background: var(--geo-accent-soft) !important;
+        color: var(--geo-accent) !important;
+      }
+
+      /* Pantalla de Inicio (#geo-home-root) */
+      html[data-theme]:not([data-theme="default"]) #geo-home-root {
+        --gh-bg: var(--geo-bg);
+        --gh-bg-2: var(--geo-bg);
+        --gh-glass: var(--geo-glass-bg);
+        --gh-glass-strong: var(--geo-glass-bg-elevated);
+        --gh-glass-hover: var(--geo-glass-bg-elevated);
+        --gh-chip-bg: var(--geo-glass-bg-subtle);
+        --gh-chip-hover: var(--geo-accent-soft);
+        --gh-border: var(--geo-glass-border);
+        --gh-grid-dot: var(--geo-glass-border-strong);
+        --gh-specular: var(--geo-glass-specular);
+        --gh-shadow: var(--geo-glass-shadow);
+        --gh-text: var(--geo-text);
+        --gh-text-muted: var(--geo-text-muted);
+        --gh-text-soft: var(--geo-text-muted);
+        --gh-accent-cyan: var(--geo-accent);
+        --gh-accent-blue: var(--geo-accent);
+        --gh-accent-violet: var(--geo-accent);
+        --gh-spotlight: var(--geo-accent-soft);
+        background: var(--geo-bg) !important;
+        background-image: var(--geo-bg-ambient) !important;
+        color: var(--geo-text) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-tile,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-hero,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-waybar {
+        background: var(--geo-glass-bg) !important;
+        backdrop-filter: blur(18px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+        border: 1px solid var(--geo-glass-border) !important;
+        box-shadow: var(--geo-glass-specular), var(--geo-glass-shadow) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-terminal-badge {
+        color: var(--geo-accent) !important;
+        background: var(--geo-accent-soft) !important;
+        border-color: var(--geo-accent-border) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-gradient-text {
+        background: linear-gradient(120deg, var(--geo-accent) 0%, var(--geo-text) 100%) !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        color: transparent !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-btn-primary {
+        background: var(--geo-accent) !important;
+        color: var(--geo-accent-contrast) !important;
+        border-color: var(--geo-accent-border) !important;
+        box-shadow: var(--geo-glass-specular), var(--geo-glass-shadow) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-btn-secondary {
+        background: var(--geo-glass-bg-subtle) !important;
+        color: var(--geo-text) !important;
+        border-color: var(--geo-glass-border) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-btn-secondary:hover {
+        background: var(--geo-accent-soft) !important;
+        border-color: var(--geo-accent-border) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-ws-btn.is-active,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-module-icon,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-arrow,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-stat-num {
+        color: var(--geo-accent) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-module-icon {
+        background: var(--geo-accent-soft) !important;
+        border-color: var(--geo-accent-border) !important;
+      }
+
+      /* Fórmulas (#view-formulas) */
       html[data-theme]:not([data-theme="default"]) #view-formulas {
         background-color: var(--geo-bg) !important;
         background-image: var(--geo-bg-ambient) !important;
@@ -583,6 +703,8 @@
       html[data-theme]:not([data-theme="default"]) .fg-folder-card,
       html[data-theme]:not([data-theme="default"]) .fg-folder-tab,
       html[data-theme]:not([data-theme="default"]) .fg-tex-box,
+      html[data-theme]:not([data-theme="default"]) #view-formulas #fv2-toolbar [role="group"],
+      html[data-theme]:not([data-theme="default"]) #view-formulas #fv2-search-input,
       html[data-theme]:not([data-theme="default"]) #ex-simulacro-panel .fg-glass {
         background: var(--geo-glass-bg) !important;
         backdrop-filter: blur(18px) saturate(145%);
@@ -592,26 +714,75 @@
         color: var(--geo-text) !important;
       }
 
-      html[data-theme]:not([data-theme="default"]) #geo-home-root {
-        background: var(--geo-bg) !important;
-        background-image: var(--geo-bg-ambient) !important;
-        color: var(--geo-text) !important;
+      html[data-theme]:not([data-theme="default"]) #view-formulas .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) #view-formulas .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) #view-formulas .text-violet-600,
+      html[data-theme]:not([data-theme="default"]) #view-formulas .text-violet-500 {
+        color: var(--geo-accent) !important;
       }
 
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-card,
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-glass {
-        background: var(--geo-glass-bg) !important;
-        backdrop-filter: blur(18px) saturate(145%);
-        -webkit-backdrop-filter: blur(18px) saturate(145%);
-        border-color: var(--geo-glass-border) !important;
-        box-shadow: var(--geo-glass-specular), var(--geo-glass-shadow) !important;
-      }
-
+      html[data-theme]:not([data-theme="default"]) #view-formulas .bg-sky-500\/15,
+      html[data-theme]:not([data-theme="default"]) #view-formulas .bg-violet-500\/15,
       html[data-theme]:not([data-theme="default"]) #view-formulas .fg-pill-active,
-      html[data-theme]:not([data-theme="default"]) #view-formulas .fv2-branch-chip-active {
+      html[data-theme]:not([data-theme="default"]) #view-formulas .fv2-branch-chip-active,
+      html[data-theme]:not([data-theme="default"]) #view-formulas .fg-graph-btn {
         background: var(--geo-accent-soft) !important;
         border-color: var(--geo-accent-border) !important;
         color: var(--geo-accent) !important;
+      }
+
+      /* Ventanas, barras y píldoras flotantes (Visor 3D, Pizarra/Cuaderno, Fórmulas flotante y Ejercicios en cuaderno) */
+      html[data-theme]:not([data-theme="default"]) .glass-pill,
+      html[data-theme]:not([data-theme="default"]) .popover-card,
+      html[data-theme]:not([data-theme="default"]) .toolbar-glass,
+      html[data-theme]:not([data-theme="default"]) .hud-popover,
+      html[data-theme]:not([data-theme="default"]) .formula-float-shell,
+      html[data-theme]:not([data-theme="default"]) #formula-float-card,
+      html[data-theme]:not([data-theme="default"]) #notebook-ex-bar,
+      html[data-theme]:not([data-theme="default"]) .nb-ex-shell {
+        background: var(--hud-bg) !important;
+        backdrop-filter: blur(18px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+        border-color: var(--hud-border) !important;
+        box-shadow: var(--hud-shadow) !important;
+        color: var(--hud-color) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) .sub-surface {
+        background: var(--geo-glass-bg-subtle) !important;
+        border-color: var(--geo-glass-border) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #viewer-hud-top .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) #viewer-hud-top .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .hud-popover .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) .hud-popover .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) #formula-float-card [data-ffc-cat="1"],
+      html[data-theme]:not([data-theme="default"]) #notebook-ex-bar .text-sky-500 {
+        color: var(--geo-accent) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #viewer-hud-top .bg-sky-500,
+      html[data-theme]:not([data-theme="default"]) .hud-popover .bg-sky-500,
+      html[data-theme]:not([data-theme="default"]) .toolbar-glass button.bg-sky-500:not([data-nb-color]):not([data-nb-tool="clear"]),
+      html[data-theme]:not([data-theme="default"]) .popover-card button.bg-sky-500:not([data-nb-color]):not([data-nb-tool="clear"]),
+      html[data-theme]:not([data-theme="default"]) #notebook-ex-bar #btn-nb-check-ex {
+        background: var(--geo-accent) !important;
+        border-color: var(--geo-accent-border) !important;
+        color: var(--geo-accent-contrast) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) .toolbar-glass button.bg-sky-500\/15:not([data-nb-color]):not([data-nb-tool="clear"]),
+      html[data-theme]:not([data-theme="default"]) .popover-card button.bg-sky-500\/15:not([data-nb-color]):not([data-nb-tool="clear"]),
+      html[data-theme]:not([data-theme="default"]) #viewer-hud-top .bg-sky-500\/15 {
+        background: var(--geo-accent-soft) !important;
+        border-color: var(--geo-accent-border) !important;
+        color: var(--geo-accent) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #formula-float-card [data-ffc-header="1"] {
+        background: var(--geo-glass-bg-subtle) !important;
+        border-color: var(--geo-glass-border) !important;
       }
 
       /* Menú desplegable Liquid Glass de Temas */
