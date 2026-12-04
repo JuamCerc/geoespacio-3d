@@ -8,13 +8,22 @@
 (function () {
   const GeoApp = window.GeoApp || (window.GeoApp = {});
   const STORAGE_KEY = 'geo_theme_id_v1';
+  const CUSTOM_STORAGE_KEY = 'geo_theme_custom_v1';
   const STYLE_ID = 'geo-themes-styles';
+  const CUSTOM_STYLE_ID = 'geo-theme-custom-vars';
   const MENU_ID = 'geo-theme-menu';
+  const DEFAULT_CUSTOM_CONFIG = {
+    bgId: 'obsidiana',
+    glassId: 'amatista_oro',
+    accentId: 'tokio_neon',
+  };
 
   let themesInitialized = false;
   let listenersBound = false;
   let currentThemeId = 'default';
   let menuOpen = false;
+  let customEditorOpen = false;
+  let customConfig = { ...DEFAULT_CUSTOM_CONFIG };
 
   const THEMES = [
     {
@@ -517,8 +526,156 @@
     },
   ];
 
+  function getFixedThemes() {
+    return THEMES.filter((t) => t.id !== 'default');
+  }
+
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 56, g: 189, b: 248 };
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16),
+    };
+  }
+
+  function hexToRgba(hex, alpha) {
+    const { r, g, b } = hexToRgb(hex);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function getAccentContrast(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const toLin = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+    return lum > 0.42 ? '#0f172a' : '#ffffff';
+  }
+
+  function validateCustomConfig(raw) {
+    const fixed = getFixedThemes();
+    const byId = (id) => fixed.find((t) => t.id === id);
+    const cfg = raw && typeof raw === 'object' ? raw : {};
+
+    const bgTheme = byId(cfg.bgId) || byId(DEFAULT_CUSTOM_CONFIG.bgId) || fixed[0];
+    let glassTheme = byId(cfg.glassId);
+    if (!glassTheme || glassTheme.isDark !== bgTheme.isDark) {
+      glassTheme = byId(bgTheme.id) || fixed.find((t) => t.isDark === bgTheme.isDark) || bgTheme;
+    }
+    const accentTheme = byId(cfg.accentId) || byId(DEFAULT_CUSTOM_CONFIG.accentId) || fixed[0];
+
+    return {
+      bgId: bgTheme.id,
+      glassId: glassTheme.id,
+      accentId: accentTheme.id,
+    };
+  }
+
+  function readSavedCustomConfig() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(CUSTOM_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return validateCustomConfig(parsed);
+        }
+      }
+    } catch {
+      // Fallback seguro si localStorage o JSON están corruptos
+    }
+    return validateCustomConfig(DEFAULT_CUSTOM_CONFIG);
+  }
+
+  function persistCustomConfig(cfg) {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(cfg));
+      }
+    } catch {
+      // Ignorar errores de cuota o modo privado
+    }
+  }
+
+  function buildCustomTheme(cfg = customConfig) {
+    const valid = validateCustomConfig(cfg);
+    const fixed = getFixedThemes();
+    const bgTheme = fixed.find((t) => t.id === valid.bgId) || fixed[0];
+    const glassTheme = fixed.find((t) => t.id === valid.glassId) || bgTheme;
+    const accentTheme = fixed.find((t) => t.id === valid.accentId) || fixed[0];
+
+    const accentHex = accentTheme.vars['--geo-accent'];
+    const accentContrast = getAccentContrast(accentHex);
+    const accentSoft = hexToRgba(accentHex, bgTheme.isDark ? 0.16 : 0.12);
+    const accentBorder = hexToRgba(accentHex, bgTheme.isDark ? 0.42 : 0.36);
+
+    return {
+      id: 'custom',
+      name: 'Personalizado',
+      group: 'Tu Creación (Tema 14)',
+      isDark: Boolean(bgTheme.isDark),
+      swatches: [bgTheme.swatches[0], glassTheme.swatches[1], accentHex],
+      customConfig: valid,
+      vars: {
+        '--geo-bg': bgTheme.vars['--geo-bg'],
+        '--geo-bg-ambient': bgTheme.vars['--geo-bg-ambient'],
+        '--geo-glass-bg': glassTheme.vars['--geo-glass-bg'],
+        '--geo-glass-bg-elevated': glassTheme.vars['--geo-glass-bg-elevated'],
+        '--geo-glass-bg-subtle': glassTheme.vars['--geo-glass-bg-subtle'],
+        '--geo-glass-border': glassTheme.vars['--geo-glass-border'],
+        '--geo-glass-border-strong': glassTheme.vars['--geo-glass-border-strong'],
+        '--geo-glass-specular': glassTheme.vars['--geo-glass-specular'],
+        '--geo-glass-shadow': glassTheme.vars['--geo-glass-shadow'],
+        '--geo-text': bgTheme.vars['--geo-text'],
+        '--geo-text-muted': bgTheme.vars['--geo-text-muted'],
+        '--geo-accent': accentHex,
+        '--geo-accent-soft': accentSoft,
+        '--geo-accent-border': accentBorder,
+        '--geo-accent-contrast': accentContrast,
+        '--hud-bg': glassTheme.vars['--hud-bg'],
+        '--hud-border': glassTheme.vars['--hud-border'],
+        '--hud-shadow': glassTheme.vars['--hud-shadow'],
+        '--hud-color': bgTheme.vars['--geo-text'],
+        '--svg-bg': accentSoft,
+        '--svg-border': bgTheme.vars['--svg-border'],
+        '--svg-line': accentHex,
+        '--svg-line-muted': bgTheme.vars['--svg-line-muted'],
+        '--svg-text': bgTheme.vars['--svg-text'],
+        '--svg-halo': bgTheme.vars['--svg-halo'],
+        '--svg-fill': accentSoft,
+        '--svg-accent': accentHex,
+      },
+      scene3d: {
+        bg: bgTheme.scene3d.bg,
+        gridMain: accentTheme.scene3d.gridMain,
+        gridSub: bgTheme.scene3d.gridSub,
+      },
+      sheet: {
+        bg: bgTheme.sheet.bg,
+        grid: bgTheme.sheet.grid,
+        ink: bgTheme.sheet.ink,
+      },
+    };
+  }
+
+  function syncCustomStyleTag(customTheme) {
+    let styleEl = document.getElementById(CUSTOM_STYLE_ID);
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = CUSTOM_STYLE_ID;
+      document.head?.appendChild(styleEl);
+    }
+    const entries = Object.entries(customTheme.vars)
+      .map(([k, v]) => `  ${k}: ${v};`)
+      .join('\n');
+    styleEl.textContent = `html[data-theme="custom"] {\n${entries}\n}`;
+  }
+
   function getThemeById(id) {
     const clean = String(id || '').trim();
+    if (clean === 'custom') return buildCustomTheme(customConfig);
     return THEMES.find((t) => t.id === clean) || THEMES[0];
   }
 
@@ -526,6 +683,7 @@
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw === 'custom') return 'custom';
         if (raw && THEMES.some((t) => t.id === raw)) return raw;
       }
     } catch {
@@ -897,6 +1055,66 @@
         border-radius: 9999px;
         border: 1px solid rgba(128, 128, 128, 0.35);
       }
+
+      #${MENU_ID} .geo-custom-panel {
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid var(--geo-glass-border, rgba(148, 163, 184, 0.20));
+        background: var(--geo-glass-bg-subtle, rgba(148, 163, 184, 0.08));
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #${MENU_ID} .geo-custom-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.72;
+        margin-bottom: 4px;
+      }
+
+      #${MENU_ID} .geo-custom-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      #${MENU_ID} .geo-custom-chip {
+        padding: 4px 8px;
+        border-radius: 9px;
+        font-size: 10.5px;
+        font-weight: 600;
+        border: 1px solid var(--geo-glass-border, rgba(148, 163, 184, 0.22));
+        background: var(--geo-glass-bg, rgba(148, 163, 184, 0.08));
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        transition: border-color 140ms ease, background-color 140ms ease;
+      }
+
+      #${MENU_ID} .geo-custom-chip[data-selected="true"] {
+        border-color: var(--geo-accent, #38bdf8);
+        background: var(--geo-accent-soft, rgba(56, 189, 248, 0.16));
+      }
+
+      #${MENU_ID} .geo-accent-dot-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 130ms ease, box-shadow 130ms ease;
+      }
+
+      #${MENU_ID} .geo-accent-dot-btn[data-selected="true"] {
+        border-color: var(--geo-text, #ffffff);
+        box-shadow: 0 0 0 2px var(--geo-accent-border, rgba(56, 189, 248, 0.45));
+        transform: scale(1.1);
+      }
     `;
   }
 
@@ -928,6 +1146,67 @@
     `;
   }
 
+  function buildCustomEditorHtml(customTheme) {
+    if (!customEditorOpen) return '';
+    const fixed = getFixedThemes();
+    const activeBg = fixed.find((t) => t.id === customConfig.bgId) || fixed[0];
+    const compatibleGlasses = fixed.filter((t) => t.isDark === activeBg.isDark);
+    const modeLabel = activeBg.isDark ? 'Oscuro' : 'Claro';
+
+    return `
+      <div id="geo-custom-editor" class="geo-custom-panel">
+        <div>
+          <div class="geo-custom-label">1. Base y Fondo (12)</div>
+          <div class="geo-custom-chips">
+            ${fixed
+              .map(
+                (t) => `
+              <button type="button" class="geo-custom-chip" data-custom-bg="${t.id}" data-selected="${t.id === customConfig.bgId ? 'true' : 'false'}">
+                <span class="geo-theme-dot" style="background:${t.swatches[0]};"></span>
+                <span>${t.name}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+        <div>
+          <div class="geo-custom-label">2. Cristal Liquid Glass (${compatibleGlasses.length})</div>
+          <div class="geo-custom-chips">
+            ${compatibleGlasses
+              .map(
+                (t) => `
+              <button type="button" class="geo-custom-chip" data-custom-glass="${t.id}" data-selected="${t.id === customConfig.glassId ? 'true' : 'false'}">
+                <span class="geo-theme-dot" style="background:${t.swatches[1]};"></span>
+                <span>${t.name}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+        <div>
+          <div class="geo-custom-label">3. Color de Acento (12)</div>
+          <div class="geo-custom-chips">
+            ${fixed
+              .map(
+                (t) => `
+              <button type="button" class="geo-accent-dot-btn" title="${t.name}" aria-label="Acento ${t.name}"
+                data-custom-accent="${t.id}" data-selected="${t.id === customConfig.accentId ? 'true' : 'false'}"
+                style="background:${t.vars['--geo-accent']};"></button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--geo-glass-border,rgba(148,163,184,0.18));">
+          <span class="geo-theme-badge">Modo resultante: ${modeLabel}</span>
+          <button type="button" class="geo-custom-chip" data-custom-reset="1">Restablecer mezcla</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderMenu() {
     let menu = document.getElementById(MENU_ID);
     if (!menu) {
@@ -939,6 +1218,46 @@
       document.body?.appendChild(menu);
 
       menu.addEventListener('click', (e) => {
+        const toggleCustomBtn = e.target?.closest?.('[data-custom-toggle]');
+        if (toggleCustomBtn) {
+          e.stopPropagation();
+          customEditorOpen = !customEditorOpen;
+          if (customEditorOpen && currentThemeId !== 'custom') {
+            applyTheme('custom');
+          } else {
+            renderMenu();
+          }
+          return;
+        }
+
+        const bgBtn = e.target?.closest?.('[data-custom-bg]');
+        if (bgBtn) {
+          e.stopPropagation();
+          setCustomConfig({ ...customConfig, bgId: bgBtn.dataset.customBg });
+          return;
+        }
+
+        const glassBtn = e.target?.closest?.('[data-custom-glass]');
+        if (glassBtn) {
+          e.stopPropagation();
+          setCustomConfig({ ...customConfig, glassId: glassBtn.dataset.customGlass });
+          return;
+        }
+
+        const accentBtn = e.target?.closest?.('[data-custom-accent]');
+        if (accentBtn) {
+          e.stopPropagation();
+          setCustomConfig({ ...customConfig, accentId: accentBtn.dataset.customAccent });
+          return;
+        }
+
+        const resetBtn = e.target?.closest?.('[data-custom-reset]');
+        if (resetBtn) {
+          e.stopPropagation();
+          setCustomConfig(DEFAULT_CUSTOM_CONFIG);
+          return;
+        }
+
         const btn = e.target?.closest?.('[data-theme-id]');
         if (!btn) return;
         applyTheme(btn.dataset.themeId);
@@ -949,11 +1268,15 @@
     const defTheme = THEMES[0];
     const classics = THEMES.filter((t) => t.group === 'Clásicos y Estudio');
     const artistic = THEMES.filter((t) => t.group === 'Artísticos y Mezclas');
+    const customTheme = buildCustomTheme(customConfig);
+    const customDots = (customTheme.swatches || [])
+      .map((hex) => `<span class="geo-theme-dot" style="background:${hex};"></span>`)
+      .join('');
 
     menu.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
         <span style="font-size:12px;font-weight:700;">Tema visual</span>
-        <span style="font-size:10.5px;opacity:0.65;">${THEMES.length} estilos</span>
+        <span style="font-size:10.5px;opacity:0.65;">${THEMES.length + 1} estilos</span>
       </div>
       ${buildThemeItemHtml(defTheme, currentThemeId === defTheme.id)}
       <div class="geo-theme-group-title">Clásicos y Estudio (${classics.length})</div>
@@ -963,6 +1286,23 @@
       <div class="geo-theme-group-title">Artísticos y Mezclas (${artistic.length})</div>
       <div class="geo-theme-grid">
         ${artistic.map((t) => buildThemeItemHtml(t, currentThemeId === t.id)).join('')}
+      </div>
+      <div class="geo-theme-group-title">Tu Creación (Tema 14)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="geo-theme-item" data-theme-id="custom" data-active="${currentThemeId === 'custom' ? 'true' : 'false'}" role="menuitemradio" aria-checked="${currentThemeId === 'custom' ? 'true' : 'false'}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="geo-theme-name">${customTheme.name}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${currentThemeId === 'custom' ? '<span aria-hidden="true" style="font-size:11px;font-weight:700;">✓</span>' : ''}
+              <button type="button" class="geo-custom-chip" data-custom-toggle="1">${customEditorOpen ? 'Ocultar' : 'Editar colores'}</button>
+            </div>
+          </div>
+          <div class="geo-theme-meta">
+            <span class="geo-theme-badge">${customTheme.isDark ? 'Oscuro' : 'Claro'}</span>
+            <span class="geo-theme-swatches">${customDots}</span>
+          </div>
+        </div>
+        ${buildCustomEditorHtml(customTheme)}
       </div>
     `;
   }
@@ -998,6 +1338,9 @@
 
   function applyTheme(id) {
     const theme = getThemeById(id);
+    if (theme.id === 'custom') {
+      syncCustomStyleTag(theme);
+    }
     currentThemeId = theme.id;
 
     document.documentElement.setAttribute('data-theme', theme.id);
@@ -1018,8 +1361,18 @@
     return theme;
   }
 
+  function setCustomConfig(nextCfg) {
+    customConfig = validateCustomConfig(nextCfg);
+    persistCustomConfig(customConfig);
+    return applyTheme('custom');
+  }
+
+  function getCustomConfig() {
+    return { ...customConfig };
+  }
+
   function list() {
-    return THEMES.slice();
+    return [...THEMES, buildCustomTheme(customConfig)];
   }
 
   function getCurrent() {
@@ -1058,6 +1411,7 @@
       syncTriggerButton();
       return;
     }
+    customConfig = readSavedCustomConfig();
     const savedId = readSavedThemeId();
     applyTheme(savedId);
     bindGlobalListeners();
@@ -1069,6 +1423,8 @@
     list,
     getCurrent,
     applyTheme,
+    setCustomConfig,
+    getCustomConfig,
     toggleMenu,
     closeMenu,
   };
