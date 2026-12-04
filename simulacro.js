@@ -191,7 +191,7 @@
       .map((p) => {
         const yPct = Math.max(11, p.y - 10);
         return `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="var(--geo-accent, #38bdf8)" stroke="#0f172a" stroke-width="1.2"/>
           <text x="${p.x.toFixed(1)}" y="${yPct.toFixed(1)}" fill="#e2e8f0" font-size="9.5" font-weight="600" text-anchor="middle" style="paint-order:stroke;stroke:rgba(15,23,42,0.85);stroke-width:2.5px;">${p.pct}%</text>
           <text x="${p.x.toFixed(1)}" y="121" fill="#94a3b8" font-size="8.5" text-anchor="middle">${escHtml(p.label)}</text>
         `;
@@ -207,17 +207,195 @@
         <text x="${padL - 5}" y="${y70.toFixed(1)}" fill="#34d399" font-size="8.5" text-anchor="end" dominant-baseline="central">70%</text>
         <text x="${padL - 5}" y="${padT}" fill="#94a3b8" font-size="8.5" text-anchor="end" dominant-baseline="central">100%</text>
         <text x="${padL - 5}" y="${padT + plotH}" fill="#94a3b8" font-size="8.5" text-anchor="end" dominant-baseline="central">0%</text>
-        ${areaPath ? `<path d="${areaPath}" fill="rgba(56,189,248,0.16)"/>` : ''}
-        ${pts.length > 1 ? `<polyline points="${polyPoints}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${areaPath ? `<path d="${areaPath}" fill="var(--geo-accent-soft, rgba(56,189,248,0.16))"/>` : ''}
+        ${pts.length > 1 ? `<polyline points="${polyPoints}" fill="none" stroke="var(--geo-accent, #38bdf8)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
         ${dotsAndLabels}
       </svg>
     `;
   }
 
+  const SIM_STYLE_ID = 'geo-simulacro-ui-styles';
+
+  function injectSimulacroStyles() {
+    if (document.getElementById(SIM_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = SIM_STYLE_ID;
+    style.textContent = `
+      #ex-simulacro-panel {
+        --sim-glass-bg: var(--geo-glass-bg, rgba(255, 255, 255, 0.58));
+        --sim-glass-elevated: var(--geo-glass-bg-elevated, rgba(255, 255, 255, 0.78));
+        --sim-glass-subtle: var(--geo-glass-bg-subtle, rgba(248, 250, 252, 0.50));
+        --sim-glass-border: var(--geo-glass-border, rgba(15, 23, 42, 0.10));
+        --sim-glass-border-strong: var(--geo-glass-border-strong, rgba(15, 23, 42, 0.18));
+        --sim-specular: var(--geo-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78));
+        --sim-shadow: var(--geo-glass-shadow, 0 14px 34px -14px rgba(15, 23, 42, 0.14));
+        --sim-text: var(--geo-text, #0f172a);
+        --sim-text-muted: var(--geo-text-muted, rgba(15, 23, 42, 0.66));
+        --sim-accent: var(--geo-accent, #0284c7);
+        --sim-accent-soft: var(--geo-accent-soft, rgba(2, 132, 199, 0.12));
+        --sim-accent-border: var(--geo-accent-border, rgba(2, 132, 199, 0.38));
+        --sim-accent-contrast: var(--geo-accent-contrast, #ffffff);
+      }
+
+      .dark #ex-simulacro-panel {
+        --sim-glass-bg: var(--geo-glass-bg, rgba(15, 23, 42, 0.52));
+        --sim-glass-elevated: var(--geo-glass-bg-elevated, rgba(30, 41, 59, 0.68));
+        --sim-glass-subtle: var(--geo-glass-bg-subtle, rgba(15, 23, 42, 0.40));
+        --sim-glass-border: var(--geo-glass-border, rgba(255, 255, 255, 0.11));
+        --sim-glass-border-strong: var(--geo-glass-border-strong, rgba(255, 255, 255, 0.22));
+        --sim-specular: var(--geo-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.16));
+        --sim-shadow: var(--geo-glass-shadow, 0 18px 40px -14px rgba(0, 0, 0, 0.55));
+        --sim-text: var(--geo-text, #f1f5f9);
+        --sim-text-muted: var(--geo-text-muted, rgba(226, 232, 240, 0.68));
+        --sim-accent: var(--geo-accent, #38bdf8);
+        --sim-accent-soft: var(--geo-accent-soft, rgba(56, 189, 248, 0.16));
+        --sim-accent-border: var(--geo-accent-border, rgba(56, 189, 248, 0.42));
+        --sim-accent-contrast: var(--geo-accent-contrast, #082f49);
+      }
+
+      #ex-simulacro-panel .sim-surface {
+        position: relative;
+        background: var(--sim-glass-bg);
+        background-image: radial-gradient(520px 260px at 8% 0%, var(--sim-accent-soft), transparent 70%);
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        border: 1px solid var(--sim-glass-border);
+        box-shadow: var(--sim-specular), var(--sim-shadow);
+        color: var(--sim-text);
+      }
+
+      #ex-simulacro-panel .sim-subsurface {
+        background: var(--sim-glass-subtle);
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        border: 1px solid var(--sim-glass-border);
+        box-shadow: var(--sim-specular);
+      }
+
+      #ex-simulacro-panel .sim-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--sim-accent);
+        background: var(--sim-accent-soft);
+        border: 1px solid var(--sim-accent-border);
+      }
+
+      #ex-simulacro-panel .sim-pill-info {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 9999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--sim-text-muted);
+        background: var(--sim-glass-subtle);
+        border: 1px solid var(--sim-glass-border);
+      }
+
+      #ex-simulacro-panel .sim-card-btn {
+        width: 100%;
+        text-align: left;
+        border-radius: 16px;
+        border: 1px solid var(--sim-glass-border);
+        background: var(--sim-glass-subtle);
+        box-shadow: var(--sim-specular);
+        color: var(--sim-text);
+        cursor: pointer;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+      }
+
+      #ex-simulacro-panel .sim-card-btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--sim-glass-border-strong);
+        background: var(--sim-glass-elevated);
+      }
+
+      #ex-simulacro-panel .sim-card-btn[data-active="true"] {
+        border-color: var(--sim-accent);
+        background: var(--sim-accent-soft);
+        box-shadow: var(--sim-specular), 0 0 0 1px var(--sim-accent-border), 0 10px 26px -12px var(--sim-accent-soft);
+      }
+
+      #ex-simulacro-panel .sim-check-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+        border: 1px solid var(--sim-glass-border);
+        background: var(--sim-glass-bg);
+        color: transparent;
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+      }
+
+      #ex-simulacro-panel .sim-card-btn[data-active="true"] .sim-check-badge {
+        background: var(--sim-accent);
+        border-color: var(--sim-accent-border);
+        color: var(--sim-accent-contrast);
+      }
+
+      #ex-simulacro-panel .sim-summary-card {
+        background: var(--sim-glass-elevated);
+        background-image: radial-gradient(380px 240px at 90% 0%, var(--sim-accent-soft), transparent 72%);
+        backdrop-filter: blur(22px) saturate(155%);
+        -webkit-backdrop-filter: blur(22px) saturate(155%);
+        border: 1px solid var(--sim-glass-border-strong);
+        box-shadow: var(--sim-specular), var(--sim-shadow);
+      }
+
+      #ex-simulacro-panel .sim-start-btn {
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 15px;
+        font-size: 14px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--sim-accent);
+        color: var(--sim-accent-contrast);
+        border: 1px solid var(--sim-accent-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 28px -10px var(--sim-accent-border);
+        cursor: pointer;
+        transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+      }
+
+      #ex-simulacro-panel .sim-start-btn:hover {
+        transform: translateY(-1.5px);
+        filter: brightness(1.07);
+      }
+
+      #ex-simulacro-panel .sim-kpi-card {
+        background: var(--sim-glass-subtle);
+        border: 1px solid var(--sim-glass-border);
+        box-shadow: var(--sim-specular);
+        border-radius: 15px;
+        padding: 12px;
+        text-align: center;
+      }
+    `;
+    document.head?.appendChild(style);
+  }
+
   const PRESETS = [
-    { id: 'rapido', label: 'Rápido (5 preg. · 10 min)', count: 5, minutes: 10 },
-    { id: 'pucp', label: 'Práctica PUCP (10 preg. · 20 min)', count: 10, minutes: 20 },
-    { id: 'completo', label: 'Simulacro Geometría (20 preg. · 40 min)', count: 20, minutes: 40 },
+    { id: 'rapido', tag: 'Sprint', label: 'Rápido', count: 5, minutes: 10, icon: 'zap' },
+    { id: 'pucp', tag: 'Estándar PUCP', label: 'Práctica PUCP', count: 10, minutes: 20, icon: 'target' },
+    { id: 'completo', tag: 'Examen Completo', label: 'Simulacro Geometría', count: 20, minutes: 40, icon: 'trophy' },
   ];
 
   const state = {
@@ -507,75 +685,208 @@
     return panel;
   }
 
+  const TOPIC_ICONS = {
+    'Segmentos y Ángulos': 'ruler',
+    'Triángulos': 'triangle',
+    'Polígonos y Cuadriláteros': 'pentagon',
+    'Circunferencia': 'circle',
+    'Áreas de Regiones Planas': 'square',
+    'Geometría del Espacio': 'box',
+  };
+
+  const LEVEL_OPTIONS = [
+    { id: 'todos', label: 'Mix PUCP', desc: 'Balance real' },
+    { id: 'esencial', label: 'Básico', desc: 'Fundamentos' },
+    { id: 'intermedio', label: 'Intermedio', desc: 'Nivel admisión' },
+    { id: 'avanzado', label: 'Avanzado', desc: 'Reto alto' },
+    { id: 'deco', label: 'DECO', desc: 'Situaciones reales' },
+  ];
+
+  function getLevelDisplayName(levelId) {
+    const found = LEVEL_OPTIONS.find((l) => l.id === levelId);
+    return found ? `${found.label} · ${found.desc}` : 'Mix PUCP · Balance real';
+  }
+
+  function updateLiveSummary(panel) {
+    if (!panel) return;
+    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+    const countEl = panel.querySelector('#sim-sum-count');
+    const minEl = panel.querySelector('#sim-sum-minutes');
+    const paceEl = panel.querySelector('#sim-sum-pace');
+    const topicEl = panel.querySelector('#sim-sum-topic');
+    const levelEl = panel.querySelector('#sim-sum-level');
+
+    if (countEl) countEl.textContent = String(preset.count);
+    if (minEl) minEl.textContent = String(preset.minutes);
+    if (paceEl) paceEl.textContent = `${preset.count} preg · ${preset.minutes} min`;
+    if (topicEl) topicEl.textContent = state.topic === 'todos' ? 'Todos los temas · Mix PUCP' : state.topic;
+    if (levelEl) levelEl.textContent = getLevelDisplayName(state.level);
+  }
+
   function renderConfig(panel) {
+    injectSimulacroStyles();
     const bank = getBank();
     const topics = Array.isArray(bank.TOPICS) ? bank.TOPICS : [];
-    const levels = bank.LEVELS || {
-      esencial: { label: 'Básico' },
-      intermedio: { label: 'Intermedio PUCP' },
-      avanzado: { label: 'Avanzado PUCP' },
-      deco: { label: 'DECO / Aplicado' },
-    };
+    const activePreset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
 
     const presetsHtml = PRESETS.map((p) => {
       const active = p.id === state.presetId;
       return `
-        <button type="button" data-sim-preset="${p.id}"
-          class="fg-glass fg-interactive text-left p-3.5 rounded-2xl border transition flex flex-col gap-1 ${
-            active
-              ? 'ring-1 ring-[var(--geo-accent-border,rgba(56,189,248,0.7))] !border-[var(--geo-accent,#38bdf8)] bg-[var(--geo-accent-soft,rgba(14,165,233,0.12))]'
-              : 'border-[var(--geo-glass-border,rgba(148,163,184,0.35))]'
-          }">
-          <span class="text-xs sm:text-sm font-bold leading-snug">${p.label}</span>
-          <span class="text-[11px] opacity-70">${p.count} preguntas · ${p.minutes} minutos</span>
+        <button type="button" data-sim-preset="${p.id}" data-active="${active ? 'true' : 'false'}"
+          class="sim-card-btn p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="color:var(--sim-accent);">
+              <i data-lucide="${p.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>${p.tag}</span>
+            </span>
+            <span class="sim-check-badge" aria-hidden="true">✓</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">${p.count}</span>
+            <span class="text-xs font-medium opacity-75">preguntas</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--sim-glass-border)] text-[11px] opacity-80">
+            <span class="font-semibold">${p.minutes} min</span>
+            <span class="font-mono opacity-75">2 min / preg</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    const topicsHtml = topics
+      .map((t) => {
+        const active = state.topic === t;
+        const iconName = TOPIC_ICONS[t] || 'shapes';
+        return `
+          <button type="button" data-sim-topic="${escHtml(t)}" data-active="${active ? 'true' : 'false'}"
+            class="sim-card-btn p-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:var(--sim-accent-soft);color:var(--sim-accent);border:1px solid var(--sim-accent-border);">
+                <i data-lucide="${iconName}" class="w-4 h-4"></i>
+              </span>
+              <span class="text-xs font-semibold leading-snug break-words">${escHtml(t)}</span>
+            </div>
+            <span class="sim-check-badge" aria-hidden="true">✓</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const levelsHtml = LEVEL_OPTIONS.map((lvl) => {
+      const active = state.level === lvl.id;
+      return `
+        <button type="button" data-sim-level="${lvl.id}" data-active="${active ? 'true' : 'false'}"
+          class="sim-card-btn p-3 flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-bold leading-snug">${lvl.label}</span>
+            <span class="sim-check-badge" aria-hidden="true">✓</span>
+          </div>
+          <span class="text-[11px] opacity-70 leading-snug">${lvl.desc}</span>
         </button>
       `;
     }).join('');
 
     panel.innerHTML = `
-      <div class="fg-glass rounded-2xl p-4 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200/50 dark:border-slate-700/40">
-          <div class="space-y-1">
-            <h2 class="text-base sm:text-lg font-bold tracking-tight">Simulacro con Tiempo · Estilo Talento PUCP</h2>
-            <p class="text-xs sm:text-sm opacity-75 leading-relaxed">
-              Resuelve un examen cronometrado sin pistas ni retroalimentación inmediata. Al finalizar obtendrás tu puntaje, análisis por tema y resolución paso a paso.
+      <div class="sim-surface rounded-3xl p-4 sm:p-6 space-y-6">
+        <div class="space-y-3 pb-4 border-b border-[var(--sim-glass-border)]">
+          <div class="sim-hero-badge">
+            <i data-lucide="timer" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Evaluación cronometrada · Talento PUCP</span>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Simulacro de Admisión</h2>
+            <p class="text-xs sm:text-sm opacity-75 leading-relaxed max-w-2xl">
+              Entrena en condiciones reales de examen sin pistas ni retroalimentación inmediata. Al finalizar obtendrás diagnóstico por área y resolución KaTeX paso a paso.
             </p>
           </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wider opacity-70">1. Elige la duración del simulacro</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            ${presetsHtml}
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="sim-pill-info"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Sin pistas en vivo</span></span>
+            <span class="sim-pill-info"><i data-lucide="shuffle" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Variedad sin repetición</span></span>
+            <span class="sim-pill-info"><i data-lucide="book-open-check" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Revisión KaTeX paso a paso</span></span>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="flex flex-col gap-1.5 text-xs">
-            <span class="font-semibold uppercase tracking-wider opacity-70">2. Tema</span>
-            <select id="sim-topic-select" class="px-3 py-2 rounded-xl border border-[var(--geo-glass-border,rgba(148,163,184,0.4))] bg-[var(--geo-glass-bg-elevated,rgba(255,255,255,0.72))] text-xs sm:text-sm outline-none focus:border-[var(--geo-accent,#38bdf8)] transition">
-              <option value="todos">Todos los temas (Mix PUCP)</option>
-              ${topics.map((t) => `<option value="${t}" ${state.topic === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-          </label>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-6">
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider opacity-75">1. Modalidad y Duración</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${presetsHtml}
+              </div>
+            </div>
 
-          <label class="flex flex-col gap-1.5 text-xs">
-            <span class="font-semibold uppercase tracking-wider opacity-70">3. Nivel</span>
-            <select id="sim-level-select" class="px-3 py-2 rounded-xl border border-[var(--geo-glass-border,rgba(148,163,184,0.4))] bg-[var(--geo-glass-bg-elevated,rgba(255,255,255,0.72))] text-xs sm:text-sm outline-none focus:border-[var(--geo-accent,#38bdf8)] transition">
-              <option value="todos">Mix PUCP (Balanceado)</option>
-              ${Object.entries(levels)
-                .map(([k, meta]) => `<option value="${k}" ${state.level === k ? 'selected' : ''}>${meta.label || k}</option>`)
-                .join('')}
-            </select>
-          </label>
-        </div>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider opacity-75">2. Área Temática</div>
+              <button type="button" data-sim-topic="todos" data-active="${state.topic === 'todos' ? 'true' : 'false'}"
+                class="sim-card-btn p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:var(--sim-accent-soft);color:var(--sim-accent);border:1px solid var(--sim-accent-border);">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold leading-snug">Todos los temas · Mix PUCP</div>
+                    <div class="text-[11px] opacity-70 leading-snug">Reparto equilibrado de las 6 áreas</div>
+                  </div>
+                </div>
+                <span class="sim-check-badge" aria-hidden="true">✓</span>
+              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                ${topicsHtml}
+              </div>
+            </div>
 
-        <div class="flex justify-end pt-2">
-          <button type="button" id="sim-btn-start"
-            class="px-5 py-2.5 rounded-xl bg-[var(--geo-accent,#0ea5e9)] hover:brightness-110 text-[var(--geo-accent-contrast,#ffffff)] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
-            <i data-lucide="play" class="w-4 h-4"></i>
-            <span>Iniciar Simulacro</span>
-          </button>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider opacity-75">3. Nivel de Exigencia</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
+                ${levelsHtml}
+              </div>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 lg:sticky lg:top-4">
+            <div class="sim-summary-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--sim-glass-border)]">
+                <div>
+                  <div class="text-[10.5px] font-bold uppercase tracking-wider opacity-65">Resumen en vivo</div>
+                  <h3 class="text-sm sm:text-base font-bold tracking-tight">Tu examen listo</h3>
+                </div>
+                <span class="sim-pill-info font-mono text-[11px]" id="sim-sum-pace">${activePreset.count} preg · ${activePreset.minutes} min</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="sim-kpi-card">
+                  <div class="text-[10.5px] uppercase tracking-wider opacity-65">Preguntas</div>
+                  <div id="sim-sum-count" class="text-2xl font-extrabold font-mono mt-0.5" style="color:var(--sim-accent);">${activePreset.count}</div>
+                </div>
+                <div class="sim-kpi-card">
+                  <div class="text-[10.5px] uppercase tracking-wider opacity-65">Minutos</div>
+                  <div id="sim-sum-minutes" class="text-2xl font-extrabold font-mono mt-0.5">${activePreset.minutes}</div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="sim-subsurface rounded-xl px-3 py-2 flex flex-col gap-0.5">
+                  <span class="text-[10px] uppercase tracking-wider opacity-65">Área elegida</span>
+                  <span id="sim-sum-topic" class="font-semibold leading-snug break-words">${state.topic === 'todos' ? 'Todos los temas · Mix PUCP' : escHtml(state.topic)}</span>
+                </div>
+                <div class="sim-subsurface rounded-xl px-3 py-2 flex flex-col gap-0.5">
+                  <span class="text-[10px] uppercase tracking-wider opacity-65">Nivel</span>
+                  <span id="sim-sum-level" class="font-semibold leading-snug break-words">${getLevelDisplayName(state.level)}</span>
+                </div>
+              </div>
+
+              <ul class="space-y-1.5 text-[11.5px] opacity-80 pt-1">
+                <li class="flex items-start gap-2"><i data-lucide="clock" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Cronómetro real con pausa automática</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="shapes" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Gráficos SVG en preguntas no-DECO</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Reporte de precisión por tema</span></li>
+              </ul>
+
+              <button type="button" id="sim-btn-start" class="sim-start-btn py-3.5">
+                <i data-lucide="play" class="w-4 h-4 shrink-0"></i>
+                <span>Iniciar Simulacro</span>
+              </button>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -585,16 +896,31 @@
     panel.querySelectorAll('[data-sim-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.presetId = btn.dataset.simPreset;
-        render();
+        panel.querySelectorAll('[data-sim-preset]').forEach((b) => {
+          b.dataset.active = b.dataset.simPreset === state.presetId ? 'true' : 'false';
+        });
+        updateLiveSummary(panel);
       });
     });
 
-    panel.querySelector('#sim-topic-select')?.addEventListener('change', (e) => {
-      state.topic = e.target.value;
+    panel.querySelectorAll('[data-sim-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.topic = btn.dataset.simTopic;
+        panel.querySelectorAll('[data-sim-topic]').forEach((b) => {
+          b.dataset.active = b.dataset.simTopic === state.topic ? 'true' : 'false';
+        });
+        updateLiveSummary(panel);
+      });
     });
 
-    panel.querySelector('#sim-level-select')?.addEventListener('change', (e) => {
-      state.level = e.target.value;
+    panel.querySelectorAll('[data-sim-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.level = btn.dataset.simLevel;
+        panel.querySelectorAll('[data-sim-level]').forEach((b) => {
+          b.dataset.active = b.dataset.simLevel === state.level ? 'true' : 'false';
+        });
+        updateLiveSummary(panel);
+      });
     });
 
     panel.querySelector('#sim-btn-start')?.addEventListener('click', startExam);
@@ -620,11 +946,42 @@
     const history = loadHistory();
     if (!history.length) {
       return `
-        <div id="sim-history-section" class="fg-glass rounded-2xl p-4 sm:p-5 space-y-2">
-          <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
-          <p class="text-xs sm:text-sm opacity-70 leading-relaxed">
-            Aún no registras simulacros. Completa tu primer examen para ver tu curva de mejora.
-          </p>
+        <div id="sim-history-section" class="sim-surface rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--sim-glass-border)]">
+            <div class="flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4 shrink-0" style="color:var(--sim-accent);"></i>
+              <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
+            </div>
+            <span class="sim-pill-info text-[11px]">Primer intento pendiente</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sim-kpi-card">
+              <div class="text-[11px] opacity-65">Simulacros</div>
+              <div class="text-lg font-bold font-mono" style="color:var(--sim-accent);">0 Simulacros</div>
+            </div>
+            <div class="sim-kpi-card">
+              <div class="text-[11px] opacity-65">Promedio</div>
+              <div class="text-lg font-bold font-mono">— Promedio</div>
+            </div>
+            <div class="sim-kpi-card">
+              <div class="text-[11px] opacity-65">Objetivo PUCP</div>
+              <div class="text-lg font-bold font-mono" style="color:var(--sim-accent);">Meta: 80%+</div>
+            </div>
+          </div>
+
+          <div class="sim-subsurface rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <svg viewBox="0 0 200 72" aria-hidden="true" style="width:180px;max-width:100%;height:auto;flex-shrink:0;opacity:0.88;">
+              <path d="M 10 58 Q 52 54 84 40 T 148 24 T 190 12 L 190 64 L 10 64 Z" fill="var(--geo-accent-soft, rgba(56,189,248,0.16))"/>
+              <path d="M 10 58 Q 52 54 84 40 T 148 24 T 190 12" fill="none" stroke="var(--geo-accent, #38bdf8)" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="84" cy="40" r="3.2" fill="var(--geo-accent, #38bdf8)"/>
+              <circle cx="148" cy="24" r="3.2" fill="var(--geo-accent, #38bdf8)"/>
+              <circle cx="190" cy="12" r="3.8" fill="var(--geo-accent, #38bdf8)"/>
+            </svg>
+            <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
+              Completa tu primer simulacro para desbloquear tu curva real de evolución y el mapa de temas a reforzar.
+            </p>
+          </div>
         </div>
       `;
     }
@@ -684,9 +1041,12 @@
       .join('');
 
     return `
-      <div id="sim-history-section" class="fg-glass rounded-2xl p-4 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
-          <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
+      <div id="sim-history-section" class="sim-surface rounded-3xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--sim-glass-border)]">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trending-up" class="w-4 h-4 shrink-0" style="color:var(--sim-accent);"></i>
+            <h3 class="text-sm sm:text-base font-bold tracking-tight">Mi Progreso e Historial</h3>
+          </div>
           <button type="button" id="sim-btn-clear-history"
             class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 inline-flex items-center gap-1.5 transition">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -695,19 +1055,19 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="fg-glass rounded-xl p-3 text-center">
+          <div class="sim-kpi-card">
             <div class="text-[11px] opacity-65">Simulacros</div>
             <div class="text-lg font-bold font-mono text-[var(--geo-accent,#0284c7)]">${stats.count}</div>
           </div>
-          <div class="fg-glass rounded-xl p-3 text-center">
+          <div class="sim-kpi-card">
             <div class="text-[11px] opacity-65">Promedio general</div>
             <div class="text-lg font-bold font-mono">${stats.avgPct}%</div>
           </div>
-          <div class="fg-glass rounded-xl p-3 text-center">
+          <div class="sim-kpi-card">
             <div class="text-[11px] opacity-65">Mejor puntaje</div>
             <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">${stats.bestPct}%</div>
           </div>
-          <div class="fg-glass rounded-xl p-3 text-center">
+          <div class="sim-kpi-card">
             <div class="text-[11px] opacity-65">Tendencia reciente</div>
             <div class="text-lg font-bold font-mono ${trendCls}">${trendText}</div>
           </div>
