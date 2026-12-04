@@ -1700,19 +1700,21 @@
   }
 
     function drawPageBackground(ctx, pw, ph, tpl, darkMode) {
-    ctx.fillStyle = darkMode ? '#151b26' : '#fdfdfb';
+    const sheetTheme = GeoApp.themes?.getCurrent?.()?.sheet;
+    const useCustom = Boolean(sheetTheme && GeoApp.state.themeId && GeoApp.state.themeId !== 'default');
+    ctx.fillStyle = useCustom && sheetTheme.bg ? sheetTheme.bg : (darkMode ? '#151b26' : '#fdfdfb');
     ctx.fillRect(0, 0, pw, ph);
 
     const step = 28;
     if (tpl === 'grid') {
-      ctx.strokeStyle = darkMode ? 'rgba(148,163,184,0.08)' : 'rgba(100,116,139,0.13)';
+      ctx.strokeStyle = useCustom && sheetTheme.grid ? sheetTheme.grid : (darkMode ? 'rgba(148,163,184,0.08)' : 'rgba(100,116,139,0.13)');
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = step; x < pw; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, ph); }
       for (let y = step; y < ph; y += step) { ctx.moveTo(0, y); ctx.lineTo(pw, y); }
       ctx.stroke();
     } else if (tpl === 'dots') {
-      ctx.fillStyle = darkMode ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.28)';
+      ctx.fillStyle = useCustom && sheetTheme.grid ? sheetTheme.grid : (darkMode ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.28)');
       for (let x = step; x < pw; x += step) {
         for (let y = step; y < ph; y += step) {
           ctx.beginPath();
@@ -1721,7 +1723,7 @@
         }
       }
     } else if (tpl === 'ruled') {
-      ctx.strokeStyle = darkMode ? 'rgba(148,163,184,0.11)' : 'rgba(100,116,139,0.18)';
+      ctx.strokeStyle = useCustom && sheetTheme.grid ? sheetTheme.grid : (darkMode ? 'rgba(148,163,184,0.11)' : 'rgba(100,116,139,0.18)');
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let y = 72; y < ph - 32; y += 32) { ctx.moveTo(32, y); ctx.lineTo(pw - 32, y); }
@@ -5962,10 +5964,16 @@
     }
 
 
-    GeoApp.on('themeChange', () => {
+    let lastThemeSyncKey = null;
+    const handleThemeSync = () => {
+      const key = `${GeoApp.state.themeId || 'default'}|${Boolean(GeoApp.state.darkMode)}`;
+      if (key === lastThemeSyncKey) return;
+      lastThemeSyncKey = key;
       renderBaseSheet();
       updateToolbarUI();
-    });
+    };
+    GeoApp.on('themeChange', handleThemeSync);
+    GeoApp.on('themePaletteChange', handleThemeSync);
     GeoApp.on('layoutChange', () => {
       if (dom.desk && dom.desk.clientWidth > 0) {
         const dockSide = !st.toolbarCollapsed && (st.toolbarDock === 'left' || st.toolbarDock === 'right');

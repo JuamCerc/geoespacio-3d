@@ -3479,7 +3479,9 @@
 
   function updateSceneBackground() {
     if (!THREE || !scene) return;
-    scene.background = new THREE.Color(GeoApp.state.darkMode ? 0x0e131d : 0xf4f6f9);
+    const t3d = GeoApp.themes?.getCurrent?.()?.scene3d;
+    const useCustom = Boolean(t3d?.bg !== undefined && GeoApp.state.themeId && GeoApp.state.themeId !== 'default');
+    scene.background = new THREE.Color(useCustom ? t3d.bg : (GeoApp.state.darkMode ? 0x0e131d : 0xf4f6f9));
   }
 
   function rebuildHelpers() {
@@ -3487,12 +3489,14 @@
     disposeObject3D(helpersGroup);
     helpersGroup.clear();
     const dark = GeoApp.state.darkMode;
+    const t3d = GeoApp.themes?.getCurrent?.()?.scene3d;
+    const useCustom = Boolean(t3d && GeoApp.state.themeId && GeoApp.state.themeId !== 'default');
     if (st.showGrid) {
       const grid = new THREE.GridHelper(
         60,
         60,
-        dark ? 0x334155 : 0x94a3b8,
-        dark ? 0x1e293b : 0xcbd5e1
+        useCustom && t3d.gridMain !== undefined ? t3d.gridMain : (dark ? 0x334155 : 0x94a3b8),
+        useCustom && t3d.gridSub !== undefined ? t3d.gridSub : (dark ? 0x1e293b : 0xcbd5e1)
       );
       const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
       gridMats.forEach((m) => {
@@ -27280,14 +27284,20 @@
     }
 
     // Reacción a eventos globales del shell
-    GeoApp.on('themeChange', () => {
+    let lastThemeSyncKey = null;
+    const handleThemeSync = () => {
+      const key = `${GeoApp.state.themeId || 'default'}|${Boolean(GeoApp.state.darkMode)}`;
+      if (key === lastThemeSyncKey) return;
+      lastThemeSyncKey = key;
       updateSceneBackground();
       rebuildHelpers();
       rebuildSolids();
       if (st.formulaSceneMode) buildFormulaScene(formulaLastPayload || {}, st.formulaSceneMode);
       rebuildSizeLabels();
       updateUI();
-    });
+    };
+    GeoApp.on('themeChange', handleThemeSync);
+    GeoApp.on('themePaletteChange', handleThemeSync);
     GeoApp.on('layoutChange', () => {
       requestAnimationFrame(() => {
         resizeRenderer();

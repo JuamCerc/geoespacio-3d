@@ -8,18 +8,18 @@
   const GeoApp = window.GeoApp || (window.GeoApp = {});
 
   const PALETTE = {
-    bg: 'rgba(148, 163, 184, 0.10)',
-    border: 'rgba(148, 163, 184, 0.35)',
-    line: '#60a5fa',
-    aux: '#94a3b8',
-    accent: '#22d3ee',
+    bg: 'var(--svg-bg, rgba(148, 163, 184, 0.10))',
+    border: 'var(--svg-border, rgba(148, 163, 184, 0.35))',
+    line: 'var(--svg-line, #60a5fa)',
+    aux: 'var(--svg-line-muted, #94a3b8)',
+    accent: 'var(--svg-accent, #22d3ee)',
     green: '#34d399',
     amber: '#f59e0b',
-    shade: 'rgba(245, 158, 11, 0.28)',
-    shadeBlue: 'rgba(96, 165, 250, 0.18)',
-    text: '#e2e8f0',
-    halo: 'rgba(15, 23, 42, 0.82)',
-    point: '#38bdf8',
+    shade: 'var(--svg-fill, rgba(245, 158, 11, 0.28))',
+    shadeBlue: 'var(--svg-fill, rgba(96, 165, 250, 0.18))',
+    text: 'var(--svg-text, #e2e8f0)',
+    halo: 'var(--svg-halo, rgba(15, 23, 42, 0.82))',
+    point: 'var(--svg-accent, #38bdf8)',
   };
 
   function esc(val) {
