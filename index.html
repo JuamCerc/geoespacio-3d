@@ -872,9 +872,9 @@
       </button>
 
       <button type="button" id="btn-toggle-theme" title="Cambiar tema"
-              class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-amber-300 transition">
-        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+              aria-haspopup="menu" aria-expanded="false"
+              class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 dark:hover:bg-slate-800 dark:text-slate-300 transition">
+        <i data-lucide="palette" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
@@ -1792,9 +1792,6 @@
           btn.addEventListener('click', () => setTab(btn.dataset.tab));
         });
 
-        // Toggle Tema Oscuro / Claro
-        document.getElementById('btn-toggle-theme')?.addEventListener('click', () => setDarkMode(!state.darkMode));
-
         // Toggle Pantalla Completa Web
         const btnFs = document.getElementById('btn-fullscreen-web');
         const syncFsIcons = () => {
@@ -2046,6 +2043,7 @@
   <script src="teoria_plana_3.js" onerror="this.remove()"></script>
   <script src="teoria_metricas_areas.js" onerror="this.remove()"></script>
   <script src="teoria_espacio.js" onerror="this.remove()"></script>
+  <script src="temas.js"></script>
   <script src="formulas.js"></script>
   <script src="graficos_problemas.js"></script>
   <script src="banco_problemas.js"></script>
@@ -2073,6 +2071,7 @@
       };
       
       safe('initShell', () => window.GeoApp.initShell());
+      safe('temas', () => window.GeoApp.themes?.init?.());
       const okInicio = startInicio();
       safe('ejercicios', () => window.GeoApp.ejercicios?.init?.());
       safe('simulacro', () => window.GeoApp.simulacro?.init?.());
