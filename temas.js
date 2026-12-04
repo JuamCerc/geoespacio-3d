@@ -913,11 +913,35 @@
 
       html[data-theme]:not([data-theme="default"]) #viewer-hud-top .text-sky-600,
       html[data-theme]:not([data-theme="default"]) #viewer-hud-top .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) #viewer-hud-top .text-sky-400,
       html[data-theme]:not([data-theme="default"]) .hud-popover .text-sky-600,
       html[data-theme]:not([data-theme="default"]) .hud-popover .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .hud-popover .text-sky-400,
+      html[data-theme]:not([data-theme="default"]) #info-pill .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) #info-pill .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) #info-pill .text-sky-400,
+      html[data-theme]:not([data-theme="default"]) .glass-pill .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) .glass-pill .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .glass-pill .text-sky-400,
+      html[data-theme]:not([data-theme="default"]) .toolbar-glass button:not([data-nb-color]):not([data-nb-tool="clear"]).text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .toolbar-glass button:not([data-nb-color]):not([data-nb-tool="clear"]) .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .popover-card .text-sky-600,
+      html[data-theme]:not([data-theme="default"]) .popover-card .text-sky-500,
+      html[data-theme]:not([data-theme="default"]) .popover-card .text-sky-400,
+      html[data-theme]:not([data-theme="default"]) #val-stabilizer-label,
+      html[data-theme]:not([data-theme="default"]) .animate-spin.text-sky-400,
       html[data-theme]:not([data-theme="default"]) #formula-float-card [data-ffc-cat="1"],
       html[data-theme]:not([data-theme="default"]) #notebook-ex-bar .text-sky-500 {
         color: var(--geo-accent) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #split-divider:hover {
+        background-color: var(--geo-accent-soft) !important;
+      }
+
+      html[data-theme]:not([data-theme="default"]) #popover-metrics button:hover {
+        background-color: var(--geo-accent) !important;
+        color: var(--geo-accent-contrast) !important;
       }
 
       html[data-theme]:not([data-theme="default"]) #viewer-hud-top .bg-sky-500,
