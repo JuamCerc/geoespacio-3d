@@ -927,6 +927,241 @@
     }
   }
 
+  /* ==================== ESTILOS LIQUID GLASS ENCAPSULADOS ==================== */
+
+  function injectExerciseLiquidGlassStyles() {
+    if (document.getElementById('geo-ex-liquid-glass-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'geo-ex-liquid-glass-styles';
+    style.textContent = `
+      #view-exercises {
+        --ex-glass-bg: var(--geo-glass-bg, rgba(255, 255, 255, 0.56));
+        --ex-glass-bg-elevated: var(--geo-glass-bg-elevated, rgba(255, 255, 255, 0.74));
+        --ex-glass-bg-subtle: var(--geo-glass-bg-subtle, rgba(248, 250, 252, 0.48));
+        --ex-glass-border: var(--geo-glass-border, rgba(15, 23, 42, 0.10));
+        --ex-glass-border-strong: var(--geo-glass-border-strong, rgba(15, 23, 42, 0.18));
+        --ex-glass-specular: var(--geo-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78));
+        --ex-glass-shadow: var(--geo-glass-shadow, 0 12px 32px -14px rgba(15, 23, 42, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.06));
+        --ex-text: var(--geo-text, #0f172a);
+        --ex-text-muted: var(--geo-text-muted, rgba(15, 23, 42, 0.65));
+        --ex-accent: var(--geo-accent, #0284c7);
+        --ex-accent-soft: var(--geo-accent-soft, rgba(2, 132, 199, 0.13));
+        --ex-accent-border: var(--geo-accent-border, rgba(2, 132, 199, 0.38));
+        --ex-accent-contrast: var(--geo-accent-contrast, #ffffff);
+      }
+
+      .dark #view-exercises {
+        --ex-glass-bg: var(--geo-glass-bg, rgba(15, 23, 42, 0.50));
+        --ex-glass-bg-elevated: var(--geo-glass-bg-elevated, rgba(30, 41, 59, 0.66));
+        --ex-glass-bg-subtle: var(--geo-glass-bg-subtle, rgba(15, 23, 42, 0.38));
+        --ex-glass-border: var(--geo-glass-border, rgba(255, 255, 255, 0.11));
+        --ex-glass-border-strong: var(--geo-glass-border-strong, rgba(255, 255, 255, 0.20));
+        --ex-glass-specular: var(--geo-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.16));
+        --ex-glass-shadow: var(--geo-glass-shadow, 0 16px 38px -14px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.32));
+        --ex-text: var(--geo-text, #f8fafc);
+        --ex-text-muted: var(--geo-text-muted, rgba(226, 232, 240, 0.68));
+        --ex-accent: var(--geo-accent, #38bdf8);
+        --ex-accent-soft: var(--geo-accent-soft, rgba(56, 189, 248, 0.16));
+        --ex-accent-border: var(--geo-accent-border, rgba(56, 189, 248, 0.42));
+        --ex-accent-contrast: var(--geo-accent-contrast, #082f49);
+      }
+
+      #view-exercises .ex-glass-surface {
+        background: var(--ex-glass-bg, rgba(255, 255, 255, 0.56));
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78)), var(--ex-glass-shadow, 0 12px 32px -14px rgba(15, 23, 42, 0.14));
+      }
+
+      #view-exercises .ex-segmented {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 16px;
+        background: var(--ex-glass-bg, rgba(255, 255, 255, 0.56));
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78)), var(--ex-glass-shadow, 0 12px 32px -14px rgba(15, 23, 42, 0.14));
+      }
+
+      #view-exercises .ex-seg-btn {
+        min-height: 36px;
+        padding: 7px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        color: var(--ex-text-muted, rgba(15, 23, 42, 0.65));
+        background: transparent;
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      }
+
+      #view-exercises .ex-seg-btn:hover {
+        color: var(--ex-text, #0f172a);
+        background: var(--ex-glass-bg-subtle, rgba(248, 250, 252, 0.48));
+      }
+
+      #view-exercises .ex-seg-btn[aria-selected="true"] {
+        background: var(--ex-accent-soft, rgba(2, 132, 199, 0.13));
+        border-color: var(--ex-accent-border, rgba(2, 132, 199, 0.38));
+        color: var(--ex-accent, #0284c7);
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78));
+      }
+
+      #view-exercises .ex-filter-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        border-radius: 18px;
+      }
+
+      #view-exercises .ex-select,
+      #view-exercises .ex-input {
+        min-height: 36px;
+        border-radius: 12px;
+        background: var(--ex-glass-bg-elevated, rgba(255, 255, 255, 0.74));
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        color: var(--ex-text, #0f172a);
+        font-size: 12px;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      #view-exercises .ex-select:focus,
+      #view-exercises .ex-input:focus {
+        border-color: var(--ex-accent-border, rgba(2, 132, 199, 0.38));
+        box-shadow: 0 0 0 2px var(--ex-accent-soft, rgba(2, 132, 199, 0.13));
+      }
+
+      #view-exercises .ex-btn-neutral {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--ex-glass-bg-subtle, rgba(248, 250, 252, 0.48));
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78));
+        color: var(--ex-text, #0f172a);
+        white-space: normal;
+        text-align: left;
+        transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+      }
+
+      #view-exercises .ex-btn-neutral:hover {
+        background: var(--ex-glass-bg-elevated, rgba(255, 255, 255, 0.74));
+        border-color: var(--ex-glass-border-strong, rgba(15, 23, 42, 0.18));
+      }
+
+      #view-exercises .ex-btn-primary {
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--ex-accent, #0284c7);
+        border: 1px solid var(--ex-accent-border, rgba(2, 132, 199, 0.38));
+        color: var(--ex-accent-contrast, #ffffff);
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.35));
+        transition: filter 160ms ease, transform 140ms ease;
+      }
+
+      #view-exercises .ex-btn-primary:hover {
+        filter: brightness(1.06);
+      }
+
+      #view-exercises .ex-neutral-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        border-radius: 9px;
+        font-size: 10.5px;
+        font-weight: 600;
+        background: var(--ex-glass-bg-subtle, rgba(248, 250, 252, 0.48));
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        color: var(--ex-text-muted, rgba(15, 23, 42, 0.65));
+      }
+
+      #view-exercises .ex-option-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        text-align: left;
+        font-size: 12px;
+        background: var(--ex-glass-bg-subtle, rgba(248, 250, 252, 0.48));
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78));
+        color: var(--ex-text, #0f172a);
+        white-space: normal;
+        overflow-wrap: anywhere;
+        transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+      }
+
+      #view-exercises .ex-option-btn:hover {
+        background: var(--ex-glass-bg-elevated, rgba(255, 255, 255, 0.74));
+        border-color: var(--ex-accent-border, rgba(2, 132, 199, 0.38));
+      }
+
+      #view-exercises .ex-option-letter {
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 700;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: var(--ex-glass-bg-elevated, rgba(255, 255, 255, 0.74));
+        border: 1px solid var(--ex-glass-border, rgba(15, 23, 42, 0.10));
+      }
+
+      #view-exercises .ex-grid-card {
+        cursor: pointer;
+        text-align: left;
+        padding: 14px;
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      #view-exercises .ex-grid-card:hover {
+        border-color: var(--ex-glass-border-strong, rgba(15, 23, 42, 0.18));
+        transform: translateY(-1px);
+      }
+
+      #view-exercises .ex-grid-card[data-ex-active="true"] {
+        border-color: var(--ex-accent-border, rgba(2, 132, 199, 0.38));
+        box-shadow: var(--ex-glass-specular, inset 0 1px 0 rgba(255, 255, 255, 0.78)), 0 0 0 1px var(--ex-accent-border, rgba(2, 132, 199, 0.38)), var(--ex-glass-shadow, 0 12px 32px -14px rgba(15, 23, 42, 0.14));
+      }
+    `;
+    document.head?.appendChild(style);
+  }
+
     function mountActiveProblemControls() {
     if (!dom.exPrompt || !dom.exPrompt.parentElement) return;
     if (document.getElementById('ex-active-footer')) {
@@ -957,20 +1192,20 @@
     const headLeft = document.createElement('div');
     headLeft.className = 'flex flex-wrap items-center gap-2 min-w-0';
     if (dom.exBadge) {
-      dom.exBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-semibold shrink-0';
+      dom.exBadge.className = 'ex-neutral-badge shrink-0';
       headLeft.appendChild(dom.exBadge);
     }
     if (dom.exTitle) {
-      dom.exTitle.className = 'text-sm sm:text-base font-bold tracking-tight leading-snug';
+      dom.exTitle.className = 'text-sm sm:text-base font-bold tracking-tight leading-snug break-words';
       headLeft.appendChild(dom.exTitle);
     }
 
     const scoreBox = document.createElement('div');
     scoreBox.className =
-      'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono bg-slate-200/50 dark:bg-slate-800/60 border border-slate-300/40 dark:border-slate-700/50 shrink-0';
+      'ex-neutral-badge gap-1 font-mono shrink-0';
     if (dom.exScoreOk && dom.exScoreTotal) {
       const lbl = document.createElement('span');
-      lbl.className = 'opacity-65 mr-0.5';
+      lbl.className = 'opacity-70 mr-0.5';
       lbl.textContent = 'Aciertos';
       dom.exScoreOk.className = 'font-bold text-emerald-600 dark:text-emerald-400';
       const sep = document.createElement('span');
@@ -984,7 +1219,7 @@
     const body = document.createElement('div');
     body.id = 'ex-active-body';
     body.className = 'flex flex-col gap-3';
-    dom.exPrompt.className = 'text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200';
+    dom.exPrompt.className = 'text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words';
 
     const diagramBox = document.createElement('div');
     diagramBox.id = 'ex-diagram-box';
@@ -993,24 +1228,23 @@
 
     const optBox = document.createElement('div');
     optBox.id = 'ex-options-box';
-    optBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+    optBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
     dom.exOptionsBox = optBox;
     body.append(dom.exPrompt, diagramBox, optBox);
 
     const footer = document.createElement('div');
     footer.id = 'ex-active-footer';
     footer.className =
-      'flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40';
+      'flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-200/40 dark:border-slate-700/40';
 
     const leftBtns = document.createElement('div');
-    leftBtns.className = 'flex flex-wrap items-center gap-1.5';
+    leftBtns.className = 'flex flex-wrap items-center gap-2';
 
     const btnGraph = document.createElement('button');
     btnGraph.type = 'button';
     btnGraph.id = 'btn-ex-graph';
-    btnGraph.className =
-      'fg-graph-btn px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-300';
-    btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5"></i><span>Graficar problema</span>';
+    btnGraph.className = 'ex-btn-neutral';
+    btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i><span>Graficar problema</span>';
     btnGraph.addEventListener('click', () => {
       if (st.activeEx) syncExerciseTo3D(st.activeEx);
     });
@@ -1018,26 +1252,23 @@
     leftBtns.appendChild(btnGraph);
 
     if (dom.btnExSolveNb) {
-      dom.btnExSolveNb.className =
-        'fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-violet-500/15 hover:bg-violet-500 text-violet-600 dark:text-violet-300 hover:text-white border-violet-400/35 transition';
+      dom.btnExSolveNb.className = 'ex-btn-neutral';
       dom.btnExSolveNb.innerHTML =
-        '<i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>Resolver en Cuaderno + 3D</span>';
+        '<i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i><span>Resolver en Cuaderno + 3D</span>';
       leftBtns.appendChild(dom.btnExSolveNb);
     }
 
     if (dom.btnExRegen) {
-      dom.btnExRegen.className =
-        'fg-pill px-2.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1 opacity-75 hover:opacity-100 bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/50 transition';
-      dom.btnExRegen.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Nuevos datos</span>';
+      dom.btnExRegen.className = 'ex-btn-neutral';
+      dom.btnExRegen.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i><span>Nuevo problema</span>';
       leftBtns.appendChild(dom.btnExRegen);
     }
 
     const btnSteps = document.createElement('button');
     btnSteps.type = 'button';
     btnSteps.id = 'btn-ex-steps-toggle';
-    btnSteps.className =
-      'fg-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-slate-200/60 dark:bg-slate-800/70 hover:border-sky-400/50 transition';
-    btnSteps.innerHTML = '<i data-lucide="list-ordered" class="w-3.5 h-3.5"></i><span>Ver resolución paso a paso</span>';
+    btnSteps.className = 'ex-btn-neutral';
+    btnSteps.innerHTML = '<i data-lucide="list-ordered" class="w-3.5 h-3.5 shrink-0"></i><span>Ver resolución paso a paso</span>';
     btnSteps.addEventListener('click', () => {
       st.showSteps = !st.showSteps;
       renderExercisesUI();
@@ -1046,15 +1277,13 @@
     leftBtns.appendChild(btnSteps);
 
     const rightCheck = document.createElement('div');
-    rightCheck.className = 'flex items-center gap-1.5 ml-auto';
+    rightCheck.className = 'flex flex-wrap items-center gap-2 ml-auto';
     if (dom.exInput) {
-      dom.exInput.className =
-        'w-28 sm:w-32 px-2.5 py-1.5 rounded-xl text-xs bg-white/60 dark:bg-slate-950/50 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition';
+      dom.exInput.className = 'ex-input w-32 sm:w-36 px-3 py-1.5';
       rightCheck.appendChild(dom.exInput);
     }
     if (dom.btnExCheck) {
-      dom.btnExCheck.className =
-        'px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/90 hover:bg-sky-500 text-white transition shrink-0';
+      dom.btnExCheck.className = 'ex-btn-primary shrink-0';
       rightCheck.appendChild(dom.btnExCheck);
     }
 
@@ -1076,9 +1305,7 @@
     if (dom.exercisesGrid && card.contains(dom.exercisesGrid)) {
       const anchor = document.getElementById('ex-filter-bar') || dom.exercisesGrid;
       const wrap = document.createElement('div');
-      wrap.className = 'fg-glass rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 mb-4';
-      wrap.style.backdropFilter = 'blur(18px) saturate(160%)';
-      wrap.style.webkitBackdropFilter = 'blur(18px) saturate(160%)';
+      wrap.className = 'ex-glass-surface rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 mb-4';
       wrap.append(...nodes);
       card.insertBefore(wrap, anchor);
     } else {
@@ -1090,9 +1317,7 @@
         'border-slate-200',
         'dark:border-slate-800'
       );
-      card.classList.add('fg-glass', 'rounded-2xl', 'p-4', 'sm:p-5', 'flex', 'flex-col', 'gap-3.5');
-      card.style.backdropFilter = 'blur(18px) saturate(160%)';
-      card.style.webkitBackdropFilter = 'blur(18px) saturate(160%)';
+      card.classList.add('ex-glass-surface', 'rounded-2xl', 'p-4', 'sm:p-5', 'flex', 'flex-col', 'gap-3.5');
       card.replaceChildren(...nodes);
     }
   }
@@ -1102,17 +1327,15 @@
 
     const bar = document.createElement('div');
     bar.id = 'ex-filter-bar';
-    bar.className = 'fg-glass flex flex-wrap items-center justify-between gap-2 mb-3.5 p-2.5 rounded-2xl text-xs';
-    bar.style.backdropFilter = 'blur(18px) saturate(160%)';
-    bar.style.webkitBackdropFilter = 'blur(18px) saturate(160%)';
+    bar.className = 'ex-glass-surface ex-filter-panel text-xs';
 
     bar.innerHTML = `
-      <div class="flex flex-wrap items-center gap-1.5">
-        <select id="ex-filter-topic" aria-label="Filtrar por tema" class="px-2.5 py-1.5 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/60 dark:bg-slate-950/50 text-xs outline-none focus:border-sky-400 transition">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <select id="ex-filter-topic" aria-label="Filtrar por tema" class="ex-select px-3 py-1.5 w-full sm:w-auto">
           <option value="todos">Tema: Todos</option>
           ${PROBLEM_TOPICS.map((t) => `<option value="${t}">${t}</option>`).join('')}
         </select>
-        <select id="ex-filter-level" aria-label="Filtrar por nivel" class="px-2.5 py-1.5 rounded-xl border border-slate-300/60 dark:border-slate-700/70 bg-white/60 dark:bg-slate-950/50 text-xs outline-none focus:border-sky-400 transition">
+        <select id="ex-filter-level" aria-label="Filtrar por nivel" class="ex-select px-3 py-1.5 w-full sm:w-auto">
           <option value="todos">Nivel: Todos</option>
           <option value="esencial">${LEVEL_META.esencial?.label || 'Básico'}</option>
           <option value="intermedio">${LEVEL_META.intermedio?.label || 'Intermedio PUCP'}</option>
@@ -1120,12 +1343,12 @@
           <option value="deco">${LEVEL_META.deco?.label || 'DECO / Aplicado'}</option>
         </select>
       </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="btn-ex-gen-deco" class="fg-pill px-3 py-1.5 rounded-xl font-semibold bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-300 hover:text-white border-amber-400/40 transition inline-flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Nuevos problemas (DECO)</span>
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+        <button type="button" id="btn-ex-gen-deco" class="ex-btn-primary">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Regenerar lote</span>
         </button>
-        <span id="ex-filter-count" class="font-mono text-[11px] opacity-60"></span>
+        <span id="ex-filter-count" class="ex-neutral-badge font-mono"></span>
       </div>
     `;
 
@@ -1188,8 +1411,8 @@
 
     if (!list.length) {
       const empty = document.createElement('div');
-      empty.className = 'fg-glass col-span-full rounded-2xl text-center text-xs opacity-65 py-6';
-      empty.textContent = 'No hay problemas para ese filtro. Pulsa "Nuevos problemas (DECO)".';
+      empty.className = 'ex-glass-surface col-span-full rounded-2xl text-center text-xs opacity-70 py-6 px-4';
+      empty.textContent = 'No hay problemas para ese filtro. Pulsa "Regenerar lote".';
       dom.exercisesGrid.appendChild(empty);
       return;
     }
@@ -1197,36 +1420,28 @@
     for (const prob of list) {
       const active = st.activeEx && st.activeEx.id === prob.id;
       const lvl = LEVEL_META[prob.level] || LEVEL_META.deco;
-      const isDeco = prob.level === 'deco';
 
       const card = document.createElement('div');
       card.role = 'button';
       card.tabIndex = 0;
       card.dataset.exId = String(prob.id);
       card.dataset.exLevel = String(prob.level || 'deco');
-      card.className = `fg-glass fg-interactive cursor-pointer text-left p-3.5 rounded-2xl flex flex-col gap-2 ${
-        active
-          ? isDeco
-            ? 'ring-1 ring-amber-400/70 !border-amber-400/70'
-            : 'ring-1 ring-sky-400/70 !border-sky-400/70'
-          : ''
-      }`;
-      card.style.backdropFilter = 'blur(18px) saturate(160%)';
-      card.style.webkitBackdropFilter = 'blur(18px) saturate(160%)';
+      card.dataset.exActive = active ? 'true' : 'false';
+      card.className = 'ex-glass-surface ex-grid-card';
 
       const head = document.createElement('div');
-      head.className = 'flex items-center justify-between gap-2';
+      head.className = 'flex items-center justify-between gap-2 flex-wrap';
       head.innerHTML = `
-        <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold ${lvl.cls}">${lvl.label}</span>
-        <span class="font-mono text-[10px] opacity-45">#${prob.id}</span>
+        <span class="ex-neutral-badge">${lvl.label}</span>
+        <span class="font-mono text-[10px] opacity-50">#${prob.id}</span>
       `;
 
       const title = document.createElement('h4');
-      title.className = 'text-xs font-bold leading-snug';
+      title.className = 'text-xs font-bold leading-snug break-words';
       renderInlineMath(title, prob.title);
 
       const snippet = document.createElement('p');
-      snippet.className = 'text-[11px] opacity-75 line-clamp-2 leading-relaxed';
+      snippet.className = 'text-[11px] opacity-75 leading-relaxed break-words';
       renderInlineMath(snippet, prob.prompt);
 
       const footer = document.createElement('div');
@@ -1234,9 +1449,8 @@
 
       const btnGraph = document.createElement('button');
       btnGraph.type = 'button';
-      btnGraph.className =
-        'fg-graph-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1 text-sky-600 dark:text-sky-300';
-      btnGraph.innerHTML = '<i data-lucide="compass" class="w-3 h-3"></i><span>Graficar</span>';
+      btnGraph.className = 'ex-btn-neutral !min-h-[32px] !py-1 !px-2.5 text-[11px]';
+      btnGraph.innerHTML = '<i data-lucide="compass" class="w-3 h-3 shrink-0"></i><span>Graficar</span>';
       btnGraph.addEventListener('click', (ev) => {
         ev.stopPropagation();
         selectExercise(prob, true);
@@ -1264,12 +1478,7 @@
     const cards = dom.exercisesGrid.querySelectorAll('[data-ex-id]');
     cards.forEach((card) => {
       const isActive = Boolean(st.activeEx && String(st.activeEx.id) === card.dataset.exId);
-      const isDeco = card.dataset.exLevel === 'deco';
-      card.classList.toggle('ring-1', isActive);
-      card.classList.toggle('ring-amber-400/70', isActive && isDeco);
-      card.classList.toggle('!border-amber-400/70', isActive && isDeco);
-      card.classList.toggle('ring-sky-400/70', isActive && !isDeco);
-      card.classList.toggle('!border-sky-400/70', isActive && !isDeco);
+      card.dataset.exActive = isActive ? 'true' : 'false';
       if (isActive && st.exStatus) {
         card.dataset.exStatus = st.exStatus;
       } else if (isActive) {
@@ -1286,7 +1495,7 @@
     const lvl = LEVEL_META[prob.level] || LEVEL_META.deco;
 
     if (dom.exBadge) {
-      dom.exBadge.className = `px-2.5 py-0.5 rounded-lg text-[11px] font-semibold shrink-0 ${lvl.cls}`;
+      dom.exBadge.className = 'ex-neutral-badge shrink-0';
       dom.exBadge.textContent = `${lvl.label} · #${prob.id}`;
     }
     if (dom.exTitle) renderInlineMath(dom.exTitle, prob.title);
@@ -1322,26 +1531,26 @@
         const answered = st.exStatus !== null;
         const isChosen = st.selectedOptIdx === idx;
 
-        let cls = 'fg-glass fg-interactive';
+        let extraCls = '';
         if (answered) {
           if (opt.isCorrect) {
-            cls = 'border border-emerald-500/80 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
+            extraCls = '!border-emerald-500/80 !bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
           } else if (isChosen) {
-            cls = 'border border-rose-500/80 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+            extraCls = '!border-rose-500/80 !bg-rose-500/15 text-rose-700 dark:text-rose-300';
           } else {
-            cls = 'fg-glass opacity-50';
+            extraCls = 'opacity-50';
           }
         }
 
-        btn.className = `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left text-xs transition ${cls}`;
+        btn.className = `ex-option-btn ${extraCls}`;
         const badgeCls =
           answered && opt.isCorrect
-            ? 'bg-emerald-500 text-white'
+            ? '!bg-emerald-500 !text-white !border-emerald-500'
             : answered && isChosen
-            ? 'bg-rose-500 text-white'
-            : 'bg-slate-200/70 dark:bg-slate-800/80';
+            ? '!bg-rose-500 !text-white !border-rose-500'
+            : '';
         const letterSpan = document.createElement('span');
-        letterSpan.className = `w-6 h-6 rounded-lg font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${badgeCls}`;
+        letterSpan.className = `ex-option-letter ${badgeCls}`;
         letterSpan.textContent = opt.letter;
         const labelSpan = document.createElement('span');
         labelSpan.className = 'leading-snug break-words';
@@ -1427,17 +1636,11 @@
     if (librePanel) librePanel.classList.toggle('hidden', next !== 'libre');
     if (simPanel) simPanel.classList.toggle('hidden', next !== 'simulacro');
 
-    const activeCls = ['bg-sky-500', 'text-white', 'shadow-sm', '!border-sky-500'];
-    const idleCls = ['opacity-75', 'hover:opacity-100'];
     if (btnLibre) {
       btnLibre.setAttribute('aria-selected', String(next === 'libre'));
-      activeCls.forEach((c) => btnLibre.classList.toggle(c, next === 'libre'));
-      idleCls.forEach((c) => btnLibre.classList.toggle(c, next !== 'libre'));
     }
     if (btnSim) {
       btnSim.setAttribute('aria-selected', String(next === 'simulacro'));
-      activeCls.forEach((c) => btnSim.classList.toggle(c, next === 'simulacro'));
-      idleCls.forEach((c) => btnSim.classList.toggle(c, next !== 'simulacro'));
     }
 
     if (next === 'simulacro') {
@@ -1460,15 +1663,13 @@
     barWrap.id = 'ex-subtabs-bar';
     barWrap.className = 'max-w-5xl mx-auto px-4 pt-4 pb-0';
     barWrap.innerHTML = `
-      <div class="fg-glass inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl" role="tablist" aria-label="Modo de ejercicios">
-        <button type="button" id="ex-subtab-libre" role="tab" aria-selected="true"
-          class="fg-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition bg-sky-500 text-white shadow-sm !border-sky-500">
-          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+      <div class="ex-segmented" role="tablist" aria-label="Modo de ejercicios">
+        <button type="button" id="ex-subtab-libre" role="tab" aria-selected="true" class="ex-seg-btn">
+          <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Práctica Libre</span>
         </button>
-        <button type="button" id="ex-subtab-simulacro" role="tab" aria-selected="false"
-          class="fg-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition opacity-75 hover:opacity-100">
-          <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+        <button type="button" id="ex-subtab-simulacro" role="tab" aria-selected="false" class="ex-seg-btn">
+          <i data-lucide="timer" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Simulacro con Tiempo</span>
         </button>
       </div>
@@ -1483,6 +1684,7 @@
   /* ==================== INICIALIZACIÓN ==================== */
 
   function init() {
+    injectExerciseLiquidGlassStyles();
     mountExerciseSubTabs();
     if (exercisesInitialized) {
       renderExercisesUI();
