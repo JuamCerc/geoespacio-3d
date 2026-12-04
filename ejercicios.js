@@ -238,15 +238,20 @@
 
   let nextProblemUid = 1;
 
-  function generateProblem(topic = 'todos', level = 'todos', forcedTplId = null) {
+  function generateProblem(topic = 'todos', level = 'todos', forcedTplId = null, opts = {}) {
     const tNorm = String(topic || 'todos').toLowerCase();
     const lNorm = String(level || 'todos').toLowerCase();
+    const excludeTplId = opts?.excludeTplId || null;
+    const preferredLevel = opts?.preferredLevel || null;
 
-    let candidates = PROBLEM_TEMPLATES;
+    let forcedTpl = null;
+    let fallbackCandidates = null;
     if (forcedTplId) {
       const exact = PROBLEM_TEMPLATES.find((t) => t.tplId === forcedTplId);
-      candidates = exact ? [exact] : PROBLEM_TEMPLATES;
-    } else {
+      forcedTpl = exact || null;
+    }
+
+    if (!forcedTpl && typeof bank.pickNextTemplate !== 'function') {
       let filtered = PROBLEM_TEMPLATES.filter((t) => {
         const okTopic = tNorm === 'todos' || t.topic.toLowerCase() === tNorm;
         const okLevel = lNorm === 'todos' || t.levels.includes(lNorm);
@@ -256,7 +261,7 @@
         filtered = PROBLEM_TEMPLATES.filter((t) => t.topic.toLowerCase() === tNorm);
       }
       if (!filtered.length) filtered = PROBLEM_TEMPLATES;
-      candidates = filtered;
+      fallbackCandidates = filtered;
     }
 
     const pickCombo = bank.pickFreshCombo || ((tpl) => {
@@ -268,10 +273,25 @@
     });
 
     let finalProb = null;
+    let chosenTpl = forcedTpl ||
+      (typeof bank.pickNextTemplate === 'function'
+        ? bank.pickNextTemplate(topic, level, { excludeTplId })
+        : pickOne(fallbackCandidates));
+
     for (let attempt = 0; attempt < 12; attempt++) {
-      const tpl = pickOne(candidates);
-      const assignedLevel = lNorm !== 'todos' && tpl.levels.includes(lNorm) ? lNorm : pickOne(tpl.levels);
-      const isDeco = assignedLevel === 'deco' ? true : Math.random() < 0.35;
+      const tpl = attempt === 0
+        ? chosenTpl
+        : forcedTpl ||
+          (fallbackCandidates
+            ? pickOne(fallbackCandidates)
+            : bank.pickNextTemplate(topic, level, { excludeTplId }));
+      const assignedLevel =
+        lNorm !== 'todos' && tpl.levels.includes(lNorm)
+          ? lNorm
+          : preferredLevel && tpl.levels.includes(preferredLevel)
+          ? preferredLevel
+          : pickOne(tpl.levels);
+      const isDeco = assignedLevel === 'deco' ? true : assignedLevel === 'esencial' ? false : Math.random() < 0.35;
       const combo = pickCombo(tpl);
       if (attempt === 0) bank.rememberKey?.(combo.key);
 
@@ -291,7 +311,7 @@
         unit: built.unit || tpl.unit,
         tex: built.tex || tpl.tex,
         params: built.params,
-        diagram: built.diagram || null,
+        diagram: assignedLevel === 'deco' ? null : built.diagram || null,
         prompt: built.prompt,
         answerNum: built.answerNum,
         answerRaw: built.answerRaw,
@@ -349,28 +369,32 @@
     });
   }
 
-  function generateBatch(count = 12, topic = st.exTopic, level = st.exLevel) {
-    const tNorm = String(topic || 'todos').toLowerCase();
+  const LEVEL_ROTATION = ['esencial', 'intermedio', 'avanzado', 'deco'];
+
+  function generateVariedBatch({ count = 12, topic = 'todos', level = 'todos' } = {}) {
+    const safeCount = Math.max(0, Number(count) || 0);
     const lNorm = String(level || 'todos').toLowerCase();
+    bank.resetDeck?.(topic, level);
 
-    let matching = PROBLEM_TEMPLATES.filter((t) => {
-      const okTopic = tNorm === 'todos' || t.topic.toLowerCase() === tNorm;
-      const okLevel = lNorm === 'todos' || t.levels.includes(lNorm);
-      return okTopic && okLevel;
-    });
-    if (!matching.length && tNorm !== 'todos') {
-      matching = PROBLEM_TEMPLATES.filter((t) => t.topic.toLowerCase() === tNorm);
-    }
-    if (!matching.length) matching = PROBLEM_TEMPLATES;
-
-    nextProblemUid = 1;
-    const pool = shuffle(matching);
     const batch = [];
-    for (let i = 0; i < count; i++) {
-      const tpl = pool[i % pool.length];
-      batch.push(generateProblem(topic, level, tpl.tplId));
+    let lastTplId = null;
+    for (let i = 0; i < safeCount; i++) {
+      const preferredLevel = lNorm === 'todos' ? LEVEL_ROTATION[i % LEVEL_ROTATION.length] : null;
+      const prob = generateProblem(topic, level, null, {
+        excludeTplId: lastTplId,
+        preferredLevel,
+      });
+      if (prob) {
+        batch.push(prob);
+        lastTplId = prob.tplId;
+      }
     }
+    return batch;
+  }
 
+  function generateBatch(count = 12, topic = st.exTopic, level = st.exLevel) {
+    nextProblemUid = 1;
+    const batch = generateVariedBatch({ count, topic, level });
     EXERCISES.splice(0, EXERCISES.length, ...batch);
     return batch;
   }
@@ -417,19 +441,142 @@
     renderNotebookExBar();
   }
 
+  function normalizeMathString(raw) {
+    if (raw === null || raw === undefined) return '';
+    let s = String(raw).trim().toLowerCase();
+    if (!s) return '';
+    s = s.replace(/,/g, '.');
+    s = s.replace(/^s\/\s*/i, '');
+    s = s.replace(/\s*(?:cm²|cm³|cm2|cm3|cm|dm²|dm³|dm|m²|m³|m2|m3|m|u²|u³|u|°)\s*$/i, '');
+    s = s.replace(/(?:sqrt|ra[ií]z)\s*\(/g, '√(');
+    s = s.replace(/(?:sqrt|ra[ií]z)\s+(\d+(?:\.\d+)?)/g, '√$1');
+    s = s.replace(/(?<![a-z])pi(?![a-z])/g, 'π');
+    return s.replace(/\s+/g, '');
+  }
+
+  function parseStrictMathAnswer(raw) {
+    const s = normalizeMathString(raw);
+    if (!s || !/^[0-9.+\-*/()π√]+$/.test(s)) return null;
+
+    let pos = 0;
+    const len = s.length;
+
+    function parseNumber() {
+      const start = pos;
+      let dots = 0;
+      while (pos < len && ((s[pos] >= '0' && s[pos] <= '9') || s[pos] === '.')) {
+        if (s[pos] === '.') dots += 1;
+        pos += 1;
+      }
+      if (pos === start || dots > 1) return null;
+      const str = s.slice(start, pos);
+      if (str === '.') return null;
+      const num = Number(str);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parsePrimary() {
+      if (pos >= len) return null;
+      const ch = s[pos];
+      if ((ch >= '0' && ch <= '9') || ch === '.') {
+        return parseNumber();
+      }
+      if (ch === 'π') {
+        pos += 1;
+        return Math.PI;
+      }
+      if (ch === '√') {
+        pos += 1;
+        if (pos >= len) return null;
+        let inner;
+        if (s[pos] === '(') {
+          pos += 1;
+          inner = parseExpr();
+          if (inner === null || pos >= len || s[pos] !== ')') return null;
+          pos += 1;
+        } else {
+          inner = parseNumber();
+        }
+        if (inner === null || inner < 0) return null;
+        return Math.sqrt(inner);
+      }
+      if (ch === '(') {
+        pos += 1;
+        const val = parseExpr();
+        if (val === null || pos >= len || s[pos] !== ')') return null;
+        pos += 1;
+        return val;
+      }
+      return null;
+    }
+
+    function parseUnary() {
+      if (pos < len && (s[pos] === '+' || s[pos] === '-')) {
+        const sign = s[pos] === '-' ? -1 : 1;
+        pos += 1;
+        const val = parseUnary();
+        return val === null ? null : sign * val;
+      }
+      return parsePrimary();
+    }
+
+    function parseTerm() {
+      let left = parseUnary();
+      if (left === null) return null;
+      while (pos < len) {
+        const ch = s[pos];
+        if (ch === '*' || ch === '/') {
+          pos += 1;
+          const right = parseUnary();
+          if (right === null) return null;
+          if (ch === '/') {
+            if (right === 0) return null;
+            left = left / right;
+          } else {
+            left = left * right;
+          }
+        } else if (ch === '(' || ch === 'π' || ch === '√' || (ch >= '0' && ch <= '9')) {
+          const right = parseUnary();
+          if (right === null) return null;
+          left = left * right;
+        } else {
+          break;
+        }
+      }
+      return left;
+    }
+
+    function parseExpr() {
+      let left = parseTerm();
+      if (left === null) return null;
+      while (pos < len && (s[pos] === '+' || s[pos] === '-')) {
+        const op = s[pos];
+        pos += 1;
+        const right = parseTerm();
+        if (right === null) return null;
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    const result = parseExpr();
+    if (result === null || pos !== len || !Number.isFinite(result)) return null;
+    return result;
+  }
+
   function checkExercise() {
-    if (!st.activeEx) return;
+    if (!st.activeEx || st.exStatus !== null) return;
     const raw = String(st.exAnswer || '').trim();
     if (!raw) return;
 
-    const clean = raw.toLowerCase().replace(/\s+/g, '');
-    const targetRaw = String(st.activeEx.answerRaw || '').toLowerCase().replace(/\s+/g, '');
-    const targetLabel = String(st.activeEx.answerLabel || '').toLowerCase().replace(/\s+/g, '');
-    let ok = clean === targetRaw || clean === targetLabel;
+    const clean = normalizeMathString(raw);
+    const targetRaw = normalizeMathString(st.activeEx.answerRaw || '');
+    const targetLabel = normalizeMathString(st.activeEx.answerLabel || '');
+    let ok = Boolean(clean) && (clean === targetRaw || clean === targetLabel);
 
     if (!ok) {
-      const numVal = parseFloat(raw.replace(',', '.'));
-      if (Number.isFinite(numVal) && Number.isFinite(st.activeEx.answerNum)) {
+      const numVal = parseStrictMathAnswer(raw);
+      if (numVal !== null && Number.isFinite(numVal) && Number.isFinite(st.activeEx.answerNum)) {
         const tol = Math.max(0.08, Math.abs(st.activeEx.answerNum) * 0.02);
         ok = Math.abs(numVal - st.activeEx.answerNum) <= tol;
       }
@@ -1389,7 +1536,9 @@
     dom.btnExCheck?.addEventListener('click', checkExercise);
     dom.btnExRegen?.addEventListener('click', () => {
       if (!st.activeEx) return;
-      const fresh = generateProblem(st.exTopic, st.exLevel, st.activeEx.tplId);
+      const fresh = generateProblem(st.exTopic, st.exLevel, null, {
+        excludeTplId: st.activeEx.tplId,
+      });
       const idx = EXERCISES.findIndex((e) => e.id === st.activeEx.id);
       if (idx >= 0) EXERCISES[idx] = fresh;
       renderExercisesGrid();
@@ -1449,6 +1598,8 @@
     checkExercise,
     solveInNotebook,
     generateProblem,
+    generateVariedBatch,
+    parseStrictMathAnswer,
     renderInlineMath,
     renderRichResolution,
   };

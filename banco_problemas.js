@@ -320,6 +320,114 @@
     return true;
   }
 
+  function getEligibleTemplates(topic = 'todos', level = 'todos') {
+    const tNorm = String(topic || 'todos').toLowerCase();
+    const lNorm = String(level || 'todos').toLowerCase();
+    let filtered = PROBLEM_TEMPLATES.filter((t) => {
+      const okTopic = tNorm === 'todos' || t.topic.toLowerCase() === tNorm;
+      const okLevel = lNorm === 'todos' || (Array.isArray(t.levels) && t.levels.includes(lNorm));
+      return okTopic && okLevel;
+    });
+    if (!filtered.length && tNorm !== 'todos') {
+      filtered = PROBLEM_TEMPLATES.filter((t) => t.topic.toLowerCase() === tNorm);
+    }
+    if (!filtered.length) filtered = PROBLEM_TEMPLATES.slice();
+    return filtered;
+  }
+
+  // Baraja sin reemplazo indexada por (topic, level)
+  const deckStateByKey = new Map();
+
+  function drawIdFromSingleDeck(deck, eligibleIds, excludeTplId = null) {
+    if (!eligibleIds.length) return null;
+    deck.queue = deck.queue.filter((id) => eligibleIds.includes(id));
+
+    if (deck.queue.length === 0) {
+      deck.queue = shuffle(eligibleIds);
+      if (deck.queue.length >= 2 && deck.lastTplId && deck.queue[0] === deck.lastTplId) {
+        const swapIdx = randInt(1, deck.queue.length - 1);
+        [deck.queue[0], deck.queue[swapIdx]] = [deck.queue[swapIdx], deck.queue[0]];
+      }
+    }
+
+    if (excludeTplId && eligibleIds.length >= 2 && deck.queue[0] === excludeTplId) {
+      const altIdx = deck.queue.findIndex((id, idx) => idx > 0 && id !== excludeTplId);
+      if (altIdx >= 0) {
+        [deck.queue[0], deck.queue[altIdx]] = [deck.queue[altIdx], deck.queue[0]];
+      } else {
+        deck.queue = shuffle(eligibleIds);
+        if (deck.queue[0] === excludeTplId) {
+          const idx2 = deck.queue.findIndex((id) => id !== excludeTplId);
+          if (idx2 > 0) [deck.queue[0], deck.queue[idx2]] = [deck.queue[idx2], deck.queue[0]];
+        }
+      }
+    }
+
+    const chosenId = deck.queue.shift();
+    deck.lastTplId = chosenId;
+    return chosenId;
+  }
+
+  function resetDeck(topic = null, level = null) {
+    if (topic === null && level === null) {
+      deckStateByKey.clear();
+      return;
+    }
+    const tNorm = String(topic || 'todos').toLowerCase();
+    const lNorm = String(level || 'todos').toLowerCase();
+    deckStateByKey.delete(`${tNorm}|${lNorm}`);
+  }
+
+  function pickNextTemplate(topic = 'todos', level = 'todos', opts = {}) {
+    const tNorm = String(topic || 'todos').toLowerCase();
+    const lNorm = String(level || 'todos').toLowerCase();
+    const excludeTplId = opts?.excludeTplId || null;
+    const key = `${tNorm}|${lNorm}`;
+
+    if (tNorm !== 'todos') {
+      const eligible = getEligibleTemplates(tNorm, lNorm);
+      const eligibleIds = eligible.map((t) => t.tplId);
+      if (!deckStateByKey.has(key)) {
+        deckStateByKey.set(key, { queue: [], lastTplId: null });
+      }
+      const deck = deckStateByKey.get(key);
+      const chosenId = drawIdFromSingleDeck(deck, eligibleIds, excludeTplId);
+      return eligible.find((t) => t.tplId === chosenId) || eligible[0] || null;
+    }
+
+    // topic === 'todos': round-robin barajado sobre los 6 temas (evitando ráfagas)
+    const eligibleAll = getEligibleTemplates('todos', lNorm);
+    const activeTopics = TOPICS.filter((tp) =>
+      eligibleAll.some((t) => t.topic.toLowerCase() === tp.toLowerCase())
+    );
+    if (!activeTopics.length) return eligibleAll[0] || null;
+
+    if (!deckStateByKey.has(key)) {
+      deckStateByKey.set(key, { topicQueue: [], lastTopic: null, subDecks: new Map() });
+    }
+    const master = deckStateByKey.get(key);
+    master.topicQueue = master.topicQueue.filter((tp) => activeTopics.includes(tp));
+
+    if (master.topicQueue.length === 0) {
+      master.topicQueue = shuffle(activeTopics);
+      if (master.topicQueue.length >= 2 && master.lastTopic && master.topicQueue[0] === master.lastTopic) {
+        const swapIdx = randInt(1, master.topicQueue.length - 1);
+        [master.topicQueue[0], master.topicQueue[swapIdx]] = [master.topicQueue[swapIdx], master.topicQueue[0]];
+      }
+    }
+
+    const chosenTopic = master.topicQueue.shift();
+    master.lastTopic = chosenTopic;
+    const topicEligible = eligibleAll.filter((t) => t.topic === chosenTopic);
+    const topicIds = topicEligible.map((t) => t.tplId);
+    if (!master.subDecks.has(chosenTopic)) {
+      master.subDecks.set(chosenTopic, { queue: [], lastTplId: null });
+    }
+    const subDeck = master.subDecks.get(chosenTopic);
+    const chosenId = drawIdFromSingleDeck(subDeck, topicIds, excludeTplId);
+    return topicEligible.find((t) => t.tplId === chosenId) || topicEligible[0] || null;
+  }
+
   const ENGINE = {
     randInt,
     pickOne,
@@ -334,6 +442,9 @@
     formatTexWithUnit,
     buildSmartOptions,
     validateProblem,
+    getEligibleTemplates,
+    pickNextTemplate,
+    resetDeck,
   };
 
   // Memoria circular anti-repetición (tplId|targetId)
@@ -715,7 +826,7 @@
     {
       tplId: 'pucp_tri_lineas_notables',
       topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['hm_acutangulo', 'mediatrices_rect'],
       title: 'Líneas notables en el triángulo',
       graphKey: 'triangulo_rect',
@@ -884,7 +995,7 @@
     {
       tplId: 'pucp_tri_semejanza',
       topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado', 'deco'],
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
       targets: ['cuadrado_inscrito', 'prolongacion_trapecio'],
       title: 'Semejanza de triángulos',
       graphKey: 'triangulo_oblicuo',
@@ -978,7 +1089,7 @@
     {
       tplId: 'pucp_tri_proporcionalidad',
       topic: 'Triángulos',
-      levels: ['intermedio', 'deco'],
+      levels: ['esencial', 'intermedio', 'deco'],
       targets: ['romboide_alturas', 'incentro_razon'],
       title: 'Proporcionalidad geométrica',
       graphKey: 'cuadrilatero',
@@ -1178,7 +1289,7 @@
     {
       tplId: 'pucp_cuad_rombo_trapecio',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['intermedio', 'avanzado', 'deco'],
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
       targets: ['rombo_perim', 'trapecio_diag_perp'],
       title: 'Rombo y trapecio métrico',
       graphKey: 'cuadrilatero',
@@ -1305,7 +1416,7 @@
     {
       tplId: 'pucp_cuad_trazos',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['punto_diag_cuad', 'trapecio_bisectrices'],
       title: 'Trazos auxiliares en cuadriláteros',
       graphKey: 'cuadrilatero',
@@ -1389,7 +1500,7 @@
     {
       tplId: 'pucp_circ_tangente_rueda',
       topic: 'Circunferencia',
-      levels: ['intermedio', 'avanzado', 'deco'],
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
       targets: ['tangente_comun', 'rueda_escalon'],
       title: 'Tangencia y distancias entre circunferencias',
       graphKey: 'circunferencia',
@@ -1476,7 +1587,7 @@
     {
       tplId: 'pucp_circ_inscrita',
       topic: 'Circunferencia',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['trapecio_inradio', 'rombo_diametro'],
       title: 'Circunferencia inscrita en cuadriláteros',
       graphKey: 'circunferencia',
@@ -1748,7 +1859,7 @@
     {
       tplId: 'pucp_area_razon_paralela',
       topic: 'Áreas de Regiones Planas',
-      levels: ['intermedio', 'avanzado', 'deco'],
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
       targets: ['paralela_razon', 'baricentro_ceviana'],
       title: 'Relación de áreas por paralela y baricentro',
       graphKey: 'triangulo_oblicuo',
@@ -1795,11 +1906,20 @@
         const q = n * n - p;
         const ac = n * randInt(2, 6);
         const mn = (ac * m) / n;
+        const rawDistractors = [
+          Math.max(1, Math.round((ac * p) / (p + q))),
+          ac - mn,
+          Math.round((ac * n) / (m + n)),
+          mn + 2,
+          mn + 4,
+          Math.max(1, mn - 1),
+          mn + 1,
+        ].filter((v) => Number.isFinite(v) && v > 0 && v !== mn);
         const opt = buildSmartOptions({
           correctTex: String(mn),
           correctRaw: String(mn),
           correctNum: mn,
-          distractors: [Math.round((ac * p) / (p + q)), ac - mn, Math.round((ac * n) / (m + n)), mn + 2, mn + 4, Math.max(1, mn - 1)],
+          distractors: rawDistractors,
           unit: 'cm',
         });
         return {
@@ -1828,7 +1948,7 @@
     {
       tplId: 'pucp_area_heron_inradio',
       topic: 'Áreas de Regiones Planas',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['heron_area', 'inradio_tri', 'area_agm'],
       title: 'Área triangular, Herón e inradio',
       graphKey: 'triangulo_oblicuo',
@@ -2037,7 +2157,7 @@
     {
       tplId: 'pucp_area_circulares',
       topic: 'Áreas de Regiones Planas',
-      levels: ['intermedio', 'avanzado', 'deco'],
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
       targets: ['circ_en_sector60', 'equiv_circ_sector', 'tres_arcos_eq'],
       title: 'Áreas de regiones circulares y sombreadas',
       graphKey: 'sector_circular',
@@ -2587,7 +2707,7 @@
     {
       tplId: 'pucp_graf_cong_base_media_notable',
       topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['hallar_pq', 'hallar_ac'],
       title: 'Base media y triángulo rectángulo notable',
       graphKey: 'triangulo_oblicuo',
@@ -2690,7 +2810,7 @@
     {
       tplId: 'pucp_graf_cuad_rect_romboide',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['main'],
       title: 'Rectángulo acoplado a romboide',
       graphKey: 'cuadrilatero',
@@ -2736,7 +2856,7 @@
     {
       tplId: 'pucp_graf_cuad_trapecio_rect_pm',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['main'],
       title: 'Trapecio rectángulo y punto medio lateral',
       graphKey: 'trapecio',
@@ -2879,7 +2999,7 @@
     {
       tplId: 'pucp_graf_circ_tangentes_perp',
       topic: 'Circunferencia',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['main'],
       title: 'Tangentes exteriores y perpendicular a tangente',
       graphKey: 'circunferencia',
@@ -3116,7 +3236,7 @@
     {
       tplId: 'pucp_graf_area_eq_rombo',
       topic: 'Áreas de Regiones Planas',
-      levels: ['intermedio', 'avanzado'],
+      levels: ['esencial', 'intermedio', 'avanzado'],
       targets: ['tri_eq_sector', 'rombo_4sectores', 'tri_3arcos'],
       title: 'Regiones sombreadas con sectores y equiláteros',
       graphKey: 'sector_circular',
@@ -5554,5 +5674,8 @@
     pickFreshCombo,
     rememberKey,
     registerTemplates,
+    getEligibleTemplates,
+    pickNextTemplate,
+    resetDeck,
   };
 })();

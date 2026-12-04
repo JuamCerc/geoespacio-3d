@@ -267,6 +267,11 @@
   }
 
   function buildQuestionBatch(count, topic, level) {
+    if (GeoApp.ejercicios && typeof GeoApp.ejercicios.generateVariedBatch === 'function') {
+      const varied = GeoApp.ejercicios.generateVariedBatch({ count, topic, level });
+      if (Array.isArray(varied) && varied.length) return varied;
+    }
+
     const bank = getBank();
     const templates = Array.isArray(bank.TEMPLATES) ? bank.TEMPLATES : [];
     const gen = GeoApp.ejercicios?.generateProblem;
@@ -1270,6 +1275,7 @@
     pause,
     resumeIfPaused,
     isRunning,
+    _buildQuestionBatch: buildQuestionBatch,
     _computeResults: computeResults,
     _history: {
       loadHistory,
