@@ -2739,86 +2739,649 @@
       },
     },
 
-    // ==================== 3. POLÍGONOS Y CUADRILÁTEROS (3 plantillas PUCP) ====================
+    // ==================== PDF 3A: CAP. 1 (RELACIONES MÉTRICAS) Y CAP. 2 (POLÍGONOS REGULARES) ====================
     {
-      tplId: 'pucp_poli_regulares',
+      tplId: 'pdf3_met_tri_rect_proy',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['altura_proyecciones', 'ceviana_isoceles_ab'],
+      title: 'Relaciones métricas en el triángulo rectángulo',
+      graphKey: 'triangulo_rect',
+      unit: 'cm',
+      tex: 'h^2 = m \\cdot n,\\; AB^2 = c \\cdot m',
+      build({ isDeco, targetId }) {
+        if (targetId === 'ceviana_isoceles_ab') {
+          const tuples = [];
+          for (let m = 2; m <= 9; m++) {
+            for (let n = 2; n <= 12; n++) {
+              if (tuples.length < 36) {
+                const sq = m * (2 * m + n);
+                tuples.push({ m, n, af: 2 * m, sq, sim: simplifySqrt(sq) });
+              }
+            }
+          }
+          const { m, n, af, sq, sim } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: sim.tex,
+            correctRaw: sim.raw,
+            correctNum: sim.num,
+            distractors: [
+              { tex: simplifySqrt(af * n).tex, raw: simplifySqrt(af * n).raw, num: Math.sqrt(af * n) },
+              { tex: simplifySqrt(m * n).tex, raw: simplifySqrt(m * n).raw, num: Math.sqrt(m * n) },
+              { tex: String(m + n), raw: String(m + n), num: m + n },
+              { tex: String(af + n), raw: String(af + n), num: af + n },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Cateto con ceviana isósceles en triángulo rectángulo',
+            unit: 'cm',
+            params: { a: af + n, b: Math.max(4, Math.round(sim.num)), c: af },
+            diagram: isDeco ? null : {
+              type: 'pdf3_met_tri_rect',
+              data: { mode: 'ceviana_iso', m, n, afLabel: `${af}`, fcLabel: `${n}`, xLabel: 'x' },
+            },
+            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), se traza la ceviana interior $BF$ ($F \\in AC$) tal que $AB = BF$. Si $AF = ${af}\\text{ cm}$ y $FC = ${n}\\text{ cm}$, calcula $AB = x$.`,
+            answerNum: sim.num,
+            answerRaw: sim.raw,
+            formulasUsed: [
+              { name: 'Altura en triángulo isósceles $ABF$', tex: 'AH = HF = \\frac{AF}{2}', note: 'Al trazar la altura $BH$ desde $B$, divide a la base $AF$ por la mitad.' },
+              { name: 'Teorema del cateto', tex: 'AB^2 = AC \\cdot AH', note: 'El cuadrado de un cateto es igual al producto de la hipotenusa por su proyección.' },
+            ],
+            steps: [
+              { title: 'Trazar la altura $BH$ en $\\triangle ABF$', text: `Como $AB = BF$, la altura $BH$ biseca a $AF$: $AH = \\frac{${af}}{2} = ${m}\\text{ cm}$.` },
+              { title: 'Aplicar el teorema del cateto en $\\triangle ABC$', text: `La hipotenusa total mide $AC = ${af} + ${n} = ${af + n}\\text{ cm}$:`, tex: `x^2 = (${af + n})(${m}) = ${sq} \\implies x = ${sim.tex}\\text{ cm}` },
+            ],
+            tip: 'Al ver $AB = BF$ dentro de un triángulo rectángulo, baja la altura $BH$ para partir $AF$ en dos mitades iguales y aplica $AB^2 = AC\\cdot AH$.',
+            hint: `AH = ${m}, AC = ${af + n} → AB = √(${m}·${af + n}) = ${sim.raw} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'altura_proyecciones'
+        const tuples = [];
+        for (let m = 2; m <= 12; m++) {
+          for (let n = 3; n <= 16; n++) {
+            if (m !== n && tuples.length < 36) {
+              const sq = m * n;
+              tuples.push({ m, n, sq, sim: simplifySqrt(sq) });
+            }
+          }
+        }
+        const { m, n, sq, sim } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: sim.tex,
+          correctRaw: sim.raw,
+          correctNum: sim.num,
+          distractors: [
+            { tex: formatFrac(m + n, 2), raw: formatFracRaw(m + n, 2), num: (m + n) / 2 },
+            { tex: simplifySqrt(m * (m + n)).tex, raw: simplifySqrt(m * (m + n)).raw, num: Math.sqrt(m * (m + n)) },
+            { tex: String(m + n), raw: String(m + n), num: m + n },
+            { tex: String(Math.abs(n - m) + 2), raw: String(Math.abs(n - m) + 2), num: Math.abs(n - m) + 2 },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Altura relativa a la hipotenusa y proyecciones',
+          unit: 'cm',
+          params: { a: m + n, b: m, c: n },
+          diagram: isDeco ? null : {
+            type: 'pdf3_met_tri_rect',
+            data: { mode: 'altura_proy', m, n, mLabel: `${m}`, nLabel: `${n}`, hLabel: 'x' },
+          },
+          prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), se traza la altura $BH$ relativa a la hipotenusa $AC$. Si las proyecciones de los catetos sobre la hipotenusa miden $AH = ${m}\\text{ cm}$ y $HC = ${n}\\text{ cm}$, calcula $BH = x$.`,
+          answerNum: sim.num,
+          answerRaw: sim.raw,
+          formulasUsed: [
+            { name: 'Teorema de la altura', tex: 'BH^2 = AH \\cdot HC', note: 'La altura relativa a la hipotenusa es media proporcional entre las proyecciones de los catetos.' },
+          ],
+          steps: [
+            { title: 'Aplicar el teorema de la altura', text: 'Sustituimos ambas proyecciones en $x^2 = m \\cdot n$:', tex: `x^2 = ${m} \\cdot ${n} = ${sq}` },
+            { title: 'Extraer y simplificar la raíz', text: 'Tomamos la raíz cuadrada positiva:', tex: `x = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+          ],
+          tip: 'La altura relativa a la hipotenusa nunca es el promedio $(m+n)/2$: siempre es la media geométrica $\\sqrt{mn}$.',
+          hint: `x = √(${m}·${n}) = ${sim.raw} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_met_tang_cuad_deco',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['tangente_comun_ext', 'cuadrado_circ_radio', 'rueda_ladrillo_deco'],
+      title: 'Tangente común, cuadrado con circunferencia y rueda',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 't = \\sqrt{d^2 - (R - r)^2},\\; R = \\frac{5a}{8}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'rueda_ladrillo_deco') {
+          const tuples = [];
+          for (let h = 2; h <= 10; h++) {
+            for (let d = h + 2; d <= h + 18; d++) {
+              const num = d * d + h * h;
+              const den = 2 * h;
+              if (num % h === 0 && tuples.length < 36) {
+                const g = gcd(num, den);
+                tuples.push({
+                  h,
+                  d,
+                  num,
+                  den,
+                  val: num / den,
+                  texAns: formatFrac(num, den),
+                  rawAns: g === den ? String(num / den) : `${num / g}/${den / g}`,
+                });
+              }
+            }
+          }
+          const { h, d, num, den, val, texAns, rawAns } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: val,
+            distractors: [
+              { tex: formatFrac(num, h), raw: formatFracRaw(num, h), num: num / h },
+              { tex: String(d + h), raw: String(d + h), num: d + h },
+              { tex: formatFrac(d * d - h * h, den), raw: formatFracRaw(d * d - h * h, den), num: (d * d - h * h) / den },
+              { tex: String(Math.round(val) + 3), raw: String(Math.round(val) + 3), num: Math.round(val) + 3 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Rueda apoyada contra un ladrillo o escalón (DECO)',
+            unit: 'cm',
+            params: { r: Math.max(4, Math.round(val)) },
+            diagram: null,
+            prompt: `Una rueda circular descansa sobre el piso horizontal y topa contra la esquina superior de un bloque rectangular de $${h}\\text{ cm}$ de altura. Si la distancia horizontal entre el punto de apoyo en el piso y la cara vertical del bloque es $${d}\\text{ cm}$, calcula el radio $R$ de la rueda.`,
+            answerNum: val,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Teorema de Pitágoras con el radio', tex: '(R - h)^2 + d^2 = R^2 \\implies R = \\frac{d^2 + h^2}{2h}', note: 'El centro $O$ está a altura $R$ sobre el piso.' },
+            ],
+            steps: [
+              { title: 'Plantear Pitágoras', text: 'La diferencia vertical hasta la esquina es $R - h$ y la horizontal es $d$:', tex: `(R - ${h})^2 + ${d}^2 = R^2` },
+              { title: 'Despejar $R$', text: 'Al expandir se cancela $R^2$:', tex: `${2 * h}R = ${d * d} + ${h * h} = ${num} \\implies R = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'Al expandir $(R - h)^2 + d^2 = R^2$, el término $R^2$ se cancela de inmediato y queda $R = \\frac{d^2 + h^2}{2h}$.',
+            hint: `R = (${d}² + ${h}²)/(2·${h}) = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'cuadrado_circ_radio') {
+          const aVals = [];
+          for (let a = 4; a <= 40; a++) aVals.push(a); // 37 valores
+          const a = pickOne(aVals);
+          const num = 5 * a;
+          const g = gcd(num, 8);
+          const texAns = formatFrac(num, 8);
+          const rawAns = g === 8 ? String(num / 8) : `${num / g}/${8 / g}`;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / 8,
+            distractors: [
+              { tex: formatFrac(a, 2), raw: formatFracRaw(a, 2), num: a / 2 },
+              { tex: formatFrac(3 * a, 4), raw: formatFracRaw(3 * a, 4), num: (3 * a) / 4 },
+              { tex: formatFrac(3 * a, 8), raw: formatFracRaw(3 * a, 8), num: (3 * a) / 8 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Circunferencia en un cuadrado',
+            unit: 'cm',
+            params: { r: Math.max(3, Math.round(num / 8)) },
+            diagram: isDeco ? null : {
+              type: 'pdf3_met_tang_cuad',
+              data: { mode: 'cuad_circ', a, aLabel: `${a}`, xLabel: 'x' },
+            },
+            prompt: `Una circunferencia pasa por dos vértices consecutivos $B$ y $C$ de un cuadrado $ABCD$ de lado $${a}\\text{ cm}$ y es tangente al lado opuesto $AD$ en $T$. Halla el radio $x$ de la circunferencia.`,
+            answerNum: num / 8,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Pitágoras por simetría en el cuadrado', tex: '(a - R)^2 + \\left(\\frac{a}{2}\\right)^2 = R^2 \\implies R = \\frac{5a}{8}', note: 'El centro $O$ equidista $\\frac{a}{2}$ de $AB$ y $CD$.' },
+            ],
+            steps: [
+              { title: 'Plantear el triángulo rectángulo hacia el vértice $B$', text: `La distancia de $O$ a $BC$ es $${a} - x$ y de $O$ a $AB$ es $\\frac{${a}}{2}$:`, tex: `(${a} - x)^2 + \\left(\\frac{${a}}{2}\\right)^2 = x^2` },
+              { title: 'Despejar $x$', text: 'Al cancelar $x^2$ resulta la relación clásica $\\frac{5a}{8}$:', tex: `x = \\frac{5(${a})}{8} = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'Propiedad fija PUCP: el radio de esta circunferencia siempre es $\\frac{5}{8}$ del lado del cuadrado.',
+            hint: `x = 5(${a})/8 = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'tangente_comun_ext'
+        const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+        const tuples = [];
+        for (const [a0, b0, c0] of triples) {
+          for (let k = 1; k <= 4; k++) {
+            const diffR = k * a0;
+            const t = k * b0;
+            const d = k * c0;
+            const r = Math.max(2, Math.floor((d - diffR - 2) / 3));
+            const R = r + diffR;
+            if (d > R + r) tuples.push({ R, r, d, t, diffR });
+          }
+        }
+        const { R, r, d, t, diffR } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(t),
+          correctRaw: String(t),
+          correctNum: t,
+          distractors: [d - (R - r), R + r, t + 2, Math.max(2, t - 3)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Tangente común exterior a dos circunferencias',
+          unit: 'cm',
+          params: { r: R, r2: r },
+          diagram: isDeco ? null : {
+            type: 'pdf3_met_tang_cuad',
+            data: { mode: 'tang_ext', R, r, d, RLabel: `${R}`, rLabel: `${r}`, dLabel: `${d}`, xLabel: 'x' },
+          },
+          prompt: `Dos circunferencias exteriores de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ tienen sus centros separados por una distancia $O_1O_2 = ${d}\\text{ cm}$. Calcula la longitud del segmento tangente común exterior $T_1T_2 = x$.`,
+          answerNum: t,
+          answerRaw: String(t),
+          formulasUsed: [
+            { name: 'Tangente común exterior', tex: 'x = \\sqrt{d^2 - (R - r)^2}', note: 'Donde $d$ es la distancia entre centros.' },
+          ],
+          steps: [
+            { title: 'Aplicar Pitágoras con la diferencia de radios', text: `La diferencia de radios es $R - r = ${R} - ${r} = ${diffR}\\text{ cm}$:`, tex: `x = \\sqrt{${d}^2 - ${diffR}^2} = \\sqrt{${d * d - diffR * diffR}} = ${t}\\text{ cm}` },
+          ],
+          tip: 'Usa $(R - r)$ en tangente común EXTERIOR y $(R + r)$ solo en tangente común INTERIOR.',
+          hint: `x = √(${d}² − (${R}−${r})²) = ${t} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_met_circ_potencia',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['teorema_cuerdas', 'teorema_tangente', 'teorema_secantes'],
+      title: 'Potencia de un punto: cuerdas, tangente y secantes',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'AE\\cdot EB = CE\\cdot ED,\\; PT^2 = PA\\cdot PB,\\; PA\\cdot PB = PC\\cdot PD',
+      build({ isDeco, targetId }) {
+        if (targetId === 'teorema_tangente') {
+          const tuples = [];
+          for (let pa = 3; pa <= 12; pa++) {
+            for (let ab = 4; ab <= 16; ab++) {
+              if (tuples.length < 36) {
+                const pb = pa + ab;
+                tuples.push({ pa, ab, pb, sq: pa * pb, sim: simplifySqrt(pa * pb) });
+              }
+            }
+          }
+          const { pa, ab, pb, sq, sim } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: sim.tex,
+            correctRaw: sim.raw,
+            correctNum: sim.num,
+            distractors: [
+              { tex: simplifySqrt(pa * ab).tex, raw: simplifySqrt(pa * ab).raw, num: Math.sqrt(pa * ab) },
+              { tex: formatFrac(pa + pb, 2), raw: formatFracRaw(pa + pb, 2), num: (pa + pb) / 2 },
+              { tex: String(ab), raw: String(ab), num: ab },
+              { tex: String(pb), raw: String(pb), num: pb },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Teorema de la tangente y la secante',
+            unit: 'cm',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_met_potencia',
+              data: { mode: 'tangente', ptLabel: 'x', paLabel: `${pa}`, abLabel: `${ab}` },
+            },
+            prompt: `Desde un punto exterior $P$ se trazan la tangente $PT$ ($T$ punto de tangencia) y la secante $PAB$ a una circunferencia. Si $PA = ${pa}\\text{ cm}$ y $AB = ${ab}\\text{ cm}$, calcula $PT = x$.`,
+            answerNum: sim.num,
+            answerRaw: sim.raw,
+            formulasUsed: [
+              { name: 'Teorema de la tangente y secante', tex: 'PT^2 = PA \\cdot PB', note: 'Donde $PB = PA + AB$ es la secante completa.' },
+            ],
+            steps: [
+              { title: 'Calcular la secante completa $PB$', text: 'Sumamos $PA + AB$:', tex: `PB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
+              { title: 'Aplicar potencia desde $P$', text: 'Sustituimos en $x^2 = PA \\cdot PB$:', tex: `x = \\sqrt{${pa} \\cdot ${pb}} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+            ],
+            tip: 'Error clásico: multiplicar $PA \\cdot AB$ en lugar de $PA \\cdot PB$. Siempre incluye toda la secante.',
+            hint: `PT = √(${pa}·${pb}) = ${sim.raw} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'teorema_secantes') {
+          const tuples = [];
+          for (let pa = 3; pa <= 9; pa++) {
+            for (let ab = 3; ab <= 12; ab++) {
+              for (let pc = 2; pc < pa + ab; pc++) {
+                const pb = pa + ab;
+                if ((pa * pb) % pc === 0) {
+                  const pd = (pa * pb) / pc;
+                  const cd = pd - pc;
+                  if (cd >= 2 && cd <= 28 && tuples.length < 36) {
+                    tuples.push({ pa, ab, pb, pc, cd, pd });
+                  }
+                }
+              }
+            }
+          }
+          const { pa, ab, pb, pc, cd, pd } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(cd),
+            correctRaw: String(cd),
+            correctNum: cd,
+            distractors: [pd, Math.round((pa * ab) / pc) || cd + 3, cd + 4, Math.max(1, cd - 2)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Teorema de las dos secantes',
+            unit: 'cm',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_met_potencia',
+              data: { mode: 'secantes', paLabel: `${pa}`, abLabel: `${ab}`, pcLabel: `${pc}`, cdLabel: 'x' },
+            },
+            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PCD$ a una circunferencia. Si $PA = ${pa}\\text{ cm}$, $AB = ${ab}\\text{ cm}$ y $PC = ${pc}\\text{ cm}$, calcula $CD = x$.`,
+            answerNum: cd,
+            answerRaw: String(cd),
+            formulasUsed: [
+              { name: 'Teorema de las secantes', tex: 'PA \\cdot PB = PC \\cdot PD', note: 'El producto del tramo externo por la secante completa es constante.' },
+            ],
+            steps: [
+              { title: 'Hallar la secante completa $PB$', text: 'Sumamos $PA + AB$:', tex: `PB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
+              { title: 'Despejar $PD$ y luego $CD$', text: 'Aplicamos $PA\\cdot PB = PC\\cdot PD$:', tex: `${pa} \\cdot ${pb} = ${pc} \\cdot PD \\implies PD = ${pd}\\text{ cm} \\implies x = ${pd} - ${pc} = ${cd}\\text{ cm}` },
+            ],
+            tip: 'Con secantes siempre despeja primero la secante total $PD$ y al final resta el tramo exterior $PC$.',
+            hint: `PD = (${pa}·${pb})/${pc} = ${pd} → x = ${pd} − ${pc} = ${cd} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'teorema_cuerdas'
+        const tuples = [];
+        for (let ae = 3; ae <= 10; ae++) {
+          for (let eb = 4; eb <= 12; eb++) {
+            for (let ce = 2; ce <= 9; ce++) {
+              const num = ae * eb;
+              if (ae !== ce && eb !== ce && tuples.length < 36) {
+                const g = gcd(num, ce);
+                tuples.push({
+                  ae,
+                  eb,
+                  ce,
+                  num,
+                  val: num / ce,
+                  texAns: formatFrac(num, ce),
+                  rawAns: g === ce ? String(num / ce) : `${num / g}/${ce / g}`,
+                });
+              }
+            }
+          }
+        }
+        const { ae, eb, ce, num, val, texAns, rawAns } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: val,
+          distractors: [
+            { tex: formatFrac(ae + eb, 2), raw: formatFracRaw(ae + eb, 2), num: (ae + eb) / 2 },
+            { tex: formatFrac(ce * eb, ae), raw: formatFracRaw(ce * eb, ae), num: (ce * eb) / ae },
+            { tex: String(ae + eb - ce > 0 ? ae + eb - ce : ae + eb), raw: String(ae + eb - ce > 0 ? ae + eb - ce : ae + eb), num: ae + eb - ce > 0 ? ae + eb - ce : ae + eb },
+            { tex: String(Math.round(val) + 3), raw: String(Math.round(val) + 3), num: Math.round(val) + 3 },
+          ],
+          unit: 'cm',
+        });
+        return {
+          title: 'Teorema de las cuerdas secantes',
+          unit: 'cm',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_met_potencia',
+            data: { mode: 'cuerdas', aeLabel: `${ae}`, ebLabel: `${eb}`, ceLabel: `${ce}`, edLabel: 'x' },
+          },
+          prompt: `En una circunferencia, las cuerdas $AB$ y $CD$ se cortan en el punto interior $E$. Si $AE = ${ae}\\text{ cm}$, $EB = ${eb}\\text{ cm}$ y $CE = ${ce}\\text{ cm}$, calcula $ED = x$.`,
+          answerNum: val,
+          answerRaw: rawAns,
+          formulasUsed: [
+            { name: 'Teorema de las cuerdas', tex: 'AE \\cdot EB = CE \\cdot ED', note: 'El producto de los segmentos determinados en cada cuerda es igual.' },
+          ],
+          steps: [
+            { title: 'Igualar los productos de segmentos', text: 'Aplicamos $AE \\cdot EB = CE \\cdot ED$:', tex: `${ae} \\cdot ${eb} = ${ce} \\cdot x \\implies x = \\frac{${num}}{${ce}} = ${texAns}\\text{ cm}` },
+          ],
+          tip: 'Multiplica siempre los dos tramos de una misma cuerda e iguala al producto de los dos tramos de la otra.',
+          hint: `x = (${ae}·${eb})/${ce} = ${rawAns} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_met_inradio_rombo_trap',
       topic: 'Polígonos y Cuadriláteros',
       levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['int_ext', 'var_diagonales', 'suma_desde_diag'],
-      title: 'Polígonos convexos y regulares',
+      targets: ['rombo_diametro_mn', 'trapecio_iso_inradio'],
+      title: 'Inradio en rombo y trapecio isósceles circunscrito',
+      graphKey: 'cuadrilatero',
+      unit: 'cm',
+      tex: '2r = 2\\sqrt{m\\cdot n},\\; r = \\frac{\\sqrt{B\\cdot b}}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'trapecio_iso_inradio') {
+          const tuples = [];
+          for (let p = 2; p <= 7; p++) {
+            for (let q = 1; q < p; q++) {
+              for (let k = 1; k <= 3; k++) {
+                const B = p * p * k * 2;
+                const b = q * q * k * 2;
+                const r = p * q * k;
+                if (B <= 98 && tuples.length < 36) tuples.push({ B, b, r });
+              }
+            }
+          }
+          const { B, b, r } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(r),
+            correctRaw: String(r),
+            correctNum: r,
+            distractors: [2 * r, Math.round((B + b) / 4), Math.max(2, Math.round((B - b) / 2)), r + 3],
+            unit: 'cm',
+          });
+          return {
+            title: 'Inradio de un trapecio isósceles circunscrito',
+            unit: 'cm',
+            graphKey: 'trapecio',
+            params: { B, b, h: 2 * r },
+            diagram: isDeco ? null : {
+              type: 'pdf3_met_rombo_trap',
+              data: { mode: 'trap_iso_inradio', b, B, bLabel: `${b}`, BLabel: `${B}`, xLabel: 'x' },
+            },
+            prompt: `En un trapecio isósceles $ABCD$ circunscrito a una circunferencia, sus bases miden $BC = ${b}\\text{ cm}$ y $AD = ${B}\\text{ cm}$. Calcula el radio $x$ de la circunferencia inscrita.`,
+            answerNum: r,
+            answerRaw: String(r),
+            formulasUsed: [
+              { name: 'Altura e inradio de trapecio isósceles circunscrito', tex: '2r = \\sqrt{B \\cdot b} \\implies r = \\frac{\\sqrt{B \\cdot b}}{2}', note: 'La altura del trapecio equivale al diámetro $2r$.' },
+            ],
+            steps: [
+              { title: 'Calcular la altura $2r$ como media geométrica', text: 'Por Pitot y Pitágoras en el trapecio isósceles circunscrito:', tex: `2x = \\sqrt{${B} \\cdot ${b}} = \\sqrt{${B * b}} = ${2 * r}\\text{ cm}` },
+              { title: 'Dividir entre $2$', text: 'Obtenemos el radio inscrito:', tex: `x = \\frac{${2 * r}}{2} = ${r}\\text{ cm}` },
+            ],
+            tip: 'Atajo PUCP: en un trapecio isósceles circunscrito, $2r = \\sqrt{Bb}$, por lo que $r = \\frac{\\sqrt{Bb}}{2}$.',
+            hint: `x = √(${B}·${b})/2 = ${r} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'rombo_diametro_mn'
+        const tuples = [];
+        for (let p = 2; p <= 6; p++) {
+          for (let q = 1; q < p; q++) {
+            for (let k = 1; k <= 3; k++) {
+              const m = q * q * k;
+              const n = p * p * k;
+              const r = p * q * k;
+              if (n <= 48 && tuples.length < 36) tuples.push({ m, n, r, diam: 2 * r });
+            }
+          }
+        }
+        const { m, n, r, diam } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(diam),
+          correctRaw: String(diam),
+          correctNum: diam,
+          distractors: [r, m + n, Math.max(2, n - m), diam + 4],
+          unit: 'cm',
+        });
+        return {
+          title: 'Diámetro de la circunferencia inscrita en un rombo',
+          unit: 'cm',
+          params: { a: m + n, b: m + n, h: diam },
+          diagram: isDeco ? null : {
+            type: 'pdf3_met_rombo_trap',
+            data: { mode: 'rombo_inradio', m, n, mLabel: `${m}`, nLabel: `${n}`, xLabel: 'x' },
+          },
+          prompt: `En un rombo $ABCD$ se inscribe una circunferencia. El punto de tangencia $T$ sobre el lado $AB$ lo divide en segmentos de $AT = ${m}\\text{ cm}$ y $TB = ${n}\\text{ cm}$. Calcula el diámetro $x$ de la circunferencia.`,
+          answerNum: diam,
+          answerRaw: String(diam),
+          formulasUsed: [
+            { name: 'Relación métrica de la altura en $\\triangle AOB$', tex: 'r^2 = m \\cdot n', note: 'Las semidiagonales del rombo son perpendiculares en $O$, y $OT = r$ es la altura relativa a la hipotenusa $AB$.' },
+            { name: 'Diámetro', tex: 'D = 2r', note: 'El diámetro es el doble del radio.' },
+          ],
+          steps: [
+            { title: 'Hallar el radio $r$ por relaciones métricas', text: 'En el triángulo rectángulo $AOB$:', tex: `r = \\sqrt{${m} \\cdot ${n}} = \\sqrt{${m * n}} = ${r}\\text{ cm}` },
+            { title: 'Multiplicar por $2$ para el diámetro', text: 'Como se pide el diámetro $x = 2r$:', tex: `x = 2(${r}) = ${diam}\\text{ cm}` },
+          ],
+          tip: 'Cuidado en examen: $\\sqrt{mn}$ es solo el radio $r$; multiplica por $2$ cuando pidan el diámetro o la altura del rombo.',
+          hint: `r = √(${m}·${n}) = ${r} cm → D = 2r = ${diam} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // Cap. 2: Polígonos y Polígonos Regulares (5–8)
+    {
+      tplId: 'pdf3_poli_diagonales_angulos',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['razon_int_ext', 'diag_multiplo_lados', 'diag_vertices_consec'],
+      title: 'Diagonales y ángulos de polígonos convexos y regulares',
       graphKey: 'poligono',
       unit: '',
-      tex: 'D = \\frac{n(n-3)}{2},\\; S_i = 180^\\circ(n-2)',
+      tex: 'D = \\frac{n(n - 3)}{2},\\; D_v = v\\cdot n - \\frac{(v+1)(v+2)}{2}',
       build({ targetId }) {
-        if (targetId === 'var_diagonales') {
-          const n = randInt(5, 16);
-          const m = randInt(2, 5);
-          const d1 = (n * (n - 3)) / 2;
-          const d2 = ((n + m) * (n + m - 3)) / 2;
-          const delta = d2 - d1;
+        if (targetId === 'diag_multiplo_lados') {
+          const tuples = [];
+          for (let k = 2; k <= 14; k++) {
+            const n = 2 * k + 3;
+            const d = (n * (n - 3)) / 2;
+            const si = 180 * (n - 2);
+            tuples.push({ k, n, d, si });
+          }
+          const { k, n, d, si } = pickOne(tuples);
+          const askSi = pickOne([true, false]);
+          if (askSi) {
+            const opt = buildSmartOptions({
+              correctTex: String(si),
+              correctRaw: String(si),
+              correctNum: si,
+              distractors: [180 * n, 180 * (n - 3), si + 180, Math.max(180, si - 180)],
+              unit: '°',
+            });
+            return {
+              title: 'Polígono cuyas diagonales son múltiplo de sus lados',
+              unit: '°',
+              params: { n, a: 4 },
+              diagram: null,
+              prompt: `En un polígono convexo, el número total de diagonales es igual a $${k}$ veces el número de lados. Calcula la suma de las medidas de sus ángulos interiores.`,
+              answerNum: si,
+              answerRaw: String(si),
+              formulasUsed: [
+                { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Igualamos $D = k\\cdot n$.' },
+                { name: 'Suma de ángulos interiores', tex: 'S_i = 180^\\circ(n - 2)', note: 'Para todo polígono convexo de $n$ lados.' },
+              ],
+              steps: [
+                { title: 'Hallar el número de lados $n$', text: `Igualamos $\\frac{n(n-3)}{2} = ${k}n$ y cancelamos $n > 0$:`, tex: `n - 3 = ${2 * k} \\implies n = ${n}\\text{ lados}` },
+                { title: 'Calcular $S_i$', text: 'Reemplazamos $n$ en $180^\\circ(n - 2)$:', tex: `S_i = 180^\\circ(${n} - 2) = ${si}^\\circ` },
+              ],
+              tip: 'Si $D = k\\cdot n$, el número de lados siempre es $n = 2k + 3$.',
+              hint: `n = 2(${k}) + 3 = ${n} → S_i = 180°(${n}−2) = ${si}°.`,
+              ...opt,
+            };
+          }
+
           const opt = buildSmartOptions({
             correctTex: String(n),
             correctRaw: String(n),
             correctNum: n,
-            distractors: [n + m, Math.max(4, n - m), n + 2, delta],
+            distractors: [d, 2 * k, n + 2, Math.max(4, n - 2)],
             unit: '',
           });
           return {
-            title: 'Variación del número de diagonales',
+            title: 'Número de lados cuando las diagonales son múltiplo de $n$',
             unit: '',
             params: { n, a: 4 },
-            prompt: `Si el número de lados de un polígono convexo aumenta en $${m}$, su número total de diagonales aumenta en $${delta}$. ¿Cuántos lados tiene el polígono original?`,
+            diagram: null,
+            prompt: `El número total de diagonales de un polígono convexo es $${k}$ veces su número de lados. ¿Cuántos lados tiene el polígono?`,
             answerNum: n,
             answerRaw: String(n),
             formulasUsed: [
-              { name: 'Número total de diagonales', tex: 'D(n) = \\frac{n(n - 3)}{2}', note: 'Donde $n$ es el número de lados (y vértices) del polígono convexo.' },
+              { name: 'Total de diagonales', tex: '\\frac{n(n - 3)}{2} = k \\cdot n', note: 'Al cancelar $n$, queda una ecuación lineal inmediata.' },
             ],
             steps: [
-              { title: 'Plantear la variación de diagonales', text: `Expresamos el total de diagonales del polígono ampliado ($n + ${m}$ lados) menos el del original ($n$ lados):`, tex: `\\frac{(n + ${m})(n + ${m - 3})}{2} - \\frac{n(n - 3)}{2} = ${delta}` },
-              { title: 'Desarrollar y cancelar $n^2$', text: 'Multiplicamos ambos miembros por $2$ y desarrollamos los productos; los términos $n^2$ se cancelan:', tex: `(n^2 + ${2 * m - 3}n + ${m * (m - 3)}) - (n^2 - 3n) = ${2 * delta} \\implies ${2 * m}n + ${m * (m - 3)} = ${2 * delta}` },
-              { title: 'Despejar $n$', text: `Restamos $${m * (m - 3)}$ y dividimos entre $${2 * m}$:`, tex: `${2 * m}n = ${2 * delta - m * (m - 3)} \\implies n = ${n}\\text{ lados}` },
+              { title: 'Despejar $n$', text: `Simplificamos $n$ en ambos lados:`, tex: `\\frac{n - 3}{2} = ${k} \\implies n = ${n}` },
             ],
-            tip: 'En variaciones de diagonales, los términos cuadráticos $n^2$ siempre se cancelan: no te asustes, siempre queda una ecuación lineal.',
-            hint: `D(n+${m}) − D(n) = ${delta} → n = ${n} lados.`,
+            tip: 'Cuando $D = k\\cdot n$, nunca multipliques por $n$ para hacer cuadrática: simplifica $n$ directo.',
+            hint: `(n−3)/2 = ${k} → n = ${n}.`,
             ...opt,
           };
         }
 
-        if (targetId === 'suma_desde_diag') {
-          const n = randInt(6, 18);
-          const d = (n * (n - 3)) / 2;
-          const si = 180 * (n - 2);
+        if (targetId === 'diag_vertices_consec') {
+          const tuples = [];
+          for (let v = 3; v <= 6; v++) {
+            for (let n = v + 5; n <= v + 14; n++) {
+              const dv = v * n - ((v + 1) * (v + 2)) / 2;
+              if (dv >= 18 && tuples.length < 36) tuples.push({ v, n, dv });
+            }
+          }
+          const { v, n, dv } = pickOne(tuples);
           const opt = buildSmartOptions({
-            correctTex: String(si),
-            correctRaw: String(si),
-            correctNum: si,
-            distractors: [180 * n, 180 * (n - 3), 180 * (n - 1), si + 180],
-            unit: '°',
+            correctTex: String(n),
+            correctRaw: String(n),
+            correctNum: n,
+            distractors: [n + 2, Math.max(4, n - 2), n + v, dv],
+            unit: '',
           });
           return {
-            title: 'Suma de ángulos internos desde diagonales',
-            unit: '°',
+            title: 'Diagonales trazadas desde $v$ vértices consecutivos',
+            unit: '',
             params: { n, a: 4 },
-            prompt: `Un polígono convexo posee exactamente $${d}$ diagonales en total. Calcula la suma de las medidas de sus ángulos interiores.`,
-            answerNum: si,
-            answerRaw: String(si),
+            diagram: null,
+            prompt: `Desde $${v}$ vértices consecutivos de un polígono convexo se pueden trazar en total $${dv}$ diagonales. ¿Cuántos lados tiene dicho polígono?`,
+            answerNum: n,
+            answerRaw: String(n),
             formulasUsed: [
-              { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Relaciona el número de diagonales $D$ con el número de lados $n$.' },
-              { name: 'Suma de ángulos interiores', tex: 'S_i = 180^\\circ(n - 2)', note: 'Válida para todo polígono convexo de $n$ lados.' },
+              { name: 'Diagonales desde $v$ vértices consecutivos', tex: 'D_v = v\\cdot n - \\frac{(v + 1)(v + 2)}{2}', note: 'Válida cuando $n > v + 2$.' },
             ],
             steps: [
-              { title: 'Plantear el producto $n(n - 3)$', text: `Multiplicamos el total de diagonales por $2$ para buscar dos enteros que se diferencien en $3$:`, tex: `\\frac{n(n - 3)}{2} = ${d} \\implies n(n - 3) = ${2 * d}` },
-              { title: 'Determinar el número de lados $n$', text: `Descomponiendo $${2 * d} = ${n} \\cdot ${n - 3}$, obtenemos inmediatamente $n = ${n}$ lados.` },
-              { title: 'Calcular la suma de ángulos interiores', text: 'Reemplazamos $n$ en la fórmula de $S_i$:', tex: `S_i = 180^\\circ(${n} - 2) = ${si}^\\circ` },
+              { title: 'Sustituir $v$ y $D_v$ en la fórmula', text: `Con $v = ${v}$ y $D_v = ${dv}$:`, tex: `${dv} = ${v}n - \\frac{${v + 1} \\cdot ${v + 2}}{2} = ${v}n - ${((v + 1) * (v + 2)) / 2}` },
+              { title: 'Despejar $n$', text: 'Sumamos y dividimos:', tex: `${v}n = ${v * n} \\implies n = ${n}` },
             ],
-            tip: 'En lugar de aplicar la fórmula cuadrática para $n(n-3) = 2D$, factoriza $2D$ mentalmente en dos números separados por $3$ unidades.',
-            hint: `n(n−3)/2 = ${d} → n = ${n} → S_i = 180°(${n}−2) = ${si}°.`,
+            tip: 'La fórmula $D_v = vn - \\frac{(v+1)(v+2)}{2}$ evita sumar vértice por vértice $(n-3) + (n-3) + (n-4) + \\dots$.',
+            hint: `${v}n − ${((v + 1) * (v + 2)) / 2} = ${dv} → n = ${n}.`,
             ...opt,
           };
         }
 
-        const k = randInt(2, 8);
-        const n = 2 * k + 2;
+        // targetId === 'razon_int_ext'
+        const kVals = [];
+        for (let k = 2; k <= 12; k++) kVals.push(k);
+        const k = pickOne(kVals);
+        const n = 2 * (k + 1);
         const d = (n * (n - 3)) / 2;
         const opt = buildSmartOptions({
           correctTex: String(d),
@@ -2828,23 +3391,387 @@
           unit: '',
         });
         return {
-          title: 'Polígono regular: ángulo interior y exterior',
+          title: 'Polígono regular: razón entre ángulo interior y exterior',
           unit: '',
           params: { n, a: 4 },
+          diagram: null,
           prompt: `En un polígono regular, la medida de un ángulo interior es $${k}$ veces la medida de un ángulo exterior. ¿Cuántas diagonales tiene en total?`,
           answerNum: d,
           answerRaw: String(d),
           formulasUsed: [
-            { name: 'Par lineal y ángulo exterior regular', tex: 'i + e = 180^\\circ,\\quad e = \\frac{360^\\circ}{n}', note: 'En todo polígono regular de $n$ lados, el ángulo exterior $e$ divide a $360^\\circ$ entre $n$.' },
-            { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Número total de diagonales trazadas desde todos los vértices.' },
+            { name: 'Par lineal en polígono regular', tex: 'i + e = 180^\\circ,\\; e = \\frac{360^\\circ}{n}', note: 'Con $i = k\\cdot e$ se obtiene $n = 2(k + 1)$.' },
+            { name: 'Total de diagonales', tex: 'D = \\frac{n(n - 3)}{2}', note: 'Número total de diagonales.' },
           ],
           steps: [
-            { title: 'Hallar el ángulo exterior $e$', text: `En cada vértice, el ángulo interior $i$ y el exterior $e$ son suplementarios. Como $i = ${k}e$, tenemos:`, tex: `${k}e + e = 180^\\circ \\implies ${k + 1}e = 180^\\circ` },
-            { title: 'Determinar el número de lados $n$', text: 'Como $e = \\frac{360^\\circ}{n}$, despejamos $n$ directamente sin necesidad de aproximar $e$:', tex: `n = \\frac{360^\\circ}{e} = 2(${k + 1}) = ${n}\\text{ lados}` },
-            { title: 'Calcular el total de diagonales', text: `Sustituimos $n = ${n}$ en la fórmula de diagonales:`, tex: `D = \\frac{${n}(${n} - 3)}{2} = ${d}` },
+            { title: 'Hallar el número de lados $n$', text: `De $${k}e + e = 180^\\circ$ resulta $e = \\frac{180^\\circ}{${k + 1}}$, por lo que:`, tex: `n = \\frac{360^\\circ}{e} = 2(${k + 1}) = ${n}` },
+            { title: 'Calcular el total de diagonales', text: `Sustituimos $n = ${n}$:`, tex: `D = \\frac{${n}(${n} - 3)}{2} = ${d}` },
           ],
-          tip: 'Si $i = k\\cdot e$ en un polígono regular, el número de lados siempre es $n = 2(k + 1)$: ¡atajo instantáneo!',
-          hint: `i = ${k}e y i+e = 180° → n = ${n} → D = ${n}(${n}−3)/2 = ${d}.`,
+          tip: 'Si $i = k\\cdot e$ en un polígono regular, siempre se cumple $n = 2(k + 1)$.',
+          hint: `n = 2(${k}+1) = ${n} → D = ${n}(${n}−3)/2 = ${d}.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_poli_adyacentes_equiang',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['dos_regulares_tri', 'hexagono_equiangulo_bf', 'octogono_equiangulo_ad'],
+      title: 'Polígonos regulares adyacentes y polígonos equiángulos',
+      graphKey: 'poligono',
+      unit: '°',
+      tex: 'x = \\frac{e_1 + e_2}{2},\\; BF = AB\\sqrt{3}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'hexagono_equiangulo_bf') {
+          const tuples = [];
+          for (let ab = 3; ab <= 14; ab++) {
+            for (let cd = 2; cd < 2 * ab - 1; cd++) {
+              const de = 2 * ab - cd;
+              if (de >= 2 && tuples.length < 36) {
+                tuples.push({ ab, bc: ab + 2, cd, de });
+              }
+            }
+          }
+          const { ab, bc, cd, de } = pickOne(tuples);
+          const texAns = `${ab}\\sqrt{3}`;
+          const rawAns = `${ab}√3`;
+          const numAns = ab * Math.sqrt(3);
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: String(2 * ab), raw: String(2 * ab), num: 2 * ab },
+              { tex: `${ab}\\sqrt{2}`, raw: `${ab}√2`, num: ab * Math.SQRT2 },
+              { tex: String(ab + cd), raw: String(ab + cd), num: ab + cd },
+              { tex: `${2 * ab}\\sqrt{3}`, raw: `${2 * ab}√3`, num: 2 * ab * Math.sqrt(3) },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Diagonal $BF$ en hexágono equiángulo',
+            unit: 'cm',
+            params: { n: 6, a: ab },
+            diagram: isDeco ? null : {
+              type: 'pdf3_poli_equiangulo',
+              data: { mode: 'hexagono', ab, bc, cd, de, abLabel: `${ab}`, bcLabel: `${bc}`, cdLabel: `${cd}`, deLabel: `${de}`, xLabel: 'x' },
+            },
+            prompt: `En un hexágono equiángulo $ABCDEF$, sus lados consecutivos miden $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$, $CD = ${cd}\\text{ cm}$ y $DE = ${de}\\text{ cm}$. Calcula la longitud de la diagonal $BF = x$.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Proyección de lados paralelos en hexágono de $120^\\circ$', tex: 'FA + AB = CD + DE', note: 'Al prolongar lados alternos se forma un triángulo equilátero.' },
+              { name: 'Triángulo isósceles de $120^\\circ$', tex: 'BF = AB\\sqrt{3}', note: 'Cuando $FA = AB$ y $m\\angle FAB = 120^\\circ$, la base mide $AB\\sqrt{3}$.' },
+            ],
+            steps: [
+              { title: 'Hallar el lado $FA$', text: 'Por suma de lados del triángulo equilátero envolvente, $FA + AB = CD + DE$:', tex: `FA + ${ab} = ${cd} + ${de} = ${2 * ab} \\implies FA = ${ab}\\text{ cm}` },
+              { title: 'Calcular $BF$ en $\\triangle FAB$ ($120^\\circ$)', text: `Como $FA = AB = ${ab}\\text{ cm}$ y $m\\angle FAB = 120^\\circ$:`, tex: `x = BF = ${ab}\\sqrt{3}\\text{ cm}` },
+            ],
+            tip: 'En todo hexágono equiángulo ($120^\\circ$), las sumas de pares de lados adyacentes opuestos son iguales ($FA+AB = CD+DE$).',
+            hint: `FA = ${cd}+${de}−${ab} = ${ab} cm → BF = ${ab}√3 cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'octogono_equiangulo_ad') {
+          const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [12, 16, 20]];
+          const tuples = [];
+          for (const [leg1, leg2, hyp] of triples) {
+            for (let k = 1; k <= Math.min(leg1 - 1, leg2 - 1); k++) {
+              const a = leg1 - k;
+              const c = leg2 - k;
+              if (a >= 2 && c >= 2 && tuples.length < 36) {
+                tuples.push({ a, k, c, ad: hyp, leg1, leg2 });
+              }
+            }
+          }
+          const { a, k, c, ad, leg1, leg2 } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(ad),
+            correctRaw: String(ad),
+            correctNum: ad,
+            distractors: [a + c + k, Math.max(3, ad - 2), ad + 3, leg1 + leg2],
+            unit: 'cm',
+          });
+          return {
+            title: 'Segmento $AD$ en octógono equiángulo',
+            unit: 'cm',
+            params: { n: 8, a },
+            diagram: isDeco ? null : {
+              type: 'pdf3_poli_equiangulo',
+              data: { mode: 'octogono', a, k, c, abLabel: `${a}`, bcLabel: `${k}√2`, cdLabel: `${c}`, xLabel: 'x' },
+            },
+            prompt: `En un octógono equiángulo $ABCDEFGH$, tres lados consecutivos miden $AB = ${a}\\text{ cm}$, $BC = ${k}\\sqrt{2}\\text{ cm}$ y $CD = ${c}\\text{ cm}$. Calcula $AD = x$.`,
+            answerNum: ad,
+            answerRaw: String(ad),
+            formulasUsed: [
+              { name: 'Ángulos de $135^\\circ$ y proyección a $45^\\circ$', tex: 'AD = \\sqrt{(a + k)^2 + (c + k)^2}', note: 'Al prolongar $AB$ y $DC$ forman $90^\\circ$, dejando un triángulo rectángulo isósceles de hipotenusa $k\\sqrt{2}$ y catetos $k$.' },
+            ],
+            steps: [
+              { title: 'Prolongar $AB$ y $DC$ hasta cortarse en $P$', text: `Como los ángulos exteriores del octógono equiángulo miden $45^\\circ$, $\\triangle BPC$ es rectángulo isósceles de hipotenusa $BC = ${k}\\sqrt{2}\\text{ cm}$, luego $BP = PC = ${k}\\text{ cm}$.` },
+              { title: 'Aplicar Pitágoras en $\\triangle APD$', text: `Los catetos miden $AP = ${a} + ${k} = ${leg1}\\text{ cm}$ y $PD = ${c} + ${k} = ${leg2}\\text{ cm}$:`, tex: `x = AD = \\sqrt{${leg1}^2 + ${leg2}^2} = ${ad}\\text{ cm}` },
+            ],
+            tip: 'En todo octógono equiángulo, prolongar dos lados separados por un lado $k\\sqrt{2}$ forma un triángulo rectángulo de catetos $k$ y $k$.',
+            hint: `AP = ${leg1}, PD = ${leg2} → AD = √(${leg1}² + ${leg2}²) = ${ad} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'dos_regulares_tri'
+        const pairs = [];
+        for (let n1 = 3; n1 <= 10; n1++) {
+          for (let n2 = n1 + 1; n2 <= 12; n2++) {
+            if (360 % n1 === 0 && 360 % n2 === 0) {
+              const e1 = 360 / n1;
+              const e2 = 360 / n2;
+              if ((e1 + e2) % 2 === 0 && e1 + e2 < 180) {
+                pairs.push({ n1, n2, e1, e2, x: 90 - (e1 + e2) / 2 });
+              }
+            }
+          }
+        }
+        const { n1, n2, e1, e2, x } = pickOne(pairs);
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [e1 + e2, 180 - (e1 + e2), Math.max(5, Math.abs(e1 - e2)), x + 8],
+          unit: '°',
+        });
+        return {
+          title: 'Dos polígonos regulares adyacentes',
+          unit: '°',
+          params: { n: n2, a: 4 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_poli_dos_regulares',
+            data: { mode: 'tri_iso', n1, n2, xLabel: 'x' },
+          },
+          prompt: `Dos polígonos regulares de $${n1}$ y $${n2}$ lados comparten un lado común $AB$. Si $P$ y $Q$ son los vértices adyacentes a $B$ en cada polígono (hacia el exterior común), calcula la medida del ángulo basal $x = m\\angle BPQ$ en el triángulo $PBQ$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Ángulos alrededor de $B$', tex: 'm\\angle PBQ = e_1 + e_2 = \\frac{360^\\circ}{n_1} + \\frac{360^\\circ}{n_2}', note: 'El ángulo de abertura entre los lados $BP$ y $BQ$ es la suma de ambos ángulos exteriores.' },
+            { name: 'Triángulo isósceles $PBQ$', tex: 'x = \\frac{180^\\circ - m\\angle PBQ}{2}', note: 'Como $BP = AB = BQ$, el triángulo $PBQ$ es isósceles.' },
+          ],
+          steps: [
+            { title: 'Calcular los ángulos interiores o exteriores en $B$', text: `Los ángulos exteriores miden $e_1 = \\frac{360^\\circ}{${n1}} = ${e1}^\\circ$ y $e_2 = \\frac{360^\\circ}{${n2}} = ${e2}^\\circ$.` },
+            { title: 'Hallar el ángulo $m\\angle PBQ$ y el basal $x$', text: `La abertura exterior en $B$ es $360^\\circ - (i_1 + i_2) = e_1 + e_2$:`, tex: `m\\angle PBQ = ${e1}^\\circ + ${e2}^\\circ = ${e1 + e2}^\\circ \\implies x = \\frac{180^\\circ - ${e1 + e2}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          tip: 'En un vértice compartido, la abertura exterior siempre es $e_1 + e_2$, y el ángulo basal del triángulo isósceles vale $90^\\circ - \\frac{e_1 + e_2}{2}$.',
+          hint: `∠PBQ = ${e1}° + ${e2}° = ${e1 + e2}° → x = (180° − ${e1 + e2}°)/2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_poli_reg_inscritos',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['secantes_lados_ln', 'semicirc_lados_ln', 'circunradio_tri_ln'],
+      title: 'Polígonos regulares inscritos en circunferencia y semicircunferencia',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'm\\widehat{AB} = \\frac{360^\\circ}{n},\\; x = \\frac{m\\widehat{CE} - m\\widehat{BD}}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'semicirc_lados_ln') {
+          const tuples = [];
+          const ns = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18];
+          for (const n1 of ns) {
+            for (const n2 of ns) {
+              const a1 = 360 / n1;
+              const a2 = 360 / n2;
+              if (a1 + a2 < 170) {
+                const cd = 180 - a1 - a2;
+                const x = (a1 - cd) / 2;
+                if (x >= 6 && Number.isInteger(x)) {
+                  tuples.push({ n1, n2, a1, a2, cd, x });
+                }
+              }
+            }
+          }
+          const { n1, n2, a1, a2, cd, x } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [cd / 2, Math.round(a2 / 2), x + 6, Math.max(2, x - 4)],
+            unit: '°',
+          });
+          return {
+            title: 'Cuerdas de polígonos regulares en semicircunferencia',
+            unit: '°',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_poli_reg_cuerdas',
+              data: { mode: 'semicirc_ln', n1, n2, abLabel: `L${n1}`, bcLabel: `L${n2}`, xLabel: 'x' },
+            },
+            prompt: `En una semicircunferencia de diámetro $AD$, se trazan las cuerdas consecutivas $AB = L_{${n1}}$ y $BC = L_{${n2}}$ (lados de polígonos regulares de $${n1}$ y $${n2}$ lados inscritos en la circunferencia completa). Si las rectas $AD$ y $BC$ se cortan en $P$, calcula $x = m\\angle CPD$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Arco elemental de polígono regular', tex: 'm\\widehat{AB} = \\frac{360^\\circ}{n_1},\\; m\\widehat{BC} = \\frac{360^\\circ}{n_2}', note: 'Cada lado $L_n$ subtiende un arco de $\\frac{360^\\circ}{n}$.' },
+              { name: 'Ángulo exterior en $P$', tex: 'x = \\frac{m\\widehat{AB} - m\\widehat{CD}}{2}', note: 'Donde $m\\widehat{CD} = 180^\\circ - m\\widehat{AB} - m\\widehat{BC}$.' },
+            ],
+            steps: [
+              { title: 'Calcular los arcos $AB$, $BC$ y $CD$', text: `En la semicircunferencia de $180^\\circ$, $m\\widehat{AB} = ${a1}^\\circ$ y $m\\widehat{BC} = ${a2}^\\circ$, luego:`, tex: `m\\widehat{CD} = 180^\\circ - ${a1}^\\circ - ${a2}^\\circ = ${cd}^\\circ` },
+              { title: 'Aplicar ángulo exterior en $P$', text: 'Tomamos la semidiferencia de los arcos $\\widehat{AB}$ y $\\widehat{CD}$:', tex: `x = \\frac{${a1}^\\circ - ${cd}^\\circ}{2} = ${x}^\\circ` },
+            ],
+            tip: 'Convierte al instante cada $L_n$ en su arco $\\frac{360^\\circ}{n}$ y usa $180^\\circ$ para hallar el arco faltante de la semicircunferencia.',
+            hint: `m(AB)=${a1}°, m(BC)=${a2}° → m(CD)=${cd}° → x = (${a1}°−${cd}°)/2 = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'circunradio_tri_ln') {
+          const Rvals = [2, 3, 4, 5, 6, 8, 9, 10, 12];
+          const cases = [
+            { n: 3, mult: '√3', numMult: Math.sqrt(3), name: 'triángulo equilátero' },
+            { n: 4, mult: '√2', numMult: Math.SQRT2, name: 'cuadrado' },
+            { n: 6, mult: '', numMult: 1, name: 'hexágono regular' },
+          ];
+          const R = pickOne(Rvals);
+          const c = pickOne(cases);
+          const texAns = c.mult ? `${R}\\sqrt{${c.n === 3 ? 3 : 2}}` : String(R);
+          const rawAns = c.mult ? `${R}${c.mult}` : String(R);
+          const numAns = R * c.numMult;
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: String(2 * R), raw: String(2 * R), num: 2 * R },
+              { tex: `${2 * R}\\sqrt{2}`, raw: `${2 * R}√2`, num: 2 * R * Math.SQRT2 },
+              { tex: `${R + 2}`, raw: `${R + 2}`, num: R + 2 },
+              { tex: formatFrac(R, 2), raw: formatFracRaw(R, 2), num: R / 2 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: `Lado del ${c.name} inscrito`,
+            unit: 'cm',
+            params: { r: R },
+            diagram: null,
+            prompt: `Un ${c.name} está inscrito en una circunferencia de circunradio $R = ${R}\\text{ cm}$. Calcula la longitud de su lado $L_{${c.n}}$.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Lados notables en función del circunradio $R$', tex: 'L_3 = R\\sqrt{3},\\; L_4 = R\\sqrt{2},\\; L_6 = R', note: 'Relaciones fundamentales de polígonos regulares inscritos.' },
+            ],
+            steps: [
+              { title: `Aplicar la fórmula de $L_{${c.n}}$`, text: `Para un ${c.name} inscrito en una circunferencia de radio $R = ${R}\\text{ cm}$:`, tex: `L_{${c.n}} = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'Memoriza la tríada de oro: $L_3 = R\\sqrt{3}$, $L_4 = R\\sqrt{2}$, $L_6 = R$.',
+            hint: `L_${c.n} = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'secantes_lados_ln'
+        const tuples = [];
+        const ns = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18];
+        for (const n1 of ns) {
+          for (const n2 of ns) {
+            if (n2 < n1) {
+              const a1 = 360 / n1;
+              const a2 = 360 / n2;
+              const x = (a2 - a1) / 2;
+              if (x >= 6 && Number.isInteger(x)) tuples.push({ n1, n2, a1, a2, x });
+            }
+          }
+        }
+        const { n1, n2, a1, a2, x } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [(a1 + a2) / 2, a2 - a1, x + 8, Math.max(2, x - 4)],
+          unit: '°',
+        });
+        return {
+          title: 'Secantes que determinan lados de polígonos regulares',
+          unit: '°',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_poli_reg_cuerdas',
+            data: { mode: 'secantes_ln', n1, n2, bdLabel: `L${n1}`, ceLabel: `L${n2}`, xLabel: 'x' },
+          },
+          prompt: `Desde un punto exterior $P$ se trazan las secantes $PBC$ y $PDE$ a una circunferencia, de modo que las cuerdas $BD$ y $CE$ equivalen a los lados $L_{${n1}}$ y $L_{${n2}}$ de polígonos regulares inscritos. Calcula $x = m\\angle CPE$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Ángulo exterior entre secantes', tex: 'x = \\frac{m\\widehat{CE} - m\\widehat{BD}}{2}', note: 'Con $m\\widehat{CE} = \\frac{360^\\circ}{n_2}$ y $m\\widehat{BD} = \\frac{360^\\circ}{n_1}$.' },
+          ],
+          steps: [
+            { title: 'Convertir los lados en arcos', text: `Calculamos ambos arcos:`, tex: `m\\widehat{CE} = \\frac{360^\\circ}{${n2}} = ${a2}^\\circ,\\quad m\\widehat{BD} = \\frac{360^\\circ}{${n1}} = ${a1}^\\circ` },
+            { title: 'Calcular $x$ por semidiferencia', text: 'Aplicamos la fórmula del ángulo exterior:', tex: `x = \\frac{${a2}^\\circ - ${a1}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          tip: 'Cada lado $L_n$ inscrito equivale a un arco de $\\frac{360^\\circ}{n}$ grados.',
+          hint: `(${a2}° − ${a1}°)/2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_poli_reg_paralelas_deco',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['cuerdas_paralelas_60_120', 'plaza_poligonal_deco'],
+      title: 'Cuerdas paralelas $L_6$ y $L_3$ en la circunferencia',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'd = \\frac{R(\\sqrt{3} \\pm 1)}{2}',
+      build({ isDeco, targetId }) {
+        const sameSide = pickOne([true, false]);
+        const ks = [];
+        for (let k = 2; k <= 16; k += 2) ks.push(k);
+        const k = pickOne(ks);
+        const R = 2 * k;
+        const texAns = sameSide ? `${k}(\\sqrt{3} - 1)` : `${k}(\\sqrt{3} + 1)`;
+        const rawAns = sameSide ? `${k}(√3 - 1)` : `${k}(√3 + 1)`;
+        const numAns = sameSide ? k * (Math.sqrt(3) - 1) : k * (Math.sqrt(3) + 1);
+        const oppTex = sameSide ? `${k}(\\sqrt{3} + 1)` : `${k}(\\sqrt{3} - 1)`;
+        const oppRaw = sameSide ? `${k}(√3 + 1)` : `${k}(√3 - 1)`;
+        const oppNum = sameSide ? k * (Math.sqrt(3) + 1) : k * (Math.sqrt(3) - 1);
+
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: numAns,
+          distractors: [
+            { tex: oppTex, raw: oppRaw, num: oppNum },
+            { tex: `${2 * k}(\\sqrt{3} - 1)`, raw: `${2 * k}(√3 - 1)`, num: 2 * k * (Math.sqrt(3) - 1) },
+            { tex: `${k}\\sqrt{3}`, raw: `${k}√3`, num: k * Math.sqrt(3) },
+            { tex: String(k), raw: String(k), num: k },
+          ],
+          unit: 'cm',
+        });
+
+        const isPlaza = targetId === 'plaza_poligonal_deco' || isDeco;
+        return {
+          title: isPlaza ? 'Senderos paralelos en plaza circular (DECO)' : 'Distancia entre cuerdas paralelas $L_6$ y $L_3$',
+          unit: 'cm',
+          params: { r: R },
+          diagram: isDeco ? null : {
+            type: 'pdf3_poli_paralelas_circ',
+            data: { sameSide, pqLabel: 'L₆', rsLabel: 'L₃', xLabel: 'x' },
+          },
+          prompt: isPlaza
+            ? `En una plaza circular de radio $R = ${R}\\text{ m}$, se trazan dos senderos rectos paralelos $PQ$ y $RS$ ${sameSide ? 'a un mismo lado del centro $O$' : 'a lados opuestos del centro $O$'}. Si $PQ$ equivale al lado de un hexágono regular inscrito ($L_6$) y $RS$ al lado de un triángulo equilátero inscrito ($L_3$), calcula la distancia perpendicular $x$ entre ambos senderos.`
+            : `En una circunferencia de centro $O$ y radio $R = ${R}\\text{ cm}$, se trazan las cuerdas paralelas $PQ = L_6$ y $RS = L_3$ ubicadas ${sameSide ? 'a un mismo lado del centro' : 'a lados opuestos del centro'}. Calcula la distancia $x$ entre dichas cuerdas.`,
+          answerNum: numAns,
+          answerRaw: rawAns,
+          formulasUsed: [
+            { name: 'Apotemas de $L_6$ y $L_3$', tex: 'a_6 = \\frac{R\\sqrt{3}}{2},\\; a_3 = \\frac{R}{2}', note: 'Las distancias del centro $O$ a las cuerdas $L_6$ y $L_3$ coinciden con sus apotemas.' },
+          ],
+          steps: [
+            { title: 'Calcular las distancias del centro a cada cuerda', text: `Con $R = ${R}$:`, tex: `a_6 = \\frac{${R}\\sqrt{3}}{2} = ${k}\\sqrt{3},\\quad a_3 = \\frac{${R}}{2} = ${k}` },
+            { title: sameSide ? 'Restar las apotemas (mismo lado)' : 'Sumar las apotemas (lados opuestos)', text: sameSide ? 'Como ambas cuerdas están al mismo lado de $O$:' : 'Como están a lados opuestos de $O$:', tex: `x = ${sameSide ? `${k}\\sqrt{3} - ${k}` : `${k}\\sqrt{3} + ${k}`} = ${texAns}\\text{ ${isPlaza ? 'm' : 'cm'}}` },
+          ],
+          tip: 'Si las cuerdas están al MISMO lado del centro, resta sus apotemas ($a_6 - a_3$); si están a LADOS OPUESTOS, súmalas ($a_6 + a_3$).',
+          hint: `a₆ = ${k}√3, a₃ = ${k} → x = ${rawAns}.`,
           ...opt,
         };
       },
@@ -4722,7 +5649,7 @@
             ],
             steps: [
               { title: 'Hallar la longitud del lado opuesto $AD$', text: 'En todo paralelogramo los lados opuestos miden igual:', tex: `AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}` },
-              { title: 'Aplicar la semejanza $\\triangle BOE \\sim \\triangle DOA$', text: 'Como $BE \\parallel AD$, se cumple:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}} = ${texAns}` },
+              { title: 'Aplicar la semejanza $\\triangle BOE \\sim \\triangle DOA$', text: 'Como $BE \\parallel AD$, se cumple:', tex: g === 1 ? `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}}` : `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}} = ${texAns}` },
             ],
             tip: 'No confundas $BE/EC$ con $BE/AD$: en la semejanza con el lado completo $AD$ debes usar $BC = BE + EC$.',
             hint: `BO/OD = BE/AD = ${be}/${ad} = ${rawAns}.`,
