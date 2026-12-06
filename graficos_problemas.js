@@ -1102,6 +1102,503 @@
     );
   });
 
+  // ==================== PDF 1B: CAP. 3 CONGRUENCIA Y CAP. 4 CUADRILÁTEROS ====================
+  // 9. Triángulo rectángulo con mediatrices de AD y DC pasando por M y N
+  register('pdf1_cong_med_rect', (d = {}) => {
+    const a = Math.max(1, num(d.a, 6));
+    const b = Math.max(1, num(d.b, 8));
+    const alpha = clamp(Math.atan2(b, a), (32 * Math.PI) / 180, (58 * Math.PI) / 180);
+    const cosA = Math.cos(alpha);
+    const sinA = Math.sin(alpha);
+    const AC = 2 * a * cosA + 2 * b * sinA;
+    const H = AC * cosA;
+    const W = AC * sinA;
+
+    const B = pt(0, 0);
+    const A = pt(0, H);
+    const C = pt(W, 0);
+    const D = add(A, scale(pt(sinA, -cosA), 2 * a * cosA));
+    const M = pt(0, H - a);
+    const N = pt(W - b, 0);
+    const P = mid(A, D);
+    const Q = mid(D, C);
+
+    const sc = createScene([A, B, C, D, M, N, P, Q], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.rightAngle(A, B, C, 9) +
+        sc.segment(P, M, { color: PALETTE.aux }) +
+        sc.segment(Q, N, { color: PALETTE.aux }) +
+        sc.rightAngle(D, P, M, 8) +
+        sc.rightAngle(C, Q, N, 8) +
+        sc.tickMark(A, P, 1, { color: PALETTE.accent }) +
+        sc.tickMark(P, D, 1, { color: PALETTE.accent }) +
+        sc.tickMark(D, Q, 2, { color: PALETTE.amber }) +
+        sc.tickMark(Q, C, 2, { color: PALETTE.amber }) +
+        sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
+        sc.segmentLabel(A, M, d.amLabel || `${a}`, 1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(N, C, d.ncLabel || `${b}`, -1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(M, N, d.mnLabel || 'x', 1, 13, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(M) +
+        sc.point(N) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', mid(A, C), 14) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(D, 'D', B, 13) +
+        sc.vertexLabel(M, 'M', C, 13) +
+        sc.vertexLabel(N, 'N', A, 13),
+      'Triángulo rectángulo con dos mediatrices y segmento MN'
+    );
+  });
+
+  // 10. Base media oculta por prolongación CB -> P (sin trazar QM)
+  register('pdf1_cong_bm_prolong', (d = {}) => {
+    const L = Math.max(4, num(d.ac, 12));
+    const theta2 = clamp(num(d.theta2Deg, 53), 25, 68);
+    const theta1 = 90 - theta2;
+    const rad2 = (theta2 * Math.PI) / 180;
+    const dB = (0.5 * L) / Math.cos(rad2);
+
+    const A = pt(0, 0);
+    const C = pt(L, 0);
+    const B = add(C, pt(dB * Math.cos(Math.PI - rad2), dB * Math.sin(Math.PI - rad2)));
+    const Q = mid(A, B);
+    const P = intersectLines(C, B, Q, pt(Q.x, Q.y + 1)) || pt(Q.x, B.y * 1.4);
+
+    const sc = createScene([A, B, C, P, Q], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(B, P, { color: PALETTE.line }) +
+        sc.segment(P, Q, { color: PALETTE.green, width: 2.2 }) +
+        sc.tickMark(A, Q, 1, { color: PALETTE.accent }) +
+        sc.tickMark(Q, B, 1, { color: PALETTE.accent }) +
+        sc.angleArc(Q, P, B, d.theta1Label || `${theta1}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 13 }) +
+        sc.angleArc(B, C, A, d.theta2Label || `${theta2}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 13 }) +
+        sc.segmentLabel(A, C, d.acLabel || 'x', -1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(P, Q, d.pqLabel || 'PQ', -1, 15, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(P) +
+        sc.point(Q) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', A, 13) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(P, 'P', A, 13) +
+        sc.vertexLabel(Q, 'Q', C, 13),
+      'Triángulo ABC con prolongación BP y segmento PQ'
+    );
+  });
+
+  // 11. Bisectriz + perpendicular + punto medio, o altura con ángulos 2α y α
+  register('pdf1_cong_bisect_2alpha', (d = {}) => {
+    if (d.mode === 'altura_2alpha') {
+      const a = Math.max(1, num(d.ah, 4));
+      const c = Math.max(2 * a + 2, num(d.hc, 14));
+      const h = c * Math.sqrt(Math.max(0.08, 1 - (2 * a) / c));
+      const A = pt(0, 0);
+      const H = pt(a, 0);
+      const C = pt(a + c, 0);
+      const B = pt(a, h);
+
+      const sc = createScene([A, B, C, H], { pad: 36 });
+      return sc.svg(
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+          sc.segment(B, H, { color: PALETTE.aux }) +
+          sc.rightAngle(A, H, B, 9) +
+          sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 13 }) +
+          sc.angleArc(B, C, A, d.cLabel || 'α', { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 14 }) +
+          sc.segmentLabel(A, H, d.ahLabel || `${a}`, -1, 14, { color: PALETTE.accent }) +
+          sc.segmentLabel(H, C, d.hcLabel || `${c}`, -1, 14, { color: PALETTE.line }) +
+          sc.segmentLabel(A, B, d.xLabel || 'x', 1, 14, { color: PALETTE.green }) +
+          sc.point(A) +
+          sc.point(B) +
+          sc.point(C) +
+          sc.point(H) +
+          sc.vertexLabel(A, 'A', C, 13) +
+          sc.vertexLabel(B, 'B', H, 14) +
+          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(H, 'H', B, 14),
+        'Triángulo ABC con altura BH y ángulos 2α y α'
+      );
+    }
+
+    // Modo 'bisect_perp_bm' (sin prolongar BP hasta AC)
+    const a = Math.max(3, num(d.ab, 8));
+    const b = Math.max(a + 2, num(d.ac, 14));
+    const angA = (56 * Math.PI) / 180;
+    const A = pt(0, 0);
+    const C = pt(b, 0);
+    const B = pt(a * Math.cos(angA), a * Math.sin(angA));
+    const bisPt = rayPt(A, 28, b * 0.75);
+    const P = footOfPerp(B, A, bisPt);
+    const M = mid(B, C);
+
+    const sc = createScene([A, B, C, P, M], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(A, P, { color: PALETTE.amber }) +
+        sc.segment(B, P, { color: PALETTE.aux }) +
+        sc.rightAngle(A, P, B, 8) +
+        sc.segment(P, M, { color: PALETTE.green, width: 2.2 }) +
+        sc.tickMark(B, M, 1, { color: PALETTE.accent }) +
+        sc.tickMark(M, C, 1, { color: PALETTE.accent }) +
+        sc.angleArc(B, A, P, 'α', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 11 }) +
+        sc.angleArc(P, A, C, 'α', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 11 }) +
+        sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(P, M, d.xLabel || 'x', -1, 13, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(P) +
+        sc.point(M) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', mid(A, C), 14) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(P, 'P', B, 13) +
+        sc.vertexLabel(M, 'M', A, 13),
+      'Bisectriz AP perpendicular a BP y mediana PM'
+    );
+  });
+
+  // 12. Dos bisectrices interiores con pies perpendiculares M y N desde B
+  register('pdf1_cong_dos_bisect_mn', (d = {}) => {
+    const c = Math.max(3, num(d.ab, 10));
+    const a = Math.max(3, num(d.bc, 12));
+    const b = Math.max(3, num(d.ac, 14));
+    const A = pt(0, 0);
+    const C = pt(b, 0);
+    const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.92, 0.92);
+    const sinA = Math.sqrt(Math.max(0.05, 1 - cosA * cosA));
+    const B = pt(c * cosA, c * sinA);
+
+    const bisA = norm(add(norm(sub(B, A)), norm(sub(C, A))));
+    const bisC = norm(add(norm(sub(B, C)), norm(sub(A, C))));
+    const M = footOfPerp(B, A, add(A, bisA));
+    const N = footOfPerp(B, C, add(C, bisC));
+
+    const sc = createScene([A, B, C, M, N], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(A, M, { color: PALETTE.amber }) +
+        sc.segment(B, M, { color: PALETTE.aux }) +
+        sc.segment(C, N, { color: PALETTE.amber }) +
+        sc.segment(B, N, { color: PALETTE.aux }) +
+        sc.rightAngle(A, M, B, 7) +
+        sc.rightAngle(C, N, B, 7) +
+        sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
+        sc.angleArc(B, A, M, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
+        sc.angleArc(M, A, C, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
+        sc.angleArc(B, C, N, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
+        sc.angleArc(N, C, A, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
+        sc.segmentLabel(A, B, d.abLabel || `${c}`, 1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(B, C, d.bcLabel || `${a}`, 1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(M, N, d.mnLabel || 'x', -1, 12, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(M) +
+        sc.point(N) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', mid(A, C), 14) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(M, 'M', B, 13) +
+        sc.vertexLabel(N, 'N', B, 13),
+      'Dos bisectrices con perpendiculares BM y BN y segmento MN'
+    );
+  });
+
+  // 13. Rombo con altura BH
+  register('pdf1_cuad_rombo_alt', (d = {}) => {
+    const L = 10;
+    const angA = clamp(num(d.angA, 60), 34, 72);
+    const radA = (angA * Math.PI) / 180;
+    const A = pt(0, 0);
+    const D = pt(L, 0);
+    const B = pt(L * Math.cos(radA), L * Math.sin(radA));
+    const C = add(B, pt(L, 0));
+    const H = pt(B.x, 0);
+
+    const sc = createScene([A, B, C, D, H], { pad: 36 });
+    let body =
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segment(B, H, { color: PALETTE.green }) +
+      sc.rightAngle(D, H, B, 9) +
+      sc.tickMark(A, B, 1, { color: PALETTE.accent }) +
+      sc.tickMark(B, C, 1, { color: PALETTE.accent }) +
+      sc.tickMark(C, D, 1, { color: PALETTE.accent });
+
+    if (d.isMid) {
+      body +=
+        sc.tickMark(A, H, 2, { color: PALETTE.amber }) +
+        sc.tickMark(H, D, 2, { color: PALETTE.amber });
+    } else {
+      body +=
+        sc.segmentLabel(A, H, d.ahLabel || '3k', -1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(H, D, d.hdLabel || '2k', -1, 14, { color: PALETTE.amber });
+    }
+
+    body +=
+      sc.angleArc(B, A, D, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 13 }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.point(H) +
+      sc.vertexLabel(A, 'A', C, 13) +
+      sc.vertexLabel(B, 'B', D, 13) +
+      sc.vertexLabel(C, 'C', A, 13) +
+      sc.vertexLabel(D, 'D', B, 13) +
+      sc.vertexLabel(H, 'H', B, 14);
+
+    return sc.svg(body, 'Rombo ABCD con altura BH');
+  });
+
+  // 14. Rectángulo acoplado a romboide (sin BD) o romboide con bisectriz
+  register('pdf1_cuad_rect_romboide', (d = {}) => {
+    if (d.mode === 'romboide_bisect') {
+      const a = Math.max(3, num(d.a, 6));
+      const b = Math.max(a + 3, num(d.b, 10));
+      const rad = (62 * Math.PI) / 180;
+      const A = pt(0, 0);
+      const D = pt(b, 0);
+      const B = pt(a * Math.cos(rad), a * Math.sin(rad));
+      const C = add(B, pt(b, 0));
+      const F = pt(a, 0);
+
+      const sc = createScene([A, B, C, D, F], { pad: 36 });
+      return sc.svg(
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+          sc.segment(B, F, { color: PALETTE.amber }) +
+          sc.angleArc(A, B, F, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
+          sc.angleArc(F, B, C, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
+          sc.segmentLabel(C, D, d.aLabel || `${a}`, -1, 14, { color: PALETTE.accent }) +
+          sc.segmentLabel(F, D, d.fdLabel || `${b - a}`, -1, 14, { color: PALETTE.amber }) +
+          sc.segmentLabel(B, C, d.bcLabel || 'x', 1, 14, { color: PALETTE.green }) +
+          sc.point(A) +
+          sc.point(B) +
+          sc.point(C) +
+          sc.point(D) +
+          sc.point(F) +
+          sc.vertexLabel(A, 'A', C, 13) +
+          sc.vertexLabel(B, 'B', D, 13) +
+          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(D, 'D', B, 13) +
+          sc.vertexLabel(F, 'F', B, 14),
+        'Romboide ABCD con bisectriz BF'
+      );
+    }
+
+    // Modo 'rect_romboide' (sin dibujar BD)
+    const w = Math.max(4, num(d.w, 10));
+    const h = Math.max(3, num(d.h, 6));
+    const Lbe = Math.max(3, num(d.lbe, 5));
+    const theta = Math.atan2(h, w);
+
+    const A = pt(0, 0);
+    const D = pt(w, 0);
+    const B = pt(0, h);
+    const C = pt(w, h);
+    const E = add(B, pt(Lbe * Math.sin(theta), Lbe * Math.cos(theta)));
+    const F = add(E, pt(w, 0));
+
+    const sc = createScene([A, B, C, D, E, F], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.polygon([B, E, F, C], { fill: 'none', stroke: PALETTE.accent }) +
+        sc.rightAngle(B, A, D, 8) +
+        sc.rightAngle(A, D, C, 8) +
+        sc.segment(A, C, { color: PALETTE.amber }) +
+        sc.segment(E, D, { color: PALETTE.green, width: 2.3 }) +
+        sc.angleArc(C, A, D, 'θ', { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
+        sc.angleArc(E, F, C, '90°-θ', { radiusPx: 20, color: PALETTE.accent, labelOffsetPx: 16 }) +
+        sc.segmentLabel(A, C, d.acLabel || `${d.ac || 12}`, 1, 13, { color: PALETTE.amber }) +
+        sc.segmentLabel(C, F, d.cfLabel || `${d.cf || 5}`, -1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(E, D, d.edLabel || 'x', 1, 13, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(E) +
+        sc.point(F) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', D, 13) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(D, 'D', B, 13) +
+        sc.vertexLabel(E, 'E', A, 13) +
+        sc.vertexLabel(F, 'F', A, 13),
+      'Rectángulo ABCD acoplado a romboide BEFC'
+    );
+  });
+
+  // 15. Trapecio escaleno con ángulos θ y 2θ (obtuso en C)
+  register('pdf1_cuad_trapecio_2theta', (d = {}) => {
+    const a = Math.max(3, num(d.a, 8));
+    const b = Math.max(3, num(d.b, 7));
+    const thetaDeg = clamp(num(d.thetaDeg, 52), 48, 62);
+    const theta = (thetaDeg * Math.PI) / 180;
+
+    const A = pt(0, 0);
+    const B = pt(2 * a * Math.cos(theta) ** 2, a * Math.sin(2 * theta));
+    const C = add(B, pt(b, 0));
+    const D = pt(b + a, 0);
+
+    const sc = createScene([A, B, C, D], { pad: 36 });
+    let body =
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+      sc.parallelMark(B, C, 1) +
+      sc.parallelMark(A, D, 1) +
+      sc.angleArc(B, A, D, 'θ', { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
+      sc.angleArc(B, C, D, '2θ', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 13 }) +
+      sc.segmentLabel(C, D, d.cdLabel || `${a}`, 1, 14, { color: PALETTE.accent });
+
+    if (d.bcLabel) {
+      body += sc.segmentLabel(B, C, d.bcLabel, 1, 14, { color: PALETTE.line });
+    }
+
+    if (d.mode === 'pm_diag') {
+      const M = mid(A, C);
+      const N = mid(B, D);
+      body +=
+        sc.dashed(A, C, { color: PALETTE.aux }) +
+        sc.dashed(B, D, { color: PALETTE.aux }) +
+        sc.segment(M, N, { color: PALETTE.green, width: 2.2 }) +
+        sc.segmentLabel(M, N, d.xLabel || 'x', -1, 13, { color: PALETTE.green });
+    } else {
+      const M = mid(A, B);
+      const N = mid(C, D);
+      body +=
+        sc.segment(M, N, { color: PALETTE.green, width: 2.2 }) +
+        sc.segmentLabel(M, N, d.xLabel || 'x', 1, 13, { color: PALETTE.green });
+    }
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.vertexLabel(A, 'A', C, 13) +
+      sc.vertexLabel(B, 'B', D, 13) +
+      sc.vertexLabel(C, 'C', A, 13) +
+      sc.vertexLabel(D, 'D', B, 13);
+
+    return sc.svg(body, 'Trapecio ABCD con ángulos θ y 2θ');
+  });
+
+  // 16. Trapecio con diagonales perpendiculares o bisectrices concurrentes
+  register('pdf1_cuad_trap_diag_bisect', (d = {}) => {
+    if (d.mode === 'bisect_concurren') {
+      const a = Math.max(4, num(d.a, 8));
+      const c = Math.max(4, num(d.c, 10));
+      const h = 0.68 * Math.min(a, c);
+      const dxA = Math.sqrt(Math.max(1, a * a - h * h));
+      const dxD = Math.sqrt(Math.max(1, c * c - h * h));
+      const b = Math.max(2.5, a + c - dxA - dxD);
+
+      let A = pt(0, 0);
+      let B = pt(dxA, h);
+      let C = pt(dxA + b, h);
+      let D = pt(dxA + b + dxD, 0);
+      let N = pt(a, 0);
+
+      if (d.flipVert) {
+        A = pt(0, h);
+        B = pt(dxA, 0);
+        C = pt(dxA + b, 0);
+        D = pt(dxA + b + dxD, h);
+        N = pt(a, h);
+      }
+
+      const sc = createScene([A, B, C, D, N], { pad: 36 });
+      let body =
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.parallelMark(B, C, 1) +
+        sc.parallelMark(A, D, 1);
+
+      if (d.flipVert) {
+        body +=
+          sc.segment(B, N, { color: PALETTE.amber }) +
+          sc.segment(C, N, { color: PALETTE.amber }) +
+          sc.angleArc(A, B, N, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(N, B, C, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(B, C, N, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(N, C, D, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.segmentLabel(A, D, d.xLabel || 'x', 1, 15, { color: PALETTE.green });
+      } else {
+        body +=
+          sc.segment(B, N, { color: PALETTE.amber }) +
+          sc.segment(C, N, { color: PALETTE.amber }) +
+          sc.angleArc(A, B, N, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(N, B, C, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(B, C, N, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.angleArc(N, C, D, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
+          sc.segmentLabel(A, D, d.xLabel || 'x', -1, 15, { color: PALETTE.green });
+      }
+
+      body +=
+        sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(C, D, d.cdLabel || `${c}`, 1, 14, { color: PALETTE.accent }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(N) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', D, 13) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(D, 'D', B, 13) +
+        sc.vertexLabel(N, 'N', d.flipVert ? C : B, 13);
+
+      return sc.svg(body, 'Trapecio ABCD con bisectrices concurrentes en N');
+    }
+
+    // Modo 'diag_perp'
+    const d1 = Math.max(4, num(d.d1, 12));
+    const d2 = Math.max(4, num(d.d2, 16));
+    const hyp = Math.hypot(d1, d2);
+    const Bbase = clamp(num(d.B, hyp * 0.65), hyp * 0.52, hyp * 0.85);
+    const t = Bbase / hyp;
+    const phi = Math.atan2(d2, d1);
+    const cosP = Math.cos(phi);
+    const sinP = Math.sin(phi);
+
+    const O = pt(0, 0);
+    const A = pt(-t * d1 * cosP, -t * d1 * sinP);
+    const C = pt((1 - t) * d1 * cosP, (1 - t) * d1 * sinP);
+    const D = pt(t * d2 * sinP, -t * d2 * cosP);
+    const B = pt(-(1 - t) * d2 * sinP, (1 - t) * d2 * cosP);
+
+    const sc = createScene([A, B, C, D, O], { pad: 36 });
+    return sc.svg(
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.parallelMark(B, C, 1) +
+        sc.parallelMark(A, D, 1) +
+        sc.segment(A, C, { color: PALETTE.amber }) +
+        sc.segment(B, D, { color: PALETTE.accent }) +
+        sc.rightAngle(A, O, D, 8) +
+        sc.segmentLabel(O, C, d.d1Label || `${d1}`, 1, 13, { color: PALETTE.amber }) +
+        sc.segmentLabel(O, B, d.d2Label || `${d2}`, -1, 13, { color: PALETTE.accent }) +
+        sc.segmentLabel(B, C, d.bcLabel || `${d.b || 6}`, 1, 14, { color: PALETTE.line }) +
+        sc.segmentLabel(A, D, d.adLabel || 'x', -1, 14, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(O) +
+        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(B, 'B', D, 13) +
+        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(D, 'D', B, 13),
+      'Trapecio ABCD con diagonales perpendiculares'
+    );
+  });
+
   function has(type) {
     return Boolean(type && Object.prototype.hasOwnProperty.call(BUILDERS, type));
   }

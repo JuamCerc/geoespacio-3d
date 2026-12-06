@@ -1461,6 +1461,418 @@
         };
       },
     },
+    // ==================== PDF 1B: CAP. 3 APLICACIÓN DE LA CONGRUENCIA (4 arquetipos) ====================
+    {
+      tplId: 'pdf1_cong_mediatrices_rect',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['hallar_mn', 'hallar_cateto'],
+      title: 'Mediatrices en triángulo rectángulo',
+      graphKey: 'triangulo_rect',
+      unit: 'cm',
+      tex: 'MN = \\sqrt{AM^2 + NC^2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]];
+        const [t0, t1, t2] = TRIPLES[randInt(0, TRIPLES.length - 1)];
+        const k = randInt(1, 3);
+        const swap = Math.random() < 0.5;
+        const a = (swap ? t1 : t0) * k;
+        const b = (swap ? t0 : t1) * k;
+        const mn = t2 * k;
+
+        if (targetId === 'hallar_cateto') {
+          const opt = buildSmartOptions({
+            correctTex: String(b),
+            correctRaw: String(b),
+            correctNum: b,
+            distractors: [mn - a, a, mn, b + 3],
+            unit: 'cm',
+          });
+          return {
+            title: 'Cateto desde mediatrices en triángulo rectángulo',
+            unit: 'cm',
+            params: { a: a + 4, b: b + 4, c: mn + 6 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_cong_med_rect',
+                data: { a, b, amLabel: `${a} cm`, ncLabel: 'x', mnLabel: `${mn} cm` },
+              },
+            }),
+            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), las mediatrices de $AD$ y $DC$ (con $D \\in AC$) cortan a $AB$ en $M$ y a $BC$ en $N$, respectivamente. Si $AM = ${a}\\text{ cm}$ y $MN = ${mn}\\text{ cm}$, calcula $x = NC$.`,
+            answerNum: b,
+            answerRaw: String(b),
+            formulasUsed: [
+              { name: 'Teorema de la mediatriz', tex: 'MD = AM,\\quad ND = NC', note: 'Todo punto de la mediatriz equidista de los extremos del segmento.' },
+              { name: 'Ángulo recto en $D$ y Pitágoras', tex: 'MN^2 = MD^2 + ND^2 = AM^2 + NC^2', note: 'Como $m\\angle A + m\\angle C = 90^\\circ$, en $D$ se forma $m\\angle MDN = 90^\\circ$.' },
+            ],
+            steps: [
+              { title: 'Trasladar longitudes por mediatriz', text: `Por estar $M$ y $N$ en las mediatrices de $AD$ y $DC$, se cumple $MD = AM = ${a}\\text{ cm}$ y $ND = NC = x$.` },
+              { title: 'Probar que $m\\angle MDN = 90^\\circ$', text: 'Como $\\triangle AMD$ y $\\triangle CND$ son isósceles, $m\\angle MDA + m\\angle NDC = m\\angle A + m\\angle C = 90^\\circ$, luego $m\\angle MDN = 90^\\circ$.' },
+              { title: 'Aplicar Pitágoras en $\\triangle MDN$', text: 'Despejamos $x$:', tex: `x = \\sqrt{${mn}^2 - ${a}^2} = \\sqrt{${mn * mn - a * a}} = ${b}\\text{ cm}` },
+            ],
+            tip: 'En un triángulo rectángulo con dos mediatrices hacia la hipotenusa, traslada siempre las distancias al punto $D$ y aplica Pitágoras en $\\triangle MDN$.',
+            hint: `NC = √(${mn}² − ${a}²) = ${b} cm.`,
+            ...opt,
+          };
+        }
+
+        const opt = buildSmartOptions({
+          correctTex: String(mn),
+          correctRaw: String(mn),
+          correctNum: mn,
+          distractors: [a + b, Math.abs(b - a) + 2, mn + 2, Math.max(2, mn - 2)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Segmento entre mediatrices en triángulo rectángulo',
+          unit: 'cm',
+          params: { a: a + 4, b: b + 4, c: mn + 6 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_cong_med_rect',
+              data: { a, b, amLabel: `${a} cm`, ncLabel: `${b} cm`, mnLabel: 'x' },
+            },
+          }),
+          prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), se ubica $D$ en $AC$ y se trazan las mediatrices de $AD$ y $DC$, las cuales cortan a $AB$ en $M$ y a $BC$ en $N$. Si $AM = ${a}\\text{ cm}$ y $NC = ${b}\\text{ cm}$, calcula $x = MN$.`,
+          answerNum: mn,
+          answerRaw: String(mn),
+          formulasUsed: [
+            { name: 'Teorema de la mediatriz', tex: 'MD = AM,\\quad ND = NC', note: 'Cada punto de la mediatriz equidista de los extremos.' },
+            { name: 'Teorema de Pitágoras en $\\triangle MDN$', tex: 'MN = \\sqrt{AM^2 + NC^2}', note: 'El ángulo $\\angle MDN$ mide $90^\\circ$ porque $A + C = 90^\\circ$.' },
+          ],
+          steps: [
+            { title: 'Aplicar el teorema de la mediatriz', text: `Obtenemos $MD = AM = ${a}\\text{ cm}$ y $ND = NC = ${b}\\text{ cm}$.` },
+            { title: 'Deducir que $m\\angle MDN = 90^\\circ$', text: 'Al ser isósceles $\\triangle AMD$ y $\\triangle CND$, en el vértice $D$ queda $180^\\circ - (m\\angle A + m\\angle C) = 90^\\circ$.' },
+            { title: 'Calcular $MN$ por Pitágoras', text: 'En el triángulo rectángulo $MDN$:', tex: `x = \\sqrt{${a}^2 + ${b}^2} = \\sqrt{${a * a + b * b}} = ${mn}\\text{ cm}` },
+          ],
+          tip: 'Memoriza esta configuración clásica PUCP: $MN$ siempre es la hipotenusa de catetos $AM$ y $NC$.',
+          hint: `MN = √(${a}² + ${b}²) = ${mn} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_cong_base_media_prolong',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['hallar_pq', 'hallar_ac'],
+      title: 'Base media oculta por prolongación',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'PQ = \\frac{AC}{2} \\cot(\\theta_1)',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        const CONFIGS = [
+          { t1: 37, t2: 53, acMult: 6, pqMult: 4, sqrt3: false },
+          { t1: 53, t2: 37, acMult: 8, pqMult: 3, sqrt3: false },
+          { t1: 45, t2: 45, acMult: 2, pqMult: 1, sqrt3: false },
+          { t1: 30, t2: 60, acMult: 2, pqMult: 1, sqrt3: true },
+          { t1: 60, t2: 30, acMult: 6, pqMult: 1, sqrt3: true },
+        ];
+        const cfg = CONFIGS[randInt(0, CONFIGS.length - 1)];
+        const m = randInt(2, 6);
+        const ac = cfg.acMult * m;
+        const qm = ac / 2;
+        const pqNum = cfg.sqrt3 ? cfg.pqMult * m * Math.sqrt(3) : cfg.pqMult * m;
+        const pqRaw = cfg.sqrt3 ? `${cfg.pqMult * m}√3` : String(cfg.pqMult * m);
+        const pqTex = cfg.sqrt3 ? `${cfg.pqMult * m}\\sqrt{3}` : String(cfg.pqMult * m);
+
+        if (targetId === 'hallar_ac' && !cfg.sqrt3) {
+          const opt = buildSmartOptions({
+            correctTex: String(ac),
+            correctRaw: String(ac),
+            correctNum: ac,
+            distractors: [qm, cfg.pqMult * m, ac + 4, Math.max(4, ac - 4)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Cálculo de la base AC desde base media prolongada',
+            unit: 'cm',
+            params: { a: ac, b: Math.max(4, qm + 2), c: Math.max(4, pqNum + 2) },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_cong_bm_prolong',
+                data: { ac, theta2Deg: cfg.t2, theta1Label: `${cfg.t1}°`, theta2Label: `${cfg.t2}°`, acLabel: 'x', pqLabel: `${pqRaw} cm` },
+              },
+            }),
+            prompt: `En un triángulo $ABC$, se ubica el punto medio $Q$ de $AB$ y se prolonga $CB$ hasta $P$ de modo que $m\\angle BPQ = ${cfg.t1}^\\circ$ y $m\\angle ACB = ${cfg.t2}^\\circ$. Si $PQ = ${pqRaw}\\text{ cm}$, calcula $x = AC$.`,
+            answerNum: ac,
+            answerRaw: String(ac),
+            formulasUsed: [
+              { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad QM = \\frac{AC}{2}', note: 'Uniendo $Q$ con el punto medio $M$ de $BC$, se forma el triángulo rectángulo $PQM$.' },
+            ],
+            steps: [
+              { title: 'Trazar la base media $QM$', text: `Ubicamos el punto medio $M$ de $BC$ y trazamos $QM \\parallel AC$. Luego $m\\angle QMC = 180^\\circ - ${cfg.t2}^\\circ$ y $m\\angle PQM = 90^\\circ$.` },
+              { title: 'Resolver el triángulo rectángulo notable $PQM$', text: `Con $m\\angle QPM = ${cfg.t1}^\\circ$ y $PQ = ${pqRaw}\\text{ cm}$, hallamos $QM = ${qm}\\text{ cm}$.` },
+              { title: 'Duplicar para hallar $AC$', text: 'Por base media, $AC = 2 \\cdot QM$:', tex: `x = 2(${qm}) = ${ac}\\text{ cm}` },
+            ],
+            tip: 'Siempre que veas un punto medio en $AB$ y una prolongación de $CB$, traza la base media $QM \\parallel AC$ para trasladar el ángulo de $C$ a $M$.',
+            hint: `QM = ${qm} cm → AC = 2(${qm}) = ${ac} cm.`,
+            ...opt,
+          };
+        }
+
+        const distractors = cfg.sqrt3
+          ? [
+              { raw: String(qm), tex: String(qm), num: qm },
+              { raw: `${cfg.pqMult * m * 2}√3`, tex: `${cfg.pqMult * m * 2}\\sqrt{3}`, num: pqNum * 2 },
+              { raw: `${cfg.pqMult * m + 2}√3`, tex: `${cfg.pqMult * m + 2}\\sqrt{3}`, num: (cfg.pqMult * m + 2) * Math.sqrt(3) },
+              { raw: String(ac), tex: String(ac), num: ac },
+            ]
+          : [qm, ac, cfg.pqMult * m + 3, Math.max(2, cfg.pqMult * m - 2)];
+
+        const opt = buildSmartOptions({
+          correctTex: pqTex,
+          correctRaw: pqRaw,
+          correctNum: pqNum,
+          distractors,
+          unit: 'cm',
+        });
+        return {
+          title: 'Base media oculta y triángulo notable',
+          unit: 'cm',
+          params: { a: ac, b: Math.max(4, qm + 2), c: Math.max(4, Math.round(pqNum) + 2) },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_cong_bm_prolong',
+              data: { ac, theta2Deg: cfg.t2, theta1Label: `${cfg.t1}°`, theta2Label: `${cfg.t2}°`, acLabel: `${ac} cm`, pqLabel: 'x' },
+            },
+          }),
+          prompt: `En un triángulo $ABC$ donde $AC = ${ac}\\text{ cm}$ y $m\\angle ACB = ${cfg.t2}^\\circ$, se ubica el punto medio $Q$ de $AB$ y se prolonga $CB$ hasta $P$ tal que $m\\angle BPQ = ${cfg.t1}^\\circ$. Calcula $x = PQ$.`,
+          answerNum: pqNum,
+          answerRaw: pqRaw,
+          formulasUsed: [
+            { name: 'Base media $QM$', tex: 'QM = \\frac{AC}{2},\\quad QM \\parallel AC', note: 'Al trazar $QM$ ($M$ punto medio de $BC$), aparece un ángulo de $90^\\circ$ en $Q$ o $M$.' },
+          ],
+          steps: [
+            { title: 'Trazar la base media $QM$', text: `Sea $M$ el punto medio de $BC$; entonces $QM \\parallel AC$ y $QM = \\frac{${ac}}{2} = ${qm}\\text{ cm}$.` },
+            { title: 'Formar el triángulo rectángulo $PQM$', text: `Por correspondientes, $m\\angle QMB = ${cfg.t2}^\\circ$. Como $m\\angle P = ${cfg.t1}^\\circ$ y $${cfg.t1}^\\circ + ${cfg.t2}^\\circ = 90^\\circ$, se tiene $m\\angle PQM = 90^\\circ$.` },
+            { title: 'Calcular $PQ$ por razón notable', text: `En $\\triangle PQM$ rectángulo en $Q$, con cateto $QM = ${qm}\\text{ cm}$:`, tex: `x = ${qm} \\cot(${cfg.t1}^\\circ) = ${pqTex}\\text{ cm}` },
+          ],
+          tip: 'Si dos ángulos suman $90^\\circ$, al trasladar uno mediante una paralela (base media) aparecerá automáticamente un triángulo rectángulo.',
+          hint: `QM = ${qm} cm → PQ = ${pqRaw} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_cong_bisectriz_2alpha',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['bisect_perp_bm', 'altura_2alpha'],
+      title: 'Bisectriz perpendicular y triángulo con ángulos 2α y α',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'PM = \\frac{AC - AB}{2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'altura_2alpha') {
+          const a = randInt(2, 10);
+          const cMin = Math.ceil(2.4 * a);
+          const cMax = Math.floor(7.5 * a);
+          const c = randInt(cMin, cMax);
+          const ab = c - a;
+          const opt = buildSmartOptions({
+            correctTex: String(ab),
+            correctRaw: String(ab),
+            correctNum: ab,
+            distractors: [c + a, Math.round(c / 2), ab + 2, Math.max(2, ab - 2)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Altura y relación angular 2α y α',
+            unit: 'cm',
+            params: { a: ab, b: c, c: a + c },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_cong_bisect_2alpha',
+                data: { mode: 'altura_2alpha', ah: a, hc: c, ahLabel: `${a} cm`, hcLabel: `${c} cm`, xLabel: 'x' },
+              },
+            }),
+            prompt: `En un triángulo $ABC$, se cumple $m\\angle A = 2\\alpha$ y $m\\angle C = \\alpha$. Se traza la altura $BH$ tal que $AH = ${a}\\text{ cm}$ y $HC = ${c}\\text{ cm}$. Calcula $x = AB$.`,
+            answerNum: ab,
+            answerRaw: String(ab),
+            formulasUsed: [
+              { name: 'Propiedad del triángulo $2\\alpha$ y $\\alpha$ con altura', tex: 'AB = HC - AH', note: 'Al reflejar $A$ respecto a $BH$ hasta $E \\in HC$, $\\triangle ABE$ es isósceles y $\\triangle BEC$ también.' },
+            ],
+            steps: [
+              { title: 'Construir el simétrico $E$ de $A$ respecto a $H$', text: `Ubicamos $E \\in HC$ tal que $HE = AH = ${a}\\text{ cm}$; entonces $BE = AB = x$ y $m\\angle BEA = 2\\alpha$.` },
+              { title: 'Usar el ángulo exterior en $\\triangle BEC$', text: 'Como $m\\angle BEA = 2\\alpha$ y $m\\angle C = \\alpha$, resulta $m\\angle EBC = \\alpha$, luego $\\triangle BEC$ es isósceles ($BE = EC$).' },
+              { title: 'Calcular $x = AB$', text: `Restamos $HE = ${a}\\text{ cm}$ de $HC = ${c}\\text{ cm}$:`, tex: `x = EC = ${c} - ${a} = ${ab}\\text{ cm}` },
+            ],
+            tip: 'En un triángulo con ángulos $2\\alpha$ y $\\alpha$ y altura $BH$, siempre se cumple $AB = HC - AH$ por simetría.',
+            hint: `x = HC − AH = ${c} − ${a} = ${ab} cm.`,
+            ...opt,
+          };
+        }
+
+        const a = randInt(5, 16);
+        const pm = randInt(2, 10);
+        const b = a + 2 * pm;
+        const opt = buildSmartOptions({
+          correctTex: String(pm),
+          correctRaw: String(pm),
+          correctNum: pm,
+          distractors: [b - a, Math.round((a + b) / 2), pm + 2, Math.max(1, pm - 1)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Bisectriz perpendicular y base media PM',
+          unit: 'cm',
+          params: { a, b, c: a + pm },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_cong_bisect_2alpha',
+              data: { mode: 'bisect_perp_bm', ab: a, ac: b, abLabel: `${a} cm`, acLabel: `${b} cm`, xLabel: 'x' },
+            },
+          }),
+          prompt: `En un triángulo $ABC$ ($AB = ${a}\\text{ cm}$ y $AC = ${b}\\text{ cm}$), se traza la bisectriz interior de $\\angle A$ y desde $B$ se traza $BP$ perpendicular a dicha bisectriz. Si $M$ es punto medio de $BC$, calcula $x = PM$.`,
+          answerNum: pm,
+          answerRaw: String(pm),
+          formulasUsed: [
+            { name: 'Bisectriz + perpendicular + punto medio', tex: 'PM = \\frac{AC - AB}{2}', note: 'Prolongando $BP$ hasta $AC$ en $E$, $P$ es punto medio de $BE$ y $AE = AB$.' },
+          ],
+          steps: [
+            { title: 'Prolongar $BP$ hasta cortar a $AC$ en $E$', text: `Como $AP$ es bisectriz y altura en $\\triangle ABE$, se cumple $AE = AB = ${a}\\text{ cm}$ y $BP = PE$.` },
+            { title: 'Calcular $EC$', text: 'Restamos $AE$ de $AC$:', tex: `EC = ${b} - ${a} = ${b - a}\\text{ cm}` },
+            { title: 'Aplicar base media en $\\triangle EBC$', text: 'Como $P$ es punto medio de $BE$ y $M$ es punto medio de $BC$:', tex: `x = PM = \\frac{EC}{2} = \\frac{${b - a}}{2} = ${pm}\\text{ cm}` },
+          ],
+          tip: 'Siempre que una perpendicular desde un vértice caiga sobre una bisectriz, prolóngala hasta el lado opuesto para formar un triángulo isósceles.',
+          hint: `PM = (${b} − ${a})/2 = ${pm} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_cong_dos_bisect_y_ext',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['dos_bisect_int_mn', 'bisect_ext_altura_bh', 'soporte_congruencia_deco'],
+      title: 'Dos bisectrices perpendiculares, bisectriz exterior y soporte DECO',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'MN = \\frac{AB + BC - AC}{2}',
+      build({ level, targetId }) {
+        if (level === 'deco' || targetId === 'soporte_congruencia_deco') {
+          const ab = randInt(8, 22);
+          const bc = randInt(10, 26);
+          const minAC = Math.abs(bc - ab) + 2;
+          const maxAC = ab + bc - 2;
+          let ac = randInt(minAC, maxAC);
+          if ((ab + bc - ac) % 2 !== 0) ac = ac + 1 <= maxAC ? ac + 1 : ac - 1;
+          const mn = (ab + bc - ac) / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(mn),
+            correctRaw: String(mn),
+            correctNum: mn,
+            distractors: [Math.round(ac / 2), ab + bc - ac, mn + 2, Math.max(1, mn - 1)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Tirante metálico entre perpendiculares a bisectrices (DECO)',
+            unit: 'cm',
+            diagram: null,
+            params: { a: ab, b: bc, c: ac },
+            prompt: `Una estructura triangular $ABC$ tiene barras de longitudes $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$. Se instalan cables tensores a lo largo de las bisectrices interiores de $\\angle A$ y $\\angle C$, y desde el vértice superior $B$ se fijan dos puntales perpendiculares $BM$ y $BN$ sobre dichos cables. ¿Cuánto mide el tirante $MN$ que une ambos pies?`,
+            answerNum: mn,
+            answerRaw: String(mn),
+            formulasUsed: [
+              { name: 'Teorema de las dos bisectrices', tex: 'MN = \\frac{AB + BC - AC}{2}', note: 'Prolongando $BM$ y $BN$ hasta $AC$ se aplica base media.' },
+            ],
+            steps: [
+              { title: 'Prolongar los puntales hasta $AC$', text: `Al prolongar $BM$ hasta $E \\in AC$ y $BN$ hasta $F \\in AC$, obtenemos $AE = AB = ${ab}\\text{ cm}$ y $CF = BC = ${bc}\\text{ cm}$.` },
+              { title: 'Hallar el tramo superpuesto $EF$', text: 'Sumando $AE + CF$ y restando $AC$:', tex: `EF = ${ab} + ${bc} - ${ac} = ${ab + bc - ac}\\text{ cm}` },
+              { title: 'Aplicar base media en $\\triangle EBF$', text: 'Como $M$ y $N$ son puntos medios de $BE$ y $BF$:', tex: `MN = \\frac{EF}{2} = ${mn}\\text{ cm}` },
+            ],
+            tip: 'En problemas DECO con dos perpendiculares a bisectrices desde el mismo vértice, el segmento entre pies equivale al semiperímetro menos el lado opuesto: $p - AC$.',
+            hint: `MN = (${ab} + ${bc} − ${ac})/2 = ${mn} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'bisect_ext_altura_bh') {
+          const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+          const [t0, t1, t2] = TRIPLES[randInt(0, TRIPLES.length - 1)];
+          const k = randInt(1, 2);
+          const swap = Math.random() < 0.5;
+          const S = (swap ? t1 : t0) * k;
+          const d = (swap ? t0 : t1) * k;
+          const hbf = t2 * k;
+          const bh = hbf - d;
+          const ah = randInt(2, Math.max(2, Math.floor(S / 2)));
+          const ab = S - ah;
+          const opt = buildSmartOptions({
+            correctTex: String(bh),
+            correctRaw: String(bh),
+            correctNum: bh,
+            distractors: [hbf, S, bh + 3, Math.max(2, bh - 2)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Bisectriz exterior y altura en triángulo',
+            unit: 'cm',
+            diagram: null,
+            params: { a: ab, b: bh + 2, c: S + d },
+            prompt: `En un triángulo $ABC$, se traza la altura $BH$ ($H \\in AC$) y la bisectriz exterior del ángulo en $A$, sobre la cual se traza la perpendicular $BF$ desde $B$ hasta dicha bisectriz. Si $AB = ${ab}\\text{ cm}$, $AH = ${ah}\\text{ cm}$ y $HF = ${d}\\text{ cm}$ (con $F$ alineado perpendicularmente a $BH$ formando $BF = AB + AH$), calcula $BH$.`,
+            answerNum: bh,
+            answerRaw: String(bh),
+            formulasUsed: [
+              { name: 'Congruencia por bisectriz exterior', tex: 'BF = AB + AH,\\quad (BH + HF)^2 = BF^2 + HF^2', note: 'La proyección ortogonal traslada $AB$ sobre la prolongación de $CA$.' },
+            ],
+            steps: [
+              { title: 'Calcular $S = AB + AH$', text: 'Sumamos los segmentos conocidos:', tex: `S = ${ab} + ${ah} = ${S}\\text{ cm}` },
+              { title: 'Aplicar Pitágoras con $HF = ${d}\\text{ cm}$', text: 'La hipotenusa equivalente mide:', tex: `H_{\\text{eq}} = \\sqrt{${S}^2 + ${d}^2} = ${hbf}\\text{ cm}` },
+              { title: 'Despejar $BH$', text: 'Restamos $HF$:', tex: `BH = ${hbf} - ${d} = ${bh}\\text{ cm}` },
+            ],
+            tip: 'En configuraciones de bisectriz exterior con altura, identifica el cateto suma $AB + AH$ para armar un triángulo rectángulo auxiliar.',
+            hint: `BH = √(${S}² + ${d}²) − ${d} = ${bh} cm.`,
+            ...opt,
+          };
+        }
+
+        const ab = randInt(7, 18);
+        const bc = randInt(9, 22);
+        const minAC = Math.abs(bc - ab) + 2;
+        const maxAC = ab + bc - 2;
+        let ac = randInt(minAC, maxAC);
+        if ((ab + bc - ac) % 2 !== 0) ac = ac + 1 <= maxAC ? ac + 1 : ac - 1;
+        const mn = (ab + bc - ac) / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(mn),
+          correctRaw: String(mn),
+          correctNum: mn,
+          distractors: [Math.round(ac / 2), ab + bc - ac, mn + 2, Math.max(1, mn - 1)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Dos bisectrices interiores y segmento MN',
+          unit: 'cm',
+          params: { a: ab, b: bc, c: ac },
+          diagram: {
+            type: 'pdf1_cong_dos_bisect_mn',
+            data: { ab, bc, ac, abLabel: `${ab} cm`, bcLabel: `${bc} cm`, acLabel: `${ac} cm`, mnLabel: 'x' },
+          },
+          prompt: `En un triángulo $ABC$ de lados $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, se trazan desde $B$ las perpendiculares $BM$ y $BN$ hacia las bisectrices interiores de $\\angle A$ y $\\angle C$, respectivamente. Calcula $x = MN$.`,
+          answerNum: mn,
+          answerRaw: String(mn),
+          formulasUsed: [
+            { name: 'Segmento entre pies de perpendiculares', tex: 'MN = \\frac{AB + BC - AC}{2}', note: 'Equivale a $p - AC$, donde $p$ es el semiperímetro del triángulo.' },
+          ],
+          steps: [
+            { title: 'Prolongar $BM$ y $BN$ hasta $AC$', text: `Sean $E$ y $F$ los cortes en $AC$. Por simetría en bisectrices, $AE = AB = ${ab}\\text{ cm}$ y $CF = BC = ${bc}\\text{ cm}$.` },
+            { title: 'Hallar el segmento superpuesto $EF$', text: 'Calculamos $EF = AE + CF - AC$:', tex: `EF = ${ab} + ${bc} - ${ac} = ${ab + bc - ac}\\text{ cm}` },
+            { title: 'Aplicar base media en $\\triangle EBF$', text: 'Como $M$ y $N$ son puntos medios de $BE$ y $BF$:', tex: `x = MN = \\frac{${ab + bc - ac}}{2} = ${mn}\\text{ cm}` },
+          ],
+          tip: 'Recuerda el atajo: cuando desde $B$ bajas perpendiculares a las bisectrices de $A$ y $C$, el segmento $MN$ es siempre $(AB + BC - AC)/2$.',
+          hint: `MN = (${ab} + ${bc} − ${ac})/2 = ${mn} cm.`,
+          ...opt,
+        };
+      },
+    },
     {
       tplId: 'pucp_tri_semejanza',
       topic: 'Triángulos',
@@ -1755,217 +2167,428 @@
       },
     },
 
+    // ==================== PDF 1B: CAP. 4 CUADRILÁTEROS (4 arquetipos) ====================
     {
-      tplId: 'pucp_cuad_rombo_trapecio',
+      tplId: 'pdf1_cuad_rombo_notable',
       topic: 'Polígonos y Cuadriláteros',
       levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['rombo_perim', 'trapecio_diag_perp'],
-      title: 'Rombo y trapecio métrico',
+      targets: ['rombo_altura_angulo', 'rombo_parque_deco'],
+      title: 'Rombo con altura y ángulos notables',
       graphKey: 'cuadrilatero',
-      unit: 'm',
-      tex: 'B + b = \\sqrt{d_1^2 + d_2^2}',
-      build({ isDeco, targetId }) {
-        if (targetId === 'trapecio_diag_perp') {
-          const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-          const k = randInt(1, 3);
-          const d1 = 2 * k * a0;
-          const d2 = 2 * k * b0;
-          const sumBases = 2 * k * c0;
-          const med = sumBases / 2;
+      unit: '°',
+      tex: '\\cos A = \\frac{AH}{AD}',
+      build({ level, targetId }) {
+        if (level === 'deco' || targetId === 'rombo_parque_deco') {
+          const CASES = [
+            { phi: 150, h: 2 * randInt(4, 15), lMult: 2, sqrt3: false },
+            { phi: 143, h: 3 * randInt(3, 12), lMult: 5 / 3, sqrt3: false },
+            { phi: 127, h: 4 * randInt(3, 10), lMult: 5 / 4, sqrt3: false },
+            { phi: 120, k: randInt(4, 14), sqrt3: true },
+          ];
+          const c = CASES[randInt(0, CASES.length - 1)];
+          const L = c.sqrt3 ? 2 * c.k : Math.round(c.h * c.lMult);
+          const perim = 4 * L;
+          const hLabel = c.sqrt3 ? `${c.k}\\sqrt{3}` : String(c.h);
           const opt = buildSmartOptions({
-            correctTex: String(med),
-            correctRaw: String(med),
-            correctNum: med,
-            distractors: [sumBases, Math.round((d1 + d2) / 2), med + k, d2],
+            correctTex: String(perim),
+            correctRaw: String(perim),
+            correctNum: perim,
+            distractors: [L, 2 * L, perim + 8, Math.max(8, perim - 8)],
             unit: 'm',
           });
           return {
-            title: 'Mediana de un trapecio con diagonales perpendiculares',
-            graphKey: 'trapecio',
-            params: { B: Math.round(sumBases * 0.65), b: Math.round(sumBases * 0.35), h: Math.round((d1 * d2) / sumBases) },
-            prompt: `En un trapecio cuyas diagonales son perpendiculares entre sí y miden $${d1}\\text{ m}$ y $${d2}\\text{ m}$, calcula la longitud de su mediana.`,
-            answerNum: med,
-            answerRaw: String(med),
+            title: 'Perímetro de parque rómbico (DECO)',
+            unit: 'm',
+            diagram: null,
+            params: { a: L, b: L, angle: 180 - c.phi },
+            prompt: `Un parque tiene forma de rombo cuyo ángulo interior obtuso mide $${c.phi}^\\circ$ y la distancia perpendicular entre dos lados paralelos opuestos es $${hLabel}\\text{ m}$. Calcula el perímetro del parque.`,
+            answerNum: perim,
+            answerRaw: String(perim),
             formulasUsed: [
-              { name: 'Teorema de Pitágoras', tex: 'B + b = \\sqrt{d_1^2 + d_2^2}', note: 'Al trasladar una diagonal paralelamente, las diagonales $d_1, d_2$ forman un triángulo rectángulo cuya hipotenusa es la suma de bases $B + b$.' },
-              { name: 'Mediana del trapecio', tex: 'm = \\frac{B + b}{2}', note: 'La mediana une los puntos medios de los lados no paralelos.' },
+              { name: 'Altura y lado del rombo', tex: 'h = L \\sin(180^\\circ - \\varphi),\\quad 2p = 4L', note: 'El ángulo agudo del rombo es suplementario del obtuso.' },
             ],
             steps: [
-              { title: 'Trasladar una diagonal', text: 'Por un vértice de la base menor trazamos una paralela a la otra diagonal hasta cortar la prolongación de la base mayor, formando un paralelogramo auxiliar y un triángulo rectángulo.' },
-              { title: 'Calcular la suma de bases $B + b$', text: 'En ese triángulo rectángulo, los catetos miden $d_1$ y $d_2$, y la hipotenusa mide $B + b$:', tex: `B + b = \\sqrt{${d1}^2 + ${d2}^2} = ${sumBases}\\text{ m}` },
-              { title: 'Hallar la mediana del trapecio', text: 'Dividimos la suma de las bases entre $2$:', tex: `m = \\frac{B + b}{2} = \\frac{${sumBases}}{2} = ${med}\\text{ m}` },
+              { title: 'Hallar el ángulo agudo del rombo', text: 'Restamos de $180^\\circ$:', tex: `\\alpha = 180^\\circ - ${c.phi}^\\circ = ${180 - c.phi}^\\circ` },
+              { title: 'Calcular el lado $L$ con la altura $h$', text: `En el triángulo rectángulo notable de $${180 - c.phi}^\\circ$, la altura es $${hLabel}\\text{ m}$, luego el lado mide:`, tex: `L = ${L}\\text{ m}` },
+              { title: 'Calcular el perímetro', text: 'Multiplicamos por $4$:', tex: `2p = 4(${L}) = ${perim}\\text{ m}` },
             ],
-            tip: 'En trapecios con diagonales perpendiculares, no intentes hallar $B$ y $b$ por separado: halla directamente $B + b$ por Pitágoras y divide entre $2$.',
-            hint: `B + b = √(${d1}² + ${d2}²) = ${sumBases} m → mediana = ${med} m.`,
+            tip: 'La distancia entre lados opuestos de un rombo es su altura $h$, y forma un triángulo rectángulo notable con el ángulo agudo $180^\\circ - \\varphi$.',
+            hint: `Ángulo agudo = ${180 - c.phi}° → L = ${L} m → 2p = ${perim} m.`,
             ...opt,
           };
         }
 
-        const cfg = pickOne([
-          { ang: 120, agudo: 60, type: 'r3' },
-          { ang: 135, agudo: 45, type: 'r2' },
-          { ang: 127, agudo: 53, type: '53' },
-          { ang: 143, agudo: 37, type: '37' },
-        ]);
-        const k = randInt(2, 6);
-        let h, sideTex, sideRaw, sideNum, perimTex, perimRaw, perimNum;
-        if (cfg.type === 'r3') {
-          h = 3 * k;
-          const sCoef = 2 * k;
-          sideTex = `${sCoef}\\sqrt{3}`;
-          sideRaw = `${sCoef}√3`;
-          sideNum = sCoef * Math.sqrt(3);
-          perimTex = `${4 * sCoef}\\sqrt{3}`;
-          perimRaw = `${4 * sCoef}√3`;
-          perimNum = 4 * sideNum;
-        } else if (cfg.type === 'r2') {
-          h = 2 * k;
-          const sCoef = 2 * k;
-          sideTex = `${sCoef}\\sqrt{2}`;
-          sideRaw = `${sCoef}√2`;
-          sideNum = sCoef * Math.sqrt(2);
-          perimTex = `${4 * sCoef}\\sqrt{2}`;
-          perimRaw = `${4 * sCoef}√2`;
-          perimNum = 4 * sideNum;
-        } else if (cfg.type === '53') {
-          h = 4 * k;
-          const side = 5 * k;
-          sideTex = String(side);
-          sideRaw = String(side);
-          sideNum = side;
-          perimTex = String(4 * side);
-          perimRaw = String(4 * side);
-          perimNum = 4 * side;
-        } else {
-          h = 3 * k;
-          const side = 5 * k;
-          sideTex = String(side);
-          sideRaw = String(side);
-          sideNum = side;
-          perimTex = String(4 * side);
-          perimRaw = String(4 * side);
-          perimNum = 4 * side;
-        }
-
+        const CASES = [
+          { r1: 1, r2: 1, ang: 60, isMid: true },
+          { r1: 3, r2: 2, ang: 53, isMid: false },
+          { r1: 4, r2: 1, ang: 37, isMid: false },
+        ];
+        const c = CASES[randInt(0, CASES.length - 1)];
+        const askObtuse = Math.random() < 0.4;
+        const ans = askObtuse ? 180 - c.ang : c.ang;
         const opt = buildSmartOptions({
-          correctTex: perimTex,
-          correctRaw: perimRaw,
-          correctNum: perimNum,
-          distractors: [
-            { tex: sideTex, raw: sideRaw, num: sideNum },
-            { tex: String(4 * h), raw: String(4 * h), num: 4 * h },
-            { tex: String(2 * h), raw: String(2 * h), num: 2 * h },
-          ],
-          unit: 'm',
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [askObtuse ? c.ang : 180 - c.ang, 45, 30, 90 - c.ang],
+          unit: '°',
         });
         return {
-          title: 'Perímetro de un rombo por ángulo notable',
-          params: { a: Math.round(sideNum), b: Math.round(sideNum), h },
-          prompt: isDeco
-            ? `Un parque tiene forma de rombo con un ángulo interior de $${cfg.ang}^\\circ$ y una distancia perpendicular de $${h}\\text{ m}$ entre dos lados opuestos. ¿Cuál es el perímetro del parque?`
-            : `En un rombo, uno de sus ángulos interiores mide $${cfg.ang}^\\circ$ y la distancia entre dos lados opuestos es $${h}\\text{ m}$. Calcula su perímetro.`,
-          answerNum: perimNum,
-          answerRaw: perimRaw,
+          title: 'Ángulo notable en rombo con altura BH',
+          unit: '°',
+          params: { a: 10, b: 10, angle: c.ang },
+          diagram: {
+            type: 'pdf1_cuad_rombo_alt',
+            data: {
+              angA: c.ang,
+              isMid: c.isMid,
+              ahLabel: c.isMid ? '' : `${c.r1}k`,
+              hdLabel: c.isMid ? '' : `${c.r2}k`,
+              xLabel: askObtuse ? `${c.ang}°` : 'x',
+            },
+          },
+          prompt: c.isMid
+            ? `En un rombo $ABCD$, se traza la altura $BH$ hacia $AD$, resultando $H$ punto medio de $AD$ ($AH = HD$). ${askObtuse ? 'Calcula la medida del ángulo obtuso $m\\angle B$.' : 'Calcula $x = m\\angle A$.'}`
+            : `En un rombo $ABCD$, la altura $BH$ divide al lado $AD$ en razón $AH : HD = ${c.r1} : ${c.r2}$. ${askObtuse ? 'Calcula la medida del ángulo obtuso $m\\angle B$.' : 'Calcula $x = m\\angle A$.'}`,
+          answerNum: ans,
+          answerRaw: String(ans),
           formulasUsed: [
-            { name: 'Ángulos consecutivos del rombo', tex: '\\alpha + \\beta = 180^\\circ', note: 'Los ángulos interiores consecutivos de todo paralelogramo son suplementarios.' },
-            { name: 'Triángulo rectángulo notable', tex: 'h = L \\cdot \\sin(\\theta)', note: 'La distancia perpendicular $h$ entre lados opuestos es el cateto opuesto al ángulo agudo $\\theta$.' },
+            { name: 'Relación en $\\triangle AHB$', tex: '\\cos A = \\frac{AH}{AB} = \\frac{AH}{AH + HD}', note: 'Todos los lados del rombo tienen la misma longitud $AB = AD$.' },
           ],
           steps: [
-            { title: 'Hallar el ángulo agudo del rombo', text: `Como el ángulo dado es obtuso ($${cfg.ang}^\\circ$), su ángulo consecutivo agudo es el suplemento:`, tex: `\\theta = 180^\\circ - ${cfg.ang}^\\circ = ${cfg.agudo}^\\circ` },
-            { title: 'Calcular el lado $L$ del rombo', text: `Al trazar la altura $h = ${h}\\text{ m}$ desde un vértice, se forma un triángulo rectángulo notable de $${cfg.agudo}^\\circ$ cuya hipotenusa es el lado $L$:`, tex: `L = \\frac{${h}}{\\sin ${cfg.agudo}^\\circ} = ${sideTex}\\text{ m}` },
-            { title: 'Multiplicar por $4$ para el perímetro', text: 'Como los cuatro lados del rombo son iguales:', tex: `2p = 4(${sideTex}) = ${perimTex}\\text{ m}` },
+            { title: 'Expresar $AB = AD$ en función de $k$', text: c.isMid ? 'Si $AH = HD = k$, entonces $AB = AD = 2k$.' : `Si $AH = ${c.r1}k$ y $HD = ${c.r2}k$, entonces $AB = AD = ${c.r1 + c.r2}k$.` },
+            { title: 'Reconocer el triángulo rectángulo notable $AHB$', text: `El cociente $\\cos A = \\frac{${c.r1}}{${c.r1 + c.r2}}$ corresponde al ángulo agudo notable $m\\angle A = ${c.ang}^\\circ$.` },
+            ...(askObtuse ? [{ title: 'Calcular el ángulo obtuso', text: 'Por ángulos conjugados entre paralelas:', tex: `m\\angle B = 180^\\circ - ${c.ang}^\\circ = ${ans}^\\circ` }] : [{ title: 'Respuesta', text: `Por tanto, $x = ${c.ang}^\\circ$.` }]),
           ],
-          tip: 'Si te dan el ángulo obtuso del rombo, pasa primero a su suplemento agudo para usar el triángulo notable sin errores.',
-          hint: `Ángulo agudo = ${cfg.agudo}°, lado L = ${sideRaw} m → perímetro = ${perimRaw} m.`,
+          tip: 'En un rombo, la razón en que la altura divide al lado determina directamente $\\cos A$: $1/2 \\to 60^\\circ$, $3/5 \\to 53^\\circ$, $4/5 \\to 37^\\circ$.',
+          hint: `cos(A) = ${c.r1}/${c.r1 + c.r2} → A = ${c.ang}°${askObtuse ? ` → B = ${ans}°` : ''}.`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_cuad_trazos',
+      tplId: 'pdf1_cuad_rect_romboide_bisect',
       topic: 'Polígonos y Cuadriláteros',
       levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['punto_diag_cuad', 'trapecio_bisectrices'],
-      title: 'Trazos auxiliares en cuadriláteros',
+      targets: ['rect_romboide_ed', 'romboide_bisect_mediana', 'romboide_bisect_pm_diag'],
+      title: 'Rectángulo con romboide y bisectriz en romboide',
       graphKey: 'cuadrilatero',
       unit: 'cm',
-      tex: 'BP = \\sqrt{\\frac{a^2 + b^2}{2}}',
-      build({ targetId }) {
-        if (targetId === 'trapecio_bisectrices') {
-          const ab = randInt(5, 16);
-          const cd = randInt(4, 15);
-          const bc = ab + cd;
-          const ad = bc + randInt(2, Math.max(2, bc - 2));
-          const med = (ad + bc) / 2;
+      tex: 'ED = \\sqrt{AC^2 + CF^2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'romboide_bisect_mediana' || targetId === 'romboide_bisect_pm_diag') {
+          const a = 2 * randInt(3, 12);
+          const d = randInt(3, 14);
+          const b = a + d;
+          const isPmDiag = targetId === 'romboide_bisect_pm_diag';
+          const ans = isPmDiag ? a / 2 : a / 2 + d;
           const opt = buildSmartOptions({
-            correctTex: String(bc),
-            correctRaw: String(bc),
-            correctNum: bc,
-            distractors: [Math.abs(ab - cd) || 2, med, ad - bc, bc + 2],
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [isPmDiag ? a / 2 + d : a / 2, b, a, ans + 3],
             unit: 'cm',
           });
           return {
-            title: 'Bisectrices concurrentes en la base menor',
-            graphKey: 'trapecio',
-            params: { B: ad, b: bc, h: Math.max(3, Math.min(ab, cd) - 1) },
-            prompt: `En un trapecio $ABCD$ ($BC \\parallel AD$), los lados laterales miden $AB = ${ab}\\text{ cm}$ y $CD = ${cd}\\text{ cm}$. Si las bisectrices interiores de los ángulos $A$ y $D$ se intersecan en un punto $P$ de la base menor $BC$, calcula la longitud de $BC$.`,
-            answerNum: bc,
-            answerRaw: String(bc),
+            title: isPmDiag ? 'Romboide con bisectriz y puntos medios de diagonales' : 'Romboide con bisectriz y mediana del trapecio',
+            unit: 'cm',
+            params: { a, b, angle: 62 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_cuad_rect_romboide',
+                data: { mode: 'romboide_bisect', a, b, aLabel: `${a} cm`, fdLabel: `${d} cm`, bcLabel: `${b} cm` },
+              },
+            }),
+            prompt: isPmDiag
+              ? `En un romboide $ABCD$, $CD = ${a}\\text{ cm}$ y la bisectriz interior de $\\angle B$ corta a $AD$ en $F$ con $FD = ${d}\\text{ cm}$. Calcula la longitud del segmento que une los puntos medios de las diagonales del trapecio $BFDC$.`
+              : `En un romboide $ABCD$, $CD = ${a}\\text{ cm}$ y la bisectriz interior de $\\angle B$ corta a $AD$ en $F$ tal que $FD = ${d}\\text{ cm}$. Calcula la longitud de la mediana del trapecio $BFDC$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
             formulasUsed: [
-              { name: 'Ángulos alternos internos y triángulo isósceles', tex: 'BP = AB,\\quad PC = CD', note: 'Cada bisectriz entre paralelas forma un triángulo isósceles apoyado en la base menor.' },
+              { name: 'Isósceles por bisectriz en romboide', tex: 'AF = AB = CD', note: 'Por alternos internos, $m\\angle AFB = m\\angle FBC = m\\angle ABF$.' },
+              { name: isPmDiag ? 'Segmento entre puntos medios de diagonales' : 'Mediana del trapecio', tex: isPmDiag ? 'x = \\frac{BC - FD}{2}' : 'x = \\frac{BC + FD}{2}', note: 'En el trapecio $BFDC$, las bases son $BC$ y $FD$.' },
             ],
             steps: [
-              { title: 'Formar el primer triángulo isósceles', text: 'Como $BC \\parallel AD$ y $AP$ es bisectriz de $\\angle A$, por alternos internos se cumple $\\angle BPA = \\angle PAD = \\angle BAP$. Por tanto $\\triangle ABP$ es isósceles y $BP = AB$.' },
-              { title: 'Formar el segundo triángulo isósceles', text: 'Análogamente, como $DP$ es bisectriz de $\\angle D$, resulta $\\angle CPD = \\angle PDA = \\angle PDC$, por lo que $\\triangle DCP$ es isósceles y $PC = CD$.' },
-              { title: 'Sumar ambos tramos sobre $BC$', text: 'Como $P$ pertenece al segmento $BC$:', tex: `BC = BP + PC = ${ab} + ${cd} = ${bc}\\text{ cm}` },
+              { title: 'Hallar $AF$ y la base mayor $BC$', text: `Como $AB = CD = ${a}\\text{ cm}$ y $\\triangle ABF$ es isósceles, $AF = ${a}\\text{ cm}$. Luego $BC = AD = ${a} + ${d} = ${b}\\text{ cm}$.` },
+              { title: 'Identificar las bases del trapecio $BFDC$', text: `La base mayor mide $BC = ${b}\\text{ cm}$ y la base menor mide $FD = ${d}\\text{ cm}$.` },
+              { title: isPmDiag ? 'Calcular el segmento entre puntos medios' : 'Calcular la mediana', text: 'Aplicamos la fórmula del trapecio:', tex: isPmDiag ? `x = \\frac{${b} - ${d}}{2} = ${ans}\\text{ cm}` : `x = \\frac{${b} + ${d}}{2} = ${ans}\\text{ cm}` },
             ],
-            tip: 'Siempre que una bisectriz corte a la paralela opuesta en un trapecio o paralelogramo, busca de inmediato el triángulo isósceles escondido.',
-            hint: `ΔABP y ΔDCP son isósceles → BC = ${ab} + ${cd} = ${bc} cm.`,
+            tip: 'La bisectriz de un ángulo en un romboide siempre recorta un triángulo isósceles de lado $AB$.',
+            hint: `BC = ${a} + ${d} = ${b} cm → x = ${ans} cm.`,
             ...opt,
           };
         }
 
-        const a = randInt(2, 12);
-        const b = a + 2 * randInt(2, 8);
-        const sq = (a * a + b * b) / 2;
-        const sim = simplifySqrt(sq);
-        const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
-        const sideApprox = Math.round((a + b) / Math.SQRT2);
+        const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41]];
+        const [t0, t1, t2] = TRIPLES[randInt(0, TRIPLES.length - 1)];
+        const k = randInt(1, 2);
+        const swap = Math.random() < 0.5;
+        const ac = (swap ? t1 : t0) * k;
+        const cf = (swap ? t0 : t1) * k;
+        const ed = t2 * k;
         const opt = buildSmartOptions({
-          correctTex: sim.tex,
-          correctRaw: rawAns,
-          correctNum: sim.num,
-          distractors: [
-            { tex: String((a + b) / 2), raw: String((a + b) / 2), num: (a + b) / 2 },
-            { tex: String((b - a) / 2), raw: String((b - a) / 2), num: (b - a) / 2 },
-            { tex: simplifySqrt(a * a + b * b).tex, raw: `${a}²+${b}²`, num: Math.hypot(a, b) },
-          ],
+          correctTex: String(ed),
+          correctRaw: String(ed),
+          correctNum: ed,
+          distractors: [ac + cf, Math.abs(ac - cf) + 2, ed + 2, Math.max(3, ed - 2)],
           unit: 'cm',
         });
         return {
-          title: 'Distancia a un vértice desde la diagonal del cuadrado',
-          params: { a: sideApprox, b: sideApprox, h: sideApprox },
-          prompt: `En un cuadrado $ABCD$, se ubica un punto $P$ sobre la diagonal $AC$ tal que $AP = ${a}\\text{ cm}$ y $PC = ${b}\\text{ cm}$. Calcula la longitud del segmento $BP$.`,
-          answerNum: sim.num,
-          answerRaw: rawAns,
+          title: 'Rectángulo acoplado a romboide (ED)',
+          unit: 'cm',
+          params: { a: 10, b: 6, angle: 60 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_cuad_rect_romboide',
+              data: { mode: 'rect_romboide', w: 10, h: 6, lbe: 5, ac, cf, acLabel: `${ac} cm`, cfLabel: `${cf} cm`, edLabel: 'x' },
+            },
+          }),
+          prompt: `En la figura, $ABCD$ es un rectángulo con diagonal $AC = ${ac}\\text{ cm}$ y $m\\angle CAD = \\theta$, acoplado al romboide $BEFC$ con $CF = ${cf}\\text{ cm}$ y $m\\angle EFC = 90^\\circ - \\theta$. Calcula $x = ED$.`,
+          answerNum: ed,
+          answerRaw: String(ed),
           formulasUsed: [
-            { name: 'Diagonales del cuadrado', tex: 'AC \\perp BD,\\quad AO = BO = \\frac{AC}{2}', note: 'Las diagonales de un cuadrado son iguales, perpendiculares y se bisecan en el centro $O$.' },
-            { name: 'Teorema de Pitágoras en $\\triangle BOP$', tex: 'BP^2 = BO^2 + OP^2', note: 'Donde $O$ es el centro del cuadrado.' },
+            { name: 'Diagonales del rectángulo y perpendicularidad', tex: 'BD = AC,\\quad BE = CF,\\quad BE \\perp BD', note: 'Como $m\\angle BDC = 90^\\circ - \\theta$ y $BE \\parallel CF$, se forma $\\angle EBD = 90^\\circ$.' },
           ],
           steps: [
-            { title: 'Trazar la segunda diagonal $BD$', text: `Trazamos $BD$, que corta perpendicularmente a $AC$ en su punto medio $O$. Como $AC = ${a} + ${b} = ${a + b}\\text{ cm}$, las semidiagonales miden:`, tex: `AO = BO = \\frac{${a + b}}{2} = ${(a + b) / 2}\\text{ cm}` },
-            { title: 'Hallar el cateto $OP$', text: 'Restamos $AP$ de la semidiagonal $AO$ para obtener la distancia de $P$ al centro $O$:', tex: `OP = ${(a + b) / 2} - ${a} = ${(b - a) / 2}\\text{ cm}` },
-            { title: 'Aplicar Pitágoras en $\\triangle BOP$', text: 'Como $BO \\perp AC$, hallamos la hipotenusa $BP$ y simplificamos la raíz:', tex: `BP = \\sqrt{${(a + b) / 2}^2 + ${(b - a) / 2}^2} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
+            { title: 'Trasladar las longitudes conocidas', text: `En el rectángulo $ABCD$, las diagonales son iguales: $BD = AC = ${ac}\\text{ cm}$. En el romboide $BEFC$, $BE = CF = ${cf}\\text{ cm}$.` },
+            { title: 'Probar que $m\\angle EBD = 90^\\circ$', text: 'Al trazar $BD$, los ángulos $m\\angle BDC = 90^\\circ - \\theta$ y $m\\angle EBC = m\\angle EFC = 90^\\circ - \\theta$ suman $90^\\circ$ con $\\angle CBD = \\theta$.' },
+            { title: 'Calcular $ED$ por Pitágoras', text: 'En el triángulo rectángulo $EBD$:', tex: `x = \\sqrt{${ac}^2 + ${cf}^2} = ${ed}\\text{ cm}` },
           ],
-          tip: 'En un cuadrado, cuando te den un punto sobre una diagonal, traza siempre la otra diagonal: aparece un ángulo de $90^\\circ$ en el centro.',
-          hint: `BO = ${(a + b) / 2} cm, OP = ${(b - a) / 2} cm → BP = √${sq} = ${rawAns} cm.`,
+          tip: 'Cuando veas un rectángulo acoplado a un romboide, traza la otra diagonal $BD = AC$ para formar el ángulo recto en $B$.',
+          hint: `ED = √(${ac}² + ${cf}²) = ${ed} cm.`,
           ...opt,
         };
       },
     },
 
-    // ==================== 4. CIRCUNFERENCIA (4 plantillas PUCP) ====================
+    {
+      tplId: 'pdf1_cuad_trapecio_propiedades',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['trap_doble_ang_mediana', 'trap_doble_ang_pm', 'trap_bases_pm', 'paloma_arbol_deco'],
+      title: 'Propiedades métricas del trapecio',
+      graphKey: 'trapecio',
+      unit: 'cm',
+      tex: 'AD - BC = CD',
+      build({ level, targetId }) {
+        if (level === 'deco' || targetId === 'paloma_arbol_deco') {
+          const p = randInt(1, 3);
+          const q = randInt(1, 3);
+          const h1 = randInt(2, 6);
+          const hm = h1 + randInt(2, 5);
+          const baseTree = 2 * hm - h1;
+          const exactH = ((p + q) * baseTree) / p;
+          // Ensure clean integer by scaling if needed
+          const mult = p === 1 ? 1 : p;
+          const hmClean = h1 + mult * randInt(1, 4);
+          const hTree = ((p + q) * (2 * hmClean - h1)) / p;
+          const opt = buildSmartOptions({
+            correctTex: String(hTree),
+            correctRaw: String(hTree),
+            correctNum: hTree,
+            distractors: [2 * hmClean - h1, hTree + 4, Math.max(4, hTree - 4), 2 * hmClean],
+            unit: 'm',
+          });
+          return {
+            title: 'Altura de un árbol por trapecio y semejanza (DECO)',
+            unit: 'm',
+            diagram: null,
+            params: { a: h1 + 2, b: hTree, h: hmClean },
+            prompt: `Un poste vertical de $${h1}\\text{ m}$ y la copa de un árbol forman un trapecio rectángulo respecto al suelo horizontal, cuya altura media en el punto medio de la cuerda superior está a $${hmClean}\\text{ m}$ del suelo. Si la copa del árbol se ubica a una razón vertical adicional de $q:p = ${q}:${p}$ sobre ese tramo, calcula la altura total del árbol ($H = (1 + \\frac{q}{p})(2h_m - h_1)$).`,
+            answerNum: hTree,
+            answerRaw: String(hTree),
+            formulasUsed: [
+              { name: 'Mediana del trapecio rectángulo', tex: 'h_m = \\frac{h_1 + h_2}{2} \\implies h_2 = 2h_m - h_1', note: 'Permite hallar la altura del punto de referencia.' },
+            ],
+            steps: [
+              { title: 'Calcular $h_2$ usando la mediana del trapecio', text: 'Despejamos la altura mayor del trapecio base:', tex: `h_2 = 2(${hmClean}) - ${h1} = ${2 * hmClean - h1}\\text{ m}` },
+              { title: 'Escalar por la proporción $q:p$', text: `Multiplicamos por $1 + \\frac{${q}}{${p}} = \\frac{${p + q}}{${p}}$:` , tex: `H = \\frac{${p + q}}{${p}}(${2 * hmClean - h1}) = ${hTree}\\text{ m}` },
+              { title: 'Verificar', text: `La altura total del árbol es $${hTree}\\text{ m}$.` },
+            ],
+            tip: 'En problemas DECO de alturas verticales sobre suelo plano, modela postes y muros paralelos como bases de un trapecio rectángulo.',
+            hint: `h₂ = 2(${hmClean}) − ${h1} = ${2 * hmClean - h1} m → H = ${hTree} m.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'trap_bases_pm') {
+          const b = randInt(4, 18);
+          const d = randInt(3, 12);
+          const B = b + 2 * d;
+          const opt = buildSmartOptions({
+            correctTex: String(B),
+            correctRaw: String(B),
+            correctNum: B,
+            distractors: [b + d, 2 * d, B + 4, Math.max(4, B - 4)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Base mayor desde segmento entre puntos medios de diagonales',
+            unit: 'cm',
+            diagram: null,
+            params: { a: b, b: B, h: 8 },
+            prompt: `En un trapecio, la base menor mide $${b}\\text{ cm}$ y el segmento que une los puntos medios de sus diagonales mide $${d}\\text{ cm}$. Calcula la longitud de la base mayor.`,
+            answerNum: B,
+            answerRaw: String(B),
+            formulasUsed: [
+              { name: 'Segmento entre puntos medios de diagonales', tex: 'd = \\frac{B - b}{2} \\implies B = b + 2d', note: 'Válido para todo trapecio.' },
+            ],
+            steps: [
+              { title: 'Plantear la fórmula', text: 'Relacionamos ambas bases con el segmento $d$:', tex: `${d} = \\frac{B - ${b}}{2}` },
+              { title: 'Despejar $B$', text: 'Multiplicamos por $2$ y sumamos $b$:', tex: `B = ${b} + 2(${d}) = ${B}\\text{ cm}` },
+              { title: 'Comprobar', text: `La mediana del trapecio sería $\\frac{${B} + ${b}}{2} = ${b + d}\\text{ cm}$.` },
+            ],
+            tip: 'No confundas la mediana $(B+b)/2$ con el segmento entre puntos medios de diagonales $(B-b)/2$.',
+            hint: `B = ${b} + 2(${d}) = ${B} cm.`,
+            ...opt,
+          };
+        }
+
+        const isPm = targetId === 'trap_doble_ang_pm';
+        const a = 2 * randInt(3, 12);
+        const b = randInt(4, 16);
+        const ans = isPm ? a / 2 : b + a / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [isPm ? a : b + a, isPm ? b + a / 2 : a / 2, ans + 3, Math.max(2, ans - 2)],
+          unit: 'cm',
+        });
+        return {
+          title: isPm ? 'Trapecio θ y 2θ: puntos medios de diagonales' : 'Trapecio θ y 2θ: mediana del trapecio',
+          unit: 'cm',
+          params: { a: b, b: a + b, h: 7 },
+          diagram: {
+            type: 'pdf1_cuad_trapecio_2theta',
+            data: {
+              mode: isPm ? 'pm_diag' : 'mediana',
+              a,
+              b,
+              thetaDeg: 52,
+              cdLabel: `${a} cm`,
+              bcLabel: isPm ? '' : `${b} cm`,
+              xLabel: 'x',
+            },
+          },
+          prompt: isPm
+            ? `En un trapecio $ABCD$ ($BC \\parallel AD$), $m\\angle A = \\theta$, $m\\angle C = 2\\theta$ y $CD = ${a}\\text{ cm}$. Calcula la longitud $x$ del segmento que une los puntos medios de sus diagonales.`
+            : `En un trapecio $ABCD$ ($BC \\parallel AD$), $m\\angle A = \\theta$, $m\\angle C = 2\\theta$, $BC = ${b}\\text{ cm}$ y $CD = ${a}\\text{ cm}$. Calcula la longitud $x$ de la mediana del trapecio.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Paralela auxiliar en trapecio $\\theta$ y $2\\theta$', tex: 'AD - BC = CD', note: 'Trazando $CE \\parallel AB$ ($E \\in AD$), $\\triangle ECD$ resulta isósceles con $ED = CD$.' },
+            { name: isPm ? 'Segmento entre PM de diagonales' : 'Mediana del trapecio', tex: isPm ? 'x = \\frac{AD - BC}{2}' : 'x = \\frac{AD + BC}{2}', note: 'Sustituyendo $AD = BC + CD$.' },
+          ],
+          steps: [
+            { title: 'Trazar $CE \\parallel AB$ ($E \\in AD$)', text: `El cuadrilátero $ABCE$ es un romboide, luego $AE = BC$ y $m\\angle CED = \\theta$. Como $m\\angle BCD = 2\\theta$, queda $m\\angle ECD = \\theta$ y $ED = CD = ${a}\\text{ cm}$.` },
+            { title: 'Relacionar las bases', text: `Obtenemos $AD - BC = ED = ${a}\\text{ cm}$.` },
+            { title: isPm ? 'Calcular el segmento entre PM de diagonales' : 'Calcular la mediana', text: 'Reemplazamos en la fórmula:', tex: isPm ? `x = \\frac{${a}}{2} = ${ans}\\text{ cm}` : `x = \\frac{(${b} + ${a}) + ${b}}{2} = ${ans}\\text{ cm}` },
+          ],
+          tip: 'En todo trapecio donde un ángulo es el doble del opuesto ($\theta$ y $2\theta$), la diferencia de bases siempre es igual al lado lateral $CD$.',
+          hint: isPm ? `AD − BC = ${a} cm → x = ${a}/2 = ${ans} cm.` : `AD = ${b} + ${a} = ${a + b} cm → mediana = ${ans} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_cuad_trapecio_diag_bisect',
+      topic: 'Polígonos y Cuadriláteros',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['trap_diag_perp', 'trap_bisect_mayor', 'trap_bisect_menor'],
+      title: 'Trapecio: diagonales perpendiculares y bisectrices concurrentes',
+      graphKey: 'trapecio',
+      unit: 'cm',
+      tex: 'B + b = \\sqrt{d_1^2 + d_2^2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'trap_bisect_mayor' || targetId === 'trap_bisect_menor') {
+          const a = randInt(5, 16);
+          const c = randInt(6, 18);
+          const ans = a + c;
+          const isMenor = targetId === 'trap_bisect_menor';
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [Math.abs(c - a) + 2, 2 * Math.min(a, c), ans + 4, Math.max(4, ans - 3)],
+            unit: 'cm',
+          });
+          return {
+            title: isMenor ? 'Bisectrices concurrentes en la base menor' : 'Bisectrices concurrentes en la base mayor',
+            unit: 'cm',
+            params: { a: Math.max(4, ans - 4), b: ans, h: 6 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_cuad_trap_diag_bisect',
+                data: { mode: 'bisect_concurren', flipVert: isMenor, a, c, abLabel: `${a} cm`, cdLabel: `${c} cm`, xLabel: 'x' },
+              },
+            }),
+            prompt: isMenor
+              ? `En un trapecio $ABCD$ ($BC \\parallel AD$), las bisectrices interiores de $\\angle B$ y $\\angle C$ concurren en un punto $N$ de la base $BC$ (invertido respecto a la base $AD$ según el esquema, siendo $x = AD$ la base interceptada). Si los lados laterales miden $AB = ${a}\\text{ cm}$ y $CD = ${c}\\text{ cm}$, calcula $x$.`
+              : `En un trapecio $ABCD$ ($BC \\parallel AD$), las bisectrices interiores de $\\angle B$ y $\\angle C$ concurren en un punto $N$ de la base $AD$. Si los lados no paralelos miden $AB = ${a}\\text{ cm}$ y $CD = ${c}\\text{ cm}$, calcula $x = AD$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Concurrencia de bisectrices en trapecio', tex: 'x = AB + CD', note: 'Por alternos internos con las paralelas, cada bisectriz forma un triángulo isósceles.' },
+            ],
+            steps: [
+              { title: 'Identificar los dos triángulos isósceles', text: `Por alternos internos entre $BC \\parallel AD$, se cumple $AN = AB = ${a}\\text{ cm}$ y $ND = CD = ${c}\\text{ cm}$.` },
+              { title: 'Sumar ambos segmentos', text: 'La base completa es $AD = AN + ND$:', tex: `x = ${a} + ${c} = ${ans}\\text{ cm}` },
+              { title: 'Verificar', text: `La suma de los lados laterales da directamente $${ans}\\text{ cm}$.` },
+            ],
+            tip: 'Si dos bisectrices de ángulos adyacentes a una base de un trapecio concurren en la base opuesta, esa base es exactamente la suma de los dos lados laterales.',
+            hint: `x = ${a} + ${c} = ${ans} cm.`,
+            ...opt,
+          };
+        }
+
+        const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+        const [t0, t1, t2] = TRIPLES[randInt(0, TRIPLES.length - 1)];
+        const k = randInt(1, 2);
+        const swap = Math.random() < 0.5;
+        const d1 = (swap ? t1 : t0) * k;
+        const d2 = (swap ? t0 : t1) * k;
+        const sumB = t2 * k;
+        const b = randInt(2, Math.floor((sumB - 2) / 2));
+        const B = sumB - b;
+        const opt = buildSmartOptions({
+          correctTex: String(B),
+          correctRaw: String(B),
+          correctNum: B,
+          distractors: [sumB, d1 + d2 - b, B + 3, Math.max(b + 1, B - 3)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Trapecio con diagonales perpendiculares',
+          unit: 'cm',
+          params: { a: b, b: B, h: 7 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_cuad_trap_diag_bisect',
+              data: { mode: 'diag_perp', d1, d2, B, b, d1Label: `${d1} cm`, d2Label: `${d2} cm`, bcLabel: `${b} cm`, adLabel: 'x' },
+            },
+          }),
+          prompt: `En un trapecio $ABCD$ ($BC \\parallel AD$), sus diagonales son perpendiculares ($AC \\perp BD$) y miden $AC = ${d1}\\text{ cm}$ y $BD = ${d2}\\text{ cm}$. Si la base menor mide $BC = ${b}\\text{ cm}$, calcula la base mayor $x = AD$.`,
+          answerNum: B,
+          answerRaw: String(B),
+          formulasUsed: [
+            { name: 'Suma de bases con diagonales perpendiculares', tex: 'B + b = \\sqrt{d_1^2 + d_2^2}', note: 'Trasladando $BD$ paralelamente desde $C$ hasta $E$ en la prolongación de $AD$, $\\triangle ACE$ es rectángulo en $C$.' },
+          ],
+          steps: [
+            { title: 'Trasladar una diagonal paralelamente', text: `Trazamos $CE \\parallel BD$ ($E$ en la prolongación de $AD$); entonces $BCED$ es un romboide, $DE = BC = ${b}\\text{ cm}$ y $m\\angle ACE = 90^\\circ$.` },
+            { title: 'Aplicar Pitágoras en $\\triangle ACE$', text: 'La hipotenusa $AE = B + b$ vale:', tex: `B + b = \\sqrt{${d1}^2 + ${d2}^2} = ${sumB}\\text{ cm}` },
+            { title: 'Despejar $x = AD$', text: `Restamos $BC = ${b}\\text{ cm}$:`, tex: `x = ${sumB} - ${b} = ${B}\\text{ cm}` },
+          ],
+          tip: 'Siempre que un trapecio tenga diagonales perpendiculares, traslada una diagonal desde el vértice superior para formar un triángulo rectángulo cuya hipotenusa es $B + b$.',
+          hint: `B + b = √(${d1}² + ${d2}²) = ${sumB} cm → B = ${sumB} − ${b} = ${B} cm.`,
+          ...opt,
+        };
+      },
+    },
     {
       tplId: 'pucp_circ_tangente_rueda',
       topic: 'Circunferencia',
@@ -2756,201 +3379,6 @@
 
     // ==================== PLANTILLAS GRÁFICAS PARAMÉTRICAS PUCP (16) ====================
     // 1. Segmentos y Ángulos (4 plantillas con gráfico)
-    {
-      tplId: 'pucp_graf_cong_base_media_notable',
-      topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['hallar_pq', 'hallar_ac'],
-      title: 'Base media y triángulo rectángulo notable',
-      graphKey: 'triangulo_oblicuo',
-      unit: 'cm',
-      tex: 'QM = \\frac{AC}{2}',
-      build({ level, targetId }) {
-        const cfg = pickOne([
-          { p: 37, c: 53, kMult: 6, qmMult: 3, pqMult: 4, rad: 1 },
-          { p: 53, c: 37, kMult: 8, qmMult: 4, pqMult: 3, rad: 1 },
-          { p: 30, c: 60, kMult: 2, qmMult: 1, pqMult: 1, rad: 3 },
-          { p: 60, c: 30, kMult: 6, qmMult: 3, pqMult: 1, rad: 3 },
-          { p: 45, c: 45, kMult: 2, qmMult: 1, pqMult: 1, rad: 1 },
-        ]);
-        const k = randInt(1, 10);
-        const L = cfg.kMult * k;
-        const qm = cfg.qmMult * k;
-        const pqCoef = cfg.pqMult * k;
-        const pqSim = simplifySqrt(pqCoef * pqCoef * cfg.rad);
-        const pqTex = pqSim.tex;
-        const pqRaw = pqSim.raw;
-        const pqNum = pqSim.num;
-
-        if (targetId === 'hallar_ac') {
-          const opt = buildSmartOptions({
-            correctTex: String(L),
-            correctRaw: String(L),
-            correctNum: L,
-            distractors: [
-              { tex: String(qm), raw: String(qm), num: qm },
-              { tex: String(2 * L), raw: String(2 * L), num: 2 * L },
-              { tex: String(L + 2 * k), raw: String(L + 2 * k), num: L + 2 * k },
-              { tex: String(Math.max(1, L - k)), raw: String(Math.max(1, L - k)), num: Math.max(1, L - k) },
-              { tex: String(3 * qm), raw: String(3 * qm), num: 3 * qm },
-            ],
-            unit: 'cm',
-          });
-          return {
-            title: 'Base del triángulo usando punto medio y ángulos notables',
-            params: { a: L, b: L + 2, c: L + 4 },
-            prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $PQ = ${pqTex}\\text{ cm}$, calcula $AC$.`,
-            answerNum: L,
-            answerRaw: String(L),
-            formulasUsed: [
-              { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad AC = 2\\cdot QM', note: 'El segmento $QM$ que une los puntos medios de $AB$ y $BC$ mide exactamente la mitad de $AC$.' },
-              { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite hallar $QM$ desde $PQ$ usando las razones de $30^\\circ\\text{--}60^\\circ$, $37^\\circ\\text{--}53^\\circ$ o $45^\\circ$.' },
-            ],
-            steps: [
-              { title: 'Trazar la base media auxiliar $QM$', text: `Ubicamos $M$ como punto medio de $BC$ y trazamos $QM$. Como $QM \\parallel AC$, trasladamos el ángulo en $C$: $m\\angle QMB = ${cfg.c}^\\circ$.` },
-              { title: 'Formar el triángulo rectángulo $PQM$', text: `En $\\triangle PQM$, como $${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, el ángulo en $Q$ es recto ($m\\angle PQM = 90^\\circ$). Con $PQ = ${pqTex}\\text{ cm}$, por proporciones notables obtenemos:`, tex: `QM = ${qm}\\text{ cm}` },
-              { title: 'Duplicar la base media para hallar $AC$', text: 'Por el teorema de la base media, $AC$ es el doble de $QM$:', tex: `AC = 2\\cdot QM = 2(${qm}) = ${L}\\text{ cm}` },
-            ],
-            tip: 'Si te dan $PQ$ y te piden $AC$, primero halla la base media $QM$ en el triángulo rectángulo notable y al final multiplica por $2$.',
-            hint: `∠PQM = 90° → QM = ${qm} cm → AC = 2·QM = ${L} cm.`,
-            ...opt,
-          };
-        }
-
-        const invRaw = cfg.rad === 1 ? `${qm + 2 * k}` : `${qm}√3`;
-        const invNum = cfg.rad === 1 ? qm + 2 * k : qm * Math.sqrt(3);
-        const oppRaw = cfg.rad === 1 ? `${L + k}` : `${2 * qm}√3`;
-        const oppNum = cfg.rad === 1 ? L + k : 2 * qm * Math.sqrt(3);
-        const opt = buildSmartOptions({
-          correctTex: pqTex,
-          correctRaw: pqRaw,
-          correctNum: pqNum,
-          distractors: [
-            { tex: normalizeSymbolicToTex(oppRaw), raw: oppRaw, num: oppNum },
-            { tex: normalizeSymbolicToTex(invRaw), raw: invRaw, num: invNum },
-            { tex: String(L), raw: String(L), num: L },
-            { tex: String(L + 3 * k), raw: String(L + 3 * k), num: L + 3 * k },
-            { tex: String(L + 5 * k), raw: String(L + 5 * k), num: L + 5 * k },
-          ],
-          unit: 'cm',
-        });
-        return {
-          title: 'Longitud usando punto medio y ángulos notables',
-          params: { a: L, b: L + 2, c: L + 4 },
-          prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $AC = ${L}\\text{ cm}$, calcula $PQ$.`,
-          answerNum: pqNum,
-          answerRaw: pqRaw,
-          formulasUsed: [
-            { name: 'Teorema de la base media', tex: 'QM \\parallel AC,\\quad QM = \\frac{AC}{2}', note: 'El segmento que une los puntos medios de dos lados mide la mitad del tercer lado y es paralelo a él.' },
-            { name: 'Triángulos rectángulos notables', tex: '\\angle P + \\angle C = 90^\\circ \\implies \\angle PQM = 90^\\circ', note: 'Permite aplicar proporciones exactas de $30^\\circ\\text{--}60^\\circ$, $37^\\circ\\text{--}53^\\circ$ o $45^\\circ$.' },
-          ],
-          steps: [
-            { title: 'Trazar la base media auxiliar $QM$', text: `Ubicamos $M$ como punto medio de $BC$ y trazamos $QM$. Por base media, $QM \\parallel AC$, su longitud es la mitad de $AC$ y traslada el ángulo $C$:`, tex: `QM = \\frac{${L}}{2} = ${qm}\\text{ cm},\\quad m\\angle QMB = ${cfg.c}^\\circ` },
-            { title: 'Descubrir el ángulo recto en $Q$', text: `En el triángulo $PQM$, los ángulos en $P$ y $M$ suman $${cfg.p}^\\circ + ${cfg.c}^\\circ = 90^\\circ$, lo que obliga a que $m\\angle PQM = 90^\\circ$.` },
-            { title: 'Aplicar el triángulo notable', text: `En el triángulo rectángulo $PQM$ de ángulos $${cfg.p}^\\circ$ y $${cfg.c}^\\circ$, conocemos el cateto $QM = ${qm}\\text{ cm}$ y despejamos $PQ$:`, tex: `PQ = ${pqTex}\\text{ cm}` },
-          ],
-          tip: 'Cuando veas un punto medio aislado y dos ángulos complementarios ($30^\\circ/60^\\circ$, $37^\\circ/53^\\circ$ o $45^\\circ/45^\\circ$), traza la base media para fabricar el triángulo rectángulo.',
-          hint: `QM = ${L}/2 = ${qm} cm y ∠PQM = 90° → PQ = ${pqRaw} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 3. Polígonos y Cuadriláteros (3 plantillas con gráfico)
-    {
-      tplId: 'pucp_graf_cuad_rect_romboide',
-      topic: 'Polígonos y Cuadriláteros',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Rectángulo acoplado a romboide',
-      graphKey: 'cuadrilatero',
-      unit: 'cm',
-      tex: 'ED = \\sqrt{CF^2 + AC^2}',
-      build({ level }) {
-        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-        const k = randInt(1, 3);
-        const cf = k * a0;
-        const ac = k * b0;
-        const ed = k * c0;
-        const theta = randInt(25, 42);
-        const opt = buildSmartOptions({
-          correctTex: String(ed),
-          correctRaw: String(ed),
-          correctNum: ed,
-          distractors: [cf + ac, Math.abs(ac - cf), ac + 2 * k, ed + k],
-          unit: 'cm',
-        });
-        return {
-          title: 'Distancia en rectángulo y romboide acoplados',
-          params: { a: ac, b: cf, h: cf },
-          prompt: `En la figura se acopla el rectángulo $ABCD$ al romboide $BEFC$ de modo que $m\\angle CAD = ${theta}^\\circ$ y $m\\angle EFC = ${90 - theta}^\\circ$. Si $CF = ${cf}\\text{ cm}$ y la diagonal $AC = ${ac}\\text{ cm}$, calcula $ED$.`,
-          answerNum: ed,
-          answerRaw: String(ed),
-          formulasUsed: [
-            { name: 'Diagonales del rectángulo', tex: 'BD = AC', note: 'Las diagonales de todo rectángulo tienen la misma longitud y forman triángulos isósceles con los lados.' },
-            { name: 'Teorema de Pitágoras', tex: 'ED^2 = BE^2 + BD^2', note: 'Aplicado en $\\triangle EBD$ una vez demostrado que $m\\angle EBD = 90^\\circ$.' },
-          ],
-          steps: [
-            { title: 'Trasladar la diagonal $AC$ a $BD$', text: `En el rectángulo $ABCD$, las diagonales son iguales ($BD = AC = ${ac}\\text{ cm}$) y por simetría $m\\angle BDA = m\\angle CAD = ${theta}^\\circ$, de modo que $m\\angle CBD = ${theta}^\\circ$.` },
-            { title: 'Demostrar que $\\angle EBD = 90^\\circ$', text: `En el romboide $BEFC$, $BE = CF = ${cf}\\text{ cm}$ y $m\\angle EBC = m\\angle EFC = ${90 - theta}^\\circ$. Al sumar con $\\angle CBD$ resulta $m\\angle EBD = (${90 - theta}^\\circ) + ${theta}^\\circ = 90^\\circ$.` },
-            { title: 'Aplicar Pitágoras en $\\triangle EBD$', text: 'Con catetos $BE = ${cf}\\text{ cm}$ y $BD = ${ac}\\text{ cm}$, hallamos $ED$:', tex: `ED = \\sqrt{${cf}^2 + ${ac}^2} = ${ed}\\text{ cm}` },
-          ],
-          tip: 'Cuando veas un rectángulo pegado a un romboide con ángulos complementarios ($\\theta$ y $90^\\circ - \\theta$), busca el ángulo recto sumando ambos en el vértice común.',
-          hint: `∠EBD = 90°, BE = CF = ${cf} cm, BD = AC = ${ac} cm → ED = ${ed} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_cuad_trapecio_rect_pm',
-      topic: 'Polígonos y Cuadriláteros',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Trapecio rectángulo y punto medio lateral',
-      graphKey: 'trapecio',
-      unit: '°',
-      tex: 'AM = BM',
-      build({ level }) {
-        const cfg = pickOne([
-          { ang: 30, ratio: 'la mitad de', bm: 12, mh: 6 },
-          { ang: 45, ratio: 'igual a', bm: 10, mh: 10 },
-          { ang: 53, ratio: '4/5 de', bm: 15, mh: 12 },
-          { ang: 37, ratio: '3/5 de', bm: 15, mh: 9 },
-          { ang: 60, ratio: '√3/2 de', bm: 12, mh: 6 },
-        ]);
-        const k = randInt(1, 3);
-        const bm = cfg.bm * k;
-        const mh = cfg.mh * k;
-        const x = cfg.ang;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [90 - x, Math.round(x / 2), 180 - x, x + 10],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo en trapecio rectángulo con punto medio',
-          params: { B: bm + 6, b: bm, h: mh * 2 },
-          prompt: `En el trapecio rectángulo $ABCD$ mostrado (recto en $A$ y $B$), $M$ es punto medio de $CD$ y se traza $MH \\perp AD$. Si el ángulo entre $BM$ y la vertical es complementario a $x = m\\angle CBM$ y la distancia $MH$ es ${cfg.ratio} $BM$ (con $BM = ${bm}\\text{ cm}$), determina $x$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Proyección ortogonal y triángulo notable', tex: '\\sin(x) = \\frac{MH}{BM}', note: 'En el triángulo rectángulo auxiliar formado con la proyección $MH$ y el segmento $BM$.' },
-          ],
-          steps: [
-            { title: 'Proyectar $B$ sobre $MH$', text: 'Al trazar $MH \\perp AD$ y la vertical desde $B$, se forma un triángulo rectángulo cuya hipotenusa es $BM = ${bm}\\text{ cm}$ y su cateto opuesto a $x$ mide $MH = ${mh}\\text{ cm}$.' },
-            { title: 'Calcular la razón trigonométrica', text: 'Dividimos la longitud de $MH$ entre la hipotenusa $BM$:', tex: `\\sin(x) = \\frac{${mh}}{${bm}}` },
-            { title: 'Identificar el ángulo notable', text: `Reconociendo el triángulo rectángulo notable correspondiente, obtenemos el ángulo agudo pedido:`, tex: `x = m\\angle CBM = ${x}^\\circ` },
-          ],
-          tip: 'En trapecios rectángulos con punto medio en el lado oblicuo, recuerda las razones notables ($\\frac{1}{2} \\to 30^\\circ$, $\\frac{3}{5} \\to 37^\\circ$, $\\frac{4}{5} \\to 53^\\circ$, $1 \\to 45^\\circ$).',
-          hint: `Triángulo rectángulo notable con BM = ${bm} cm → x = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
     {
       tplId: 'pucp_graf_sem_paralelogramo_secante',
       topic: 'Polígonos y Cuadriláteros',
