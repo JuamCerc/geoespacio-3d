@@ -2181,6 +2181,550 @@
     return sc.svg(body, 'Tangentes PA y PB con punto M en el arco mayor');
   });
 
+  // ==========================================================================
+  // PDF 2B: Cap. 3 (Puntos Notables) y Cap. 4 (Proporcionalidad y Semejanza)
+  // ==========================================================================
+
+  // 9. Baricentro: medianas perpendiculares o triángulo rectángulo con BG
+  register('pdf2_not_baricentro', (d = {}) => {
+    if (d.mode === 'rect_bg') {
+      const a = Math.max(4, num(d.a, 12));
+      const b = Math.max(4, num(d.b, 9));
+      const B = pt(0, 0);
+      const C = pt(a, 0);
+      const A = pt(0, b);
+      const M = mid(A, C);
+      const G = pt(a / 3, b / 3);
+
+      const sc = createScene([A, B, C], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.rightAngle(A, B, C, 9) +
+        sc.segment(B, M, { color: PALETTE.accent }) +
+        sc.tickMark(A, M, 1) +
+        sc.tickMark(M, C, 1) +
+        sc.segmentLabel(A, C, d.acLabel || 'AC', -1, 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(B, G, d.bgLabel || 'BG', 1, 14, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(M) +
+        sc.point(G) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', M, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(M, 'M', add(M, sub(M, B)), 13) +
+        sc.vertexLabel(G, 'G', C, 13);
+
+      return sc.svg(body, 'Triángulo rectángulo ABC con mediana BM y baricentro G');
+    }
+
+    // Modo 'medianas_perp'
+    const g1 = Math.max(2, num(d.ag, 6));
+    const g2 = Math.max(2, num(d.bg, 8));
+    const G = pt(0, 0);
+    const A = pt(-g1, 0);
+    const B = pt(0, g2);
+    const M = pt(g1 / 2, 0);
+    const N = pt(0, -g2 / 2);
+    const C = pt(g1, -g2);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    const body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segment(A, M, { color: PALETTE.accent }) +
+      sc.segment(B, N, { color: PALETTE.accent }) +
+      sc.rightAngle(A, G, B, 9) +
+      sc.tickMark(B, M, 1) +
+      sc.tickMark(M, C, 1) +
+      sc.tickMark(A, N, 2) +
+      sc.tickMark(N, C, 2) +
+      sc.segmentLabel(A, G, d.amLabel || 'AM', 1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(B, G, d.bnLabel || 'BN', -1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(A, B, d.xLabel || 'x', -1, 16, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(M) +
+      sc.point(N) +
+      sc.point(G) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', C, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(M, 'M', A, 14) +
+      sc.vertexLabel(N, 'N', B, 14) +
+      sc.vertexLabel(G, 'G', pt(-1, 1), 13);
+
+    return sc.svg(body, 'Triángulo ABC con medianas perpendiculares AM y BN en G');
+  });
+
+  // 10. Ortocentro y circuncentro / Triángulo isósceles con I y H
+  register('pdf2_not_orto_circ', (d = {}) => {
+    if (d.mode === 'iso_ih') {
+      const beta = clamp(num(d.beta, 40), 24, 52);
+      const halfRad = ((beta / 2) * Math.PI) / 180;
+      const inRad = (((90 - beta / 2) / 2) * Math.PI) / 180;
+      const A = pt(-1, 0);
+      const C = pt(1, 0);
+      const B = pt(0, 1 / Math.tan(halfRad));
+      const I = pt(0, Math.tan(inRad));
+      const H = pt(0, Math.tan(halfRad));
+
+      const sc = createScene([A, B, C], { pad: 34 });
+      const body =
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.tickMark(A, B, 1) +
+        sc.tickMark(B, C, 1) +
+        sc.segment(A, I, { color: PALETTE.accent }) +
+        sc.segment(A, H, { color: PALETTE.amber }) +
+        sc.angleArc(A, B, C, d.bLabel || `${beta}°`, { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(H, A, I, d.xLabel || 'x', { radiusPx: 14, labelOffsetPx: 8, color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(I) +
+        sc.point(H) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', pt(0, 0), 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(I, 'I', pt(-1, I.y - 1), 15) +
+        sc.vertexLabel(H, 'H', pt(-1, H.y + 1), 15);
+
+      return sc.svg(body, 'Triángulo isósceles ABC con incentro I y ortocentro H');
+    }
+
+    // Modo 'bh_ac_r'
+    const R = Math.max(4, num(d.R, 10));
+    const dVal = clamp(num(d.d, 5), 1.5, R * 0.82);
+    const m = Math.sqrt(R * R - dVal * dVal);
+    const O = pt(0, 0);
+    const A = pt(-m, -dVal);
+    const C = pt(m, -dVal);
+    const B = rayPt(O, 68, R);
+    const H = add(add(A, B), C);
+
+    const sc = createScene([O, A, B, C, H], { circles: [{ c: O, r: R }], pad: 34 });
+    let body =
+      sc.circle(O, R, { stroke: PALETTE.aux, dashed: true, width: 1.4 }) +
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segment(B, H, { color: PALETTE.accent });
+
+    if (d.rLabel) {
+      body += sc.dashed(O, A, { color: PALETTE.amber }) + sc.segmentLabel(O, A, d.rLabel, 1, 13, { color: PALETTE.amber });
+    }
+    if (d.bhLabel) {
+      body += sc.segmentLabel(B, H, d.bhLabel, -1, 14, { color: PALETTE.accent });
+    }
+    if (d.acLabel) {
+      body += sc.segmentLabel(A, C, d.acLabel, 1, 15, { color: PALETTE.green });
+    }
+    if (d.bLabel) {
+      body += sc.angleArc(A, B, C, d.bLabel, { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber });
+    }
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(H) +
+      sc.point(O) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', O, 14) +
+      sc.vertexLabel(C, 'C', B, 14) +
+      sc.vertexLabel(H, 'H', pt(H.x - 2, H.y), 14) +
+      sc.vertexLabel(O, 'O', pt(O.x + 2, O.y), 14);
+
+    return sc.svg(body, 'Triángulo ABC inscrito con ortocentro H y circuncentro O');
+  });
+
+  // 11. Excentro e incentro en triángulo ABC
+  register('pdf2_not_excentro', (d = {}) => {
+    const A = pt(0, 0);
+    const C = pt(6, 0);
+    const B = pt(2.2, 4.6);
+    const uA = add(norm(sub(B, A)), norm(sub(C, A)));
+    const uCext = add(pt(1, 0), norm(sub(B, C)));
+    const E = intersectLines(A, add(A, uA), C, add(C, uCext));
+    const Pext = pt(E.x + 1.2, 0);
+
+    const pts = [A, B, C, E, Pext];
+    const sc = createScene(pts, { pad: 34 });
+
+    let body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.dashed(C, Pext, { color: PALETTE.aux }) +
+      sc.segment(A, E, { color: PALETTE.accent }) +
+      sc.segment(C, E, { color: PALETTE.accent });
+
+    if (d.mode === 'ie_diff') {
+      const uCint = add(pt(-1, 0), norm(sub(B, C)));
+      const I = intersectLines(A, add(A, uA), C, add(C, uCint));
+      body +=
+        sc.segment(C, I, { color: PALETTE.amber }) +
+        sc.rightAngle(I, C, E, 8) +
+        sc.angleArc(A, B, C, d.bLabel || 'B', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.point(I) +
+        sc.vertexLabel(I, 'I', C, 13);
+    } else {
+      body +=
+        sc.angleArc(B, A, E, 'α', { radiusPx: 22, labelOffsetPx: 12, color: PALETTE.aux }) +
+        sc.angleArc(E, A, C, 'α', { radiusPx: 14, labelOffsetPx: 10, color: PALETTE.aux }) +
+        sc.angleArc(B, C, E, 'θ', { radiusPx: 18, labelOffsetPx: 12, color: PALETTE.aux }) +
+        sc.angleArc(E, C, Pext, 'θ', { radiusPx: 12, labelOffsetPx: 10, color: PALETTE.aux }) +
+        sc.angleArc(A, B, C, d.bLabel || 'B', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, E, C, d.eLabel || 'x', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.green });
+    }
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(E) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', pt(B.x, 0), 16) +
+      sc.vertexLabel(C, 'C', B, 14) +
+      sc.vertexLabel(E, 'E', C, 14);
+
+    return sc.svg(body, 'Triángulo ABC con excentro E relativo a BC');
+  });
+
+  // 12. Circuncentro e incentro en triángulo rectángulo
+  register('pdf2_not_circuncentro', (d = {}) => {
+    const gamma = clamp(num(d.gamma, 30), 20, 70);
+    const a = 10;
+    const b = a * Math.tan((gamma * Math.PI) / 180);
+    const c = Math.hypot(a, b);
+    const r = (a + b - c) / 2;
+    const B = pt(0, 0);
+    const C = pt(a, 0);
+    const A = pt(0, b);
+    const O = mid(A, C);
+    const I = pt(r, r);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    let body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.rightAngle(A, B, C, 9) +
+      sc.segment(B, O, { color: PALETTE.amber }) +
+      sc.segment(B, I, { color: PALETTE.accent }) +
+      sc.tickMark(A, O, 1) +
+      sc.tickMark(O, C, 1) +
+      sc.angleArc(B, C, A, d.cLabel || `${gamma}°`, { radiusPx: 14, labelOffsetPx: 9, color: PALETTE.amber });
+
+    if (d.mode === 'iao') {
+      body +=
+        sc.segment(A, I, { color: PALETTE.green }) +
+        sc.angleArc(O, A, I, d.xLabel || 'x', { radiusPx: 16, labelOffsetPx: 9, color: PALETTE.green });
+    } else {
+      body += sc.angleArc(O, B, I, d.xLabel || 'x', { radiusPx: 16, labelOffsetPx: 9, color: PALETTE.green });
+    }
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(O) +
+      sc.point(I) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', O, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(O, 'O', B, 14) +
+      sc.vertexLabel(I, 'I', d.mode === 'iao' ? pt(I.x + 3, I.y) : pt(I.x, -3), 14);
+
+    return sc.svg(body, 'Triángulo rectángulo ABC con circuncentro O e incentro I');
+  });
+
+  // 13. Tales con doble paralela y bisectriz armónica (Círculo de Apolonio)
+  register('pdf2_sem_tales_armonica', (d = {}) => {
+    if (d.mode === 'bisect_armonica') {
+      const p = Math.max(3, num(d.p, 6));
+      const q = clamp(num(d.q, 4), 1, p * 0.78);
+      const A = pt(0, 0);
+      const I = pt(p, 0);
+      const C = pt(p + q, 0);
+      const cf = (q * (p + q)) / (p - q);
+      const F = pt(p + q + cf, 0);
+      const Oap = mid(I, F);
+      const rap = (F.x - I.x) / 2;
+      const B = pt(Oap.x + rap * Math.cos((115 * Math.PI) / 180), rap * Math.sin((115 * Math.PI) / 180));
+
+      const sc = createScene([A, B, C, F], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.dashed(C, F, { color: PALETTE.aux }) +
+        sc.segment(B, I, { color: PALETTE.accent }) +
+        sc.segment(B, F, { color: PALETTE.amber }) +
+        sc.angleArc(A, B, I, 'α', { radiusPx: 16, labelOffsetPx: 10, color: PALETTE.aux }) +
+        sc.angleArc(I, B, C, 'α', { radiusPx: 28, labelOffsetPx: 12, color: PALETTE.aux }) +
+        sc.segmentLabel(A, I, d.aiLabel || `${p}`, 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(I, C, d.icLabel || `${q}`, 1, 15, { color: PALETTE.accent }) +
+        sc.segmentLabel(C, F, d.cfLabel || 'x', 1, 15, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(I) +
+        sc.point(F) +
+        sc.vertexLabel(A, 'A', B, 14) +
+        sc.vertexLabel(B, 'B', I, 14) +
+        sc.vertexLabel(C, 'C', pt(C.x - 1.5, -2), 13) +
+        sc.vertexLabel(I, 'I', pt(I.x + 1.5, -2), 13) +
+        sc.vertexLabel(F, 'F', pt(F.x - 1.5, -2), 13);
+
+      return sc.svg(body, 'Triángulo ABC con bisectriz interior BI y bisectriz exterior BF');
+    }
+
+    // Modo 'doble_paralela'
+    const be = Math.max(1, num(d.be, 4));
+    const ef = Math.max(1, num(d.ef, 6));
+    const fc = Math.max(2, num(d.fc, 15));
+    const tF = (be + ef) / (be + ef + fc);
+    const tE = tF * tF;
+    const A = pt(0, 0);
+    const C = pt(10, 0);
+    const B = pt(3.4, 7.8);
+    const F = lerp(B, C, tF);
+    const E = lerp(B, C, tE);
+    const R = lerp(B, A, tF);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    const body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segment(A, F, { color: PALETTE.accent }) +
+      sc.segment(R, F, { color: PALETTE.amber }) +
+      sc.segment(E, R, { color: PALETTE.green }) +
+      sc.parallelMark(R, F, 1) +
+      sc.parallelMark(A, C, 1) +
+      sc.parallelMark(E, R, 2) +
+      sc.parallelMark(A, F, 2) +
+      sc.segmentLabel(B, E, d.beLabel || `${be}`, -1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(E, F, d.efLabel || `${ef}`, -1, 15, { color: PALETTE.amber }) +
+      sc.segmentLabel(F, C, d.fcLabel || 'x', -1, 15, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(R) +
+      sc.point(E) +
+      sc.point(F) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', pt(B.x, 0), 16) +
+      sc.vertexLabel(C, 'C', B, 14) +
+      sc.vertexLabel(R, 'R', C, 14) +
+      sc.vertexLabel(E, 'E', pt(E.x + 3, E.y + 1), 13) +
+      sc.vertexLabel(F, 'F', pt(F.x + 3, F.y + 1), 13);
+
+    return sc.svg(body, 'Triángulo ABC con paralelas RF y ER');
+  });
+
+  // 14. Cuadrado inscrito en triángulo y antiparalela
+  register('pdf2_sem_cuadrado_antipar', (d = {}) => {
+    if (d.mode === 'antiparalela') {
+      const a = Math.max(2, num(d.a, 4));
+      const c = Math.max(a + 2, num(d.c, 9));
+      const B = pt(0, 0);
+      const C = pt(c, 0);
+      const E = pt(a, 0);
+      const A = rayPt(B, 64, Math.sqrt(a * c));
+
+      const sc = createScene([A, B, C], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(A, E, { color: PALETTE.accent }) +
+        sc.angleArc(B, A, E, 'α', { radiusPx: 16, labelOffsetPx: 10, color: PALETTE.amber }) +
+        sc.angleArc(A, C, B, 'α', { radiusPx: 22, labelOffsetPx: 13, color: PALETTE.amber }) +
+        sc.segmentLabel(B, E, d.beLabel || `${a}`, 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(E, C, d.ecLabel || `${c - a}`, 1, 15, { color: PALETTE.accent }) +
+        sc.segmentLabel(A, B, d.xLabel || 'x', -1, 16, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(E) +
+        sc.vertexLabel(A, 'A', B, 14) +
+        sc.vertexLabel(B, 'B', C, 14) +
+        sc.vertexLabel(C, 'C', B, 14) +
+        sc.vertexLabel(E, 'E', pt(a - 1, -2), 14);
+
+      return sc.svg(body, 'Triángulo ABC con ceviana antiparalela AE');
+    }
+
+    // Modo 'cuadrado_tri'
+    const b = Math.max(4, num(d.b, 12));
+    const h = Math.max(4, num(d.h, 6));
+    const A = pt(0, 0);
+    const C = pt(b, 0);
+    const B = pt(0.4 * b, h);
+    const H = pt(0.4 * b, 0);
+    const L = (b * h) / (b + h);
+    const x0 = 0.4 * b * (L / h);
+    const S1 = pt(x0, 0);
+    const S2 = pt(x0 + L, 0);
+    const S3 = pt(x0 + L, L);
+    const S4 = pt(x0, L);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    const body =
+      sc.polygon([S1, S2, S3, S4], { fill: PALETTE.fill, stroke: PALETTE.accent }) +
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.dashed(B, H, { color: PALETTE.amber }) +
+      sc.rightAngle(B, H, C, 8) +
+      sc.segmentLabel(B, pt(0.4 * b, L), d.hLabel || `${h}`, 1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(A, C, d.bLabel || `${b}`, 1, 16, { color: PALETTE.line }) +
+      sc.vertexLabel(mid(S1, S3), d.xLabel || 'x', null, 0, { color: PALETTE.green, size: 12 }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', H, 14) +
+      sc.vertexLabel(C, 'C', B, 14);
+
+    return sc.svg(body, 'Cuadrado inscrito en el triángulo ABC');
+  });
+
+  // 15. Teorema de Menelao
+  register('pdf2_sem_menelao', (d = {}) => {
+    const L = 10;
+    const A = pt(0, 0);
+    const C = pt(L, 0);
+    const B = pt(0.35 * L, 0.72 * L);
+    const tP = clamp(num(d.tP, 0.62), 0.45, 0.75);
+    const tQ = clamp(num(d.tQ, 0.42), 0.25, tP - 0.14);
+    const P = lerp(A, B, tP);
+    const Q = lerp(B, C, tQ);
+    const R = intersectLines(P, Q, A, C) || pt(L * 1.4, 0);
+
+    const sc = createScene([A, B, C, R], { pad: 36 });
+    let body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.dashed(C, R, { color: PALETTE.aux }) +
+      sc.segment(P, R, { color: PALETTE.accent }) +
+      sc.segmentLabel(A, P, d.apLabel || 'AP', -1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(P, B, d.pbLabel || 'PB', -1, 15, { color: PALETTE.amber }) +
+      sc.segmentLabel(A, C, d.acLabel || 'AC', 1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(C, R, d.crLabel || 'x', 1, 15, { color: PALETTE.green });
+
+    if (d.equalBC) {
+      body += sc.tickMark(B, Q, 1) + sc.tickMark(Q, C, 1);
+    } else if (d.bqLabel && d.qcLabel) {
+      body +=
+        sc.segmentLabel(B, Q, d.bqLabel, -1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(Q, C, d.qcLabel, -1, 14, { color: PALETTE.amber });
+    }
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(P) +
+      sc.point(Q) +
+      sc.point(R) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', pt(B.x, 0), 16) +
+      sc.vertexLabel(C, 'C', B, 14) +
+      sc.vertexLabel(P, 'P', B, 13) +
+      sc.vertexLabel(Q, 'Q', B, 13) +
+      sc.vertexLabel(R, 'R', B, 14);
+
+    return sc.svg(body, 'Teorema de Menelao en el triángulo ABC con secante PQR');
+  });
+
+  // 16. Semejanza en paralelogramo / romboide
+  register('pdf2_sem_paralelogramo', (d = {}) => {
+    const w = 10;
+    const dx = 2.6;
+    const h = 5.2;
+    const A = pt(0, 0);
+    const D = pt(w, 0);
+    const B = pt(dx, h);
+    const C = pt(w + dx, h);
+
+    if (d.mode === 'razon_bo_od') {
+      const ratio = clamp(num(d.ratio, 0.4), 0.25, 0.65);
+      const E = lerp(B, C, ratio);
+      const O = intersectLines(A, E, B, D);
+
+      const sc = createScene([A, B, C, D], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(B, D, { color: PALETTE.amber }) +
+        sc.segment(A, E, { color: PALETTE.accent }) +
+        sc.segmentLabel(B, E, d.beLabel || 'BE', -1, 15, { color: PALETTE.accent }) +
+        sc.segmentLabel(E, C, d.ecLabel || 'EC', -1, 15, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(E) +
+        sc.point(O) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', B, 14) +
+        sc.vertexLabel(E, 'E', A, 14) +
+        sc.vertexLabel(O, 'O', C, 14);
+
+      return sc.svg(body, 'Paralelogramo ABCD con AE cortando a la diagonal BD en O');
+    }
+
+    if (d.mode === 'alturas_romboide') {
+      const H1 = footOfPerp(B, A, D);
+      const H2 = footOfPerp(B, C, D);
+
+      const sc = createScene([A, B, C, D], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(B, H1, { color: PALETTE.accent }) +
+        sc.segment(B, H2, { color: PALETTE.amber }) +
+        sc.rightAngle(B, H1, D, 8) +
+        sc.rightAngle(B, H2, D, 8) +
+        sc.segmentLabel(A, D, d.adLabel || 'a', 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(C, D, d.cdLabel || 'b', 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(B, H1, d.h1Label || 'h₁', 1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(B, H2, d.h2Label || 'x', -1, 14, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(H1) +
+        sc.point(H2) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', B, 14);
+
+      return sc.svg(body, 'Romboide ABCD con alturas relativas a dos lados consecutivos');
+    }
+
+    // Modo 'secante_apfg'
+    const F = lerp(B, C, 0.36);
+    const P = intersectLines(A, F, B, D);
+    const G = intersectLines(A, F, D, C);
+
+    const sc = createScene([A, B, C, D, G], { pad: 36 });
+    const body =
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+      sc.dashed(C, G, { color: PALETTE.aux }) +
+      sc.segment(B, D, { color: PALETTE.amber }) +
+      sc.segment(A, G, { color: PALETTE.accent }) +
+      sc.segmentLabel(A, P, d.apLabel || 'AP', 1, 14, { color: PALETTE.accent }) +
+      sc.segmentLabel(P, F, d.pfLabel || 'PF', -1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(F, G, d.fgLabel || 'x', -1, 14, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.point(P) +
+      sc.point(F) +
+      sc.point(G) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', D, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(D, 'D', B, 14) +
+      sc.vertexLabel(P, 'P', C, 13) +
+      sc.vertexLabel(F, 'F', A, 14) +
+      sc.vertexLabel(G, 'G', A, 14);
+
+    return sc.svg(body, 'Paralelogramo ABCD con secante exterior APFG');
+  });
+
   function has(type) {
     return Boolean(type && Object.prototype.hasOwnProperty.call(BUILDERS, type));
   }

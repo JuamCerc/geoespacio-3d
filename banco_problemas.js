@@ -1873,116 +1873,528 @@
         };
       },
     },
+    // ==================== PDF 2B: CAP. 3 (PUNTOS NOTABLES) Y CAP. 4 (PROPORCIONALIDAD Y SEMEJANZA) ====================
     {
-      tplId: 'pucp_tri_semejanza',
+      tplId: 'pdf2_notable_baricentro',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['cuadrado_inscrito', 'prolongacion_trapecio'],
-      title: 'Semejanza de triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['medianas_perp_ab', 'suma_medianas_g', 'rectangulo_bg_ac'],
+      title: 'Baricentro y propiedades de las medianas',
       graphKey: 'triangulo_oblicuo',
-      unit: 'm',
-      tex: 'L = \\frac{b \\cdot h}{b + h}',
+      unit: 'cm',
+      tex: 'AG = 2\\cdot GM,\\; BG = \\frac{AC}{3}',
       build({ isDeco, targetId }) {
-        if (targetId === 'prolongacion_trapecio') {
-          const b = randInt(4, 12);
-          const B = b + randInt(3, 10);
-          const h = randInt(4, 14);
-          const num = b * h;
-          const den = B - b;
-          const g = gcd(num, den);
-          const texAns = formatFrac(num, den);
-          const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+        if (targetId === 'suma_medianas_g') {
+          const sVals = [];
+          for (let s = 12; s <= 46; s += 2) sVals.push(s); // 18 valores, x2 modos -> 36
+          const sumG = pickOne(sVals);
+          const sumMed = (3 * sumG) / 2;
+          const askTotal = pickOne([true, false]);
+          if (askTotal) {
+            const opt = buildSmartOptions({
+              correctTex: String(sumMed),
+              correctRaw: String(sumMed),
+              correctNum: sumMed,
+              distractors: [sumG, 2 * sumG, Math.round(sumG / 2), sumMed + 3],
+              unit: 'cm',
+            });
+            return {
+              title: 'Suma de medianas a partir del baricentro',
+              unit: 'cm',
+              params: { a: 8, b: 9, c: 10 },
+              diagram: null,
+              prompt: `En un triángulo $ABC$ de baricentro $G$, las distancias desde $G$ hacia los tres vértices suman $AG + BG + CG = ${sumG}\\text{ cm}$. Calcula la suma de las longitudes de las tres medianas del triángulo.`,
+              answerNum: sumMed,
+              answerRaw: String(sumMed),
+              formulasUsed: [
+                { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG = \\frac{2}{3}m_a,\\; BG = \\frac{2}{3}m_b,\\; CG = \\frac{2}{3}m_c', note: 'El baricentro divide a cada mediana en razón $2:1$ desde el vértice.' },
+              ],
+              steps: [
+                { title: 'Relacionar las distancias al baricentro con las medianas', text: 'Cada tramo desde el vértice hasta $G$ equivale a los $\\frac{2}{3}$ de su mediana:', tex: `AG + BG + CG = \\frac{2}{3}(m_a + m_b + m_c)` },
+                { title: 'Despejar la suma de las tres medianas', text: 'Multiplicamos por $\\frac{3}{2}$:', tex: `m_a + m_b + m_c = \\frac{3}{2}(${sumG}) = ${sumMed}\\text{ cm}` },
+              ],
+              tip: 'Como $AG = \\frac{2}{3}m_a$, la suma de las medianas siempre es $\\frac{3}{2}$ de la suma $AG + BG + CG$.',
+              hint: `Suma de medianas = (3/2)(${sumG}) = ${sumMed} cm.`,
+              ...opt,
+            };
+          }
+
           const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: num / den,
-            distractors: [
-              { tex: formatFrac(B * h, den), raw: formatFracRaw(B * h, den), num: (B * h) / den },
-              { tex: formatFrac(num, B + b), raw: formatFracRaw(num, B + b), num: num / (B + b) },
-              { tex: formatFrac(B * h, B + b), raw: formatFracRaw(B * h, B + b), num: (B * h) / (B + b) },
-            ],
-            unit: 'm',
+            correctTex: String(sumG),
+            correctRaw: String(sumG),
+            correctNum: sumG,
+            distractors: [sumMed, Math.round(sumMed / 3), sumG + 4, Math.max(4, sumG - 4)],
+            unit: 'cm',
           });
           return {
-            title: 'Prolongación de lados en un trapecio',
-            graphKey: 'trapecio',
-            params: { B, b, h },
-            prompt: isDeco
-              ? `Un muro de contención tiene sección trapezoidal de base mayor $${B}\\text{ m}$, base menor superior $${b}\\text{ m}$ y altura $${h}\\text{ m}$. Si se prolongan sus lados laterales inclinados hasta intersectarse, ¿a qué altura sobre la base menor se encuentra el punto de cruce?`
-              : `En un trapecio de bases $${B}\\text{ m}$ y $${b}\\text{ m}$ y altura $${h}\\text{ m}$, se prolongan los lados no paralelos hasta cortarse en un punto $P$. Calcula la altura del triángulo formado sobre la base menor.`,
-            answerNum: num / den,
-            answerRaw: rawAns,
+            title: 'Suma de distancias del baricentro a los vértices',
+            unit: 'cm',
+            params: { a: 8, b: 9, c: 10 },
+            diagram: null,
+            prompt: `En un triángulo $ABC$ de baricentro $G$, la suma de las longitudes de sus tres medianas es $m_a + m_b + m_c = ${sumMed}\\text{ cm}$. Calcula $AG + BG + CG$.`,
+            answerNum: sumG,
+            answerRaw: String(sumG),
             formulasUsed: [
-              { name: 'Semejanza de triángulos (Criterio AA)', tex: '\\frac{H}{H + h} = \\frac{b}{B}', note: 'Donde $H$ es la altura del triángulo superior sobre la base menor $b$, y $H + h$ la del triángulo total sobre $B$.' },
+              { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG + BG + CG = \\frac{2}{3}(m_a + m_b + m_c)', note: 'Cada segmento desde el vértice al baricentro representa dos tercios de la mediana.' },
             ],
             steps: [
-              { title: 'Identificar los triángulos semejantes', text: 'Al ser paralelas las bases $b$ y $B$, el triángulo pequeño formado sobre la base menor es semejante al triángulo grande que llega hasta la base mayor.' },
-              { title: 'Plantear la proporción de alturas y bases', text: 'Igualamos la razón de alturas con la razón de bases correspondientes:', tex: `\\frac{H}{H + ${h}} = \\frac{${b}}{${B}}` },
-              { title: 'Despejar la altura $H$', text: 'Multiplicamos en cruz, agrupamos $H$ y simplificamos:', tex: `${B}H = ${b}H + ${b * h} \\implies ${den}H = ${num} \\implies H = ${texAns}\\text{ m}` },
+              { title: 'Aplicar la razón $2:1$ a las tres medianas', text: 'Tomamos los $\\frac{2}{3}$ de la suma total de medianas:', tex: `AG + BG + CG = \\frac{2}{3}(${sumMed}) = ${sumG}\\text{ cm}` },
             ],
-            tip: 'Asegúrate de usar la altura TOTAL $(H + h)$ para la base mayor $B$, nunca solo $h$.',
-            hint: `H/(H + ${h}) = ${b}/${B} → H = ${rawAns} m.`,
+            tip: 'Recuerda: desde el vértice a $G$ es $\\frac{2}{3}$ de la mediana; desde $G$ al punto medio es $\\frac{1}{3}$.',
+            hint: `AG + BG + CG = (2/3)(${sumMed}) = ${sumG} cm.`,
             ...opt,
           };
         }
 
-        const b = randInt(6, 18);
-        const h = randInt(4, 15);
-        const num = b * h;
-        const den = b + h;
-        const g = gcd(num, den);
-        const texAns = formatFrac(num, den);
-        const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+        if (targetId === 'rectangulo_bg_ac') {
+          const ks = [];
+          for (let k = 2; k <= 15; k++) ks.push(k);
+          const k = pickOne(ks);
+          const ac = 6 * k;
+          const bm = 3 * k;
+          const bg = 2 * k;
+          const askAC = pickOne([true, false]);
+          const ans = askAC ? ac : bg;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [bm, askAC ? bg : ac, ans + 3, Math.max(2, ans - 2)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Mediana relativa a la hipotenusa y baricentro',
+            unit: 'cm',
+            graphKey: 'triangulo_rect',
+            params: { a: 8, b: 6, c: 10 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_not_baricentro',
+              data: {
+                mode: 'rect_bg',
+                a: 12,
+                b: 9,
+                acLabel: askAC ? 'x' : `${ac}`,
+                bgLabel: askAC ? `${bg}` : 'x',
+              },
+            },
+            prompt: askAC
+              ? `En un triángulo rectángulo $ABC$ (recto en $B$), $G$ es el baricentro y $BM$ es la mediana relativa a la hipotenusa $AC$. Si $BG = ${bg}\\text{ cm}$, calcula la longitud de la hipotenusa $AC = x$.`
+              : `En un triángulo rectángulo $ABC$ (recto en $B$), $G$ es el baricentro y $BM$ es la mediana relativa a la hipotenusa $AC$. Si $AC = ${ac}\\text{ cm}$, calcula $BG = x$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Mediana relativa a la hipotenusa', tex: 'BM = \\frac{AC}{2}', note: 'En todo triángulo rectángulo, la mediana hacia la hipotenusa mide la mitad de esta.' },
+              { name: 'Baricentro sobre la mediana', tex: 'BG = \\frac{2}{3}BM = \\frac{AC}{3}', note: 'Al combinar ambas propiedades, $BG$ siempre es la tercera parte de la hipotenusa.' },
+            ],
+            steps: [
+              { title: 'Relacionar $BG$ con la mediana $BM$', text: 'Como $G$ es baricentro, $BG = \\frac{2}{3}BM$.' },
+              { title: 'Relacionar $BM$ con la hipotenusa $AC$', text: 'En todo triángulo rectángulo, $BM = \\frac{AC}{2}$, por lo que $BG = \\frac{AC}{3}$:', tex: askAC ? `x = AC = 3 \\cdot BG = 3(${bg}) = ${ac}\\text{ cm}` : `x = BG = \\frac{${ac}}{3} = ${bg}\\text{ cm}` },
+            ],
+            tip: 'Atajo PUCP: en un triángulo rectángulo, la distancia del vértice recto $B$ al baricentro $G$ siempre es la tercera parte de la hipotenusa ($BG = \\frac{AC}{3}$).',
+            hint: askAC ? `AC = 3·BG = 3(${bg}) = ${ac} cm.` : `BG = AC/3 = ${ac}/3 = ${bg} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'medianas_perp_ab'
+        const triples = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25]];
+        const tuples = [];
+        for (const [a0, b0, c0] of triples) {
+          for (let k = 1; k <= 4; k++) {
+            const ag = 2 * k * a0;
+            const bg = 2 * k * b0;
+            const am = 3 * k * a0;
+            const bn = 3 * k * b0;
+            const ab = 2 * k * c0;
+            tuples.push({ ag, bg, am, bn, ab });
+          }
+        }
+        const { ag, bg, am, bn, ab } = pickOne(tuples);
         const opt = buildSmartOptions({
-          correctTex: texAns,
-          correctRaw: rawAns,
-          correctNum: num / den,
-          distractors: [
-            { tex: formatFrac(num, 2), raw: num % 2 === 0 ? String(num / 2) : `${num}/2`, num: num / 2 },
-            { tex: formatFrac(b + h, 2), raw: (b + h) % 2 === 0 ? String((b + h) / 2) : `${b + h}/2`, num: (b + h) / 2 },
-            { tex: formatFrac(Math.abs(b - h) || 2, 2), raw: String((Math.abs(b - h) || 2) / 2), num: (Math.abs(b - h) || 2) / 2 },
-          ],
-          unit: 'm',
+          correctTex: String(ab),
+          correctRaw: String(ab),
+          correctNum: ab,
+          distractors: [am + bn, Math.round(Math.hypot(am, bn)), ab + 4, Math.max(3, ab - 4)],
+          unit: 'cm',
         });
         return {
-          title: 'Cuadrado inscrito en un triángulo',
-          params: { a: b, b: h, c: Math.max(b, h) + 2 },
-          prompt: isDeco
-            ? `Un diseñador coloca una ventana cuadrada dentro de un frontón triangular de $${b}\\text{ m}$ de base y $${h}\\text{ m}$ de altura, apoyando un lado del cuadrado sobre la base y sus otros dos vértices en los lados inclinados. ¿Cuánto mide el lado de la ventana?`
-            : `En un triángulo cuya base mide $${b}\\text{ m}$ y su altura relativa mide $${h}\\text{ m}$, se inscribe un cuadrado con un lado contenido en dicha base. Calcula el lado del cuadrado.`,
-          answerNum: num / den,
-          answerRaw: rawAns,
+          title: 'Medianas perpendiculares y baricentro',
+          unit: 'cm',
+          params: { a: ag, b: bg, c: ab },
+          diagram: isDeco ? null : {
+            type: 'pdf2_not_baricentro',
+            data: { mode: 'medianas_perp', ag, bg, amLabel: `${am}`, bnLabel: `${bn}`, xLabel: 'x' },
+          },
+          prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente en el baricentro $G$. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB = x$.`,
+          answerNum: ab,
+          answerRaw: String(ab),
           formulasUsed: [
-            { name: 'Semejanza de triángulos (lado paralelo a la base)', tex: '\\frac{h - L}{h} = \\frac{L}{b} \\implies L = \\frac{b \\cdot h}{b + h}', note: 'Donde $L$ es el lado del cuadrado inscrito, $b$ la base y $h$ la altura del triángulo.' },
+            { name: 'Razón $2:1$ del baricentro', tex: 'AG = \\frac{2}{3}AM,\\; BG = \\frac{2}{3}BN', note: 'El baricentro divide a cada mediana en razón $2:1$.' },
+            { name: 'Teorema de Pitágoras en $\\triangle AGB$', tex: 'AB = \\sqrt{AG^2 + BG^2}', note: 'Al ser perpendiculares las medianas, $\\triangle AGB$ es rectángulo en $G$.' },
           ],
           steps: [
-            { title: 'Comparar el triángulo superior con el total', text: 'El lado superior del cuadrado es paralelo a la base $b$, por lo que el triángulo pequeño encima del cuadrado (de altura $h - L$ y base $L$) es semejante al triángulo total.' },
-            { title: 'Plantear la proporción', text: 'Igualamos la razón de alturas con la razón de bases:', tex: `\\frac{${h} - L}{${h}} = \\frac{L}{${b}}` },
-            { title: 'Despejar el lado $L$', text: 'Multiplicamos en cruz y agrupamos los términos con $L$:', tex: `${b}(${h} - L) = ${h}L \\implies ${num} = (${b} + ${h})L \\implies L = ${texAns}\\text{ m}` },
+            { title: 'Hallar $AG$ y $BG$', text: 'Tomamos los $\\frac{2}{3}$ de cada mediana:', tex: `AG = \\frac{2}{3}(${am}) = ${ag}\\text{ cm},\\quad BG = \\frac{2}{3}(${bn}) = ${bg}\\text{ cm}` },
+            { title: 'Aplicar Pitágoras en $\\triangle AGB$', text: 'Como $AM \\perp BN$ en $G$:', tex: `x = AB = \\sqrt{${ag}^2 + ${bg}^2} = \\sqrt{${ag * ag + bg * bg}} = ${ab}\\text{ cm}` },
           ],
-          tip: 'El lado del cuadrado inscrito siempre es la media armónica mitad: $\\frac{bh}{b+h}$, nunca el promedio $\\frac{b+h}{2}$.',
-          hint: `(h − L)/h = L/b → L = (${b}·${h})/(${b}+${h}) = ${rawAns} m.`,
+          tip: 'No apliques Pitágoras con las medianas completas $AM$ y $BN$: primero toma los $\\frac{2}{3}$ para obtener $AG$ y $BG$.',
+          hint: `AG = ${ag}, BG = ${bg} → AB = √(${ag}² + ${bg}²) = ${ab} cm.`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_tri_proporcionalidad',
+      tplId: 'pdf2_notable_ortocentro_circuncentro',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'deco'],
-      targets: ['romboide_alturas', 'incentro_razon'],
-      title: 'Proporcionalidad geométrica',
-      graphKey: 'cuadrilatero',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['euler_bh_ac_r', 'euler_bh_cos_r', 'iso_angulo_iah'],
+      title: 'Ortocentro, circuncentro y triángulo isósceles',
+      graphKey: 'triangulo_oblicuo',
       unit: 'cm',
-      tex: 'AB\\cdot h_1 = BC\\cdot h_2',
+      tex: 'BH = 2\\cdot OM,\\; BH = 2R\\cos B',
       build({ isDeco, targetId }) {
-        if (targetId === 'incentro_razon') {
-          const ab = randInt(5, 14);
-          const bc = randInt(5, 14);
-          const maxC = ab + bc - 2;
-          const minC = Math.abs(ab - bc) + 2;
-          const ac = randInt(Math.max(4, minC), Math.max(4, maxC));
+        if (targetId === 'iso_angulo_iah') {
+          const betas = [24, 28, 32, 36, 40, 44, 48, 52];
+          const beta = pickOne(betas);
+          const ans = 45 - (3 * beta) / 4;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [90 - beta / 2, beta / 2, Math.max(2, 45 - beta / 2), ans + 6],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo entre incentro y ortocentro en triángulo isósceles',
+            unit: '°',
+            params: { a: 8, b: 8, c: 5 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_not_orto_circ',
+              data: { mode: 'iso_ih', beta, bLabel: `${beta}°`, xLabel: 'x' },
+            },
+            prompt: `En un triángulo isósceles acutángulo $ABC$ ($AB = BC$), se tiene $m\\angle B = ${beta}^\\circ$. Si $I$ es el incentro y $H$ es el ortocentro del triángulo, calcula $x = m\\angle IAH$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Ángulo basal e incentro', tex: 'm\\angle IAC = \\frac{m\\angle A}{2} = 45^\\circ - \\frac{\\beta}{4}', note: 'En el triángulo isósceles, $m\\angle A = m\\angle C = 90^\\circ - \\frac{\\beta}{2}$ y $AI$ es bisectriz.' },
+              { name: 'Altura desde $A$ (ortocentro $H$)', tex: 'm\\angle HAC = 90^\\circ - m\\angle C = \\frac{\\beta}{2}', note: 'La prolongación de $AH$ es perpendicular a $BC$.' },
+            ],
+            steps: [
+              { title: 'Calcular el ángulo basal $A = C$', text: `Con $\\beta = ${beta}^\\circ$:`, tex: `m\\angle A = m\\angle C = \\frac{180^\\circ - ${beta}^\\circ}{2} = ${90 - beta / 2}^\\circ` },
+              { title: 'Hallar $m\\angle IAC$ y $m\\angle HAC$', text: 'Como $AI$ biseca $\\angle A$ y $AH \\perp BC$:', tex: `m\\angle IAC = ${45 - beta / 4}^\\circ,\\quad m\\angle HAC = 90^\\circ - ${90 - beta / 2}^\\circ = ${beta / 2}^\\circ` },
+              { title: 'Restar para obtener $x = m\\angle IAH$', text: 'Calculamos la diferencia entre ambos ángulos:', tex: `x = ${45 - beta / 4}^\\circ - ${beta / 2}^\\circ = ${ans}^\\circ` },
+            ],
+            tip: 'En todo triángulo isósceles acutángulo ($AB = BC$), el ángulo entre la bisectriz y la altura desde $A$ vale $45^\\circ - \\frac{3\\beta}{4}$.',
+            hint: `∠IAC = ${45 - beta / 4}°, ∠HAC = ${beta / 2}° → x = ${ans}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'euler_bh_cos_r') {
+          const R = randInt(4, 18);
+          const angB = pickOne([60, 45, 30]);
+          let texAns, rawAns, numAns;
+          if (angB === 60) {
+            texAns = String(R);
+            rawAns = String(R);
+            numAns = R;
+          } else if (angB === 45) {
+            texAns = `${R}\\sqrt{2}`;
+            rawAns = `${R}√2`;
+            numAns = R * Math.SQRT2;
+          } else {
+            texAns = `${R}\\sqrt{3}`;
+            rawAns = `${R}√3`;
+            numAns = R * Math.sqrt(3);
+          }
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: String(2 * R), raw: String(2 * R), num: 2 * R },
+              { tex: `${2 * R}\\sqrt{2}`, raw: `${2 * R}√2`, num: 2 * R * Math.SQRT2 },
+              { tex: formatFrac(R, 2), raw: formatFracRaw(R, 2), num: R / 2 },
+              { tex: `${R + 2}`, raw: `${R + 2}`, num: R + 2 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Distancia del vértice al ortocentro con circunradio',
+            unit: 'cm',
+            params: { a: R, b: R + 2, c: R + 1 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_not_orto_circ',
+              data: { mode: 'bh_ac_r', R: 10, d: 5, rLabel: `${R}`, bLabel: `${angB}°`, bhLabel: 'x' },
+            },
+            prompt: `En un triángulo acutángulo $ABC$ de ortocentro $H$ y circuncentro $O$, el circunradio mide $R = ${R}\\text{ cm}$ y $m\\angle B = ${angB}^\\circ$. Calcula $BH = x$.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Teorema de Euler (ortocentro-circuncentro)', tex: 'BH = 2 \\cdot OM = 2R\\cos B', note: 'La distancia del vértice $B$ al ortocentro $H$ es el doble de la distancia $OM$ del circuncentro al lado opuesto $AC$.' },
+            ],
+            steps: [
+              { title: 'Relacionar $OM$ con el ángulo $B$', text: `En el triángulo rectángulo formado con el circunradio $R$ y la mitad de $AC$, el ángulo central sobre $AC$ es $2B$, por lo que $OM = R\\cos B$.` },
+              { title: 'Duplicar para hallar $BH$', text: `Aplicamos $BH = 2\\cdot OM = 2R\\cos ${angB}^\\circ$:`, tex: `x = 2(${R})\\cos ${angB}^\\circ = ${texAns}\\text{ cm}` },
+            ],
+            tip: 'Memoriza $BH = 2R\\cos B$: para $B = 60^\\circ$ da $R$; para $45^\\circ$ da $R\\sqrt{2}$; para $30^\\circ$ da $R\\sqrt{3}$.',
+            hint: `BH = 2(${R})·cos(${angB}°) = ${rawAns} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'euler_bh_ac_r'
+        const triples = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25]];
+        const tuples = [];
+        for (const [d0, m0, r0] of triples) {
+          for (let k = 1; k <= 4; k++) {
+            tuples.push({ d: k * d0, m: k * m0, R: k * r0, ac: 2 * k * m0, bh: 2 * k * d0 });
+          }
+        }
+        const { d, m, R, ac, bh } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(bh),
+          correctRaw: String(bh),
+          correctNum: bh,
+          distractors: [d, m, R, bh + 4],
+          unit: 'cm',
+        });
+        return {
+          title: 'Ortocentro, circunradio y lado opuesto',
+          unit: 'cm',
+          params: { a: R, b: R + 2, c: ac },
+          diagram: isDeco ? null : {
+            type: 'pdf2_not_orto_circ',
+            data: { mode: 'bh_ac_r', R, d, rLabel: `${R}`, acLabel: `${ac}`, bhLabel: 'x' },
+          },
+          prompt: `En un triángulo acutángulo $ABC$ inscrito en una circunferencia de radio $R = ${R}\\text{ cm}$, el lado $AC$ mide $${ac}\\text{ cm}$ y $H$ es el ortocentro. Calcula $BH = x$.`,
+          answerNum: bh,
+          answerRaw: String(bh),
+          formulasUsed: [
+            { name: 'Distancia del circuncentro al lado $AC$', tex: 'OM = \\sqrt{R^2 - \\left(\\frac{AC}{2}\\right)^2}', note: 'Por Pitágoras con el punto medio $M$ de $AC$.' },
+            { name: 'Propiedad ortocentro-circuncentro', tex: 'BH = 2 \\cdot OM', note: 'La distancia de un vértice al ortocentro es el doble de la distancia del circuncentro al lado opuesto.' },
+          ],
+          steps: [
+            { title: 'Calcular $OM$ por Pitágoras', text: `La mitad de $AC$ mide $\\frac{${ac}}{2} = ${m}\\text{ cm}$:`, tex: `OM = \\sqrt{${R}^2 - ${m}^2} = \\sqrt{${R * R - m * m}} = ${d}\\text{ cm}` },
+            { title: 'Duplicar para hallar $BH$', text: 'Aplicamos $BH = 2\\cdot OM$:', tex: `x = BH = 2(${d}) = ${bh}\\text{ cm}` },
+          ],
+          tip: 'Propiedad clave de la recta de Euler: $BH = 2\\cdot OM$. Nunca olvides multiplicar $OM$ por $2$.',
+          hint: `OM = √(${R}² − ${m}²) = ${d} cm → BH = 2(${d}) = ${bh} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_notable_excentro_incentro',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['excentro_mitad_b', 'ie_diferencia_ang'],
+      title: 'Excentro e incentro en el triángulo',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: 'm\\angle AEC = \\frac{m\\angle B}{2},\\; m\\angle EIC - m\\angle IEC = 90^\\circ - m\\angle B',
+      build({ isDeco, targetId }) {
+        if (targetId === 'ie_diferencia_ang') {
+          const bVals = [];
+          for (let b = 28; b <= 78; b += 2) bVals.push(b); // 26 valores
+          const B = pickOne(bVals);
+          const ans = 90 - B;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [B / 2, 90 - B / 2, B, ans + 8],
+            unit: '°',
+          });
+          return {
+            title: 'Diferencia angular entre incentro y excentro',
+            unit: '°',
+            params: { a: 7, b: 8, c: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_not_excentro',
+              data: { mode: 'ie_diff', bLabel: `${B}°` },
+            },
+            prompt: `En un triángulo $ABC$, $I$ es el incentro y $E$ es el excentro relativo al lado $BC$. Si $m\\angle ABC = ${B}^\\circ$, calcula la diferencia $m\\angle EIC - m\\angle IEC$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Ángulos con incentro y excentro', tex: 'm\\angle EIC = 90^\\circ - \\frac{B}{2},\\; m\\angle IEC = \\frac{B}{2}', note: 'Como $A, I, E$ son colineales y $m\\angle ICE = 90^\\circ$, ambos ángulos agudos quedan determinados por $B$.' },
+            ],
+            steps: [
+              { title: 'Hallar $m\\angle IEC$ y $m\\angle EIC$', text: `Por propiedad del excentro, $m\\angle IEC = \\frac{B}{2} = ${B / 2}^\\circ$. Como $\\triangle ICE$ es rectángulo en $C$ ($CI \\perp CE$):`, tex: `m\\angle EIC = 90^\\circ - ${B / 2}^\\circ = ${90 - B / 2}^\\circ` },
+              { title: 'Calcular la diferencia pedida', text: 'Restamos ambos ángulos:', tex: `m\\angle EIC - m\\angle IEC = ${90 - B / 2}^\\circ - ${B / 2}^\\circ = ${ans}^\\circ` },
+            ],
+            tip: 'Como $\\triangle ICE$ es rectángulo en $C$, siempre se cumple $m\\angle EIC - m\\angle IEC = 90^\\circ - B$.',
+            hint: `∠EIC = ${90 - B / 2}°, ∠IEC = ${B / 2}° → diferencia = ${ans}°.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'excentro_mitad_b'
+        const tuples = [];
+        for (let x = 10; x <= 28; x += 2) {
+          for (let c = 1; c <= 2; c++) {
+            const bAng = randInt(44, 88);
+            const eAng = Math.round(bAng / 2);
+            const realB = 2 * eAng;
+            const d = eAng - c * x;
+            const a = 2 * c + 1;
+            const b = realB - a * x;
+            if (Math.abs(d) <= 24 && Math.abs(b) <= 36 && tuples.length < 36) {
+              tuples.push({ x, a, b, c, d, realB, eAng });
+            }
+          }
+        }
+        const { x, a, b, c, d } = pickOne(tuples);
+        const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`);
+        const dStr = d === 0 ? '' : (d > 0 ? ` + ${d}` : ` - ${Math.abs(d)}`);
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [2 * x, x + 6, Math.max(4, x - 4), Math.round(180 / (a + c))],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo determinado por el excentro',
+          unit: '°',
+          params: { a: 7, b: 8, c: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_not_excentro',
+            data: {
+              mode: 'ex_simple',
+              bLabel: `(${a}x${bStr.replace(/\s+/g, '')})°`,
+              eLabel: `(${c === 1 ? 'x' : c + 'x'}${dStr.replace(/\s+/g, '')})°`,
+            },
+          },
+          prompt: `En un triángulo $ABC$, las bisectrices interior de $A$ y exterior de $C$ se intersecan en el excentro $E$. Si $m\\angle ABC = (${a}x${bStr})^\\circ$ y $m\\angle AEC = (${c === 1 ? 'x' : c + 'x'}${dStr})^\\circ$, calcula el valor de $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Teorema del excentro', tex: 'm\\angle AEC = \\frac{m\\angle ABC}{2}', note: 'El ángulo formado por una bisectriz interior y una exterior mide la mitad del tercer ángulo del triángulo.' },
+          ],
+          steps: [
+            { title: 'Plantear la relación del excentro', text: 'Igualamos $m\\angle ABC$ al doble de $m\\angle AEC$:', tex: `${a}x${bStr} = 2(${c === 1 ? 'x' : c + 'x'}${dStr})` },
+            { title: 'Despejar $x$', text: 'Agrupamos los términos semejantes:', tex: `${a - 2 * c}x = ${2 * d - b} \\implies x = ${x}^\\circ` },
+          ],
+          tip: 'El ángulo en el excentro $E$ siempre es la MITAD de $m\\angle B$, por lo que $m\\angle B = 2\\cdot m\\angle AEC$.',
+          hint: `${a}x${bStr} = 2(${c}x${dStr}) → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_notable_circuncentro_deco',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['rect_angulo_ibo', 'rect_angulo_iao', 'antena_equidistante_deco'],
+      title: 'Circuncentro e incentro en triángulo rectángulo',
+      graphKey: 'triangulo_rect',
+      unit: '°',
+      tex: 'm\\angle IBO = |\\gamma - 45^\\circ|,\\; m\\angle IAO = \\frac{90^\\circ - \\gamma}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'rect_angulo_iao') {
+          const gammas = [];
+          for (let g = 22; g <= 74; g += 2) gammas.push(g); // 27 valores
+          const gamma = pickOne(gammas);
+          const ans = (90 - gamma) / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [90 - gamma, gamma / 2, Math.abs(gamma - 45) || 6, ans + 5],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo entre incentro y circuncentro desde un vértice agudo',
+            unit: '°',
+            params: { a: 8, b: 6, c: 10 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_not_circuncentro',
+              data: { mode: 'iao', gamma, cLabel: `${gamma}°`, xLabel: 'x' },
+            },
+            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), $O$ es el circuncentro e $I$ es el incentro. Si $m\\angle BCA = ${gamma}^\\circ$, calcula $x = m\\angle IAO$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Circuncentro en la hipotenusa', tex: 'O \\in AC', note: 'Como $O$ está sobre la hipotenusa $AC$, el rayo $AO$ coincide con el lado $AC$.' },
+              { name: 'Incentro en $A$', tex: 'm\\angle IAO = \\frac{m\\angle BAC}{2} = \\frac{90^\\circ - \\gamma}{2}', note: 'La bisectriz $AI$ divide a $\\angle BAC$ en dos ángulos iguales.' },
+            ],
+            steps: [
+              { title: 'Hallar el ángulo agudo $m\\angle BAC$', text: `En el triángulo rectángulo $ABC$, los ángulos agudos suman $90^\\circ$:`, tex: `m\\angle BAC = 90^\\circ - ${gamma}^\\circ = ${90 - gamma}^\\circ` },
+              { title: 'Calcular $x = m\\angle IAO$', text: 'Como $O$ es punto medio de $AC$, $m\\angle IAO = m\\angle IAC = \\frac{m\\angle BAC}{2}$:', tex: `x = \\frac{${90 - gamma}^\\circ}{2} = ${ans}^\\circ` },
+            ],
+            tip: 'En todo triángulo rectángulo, el circuncentro $O$ está en el punto medio de la hipotenusa, por lo que $AO$ y $AC$ son la misma recta.',
+            hint: `∠BAC = 90° − ${gamma}° = ${90 - gamma}° → x = ${90 - gamma}°/2 = ${ans}°.`,
+            ...opt,
+          };
+        }
+
+        const gammas = [];
+        for (let g = 20; g <= 38; g += 2) gammas.push(g);
+        for (let g = 52; g <= 70; g += 2) gammas.push(g); // 20 valores (evitando 45°)
+        const gamma = pickOne(gammas);
+        const ans = Math.abs(gamma - 45);
+        const isAntena = targetId === 'antena_equidistante_deco' || isDeco;
+
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [45, 90 - gamma, Math.round(gamma / 2), ans + 6],
+          unit: '°',
+        });
+        return {
+          title: isAntena ? 'Antena equidistante en parque triangular (DECO)' : 'Ángulo entre incentro y circuncentro en vértice recto',
+          unit: '°',
+          params: { a: 8, b: 6, c: 10 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_not_circuncentro',
+            data: { mode: 'ibo', gamma, cLabel: `${gamma}°`, xLabel: 'x' },
+          },
+          prompt: isAntena
+            ? `Un parque tiene forma de triángulo rectángulo $ABC$ (recto en $B$) con $m\\angle BCA = ${gamma}^\\circ$. Se instala una antena en el punto $O$ equidistante de los tres vértices $A, B, C$ y una fuente en el punto $I$ equidistante de los tres lados. Calcula la medida del ángulo $\\angle IBO$.`
+            : `En un triángulo rectángulo $ABC$ (recto en $B$), $O$ es el circuncentro e $I$ es el incentro. Si $m\\angle BCA = ${gamma}^\\circ$, calcula $x = m\\angle IBO$.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Circuncentro en triángulo rectángulo', tex: 'BO = OC \\implies m\\angle OBC = m\\angle BCA = \\gamma', note: 'El punto equidistante de los vértices es el circuncentro $O$, punto medio de $AC$.' },
+            { name: 'Incentro en vértice recto', tex: 'm\\angle IBC = 45^\\circ,\\; m\\angle IBO = |\\gamma - 45^\\circ|', note: 'El punto equidistante de los lados es el incentro $I$, y $BI$ biseca el ángulo de $90^\\circ$.' },
+          ],
+          steps: [
+            { title: 'Identificar los puntos notables', text: 'El punto equidistante de los tres vértices es el circuncentro $O$ (punto medio de $AC$), y el equidistante de los tres lados es el incentro $I$.' },
+            { title: 'Calcular $m\\angle OBC$ y $m\\angle IBC$', text: `Como $OB = OC$, se cumple $m\\angle OBC = ${gamma}^\\circ$. Además, $BI$ biseca el ángulo recto en $B$, así que $m\\angle IBC = 45^\\circ$.` },
+            { title: 'Hallar $m\\angle IBO$ por diferencia', text: 'Restamos ambos ángulos desde $BC$:', tex: `m\\angle IBO = |${gamma}^\\circ - 45^\\circ| = ${ans}^\\circ` },
+          ],
+          tip: 'Traducción DECO: "equidistante de los vértices" = circuncentro; "equidistante de los lados" = incentro.',
+          hint: `∠OBC = ${gamma}°, ∠IBC = 45° → ∠IBO = |${gamma}° − 45°| = ${ans}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_sem_tales_bisectriz',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['doble_paralela_fc', 'armonica_cf', 'incentro_razon_bi_id'],
+      title: 'Teorema de Tales, bisectriz armónica e incentro',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm',
+      tex: 'BF^2 = BE \\cdot BC,\\; \\frac{AI}{IC} = \\frac{AF}{FC},\\; \\frac{BI}{ID} = \\frac{AB + BC}{AC}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'incentro_razon_bi_id') {
+          const tuples = [];
+          for (let ab = 5; ab <= 14; ab++) {
+            for (let bc = 5; bc <= 14; bc++) {
+              for (let ac = Math.abs(ab - bc) + 2; ac <= ab + bc - 2; ac += 2) {
+                if (ac >= 4 && tuples.length < 36) tuples.push({ ab, bc, ac });
+              }
+            }
+          }
+          const { ab, bc, ac } = pickOne(tuples);
           const num = ab + bc;
           const g = gcd(num, ac);
           const texAns = formatFrac(num, ac);
@@ -2000,57 +2412,328 @@
           });
           return {
             title: 'Razón determinada por el incentro',
-            graphKey: 'triangulo_oblicuo',
             unit: '',
             params: { a: ab, b: bc, c: ac },
-            prompt: `En un triángulo $ABC$ de incentro $I$ y lados $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, se traza la bisectriz interior $BD$ ($D \\in AC$). Calcula la razón $\\frac{IB}{ID}$.`,
+            diagram: null,
+            prompt: `En un triángulo $ABC$ de incentro $I$ y lados $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, se traza la bisectriz interior $BD$ ($D \\in AC$). Calcula la razón $\\frac{BI}{ID}$.`,
             answerNum: num / ac,
             answerRaw: rawAns,
             formulasUsed: [
-              { name: 'Teorema de la bisectriz interior', tex: '\\frac{AD}{DC} = \\frac{AB}{BC}', note: 'La bisectriz divide al lado opuesto en segmentos proporcionales a los lados adyacentes.' },
-              { name: 'Teorema del incentro', tex: '\\frac{IB}{ID} = \\frac{AB + BC}{AC}', note: 'Donde $I$ es el incentro y $BD$ la bisectriz interior relativa al lado $AC$.' },
+              { name: 'Teorema del incentro', tex: '\\frac{BI}{ID} = \\frac{AB + BC}{AC}', note: 'El incentro $I$ divide a la bisectriz interior $BD$ en la razón de la suma de los lados adyacentes sobre el lado opuesto.' },
             ],
             steps: [
-              { title: 'Recordar la composición de bisectrices', text: 'Al trazar la bisectriz interior $AI$ sobre $\\triangle ABD$, el segmento $BD$ queda dividido por el incentro $I$ en la razón de los lados adyacentes al vértice $B$ respecto al lado opuesto $AC$.' },
-              { title: 'Aplicar la propiedad del incentro', text: 'Expresamos la razón $\\frac{IB}{ID}$ en términos de los tres lados del triángulo:', tex: `\\frac{IB}{ID} = \\frac{AB + BC}{AC}` },
-              { title: 'Sustituir y simplificar', text: 'Reemplazamos los valores de los lados:', tex: `\\frac{IB}{ID} = \\frac{${ab} + ${bc}}{${ac}} = ${texAns}` },
+              { title: 'Aplicar la propiedad del incentro', text: 'Reemplazamos los lados en la fórmula del incentro:', tex: `\\frac{BI}{ID} = \\frac{${ab} + ${bc}}{${ac}} = \\frac{${num}}{${ac}} = ${texAns}` },
             ],
-            tip: 'En la razón del incentro $\\frac{IB}{ID}$, el numerador suma los dos lados que concurren en el vértice $B$ y el denominador es el lado opuesto $AC$.',
-            hint: `IB/ID = (AB + BC)/AC = (${ab} + ${bc})/${ac} = ${rawAns}.`,
+            tip: 'En $\\frac{BI}{ID}$, arriba van los dos lados que nacen en $B$ ($AB + BC$) y abajo el lado opuesto ($AC$).',
+            hint: `BI/ID = (${ab} + ${bc})/${ac} = ${rawAns}.`,
             ...opt,
           };
         }
 
-        const k = randInt(2, 5);
-        const ab = k * randInt(4, 7);
-        const bc = k * randInt(3, 6);
-        const h1 = randInt(3, 8) * (bc / gcd(ab, bc));
-        const h2 = (ab * h1) / bc;
+        if (targetId === 'armonica_cf') {
+          const tuples = [];
+          for (let p = 5; p <= 15; p++) {
+            for (let q = 2; q < p; q++) {
+              const num = q * (p + q);
+              const den = p - q;
+              if (num % den === 0) {
+                const cf = num / den;
+                if (cf >= 4 && cf <= 36 && tuples.length < 36) {
+                  tuples.push({ p, q, cf });
+                }
+              }
+            }
+          }
+          const { p, q, cf } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(cf),
+            correctRaw: String(cf),
+            correctNum: cf,
+            distractors: [p + q, Math.round((p * q) / (p - q)) || cf + 3, cf + 4, Math.max(2, cf - 3)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Cuaterna armónica por bisectrices interior y exterior',
+            unit: 'cm',
+            params: { a: p, b: q, c: p + q },
+            diagram: isDeco ? null : {
+              type: 'pdf2_sem_tales_armonica',
+              data: { mode: 'bisect_armonica', p, q, aiLabel: `${p}`, icLabel: `${q}`, cfLabel: 'x' },
+            },
+            prompt: `En un triángulo $ABC$, se trazan la bisectriz interior $BI$ ($I \\in AC$) y la bisectriz exterior $BF$ ($F$ en la prolongación de $AC$). Si $AI = ${p}\\text{ cm}$ e $IC = ${q}\\text{ cm}$, calcula $CF = x$.`,
+            answerNum: cf,
+            answerRaw: String(cf),
+            formulasUsed: [
+              { name: 'División armónica ($A, I, C, F$)', tex: '\\frac{AI}{IC} = \\frac{AF}{FC}', note: 'Las bisectrices interior y exterior desde un mismo vértice forman una cuaterna armónica.' },
+            ],
+            steps: [
+              { title: 'Plantear la proporción armónica', text: 'Como $AF = AI + IC + x = ' + (p + q) + ' + x$:', tex: `\\frac{${p}}{${q}} = \\frac{${p + q} + x}{x}` },
+              { title: 'Despejar $x = CF$', text: 'Multiplicamos en cruz y resolvemos:', tex: `${p}x = ${q}(${p + q}) + ${q}x \\implies ${p - q}x = ${q * (p + q)} \\implies x = ${cf}\\text{ cm}` },
+            ],
+            tip: 'En toda cuaterna armónica $(A, I, C, F)$, recuerda usar $AF = AC + CF$ en el numerador de la segunda razón.',
+            hint: `${p}/${q} = (${p + q} + x)/x → x = ${cf} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'doble_paralela_fc'
+        const tuples = [];
+        for (let be = 2; be <= 9; be++) {
+          for (let ef = 2; ef <= 12; ef++) {
+            const bf = be + ef;
+            if ((ef * bf) % be === 0) {
+              const fc = (ef * bf) / be;
+              if (fc >= 3 && fc <= 40 && tuples.length < 36) {
+                tuples.push({ be, ef, bf, fc, bc: bf + fc });
+              }
+            }
+          }
+        }
+        const { be, ef, bf, fc, bc } = pickOne(tuples);
         const opt = buildSmartOptions({
-          correctTex: String(h2),
-          correctRaw: String(h2),
-          correctNum: h2,
-          distractors: [Math.round((bc * h1) / ab), h1 + Math.abs(ab - bc), Math.round((ab + bc) / 2), h2 + 2, h2 + 4, Math.max(1, h2 - 2)],
+          correctTex: String(fc),
+          correctRaw: String(fc),
+          correctNum: fc,
+          distractors: [bc, bf, fc + 4, Math.max(2, fc - 3)],
           unit: 'cm',
         });
         return {
-          title: 'Alturas en un romboide',
-          params: { a: ab, b: bc, h: Math.min(h1, h2) },
-          prompt: isDeco
-            ? `Una pieza metálica en forma de romboide $ABCD$ tiene lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$. Si la distancia perpendicular entre los lados de longitud $AB$ es $${h1}\\text{ cm}$, ¿cuál es la distancia entre los otros dos lados opuestos?`
-            : `En un paralelogramo $ABCD$, $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$. Si la altura relativa al lado $AB$ mide $${h1}\\text{ cm}$, calcula la altura relativa al lado $BC$.`,
-          answerNum: h2,
-          answerRaw: String(h2),
+          title: 'Teorema de Tales con doble paralela',
+          unit: 'cm',
+          params: { a: 8, b: 10, c: bc },
+          diagram: isDeco ? null : {
+            type: 'pdf2_sem_tales_armonica',
+            data: { mode: 'doble_paralela', be, ef, fc, beLabel: `${be}`, efLabel: `${ef}`, fcLabel: 'x' },
+          },
+          prompt: `En un triángulo $ABC$, se trazan $RF \\parallel AC$ ($R \\in AB, F \\in BC$) y $ER \\parallel AF$ ($E \\in BF$). Si $BE = ${be}\\text{ cm}$ y $EF = ${ef}\\text{ cm}$, calcula $FC = x$.`,
+          answerNum: fc,
+          answerRaw: String(fc),
           formulasUsed: [
-            { name: 'Área del paralelogramo (doble base)', tex: 'S = AB \\cdot h_1 = BC \\cdot h_2', note: 'El área no cambia al elegir cualquiera de los dos pares de lados paralelos como base.' },
+            { name: 'Teorema de Tales en dos pasos', tex: '\\frac{BR}{RA} = \\frac{BE}{EF} = \\frac{BF}{FC}', note: 'Ambas paralelas comparten la razón $\\frac{BR}{RA}$ sobre el lado $AB$.' },
           ],
           steps: [
-            { title: 'Igualar dos expresiones del área', text: 'Calculamos el área del paralelogramo primero usando como base $AB$ con su altura $h_1$, y luego usando como base $BC$ con su altura $h_2$:', tex: `AB \\cdot h_1 = BC \\cdot h_2` },
-            { title: 'Sustituir los datos conocidos', text: 'Reemplazamos las longitudes de los lados y la altura dada:', tex: `${ab} \\cdot ${h1} = ${bc} \\cdot h_2` },
-            { title: 'Despejar $h_2$', text: `Dividimos el producto $${ab * h1}$ entre $${bc}$:`, tex: `h_2 = \\frac{${ab * h1}}{${bc}} = ${h2}\\text{ cm}` },
+            { title: 'Igualar las razones por Tales', text: 'Por $ER \\parallel AF$ tenemos $\\frac{BR}{RA} = \\frac{BE}{EF}$, y por $RF \\parallel AC$ tenemos $\\frac{BR}{RA} = \\frac{BF}{FC}$.' },
+            { title: 'Calcular $x = FC$', text: `Con $BF = ${be} + ${ef} = ${bf}\\text{ cm}$:`, tex: `\\frac{${be}}{${ef}} = \\frac{${bf}}{x} \\implies x = \\frac{${ef} \\cdot ${bf}}{${be}} = ${fc}\\text{ cm}` },
           ],
-          tip: 'A lado más corto le corresponde la altura más larga y viceversa: comprueba que tu respuesta mantenga esa proporción inversa.',
-          hint: `${ab} × ${h1} = ${bc} × h₂ → h₂ = ${h2} cm.`,
+          tip: 'Cuando veas dos paralelas encadenadas en un triángulo, iguala directamente las razones sobre los otros dos lados ($BF^2 = BE\\cdot BC$).',
+          hint: `${be}/${ef} = ${bf}/x → x = ${fc} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_sem_cuadrado_antipar',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['cuadrado_inscrito_tri', 'antiparalela_bp', 'trapecio_prolong_altura'],
+      title: 'Cuadrado inscrito, antiparalela y prolongación de trapecio',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'm',
+      tex: 'L = \\frac{bh}{b + h},\\; AB^2 = BE \\cdot BC',
+      build({ isDeco, targetId }) {
+        if (targetId === 'trapecio_prolong_altura') {
+          const tuples = [];
+          for (let b = 4; b <= 14; b += 2) {
+            for (let diff = 2; diff <= 8; diff += 2) {
+              const B = b + diff;
+              for (let k = 1; k <= 4; k++) {
+                const h = diff * k;
+                const hSup = b * k;
+                if (h <= 20 && tuples.length < 36) tuples.push({ b, B, h, hSup });
+              }
+            }
+          }
+          const { b, B, h, hSup } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(hSup),
+            correctRaw: String(hSup),
+            correctNum: hSup,
+            distractors: [hSup + h, Math.round((B * h) / (B - b)), hSup + 3, Math.max(2, hSup - 2)],
+            unit: 'm',
+          });
+          return {
+            title: 'Prolongación de lados no paralelos en un trapecio',
+            unit: 'm',
+            graphKey: 'trapecio',
+            params: { B, b, h },
+            diagram: null,
+            prompt: `En un trapecio de base mayor $B = ${B}\\text{ m}$, base menor $b = ${b}\\text{ m}$ y altura $h = ${h}\\text{ m}$, se prolongan los lados no paralelos hasta cortarse. Calcula la altura del triángulo superior formado sobre la base menor al prolongar los lados no paralelos.`,
+            answerNum: hSup,
+            answerRaw: String(hSup),
+            formulasUsed: [
+              { name: 'Semejanza de triángulos (Criterio AA)', tex: '\\frac{H}{H + h} = \\frac{b}{B}', note: 'Donde $H$ es la altura del triángulo superior sobre la base menor $b$.' },
+            ],
+            steps: [
+              { title: 'Plantear la semejanza entre el triángulo superior y el total', text: 'Al ser paralelas las bases $b$ y $B$:', tex: `\\frac{H}{H + ${h}} = \\frac{${b}}{${B}}` },
+              { title: 'Despejar $H$', text: 'Multiplicamos en cruz y despejamos:', tex: `${B}H = ${b}H + ${b * h} \\implies ${B - b}H = ${b * h} \\implies H = ${hSup}\\text{ m}` },
+            ],
+            tip: 'Usa siempre la altura TOTAL $(H + h)$ para la base mayor $B$, nunca solo $h$.',
+            hint: `H/(H + ${h}) = ${b}/${B} → H = ${hSup} m.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'antiparalela_bp') {
+          const tuples = [];
+          for (let m = 2; m <= 6; m++) {
+            for (let n = 1; n < m; n++) {
+              for (let k = 1; k <= 3; k++) {
+                const a = n * n * k;
+                const c = m * m * k;
+                const ab = m * n * k;
+                if (c <= 45 && tuples.length < 36) tuples.push({ a, c, ec: c - a, ab });
+              }
+            }
+          }
+          const { a, c, ec, ab } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(ab),
+            correctRaw: String(ab),
+            correctNum: ab,
+            distractors: [a + ec, Math.round((a + c) / 2), ab + 3, Math.max(2, ab - 2)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Ceviana antiparalela (semejanza de triángulos)',
+            unit: 'cm',
+            params: { a: c, b: ab, c: ab + 2 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_sem_cuadrado_antipar',
+              data: { mode: 'antiparalela', a, c, beLabel: `${a}`, ecLabel: `${ec}`, xLabel: 'x' },
+            },
+            prompt: `En un triángulo $ABC$, se traza la ceviana $AE$ ($E \\in BC$) de modo que $m\\angle BAE = m\\angle ACB$. Si $BE = ${a}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$, calcula $AB = x$.`,
+            answerNum: ab,
+            answerRaw: String(ab),
+            formulasUsed: [
+              { name: 'Semejanza $\\triangle ABE \\sim \\triangle CBA$', tex: 'AB^2 = BE \\cdot BC', note: 'Comparten el ángulo en $B$ y tienen otro ángulo igual ($\\alpha$), por lo que $AB$ es media proporcional entre $BE$ y $BC$.' },
+            ],
+            steps: [
+              { title: 'Hallar el lado completo $BC$', text: 'Sumamos los dos tramos sobre $BC$:', tex: `BC = ${a} + ${ec} = ${c}\\text{ cm}` },
+              { title: 'Aplicar la propiedad antiparalela', text: 'Sustituimos en $AB^2 = BE \\cdot BC$:', tex: `x = \\sqrt{${a} \\cdot ${c}} = \\sqrt{${a * c}} = ${ab}\\text{ cm}` },
+            ],
+            tip: 'Cuando veas un ángulo en $A$ igual al ángulo en $C$ compartiendo el vértice $B$, aplica directo $AB^2 = BE\\cdot BC$.',
+            hint: `BC = ${c} cm → x = √(${a}·${c}) = ${ab} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'cuadrado_inscrito_tri'
+        const tuples = [];
+        for (let b = 6; b <= 24; b += 2) {
+          for (let h = 4; h <= 18; h += 2) {
+            if ((b * h) % (b + h) === 0 && tuples.length < 36) {
+              tuples.push({ b, h, L: (b * h) / (b + h) });
+            }
+          }
+        }
+        const { b, h, L } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(L),
+          correctRaw: String(L),
+          correctNum: L,
+          distractors: [Math.round((b + h) / 2), Math.round((b * h) / 2), L + 2, Math.max(1, L - 1)],
+          unit: 'm',
+        });
+        return {
+          title: 'Cuadrado inscrito en un triángulo',
+          unit: 'm',
+          params: { a: b, b: h, c: Math.max(b, h) + 2 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_sem_cuadrado_antipar',
+            data: { mode: 'cuadrado_tri', b, h, bLabel: `${b}`, hLabel: `${h}`, xLabel: 'x' },
+          },
+          prompt: `En un triángulo $ABC$ de base $AC = ${b}\\text{ m}$ y altura $BH = ${h}\\text{ m}$, se inscribe un cuadrado con un lado apoyado sobre la base $AC$. Calcula el lado $x$ del cuadrado.`,
+          answerNum: L,
+          answerRaw: String(L),
+          formulasUsed: [
+            { name: 'Lado del cuadrado inscrito', tex: '\\frac{h - x}{h} = \\frac{x}{b} \\implies x = \\frac{b \\cdot h}{b + h}', note: 'Por semejanza entre el triángulo superior y el triángulo total.' },
+          ],
+          steps: [
+            { title: 'Aplicar la fórmula de semejanza', text: 'Sustituimos $b$ y $h$ en $x = \\frac{bh}{b+h}$:', tex: `x = \\frac{${b} \\cdot ${h}}{${b} + ${h}} = \\frac{${b * h}}{${b + h}} = ${L}\\text{ m}` },
+          ],
+          tip: 'El lado del cuadrado inscrito siempre es $\\frac{bh}{b+h}$, nunca el promedio $\\frac{b+h}{2}$.',
+          hint: `x = (${b}·${h})/(${b}+${h}) = ${L} m.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_sem_menelao_deco',
+      topic: 'Triángulos',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['menelao_cr', 'terreno_pared_deco', 'antena_cables_deco'],
+      title: 'Teorema de Menelao y aplicaciones DECO',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'm',
+      tex: 'AP \\cdot BQ \\cdot CR = PB \\cdot QC \\cdot AR',
+      build({ isDeco, targetId }) {
+        const tuples = [];
+        for (let ap = 4; ap <= 10; ap++) {
+          for (let pb = 2; pb <= 6; pb++) {
+            for (let bq = 3; bq <= 8; bq++) {
+              for (let qc = 2; qc <= 6; qc++) {
+                const denom = ap * bq - pb * qc;
+                if (denom > 0) {
+                  for (let ac = 4; ac <= 14; ac += 2) {
+                    const num = pb * qc * ac;
+                    if (num % denom === 0) {
+                      const cr = num / denom;
+                      if (cr >= 3 && cr <= 28 && tuples.length < 36) {
+                        tuples.push({ ap, pb, bq, qc, ac, cr });
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        const { ap, pb, bq, qc, ac, cr } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(cr),
+          correctRaw: String(cr),
+          correctNum: cr,
+          distractors: [ac + cr, Math.round((ap * ac) / pb), cr + 3, Math.max(2, cr - 2)],
+          unit: 'm',
+        });
+        const isDecoCtx = targetId === 'terreno_pared_deco' || targetId === 'antena_cables_deco' || isDeco;
+
+        return {
+          title: isDecoCtx ? 'Trazado de lindero o cableado (Menelao DECO)' : 'Teorema de Menelao en el triángulo',
+          unit: 'm',
+          params: { a: ap + pb, b: bq + qc, c: ac },
+          diagram: isDeco ? null : {
+            type: 'pdf2_sem_menelao',
+            data: {
+              tP: ap / (ap + pb),
+              tQ: Math.min(ap / (ap + pb) - 0.14, bq / (bq + qc)),
+              apLabel: `${ap}`,
+              pbLabel: `${pb}`,
+              bqLabel: `${bq}`,
+              qcLabel: `${qc}`,
+              acLabel: `${ac}`,
+              crLabel: 'x',
+              equalBC: bq === qc,
+            },
+          },
+          prompt: targetId === 'terreno_pared_deco'
+            ? `Un terreno triangular $ABC$ tiene un frente $AC = ${ac}\\text{ m}$. Se traza una cerca recta que pasa por $P$ sobre $AB$ ($AP = ${ap}\\text{ m}, PB = ${pb}\\text{ m}$), por $Q$ sobre $BC$ ($BQ = ${bq}\\text{ m}, QC = ${qc}\\text{ m}$) y corta a la prolongación de $AC$ en el hito $R$. Calcula la distancia $CR = x$.`
+            : (targetId === 'antena_cables_deco'
+              ? `En una estructura triangular $ABC$ ($AC = ${ac}\\text{ m}$), un tensor recto une los puntos $P \\in AB$ ($AP = ${ap}\\text{ m}, PB = ${pb}\\text{ m}$) y $Q \\in BC$ ($BQ = ${bq}\\text{ m}, QC = ${qc}\\text{ m}$) hasta anclarse en $R$ sobre la prolongación de $AC$. Halla $CR = x$.`
+              : `En un triángulo $ABC$, una recta secante corta a $AB$ en $P$, a $BC$ en $Q$ y a la prolongación de $AC$ en $R$. Si $AP = ${ap}\\text{ m}$, $PB = ${pb}\\text{ m}$, $BQ = ${bq}\\text{ m}$, $QC = ${qc}\\text{ m}$ y $AC = ${ac}\\text{ m}$, calcula $CR = x$.`),
+          answerNum: cr,
+          answerRaw: String(cr),
+          formulasUsed: [
+            { name: 'Teorema de Menelao', tex: 'AP \\cdot BQ \\cdot CR = PB \\cdot QC \\cdot AR', note: 'Donde $AR = AC + CR$ es el tramo completo desde $A$ hasta el corte exterior $R$.' },
+          ],
+          steps: [
+            { title: 'Plantear el teorema de Menelao', text: 'Alternamos los segmentos sobre los tres lados del triángulo:', tex: `${ap} \\cdot ${bq} \\cdot x = ${pb} \\cdot ${qc} \\cdot (${ac} + x)` },
+            { title: 'Despejar $x = CR$', text: `Desarrollamos y agrupamos los términos con $x$:`, tex: `${ap * bq}x = ${pb * qc * ac} + ${pb * qc}x \\implies ${ap * bq - pb * qc}x = ${pb * qc * ac} \\implies x = ${cr}\\text{ m}` },
+          ],
+          tip: 'En Menelao recuerda que el último factor $AR$ siempre va desde el vértice $A$ hasta $R$ ($AR = AC + CR$).',
+          hint: `${ap}·${bq}·x = ${pb}·${qc}·(${ac} + x) → x = ${cr} m.`,
           ...opt,
         };
       },
@@ -3991,19 +4674,23 @@
     // ==================== PLANTILLAS GRÁFICAS PARAMÉTRICAS PUCP (16) ====================
     // 1. Segmentos y Ángulos (4 plantillas con gráfico)
     {
-      tplId: 'pucp_graf_sem_paralelogramo_secante',
+      tplId: 'pdf2_sem_paralelogramo_romboide',
       topic: 'Polígonos y Cuadriláteros',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['secante_fg', 'razon_bo_od'],
-      title: 'Secante en paralelogramo (semejanza)',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['secante_apfg', 'razon_bo_od', 'romboide_alturas_pucp'],
+      title: 'Semejanza y alturas en paralelogramo',
       graphKey: 'cuadrilatero',
       unit: 'cm',
-      tex: 'AP^2 = PF \\cdot PG',
-      build({ level, targetId }) {
+      tex: 'AP^2 = PF \\cdot PG,\\; \\frac{BO}{OD} = \\frac{BE}{AD},\\; a\\cdot h_1 = b\\cdot h_2',
+      build({ isDeco, targetId }) {
         if (targetId === 'razon_bo_od') {
-          const be = randInt(3, 9);
-          const ec = randInt(2, 8);
-          const ad = be + ec;
+          const pairs = [];
+          for (let be = 2; be <= 10; be++) {
+            for (let ec = 2; ec <= 10; ec++) {
+              if (pairs.length < 36) pairs.push({ be, ec, ad: be + ec });
+            }
+          }
+          const { be, ec, ad } = pickOne(pairs);
           const g = gcd(be, ad);
           const texAns = formatFrac(be, ad);
           const rawAns = g === ad ? String(be / ad) : `${be / g}/${ad / g}`;
@@ -4016,7 +4703,6 @@
               { tex: formatFrac(be, ec), raw: formatFracRaw(be, ec), num: be / ec },
               { tex: formatFrac(ec, ad), raw: formatFracRaw(ec, ad), num: ec / ad },
               { tex: formatFrac(be + 1, ad), raw: formatFracRaw(be + 1, ad), num: (be + 1) / ad },
-              { tex: formatFrac(be, ad + 1), raw: formatFracRaw(be, ad + 1), num: be / (ad + 1) },
             ],
             unit: '',
           });
@@ -4024,30 +4710,80 @@
             title: 'Razón de segmentos sobre la diagonal del paralelogramo',
             unit: '',
             params: { a: ad, b: 8, h: 6 },
-            prompt: `En un paralelogramo $ABCD$, se ubica un punto $E$ sobre $BC$ tal que $BE = ${be}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$. Si $AE$ corta a la diagonal $BD$ en $O$, halla la razón $\\frac{BO}{OD}$.`,
+            diagram: isDeco ? null : {
+              type: 'pdf2_sem_paralelogramo',
+              data: { mode: 'razon_bo_od', ratio: be / ad, beLabel: `${be}`, ecLabel: `${ec}` },
+            },
+            prompt: `En el paralelogramo $ABCD$, se ubica un punto $E$ sobre $BC$ tal que $BE = ${be}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$. Si $AE$ corta a la diagonal $BD$ en $O$, calcula la razón $\\frac{BO}{OD}$.`,
             answerNum: be / ad,
             answerRaw: rawAns,
             formulasUsed: [
               { name: 'Semejanza en paralelogramo (Criterio AA)', tex: '\\triangle BOE \\sim \\triangle DOA \\implies \\frac{BO}{OD} = \\frac{BE}{AD}', note: 'Los ángulos alternos internos entre $BC \\parallel AD$ y opuestos por el vértice en $O$ garantizan la semejanza.' },
             ],
             steps: [
-              { title: 'Hallar la longitud del lado opuesto $AD$', text: `En todo paralelogramo los lados opuestos son iguales, así que sumamos $BE + EC$:`, tex: `AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}` },
-              { title: 'Establecer la semejanza $\\triangle BOE \\sim \\triangle DOA$', text: 'Como $BE \\parallel AD$, los pares de ángulos alternos internos son congruentes, formando una mariposa semejante en torno a $O$.' },
-              { title: 'Calcular la razón $\\frac{BO}{OD}$', text: 'Igualamos la razón de segmentos sobre la diagonal con la razón de bases paralelas:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}} = ${texAns}` },
+              { title: 'Hallar la longitud del lado opuesto $AD$', text: 'En todo paralelogramo los lados opuestos miden igual:', tex: `AD = BC = ${be} + ${ec} = ${ad}\\text{ cm}` },
+              { title: 'Aplicar la semejanza $\\triangle BOE \\sim \\triangle DOA$', text: 'Como $BE \\parallel AD$, se cumple:', tex: `\\frac{BO}{OD} = \\frac{BE}{AD} = \\frac{${be}}{${ad}} = ${texAns}` },
             ],
-            tip: 'No confundas $BE/EC$ con $BE/AD$: en la semejanza con el lado completo $AD$ debes usar $BC = BE + EC$ en el denominador.',
-            hint: `ΔBOE ~ ΔDOA → BO/OD = BE/AD = ${be}/${ad} = ${rawAns}.`,
+            tip: 'No confundas $BE/EC$ con $BE/AD$: en la semejanza con el lado completo $AD$ debes usar $BC = BE + EC$.',
+            hint: `BO/OD = BE/AD = ${be}/${ad} = ${rawAns}.`,
             ...opt,
           };
         }
 
+        if (targetId === 'romboide_alturas_pucp') {
+          const tuples = [];
+          for (let a = 6; a <= 18; a += 2) {
+            for (let b = 4; b <= 14; b += 2) {
+              if (a === b) continue;
+              for (let k = 2; k <= 6; k++) {
+                const h1 = b * k;
+                const h2 = a * k;
+                if (h1 <= 36 && h2 <= 36 && tuples.length < 36) {
+                  tuples.push({ a, b, h1, h2 });
+                }
+              }
+            }
+          }
+          const { a, b, h1, h2 } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(h2),
+            correctRaw: String(h2),
+            correctNum: h2,
+            distractors: [h1, Math.max(2, h2 + 4), Math.max(2, h2 - 3), a + b],
+            unit: 'cm',
+          });
+          return {
+            title: 'Alturas relativas a lados consecutivos de un romboide',
+            unit: 'cm',
+            params: { a, b, h: h1 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_sem_paralelogramo',
+              data: { mode: 'alturas_romboide', adLabel: `${a}`, cdLabel: `${b}`, h1Label: `${h1}`, h2Label: 'x' },
+            },
+            prompt: `En un romboide $ABCD$, los lados consecutivos miden $AD = ${a}\\text{ cm}$ y $CD = ${b}\\text{ cm}$. Si la altura relativa al lado $AD$ mide $BH_1 = ${h1}\\text{ cm}$, calcula la longitud de la altura relativa al lado $CD$ ($BH_2 = x$).`,
+            answerNum: h2,
+            answerRaw: String(h2),
+            formulasUsed: [
+              { name: 'Invariancia del área (o semejanza AA)', tex: 'AD \\cdot BH_1 = CD \\cdot BH_2', note: 'El área del romboide es base por altura en cualquiera de sus dos lados.' },
+            ],
+            steps: [
+              { title: 'Igualar el área del romboide desde ambos lados', text: 'Calculamos el área usando cada base con su respectiva altura:', tex: `${a} \\cdot ${h1} = ${b} \\cdot x` },
+              { title: 'Despejar $x$', text: `Dividimos entre $${b}$:`, tex: `x = \\frac{${a * h1}}{${b}} = ${h2}\\text{ cm}` },
+            ],
+            tip: 'A lado menor le corresponde la altura mayor, y viceversa, manteniendo constante el producto base × altura.',
+            hint: `${a} · ${h1} = ${b} · x → x = ${h2} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'secante_apfg'
         const combos = [];
-        for (let ap = 4; ap <= 18; ap++) {
-          for (let pf = 1; pf < ap; pf++) {
+        for (let ap = 6; ap <= 18; ap++) {
+          for (let pf = 2; pf < ap; pf++) {
             if ((ap * ap) % pf === 0) {
               const pg = (ap * ap) / pf;
               const fg = pg - pf;
-              if (fg >= 2 && fg <= 120) combos.push({ ap, pf, fg, pg });
+              if (fg >= 3 && fg <= 120 && combos.length < 36) combos.push({ ap, pf, fg, pg });
             }
           }
         }
@@ -4061,20 +4797,24 @@
         });
         return {
           title: 'Secante exterior en paralelogramo',
+          unit: 'cm',
           params: { a: ap + pf, b: ap, h: Math.max(4, pf + 2) },
-          prompt: `En la figura, $ABCD$ es un paralelogramo y la secante $APFG$ corta a $BD$ en $P$, a $BC$ en $F$ y a la prolongación de $DC$ en $G$. Si $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$, calcula $FG$.`,
+          diagram: isDeco ? null : {
+            type: 'pdf2_sem_paralelogramo',
+            data: { mode: 'secante_apfg', apLabel: `${ap}`, pfLabel: `${pf}`, fgLabel: 'x' },
+          },
+          prompt: `En el paralelogramo $ABCD$, la secante $APFG$ corta a la diagonal $BD$ en $P$, al lado $BC$ en $F$ y a la prolongación de $DC$ en $G$. Si $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$, calcula $FG = x$.`,
           answerNum: fg,
           answerRaw: String(fg),
           formulasUsed: [
-            { name: 'Propiedad de la secante en paralelogramo', tex: 'AP^2 = PF \\cdot PG', note: 'Se deduce al combinar las semejanzas $\\triangle APD \\sim \\triangle FPB$ y $\\triangle APB \\sim \\triangle GPD$.' },
+            { name: 'Propiedad de la secante en paralelogramo', tex: 'AP^2 = PF \\cdot PG', note: 'Se deduce al combinar $\\triangle APD \\sim \\triangle FPB$ y $\\triangle APB \\sim \\triangle GPD$.' },
           ],
           steps: [
-            { title: 'Relacionar las dos semejanzas en torno a $P$', text: 'Por $BF \\parallel AD$ tenemos $\\frac{AP}{PF} = \\frac{DP}{PB}$, y por $AB \\parallel DG$ tenemos $\\frac{PG}{AP} = \\frac{DP}{PB}$. Igualando ambas razones resulta $AP^2 = PF \\cdot PG$.' },
-            { title: 'Despejar el segmento total $PG$', text: `Sustituimos $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$:`, tex: `${ap}^2 = ${pf} \\cdot PG \\implies PG = \\frac{${ap * ap}}{${pf}} = ${pg}\\text{ cm}` },
-            { title: 'Calcular $FG$', text: 'Como $F$ está entre $P$ y $G$, restamos $PF$ de $PG$:', tex: `FG = PG - PF = ${pg} - ${pf} = ${fg}\\text{ cm}` },
+            { title: 'Despejar el segmento total $PG$', text: 'Sustituimos $AP$ y $PF$ en $AP^2 = PF \\cdot PG$:', tex: `${ap}^2 = ${pf} \\cdot PG \\implies PG = \\frac{${ap * ap}}{${pf}} = ${pg}\\text{ cm}` },
+            { title: 'Calcular $FG = x$', text: 'Restamos $PF$ de $PG$:', tex: `x = PG - PF = ${pg} - ${pf} = ${fg}\\text{ cm}` },
           ],
           tip: 'Recuerda que $AP^2 = PF\\cdot PG$ usa el segmento completo $PG = PF + FG$, nunca $FG$ directamente.',
-          hint: `AP² = PF·PG → PG = ${ap}²/${pf} = ${pg} → FG = ${pg} − ${pf} = ${fg} cm.`,
+          hint: `PG = ${ap}²/${pf} = ${pg} → x = ${pg} − ${pf} = ${fg} cm.`,
           ...opt,
         };
       },
