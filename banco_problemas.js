@@ -1883,7 +1883,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
       tex: 'AG = 2\\cdot GM,\\; BG = \\frac{AC}{3}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'suma_medianas_g') {
           const sVals = [];
           for (let s = 12; s <= 46; s += 2) sVals.push(s); // 18 valores, x2 modos -> 36
@@ -1910,8 +1910,9 @@
                 { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG = \\frac{2}{3}m_a,\\; BG = \\frac{2}{3}m_b,\\; CG = \\frac{2}{3}m_c', note: 'El baricentro divide a cada mediana en razón $2:1$ desde el vértice.' },
               ],
               steps: [
-                { title: 'Relacionar las distancias al baricentro con las medianas', text: 'Cada tramo desde el vértice hasta $G$ equivale a los $\\frac{2}{3}$ de su mediana:', tex: `AG + BG + CG = \\frac{2}{3}(m_a + m_b + m_c)` },
-                { title: 'Despejar la suma de las tres medianas', text: 'Multiplicamos por $\\frac{3}{2}$:', tex: `m_a + m_b + m_c = \\frac{3}{2}(${sumG}) = ${sumMed}\\text{ cm}` },
+                { title: 'Expresar cada distancia en función de su mediana', text: 'El baricentro $G$ divide a cada mediana en la razón $2:1$ desde el vértice:', tex: 'AG = \\frac{2}{3}m_a,\\quad BG = \\frac{2}{3}m_b,\\quad CG = \\frac{2}{3}m_c' },
+                { title: 'Factorizar $\\frac{2}{3}$ y sustituir el dato', text: 'Sumamos las tres relaciones e igualamos con la suma dada:', tex: `\\frac{2}{3}(m_a + m_b + m_c) = ${sumG}` },
+                { title: 'Despejar la suma de las tres medianas', text: 'Multiplicamos ambos miembros por $\\frac{3}{2}$:', tex: `m_a + m_b + m_c = \\frac{3}{2}(${sumG}) = ${sumMed}\\text{ cm}` },
               ],
               tip: 'Como $AG = \\frac{2}{3}m_a$, la suma de las medianas siempre es $\\frac{3}{2}$ de la suma $AG + BG + CG$.',
               hint: `Suma de medianas = (3/2)(${sumG}) = ${sumMed} cm.`,
@@ -1938,7 +1939,9 @@
               { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG + BG + CG = \\frac{2}{3}(m_a + m_b + m_c)', note: 'Cada segmento desde el vértice al baricentro representa dos tercios de la mediana.' },
             ],
             steps: [
-              { title: 'Aplicar la razón $2:1$ a las tres medianas', text: 'Tomamos los $\\frac{2}{3}$ de la suma total de medianas:', tex: `AG + BG + CG = \\frac{2}{3}(${sumMed}) = ${sumG}\\text{ cm}` },
+              { title: 'Relacionar cada segmento con su mediana', text: 'El baricentro $G$ divide a cada mediana en la razón $2:1$ desde el vértice:', tex: 'AG = \\frac{2}{3}m_a,\\quad BG = \\frac{2}{3}m_b,\\quad CG = \\frac{2}{3}m_c' },
+              { title: 'Factorizar $\\frac{2}{3}$ en la suma', text: 'Sumamos las tres expresiones para agrupar las medianas:', tex: `AG + BG + CG = \\frac{2}{3}(m_a + m_b + m_c) = \\frac{2}{3}(${sumMed})` },
+              { title: 'Calcular el valor numérico', text: 'Efectuamos la multiplicación y división:', tex: `AG + BG + CG = ${sumG}\\text{ cm}` },
             ],
             tip: 'Recuerda: desde el vértice a $G$ es $\\frac{2}{3}$ de la mediana; desde $G$ al punto medio es $\\frac{1}{3}$.',
             hint: `AG + BG + CG = (2/3)(${sumMed}) = ${sumG} cm.`,
@@ -1967,7 +1970,7 @@
             unit: 'cm',
             graphKey: 'triangulo_rect',
             params: { a: 8, b: 6, c: 10 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_not_baricentro',
               data: {
                 mode: 'rect_bg',
@@ -2052,7 +2055,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
       tex: 'BH = 2\\cdot OM,\\; BH = 2R\\cos B',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'iso_angulo_iah') {
           const betas = [24, 28, 32, 36, 40, 44, 48, 52];
           const beta = pickOne(betas);
@@ -2068,7 +2071,7 @@
             title: 'Ángulo entre incentro y ortocentro en triángulo isósceles',
             unit: '°',
             params: { a: 8, b: 8, c: 5 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_not_orto_circ',
               data: { mode: 'iso_ih', beta, bLabel: `${beta}°`, xLabel: 'x' },
             },
@@ -2123,9 +2126,9 @@
             title: 'Distancia del vértice al ortocentro con circunradio',
             unit: 'cm',
             params: { a: R, b: R + 2, c: R + 1 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_not_orto_circ',
-              data: { mode: 'bh_ac_r', R: 10, d: 5, rLabel: `${R}`, bLabel: `${angB}°`, bhLabel: 'x' },
+              data: { mode: 'bh_ac_r', R: 10, d: Number((10 * Math.cos((angB * Math.PI) / 180)).toFixed(3)), angleDeg: angB, rLabel: `${R}`, bLabel: `${angB}°`, bhLabel: 'x' },
             },
             prompt: `En un triángulo acutángulo $ABC$ de ortocentro $H$ y circuncentro $O$, el circunradio mide $R = ${R}\\text{ cm}$ y $m\\angle B = ${angB}^\\circ$. Calcula $BH = x$.`,
             answerNum: numAns,
@@ -2194,7 +2197,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: '°',
       tex: 'm\\angle AEC = \\frac{m\\angle B}{2},\\; m\\angle EIC - m\\angle IEC = 90^\\circ - m\\angle B',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'ie_diferencia_ang') {
           const bVals = [];
           for (let b = 28; b <= 78; b += 2) bVals.push(b); // 26 valores
@@ -2211,7 +2214,7 @@
             title: 'Diferencia angular entre incentro y excentro',
             unit: '°',
             params: { a: 7, b: 8, c: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_not_excentro',
               data: { mode: 'ie_diff', bLabel: `${B}°` },
             },
@@ -2294,7 +2297,8 @@
       graphKey: 'triangulo_rect',
       unit: '°',
       tex: 'm\\angle IBO = |\\gamma - 45^\\circ|,\\; m\\angle IAO = \\frac{90^\\circ - \\gamma}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
+        const decoMode = Boolean(isDeco || level === 'deco');
         if (targetId === 'rect_angulo_iao') {
           const gammas = [];
           for (let g = 22; g <= 74; g += 2) gammas.push(g); // 27 valores
@@ -2311,7 +2315,7 @@
             title: 'Ángulo entre incentro y circuncentro desde un vértice agudo',
             unit: '°',
             params: { a: 8, b: 6, c: 10 },
-            diagram: isDeco ? null : {
+            diagram: decoMode ? null : {
               type: 'pdf2_not_circuncentro',
               data: { mode: 'iao', gamma, cLabel: `${gamma}°`, xLabel: 'x' },
             },
@@ -2337,7 +2341,7 @@
         for (let g = 52; g <= 70; g += 2) gammas.push(g); // 20 valores (evitando 45°)
         const gamma = pickOne(gammas);
         const ans = Math.abs(gamma - 45);
-        const isAntena = targetId === 'antena_equidistante_deco' || isDeco;
+        const isAntena = Boolean(targetId === 'antena_equidistante_deco' || decoMode);
 
         const opt = buildSmartOptions({
           correctTex: String(ans),
@@ -2350,7 +2354,7 @@
           title: isAntena ? 'Antena equidistante en parque triangular (DECO)' : 'Ángulo entre incentro y circuncentro en vértice recto',
           unit: '°',
           params: { a: 8, b: 6, c: 10 },
-          diagram: isDeco ? null : {
+          diagram: isAntena ? null : {
             type: 'pdf2_not_circuncentro',
             data: { mode: 'ibo', gamma, cLabel: `${gamma}°`, xLabel: 'x' },
           },
@@ -2384,7 +2388,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
       tex: 'BF^2 = BE \\cdot BC,\\; \\frac{AI}{IC} = \\frac{AF}{FC},\\; \\frac{BI}{ID} = \\frac{AB + BC}{AC}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'incentro_razon_bi_id') {
           const tuples = [];
           for (let ab = 5; ab <= 14; ab++) {
@@ -2422,7 +2426,9 @@
               { name: 'Teorema del incentro', tex: '\\frac{BI}{ID} = \\frac{AB + BC}{AC}', note: 'El incentro $I$ divide a la bisectriz interior $BD$ en la razón de la suma de los lados adyacentes sobre el lado opuesto.' },
             ],
             steps: [
-              { title: 'Aplicar la propiedad del incentro', text: 'Reemplazamos los lados en la fórmula del incentro:', tex: `\\frac{BI}{ID} = \\frac{${ab} + ${bc}}{${ac}} = \\frac{${num}}{${ac}} = ${texAns}` },
+              { title: 'Identificar los segmentos del teorema del incentro', text: 'La bisectriz $BD$ parte desde el vértice $B$, por lo que los lados adyacentes son $AB$ y $BC$, y el lado opuesto es $AC$.' },
+              { title: 'Sustituir en la razón $\\frac{BI}{ID}$', text: 'Reemplazamos las longitudes dadas en la relación $\\frac{BI}{ID} = \\frac{AB + BC}{AC}$:', tex: `\\frac{BI}{ID} = \\frac{${ab} + ${bc}}{${ac}} = \\frac{${num}}{${ac}}` },
+              { title: 'Simplificar la fracción resultante', text: `Dividimos numerador y denominador entre su $\\text{MCD} = ${g}$:`, tex: `\\frac{BI}{ID} = ${texAns}` },
             ],
             tip: 'En $\\frac{BI}{ID}$, arriba van los dos lados que nacen en $B$ ($AB + BC$) y abajo el lado opuesto ($AC$).',
             hint: `BI/ID = (${ab} + ${bc})/${ac} = ${rawAns}.`,
@@ -2456,7 +2462,7 @@
             title: 'Cuaterna armónica por bisectrices interior y exterior',
             unit: 'cm',
             params: { a: p, b: q, c: p + q },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_sem_tales_armonica',
               data: { mode: 'bisect_armonica', p, q, aiLabel: `${p}`, icLabel: `${q}`, cfLabel: 'x' },
             },
@@ -2531,7 +2537,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'm',
       tex: 'L = \\frac{bh}{b + h},\\; AB^2 = BE \\cdot BC',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'trapecio_prolong_altura') {
           const tuples = [];
           for (let b = 4; b <= 14; b += 2) {
@@ -2598,7 +2604,7 @@
             title: 'Ceviana antiparalela (semejanza de triángulos)',
             unit: 'cm',
             params: { a: c, b: ab, c: ab + 2 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_sem_cuadrado_antipar',
               data: { mode: 'antiparalela', a, c, beLabel: `${a}`, ecLabel: `${ec}`, xLabel: 'x' },
             },
@@ -2650,7 +2656,9 @@
             { name: 'Lado del cuadrado inscrito', tex: '\\frac{h - x}{h} = \\frac{x}{b} \\implies x = \\frac{b \\cdot h}{b + h}', note: 'Por semejanza entre el triángulo superior y el triángulo total.' },
           ],
           steps: [
-            { title: 'Aplicar la fórmula de semejanza', text: 'Sustituimos $b$ y $h$ en $x = \\frac{bh}{b+h}$:', tex: `x = \\frac{${b} \\cdot ${h}}{${b} + ${h}} = \\frac{${b * h}}{${b + h}} = ${L}\\text{ m}` },
+            { title: 'Plantear la semejanza de triángulos', text: 'El lado superior del cuadrado es paralelo a $AC$, formando arriba un triángulo semejante al total de altura $h - x$ y base $x$:', tex: `\\frac{${h} - x}{${h}} = \\frac{x}{${b}}` },
+            { title: 'Despejar $x$ en función de $b$ y $h$', text: 'Multiplicamos en cruz y agrupamos los términos con $x$:', tex: `${b}(${h} - x) = ${h}x \\implies ${b * h} = (${b} + ${h})x` },
+            { title: 'Calcular el lado del cuadrado', text: 'Dividimos el producto entre la suma:', tex: `x = \\frac{${b * h}}{${b + h}} = ${L}\\text{ m}` },
           ],
           tip: 'El lado del cuadrado inscrito siempre es $\\frac{bh}{b+h}$, nunca el promedio $\\frac{b+h}{2}$.',
           hint: `x = (${b}·${h})/(${b}+${h}) = ${L} m.`,
@@ -2668,7 +2676,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'm',
       tex: 'AP \\cdot BQ \\cdot CR = PB \\cdot QC \\cdot AR',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         const tuples = [];
         for (let ap = 4; ap <= 10; ap++) {
           for (let pb = 2; pb <= 6; pb++) {
@@ -2698,13 +2706,13 @@
           distractors: [ac + cr, Math.round((ap * ac) / pb), cr + 3, Math.max(2, cr - 2)],
           unit: 'm',
         });
-        const isDecoCtx = targetId === 'terreno_pared_deco' || targetId === 'antena_cables_deco' || isDeco;
+        const isDecoCtx = Boolean(isDeco || level === 'deco' || targetId === 'terreno_pared_deco' || targetId === 'antena_cables_deco');
 
         return {
           title: isDecoCtx ? 'Trazado de lindero o cableado (Menelao DECO)' : 'Teorema de Menelao en el triángulo',
           unit: 'm',
           params: { a: ap + pb, b: bq + qc, c: ac },
-          diagram: isDeco ? null : {
+          diagram: isDecoCtx ? null : {
             type: 'pdf2_sem_menelao',
             data: {
               tP: ap / (ap + pb),
@@ -2749,7 +2757,7 @@
       graphKey: 'triangulo_rect',
       unit: 'cm',
       tex: 'h^2 = m \\cdot n,\\; AB^2 = c \\cdot m',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'ceviana_isoceles_ab') {
           const tuples = [];
           for (let m = 2; m <= 9; m++) {
@@ -2777,7 +2785,7 @@
             title: 'Cateto con ceviana isósceles en triángulo rectángulo',
             unit: 'cm',
             params: { a: af + n, b: Math.max(4, Math.round(sim.num)), c: af },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_met_tri_rect',
               data: { mode: 'ceviana_iso', m, n, afLabel: `${af}`, fcLabel: `${n}`, xLabel: 'x' },
             },
@@ -2855,7 +2863,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 't = \\sqrt{d^2 - (R - r)^2},\\; R = \\frac{5a}{8}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'rueda_ladrillo_deco') {
           const tuples = [];
           for (let h = 2; h <= 10; h++) {
@@ -2933,7 +2941,7 @@
             title: 'Circunferencia en un cuadrado',
             unit: 'cm',
             params: { r: Math.max(3, Math.round(num / 8)) },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_met_tang_cuad',
               data: { mode: 'cuad_circ', a, aLabel: `${a}`, xLabel: 'x' },
             },
@@ -3007,7 +3015,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'AE\\cdot EB = CE\\cdot ED,\\; PT^2 = PA\\cdot PB,\\; PA\\cdot PB = PC\\cdot PD',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'teorema_tangente') {
           const tuples = [];
           for (let pa = 3; pa <= 12; pa++) {
@@ -3035,7 +3043,7 @@
             title: 'Teorema de la tangente y la secante',
             unit: 'cm',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_met_potencia',
               data: { mode: 'tangente', ptLabel: 'x', paLabel: `${pa}`, abLabel: `${ab}` },
             },
@@ -3083,7 +3091,7 @@
             title: 'Teorema de las dos secantes',
             unit: 'cm',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_met_potencia',
               data: { mode: 'secantes', paLabel: `${pa}`, abLabel: `${ab}`, pcLabel: `${pc}`, cdLabel: 'x' },
             },
@@ -3170,7 +3178,7 @@
       graphKey: 'cuadrilatero',
       unit: 'cm',
       tex: '2r = 2\\sqrt{m\\cdot n},\\; r = \\frac{\\sqrt{B\\cdot b}}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'trapecio_iso_inradio') {
           const tuples = [];
           for (let p = 2; p <= 7; p++) {
@@ -3196,7 +3204,7 @@
             unit: 'cm',
             graphKey: 'trapecio',
             params: { B, b, h: 2 * r },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_met_rombo_trap',
               data: { mode: 'trap_iso_inradio', b, B, bLabel: `${b}`, BLabel: `${B}`, xLabel: 'x' },
             },
@@ -3422,7 +3430,7 @@
       graphKey: 'poligono',
       unit: '°',
       tex: 'x = \\frac{e_1 + e_2}{2},\\; BF = AB\\sqrt{3}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'hexagono_equiangulo_bf') {
           const tuples = [];
           for (let ab = 3; ab <= 14; ab++) {
@@ -3453,7 +3461,7 @@
             title: 'Diagonal $BF$ en hexágono equiángulo',
             unit: 'cm',
             params: { n: 6, a: ab },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_poli_equiangulo',
               data: { mode: 'hexagono', ab, bc, cd, de, abLabel: `${ab}`, bcLabel: `${bc}`, cdLabel: `${cd}`, deLabel: `${de}`, xLabel: 'x' },
             },
@@ -3498,7 +3506,7 @@
             title: 'Segmento $AD$ en octógono equiángulo',
             unit: 'cm',
             params: { n: 8, a },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_poli_equiangulo',
               data: { mode: 'octogono', a, k, c, abLabel: `${a}`, bcLabel: `${k}√2`, cdLabel: `${c}`, xLabel: 'x' },
             },
@@ -3574,7 +3582,7 @@
       graphKey: 'circunferencia',
       unit: '°',
       tex: 'm\\widehat{AB} = \\frac{360^\\circ}{n},\\; x = \\frac{m\\widehat{CE} - m\\widehat{BD}}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'semicirc_lados_ln') {
           const tuples = [];
           const ns = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18];
@@ -3603,7 +3611,7 @@
             title: 'Cuerdas de polígonos regulares en semicircunferencia',
             unit: '°',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_poli_reg_cuerdas',
               data: { mode: 'semicirc_ln', n1, n2, abLabel: `L${n1}`, bcLabel: `L${n2}`, xLabel: 'x' },
             },
@@ -3723,7 +3731,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'd = \\frac{R(\\sqrt{3} \\pm 1)}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         const sameSide = pickOne([true, false]);
         const ks = [];
         for (let k = 2; k <= 16; k += 2) ks.push(k);
@@ -3852,9 +3860,10 @@
             data: {
               angA: c.ang,
               isMid: c.isMid,
+              askObtuse,
               ahLabel: c.isMid ? '' : `${c.r1}k`,
               hdLabel: c.isMid ? '' : `${c.r2}k`,
-              xLabel: askObtuse ? `${c.ang}°` : 'x',
+              xLabel: 'x',
             },
           },
           prompt: c.isMid
@@ -4138,18 +4147,30 @@
               },
             }),
             prompt: isMenor
-              ? `En un trapecio $ABCD$ ($BC \\parallel AD$), las bisectrices interiores de $\\angle B$ y $\\angle C$ concurren en un punto $N$ de la base $BC$ (invertido respecto a la base $AD$ según el esquema, siendo $x = AD$ la base interceptada). Si los lados laterales miden $AB = ${a}\\text{ cm}$ y $CD = ${c}\\text{ cm}$, calcula $x$.`
+              ? `En un trapecio $ABCD$ ($BC \\parallel AD$), las bisectrices interiores de $\\angle A$ y $\\angle D$ concurren en un punto $N$ de la base menor $BC$. Si los lados laterales miden $AB = ${a}\\text{ cm}$ y $CD = ${c}\\text{ cm}$, calcula $x = BC$.`
               : `En un trapecio $ABCD$ ($BC \\parallel AD$), las bisectrices interiores de $\\angle B$ y $\\angle C$ concurren en un punto $N$ de la base $AD$. Si los lados no paralelos miden $AB = ${a}\\text{ cm}$ y $CD = ${c}\\text{ cm}$, calcula $x = AD$.`,
             answerNum: ans,
             answerRaw: String(ans),
             formulasUsed: [
-              { name: 'Concurrencia de bisectrices en trapecio', tex: 'x = AB + CD', note: 'Por alternos internos con las paralelas, cada bisectriz forma un triángulo isósceles.' },
+              {
+                name: 'Concurrencia de bisectrices en trapecio',
+                tex: 'x = AB + CD',
+                note: isMenor
+                  ? 'Por alternos internos con $BC \\parallel AD$, las bisectrices de $\\angle A$ y $\\angle D$ forman los triángulos isósceles $ABN$ y $DCN$ sobre $BC$.'
+                  : 'Por alternos internos con las paralelas, cada bisectriz forma un triángulo isósceles.',
+              },
             ],
-            steps: [
-              { title: 'Identificar los dos triángulos isósceles', text: `Por alternos internos entre $BC \\parallel AD$, se cumple $AN = AB = ${a}\\text{ cm}$ y $ND = CD = ${c}\\text{ cm}$.` },
-              { title: 'Sumar ambos segmentos', text: 'La base completa es $AD = AN + ND$:', tex: `x = ${a} + ${c} = ${ans}\\text{ cm}` },
-              { title: 'Verificar', text: `La suma de los lados laterales da directamente $${ans}\\text{ cm}$.` },
-            ],
+            steps: isMenor
+              ? [
+                  { title: 'Identificar los dos triángulos isósceles', text: `Por alternos internos entre $BC \\parallel AD$, se cumple $BN = AB = ${a}\\text{ cm}$ y $NC = CD = ${c}\\text{ cm}$.` },
+                  { title: 'Sumar ambos segmentos', text: 'La base menor completa es $BC = BN + NC$:', tex: `x = ${a} + ${c} = ${ans}\\text{ cm}` },
+                  { title: 'Verificar', text: `La suma de los lados laterales da directamente $${ans}\\text{ cm}$.` },
+                ]
+              : [
+                  { title: 'Identificar los dos triángulos isósceles', text: `Por alternos internos entre $BC \\parallel AD$, se cumple $AN = AB = ${a}\\text{ cm}$ y $ND = CD = ${c}\\text{ cm}$.` },
+                  { title: 'Sumar ambos segmentos', text: 'La base completa es $AD = AN + ND$:', tex: `x = ${a} + ${c} = ${ans}\\text{ cm}` },
+                  { title: 'Verificar', text: `La suma de los lados laterales da directamente $${ans}\\text{ cm}$.` },
+                ],
             tip: 'Si dos bisectrices de ángulos adyacentes a una base de un trapecio concurren en la base opuesta, esa base es exactamente la suma de los dos lados laterales.',
             hint: `x = ${a} + ${c} = ${ans} cm.`,
             ...opt,
@@ -4210,7 +4231,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'PA = PB,\\; R^2 = m^2 + d^2',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'tangentes_angulo_pab') {
           const thetas = [];
           for (let t = 20; t <= 84; t += 2) thetas.push(t); // 33 tuplas
@@ -4227,7 +4248,7 @@
             title: 'Ángulo en el triángulo isósceles de tangentes',
             unit: '°',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_tangentes_ext',
               data: { mode: 'angulo', pLabel: `${theta}°`, xLabel: 'x' },
             },
@@ -4273,7 +4294,7 @@
               title: 'Flecha o sagita de una cuerda',
               unit: 'cm',
               params: { r: R },
-              diagram: isDeco ? null : {
+              diagram: (isDeco || level === 'deco') ? null : {
                 type: 'pdf2_circ_cuerda_flecha',
                 data: { mode: 'flecha', R, d, rLabel: `${R}`, cuerdaLabel: `${ab}`, flechaLabel: 'x' },
               },
@@ -4307,7 +4328,7 @@
             title: 'Longitud de una cuerda por Pitágoras',
             unit: 'cm',
             params: { r: R },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_cuerda_flecha',
               data: { mode: 'cuerda', R, d, rLabel: `${R}`, dLabel: `${d}`, cuerdaLabel: 'x' },
             },
@@ -4386,7 +4407,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'a + b = c + 2r,\\; AB + CD = BC + DA',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'pitot_algebraico') {
           const tuples = [];
           for (let a = 12; a <= 22; a += 2) {
@@ -4409,32 +4430,35 @@
             distractors: [k1 + k2 + k3, Math.max(1, Math.abs(k1 - k3)), x + 2, x + 4],
             unit: 'cm',
           });
+          const bcVal = a + k2;
+          const cdVal = a + k1;
+          const daVal = a - k3;
           return {
             title: 'Teorema de Pitot en cuadrilátero circunscrito',
             unit: 'cm',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_poncelet_pitot',
               data: {
                 mode: 'pitot',
                 abLabel: `${a} - x`,
-                bcLabel: `${a} + ${k2}`,
-                cdLabel: `${a} + ${k1}`,
-                daLabel: `${a} - ${k3}`,
+                bcLabel: `${bcVal}`,
+                cdLabel: `${cdVal}`,
+                daLabel: `${daVal}`,
               },
             },
-            prompt: `Un cuadrilátero $ABCD$ está circunscrito a una circunferencia. Si sus lados miden $AB = (${a} - x)\\text{ cm}$, $BC = (${a} + ${k2})\\text{ cm}$, $CD = (${a} + ${k1})\\text{ cm}$ y $DA = (${a} - ${k3})\\text{ cm}$, calcula $x$.`,
+            prompt: `Un cuadrilátero $ABCD$ está circunscrito a una circunferencia. Si sus lados miden $AB = (${a} - x)\\text{ cm}$, $BC = ${bcVal}\\text{ cm}$, $CD = ${cdVal}\\text{ cm}$ y $DA = ${daVal}\\text{ cm}$, calcula $x$.`,
             answerNum: x,
             answerRaw: String(x),
             formulasUsed: [
               { name: 'Teorema de Pitot', tex: 'AB + CD = BC + DA', note: 'En todo cuadrilátero circunscrito, la suma de lados opuestos es constante.' },
             ],
             steps: [
-              { title: 'Aplicar el teorema de Pitot', text: 'Igualamos la suma de los pares de lados opuestos:', tex: `(${a} - x) + (${a} + ${k1}) = (${a} + ${k2}) + (${a} - ${k3})` },
-              { title: 'Simplificar $2a$ y despejar $x$', text: `Cancelamos $${2 * a}$ en ambos miembros:`, tex: `${k1} - x = ${k2 - k3} \\implies x = ${k1} - ${k2} + ${k3} = ${x}\\text{ cm}` },
+              { title: 'Aplicar el teorema de Pitot', text: 'Igualamos la suma de los pares de lados opuestos:', tex: `(${a} - x) + ${cdVal} = ${bcVal} + ${daVal}` },
+              { title: 'Simplificar y despejar $x$', text: 'Reducimos ambos miembros y despejamos $x$:', tex: `${a + cdVal} - x = ${bcVal + daVal} \\implies x = ${a + cdVal} - ${bcVal + daVal} = ${x}\\text{ cm}` },
             ],
-            tip: 'En Pitot algebraico el término constante $2a$ siempre se cancela de inmediato; concéntrate en los signos de las desviaciones.',
-            hint: `(${a}−x) + (${a}+${k1}) = (${a}+${k2}) + (${a}−${k3}) → x = ${x} cm.`,
+            tip: 'En el teorema de Pitot, agrupa primero los lados conocidos opuestos para evitar errores de signo al despejar $x$.',
+            hint: `(${a}−x) + ${cdVal} = ${bcVal} + ${daVal} → x = ${x} cm.`,
             ...opt,
           };
         }
@@ -4531,7 +4555,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'AP = p - BC,\\; B + b = 2r + L',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'trapecio_rect_pitot') {
           // Ternas pitagóricas (2r, delta, L) con b >= r + 1
           const baseT = [[4, 3, 5], [6, 8, 10], [8, 6, 10], [12, 5, 13], [8, 15, 17], [10, 24, 26], [12, 16, 20], [16, 12, 20]];
@@ -4565,7 +4589,7 @@
               title: 'Inradio de un trapecio rectángulo circunscrito',
               unit: 'cm',
               params: { r },
-              diagram: isDeco ? null : {
+              diagram: (isDeco || level === 'deco') ? null : {
                 type: 'pdf2_circ_tri_trap_insc',
                 data: { mode: 'trap_rect', r, b, B, rLabel: 'x', bcLabel: `${b}`, adLabel: `${B}`, cdLabel: `${L}` },
               },
@@ -4599,7 +4623,7 @@
             title: 'Base de un trapecio rectángulo circunscrito',
             unit: 'cm',
             params: { r },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_tri_trap_insc',
               data: {
                 mode: 'trap_rect',
@@ -4686,7 +4710,7 @@
       graphKey: 'circunferencia',
       unit: 'cm',
       tex: 'AB = 2\\sqrt{R \\cdot r}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         const tuples = [];
         for (let m = 2; m <= 6; m++) {
           for (let n = 1; n < m; n++) {
@@ -4714,7 +4738,7 @@
             title: 'Radio menor en circunferencias tangentes exteriores',
             unit: 'cm',
             params: { r: R, r2: r },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_dos_tangentes',
               data: { R, r, RLabel: `${R}`, rLabel: 'x', xLabel: `${ab}` },
             },
@@ -4741,12 +4765,12 @@
           distractors: [R + r, R - r, ab + 4, Math.max(2, ab - 4)],
           unit: 'cm',
         });
-        const isPolea = targetId === 'poleas_correa_deco' || isDeco;
+        const isPolea = Boolean(targetId === 'poleas_correa_deco' || isDeco || level === 'deco');
         return {
           title: isPolea ? 'Poleas tangentes sobre una faja plana' : 'Segmento tangente común AB',
           unit: 'cm',
           params: { r: R, r2: r },
-          diagram: isDeco ? null : {
+          diagram: isPolea ? null : {
             type: 'pdf2_circ_dos_tangentes',
             data: { R, r, RLabel: `${R}`, rLabel: `${r}`, xLabel: 'x' },
           },
@@ -4779,7 +4803,7 @@
       graphKey: 'circunferencia',
       unit: '°',
       tex: 'm\\angle AOC = 2\\cdot m\\angle ABC,\\; m\\angle APB = 90^\\circ',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'diametro_semicirc') {
           const alphas = [];
           for (let a = 25; a <= 62; a++) alphas.push(a); // 38 tuplas
@@ -4796,7 +4820,7 @@
             title: 'Ángulo inscrito en una semicircunferencia',
             unit: '°',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_ang_central_insc',
               data: { mode: 'semicirc_diam', phi: 2 * alpha, aLabel: `${alpha}°`, bLabel: 'x' },
             },
@@ -4872,7 +4896,7 @@
       graphKey: 'circunferencia',
       unit: '°',
       tex: '\\angle M = \\frac{m\\widehat{AB} + m\\widehat{CD}}{2},\\; \\angle P = \\frac{m\\widehat{BD} - m\\widehat{AC}}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'secantes_y_cuerdas_ang') {
           const tuples = [];
           for (let p = 14; p <= 34; p += 2) {
@@ -4898,7 +4922,7 @@
               title: 'Sistema con ángulo exterior e interior',
               unit: '°',
               params: { r: 6 },
-              diagram: isDeco ? null : {
+              diagram: (isDeco || level === 'deco') ? null : {
                 type: 'pdf2_circ_int_ext',
                 data: { mode: 'secantes_cuerdas', pLabel: `${p}°`, mLabel: `${m}°`, bdLabel: 'x' },
               },
@@ -4930,7 +4954,7 @@
             title: 'Ángulo interior a partir del arco mayor y ángulo exterior',
             unit: '°',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_int_ext',
               data: { mode: 'secantes_cuerdas', pLabel: `${p}°`, mLabel: 'x', bdLabel: `${bd}°` },
             },
@@ -5012,7 +5036,7 @@
       graphKey: 'circunferencia',
       unit: '°',
       tex: 'm\\angle AMB = 90^\\circ - \\frac{P}{2},\\; \\angle_{\\text{semiinscrito}} = \\angle_{\\text{inscrito}}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'semiinscrito_inscrito') {
           const tuples = [];
           for (let x = 10; x <= 30; x += 2) {
@@ -5039,7 +5063,7 @@
             title: 'Ángulo semiinscrito e inscrito sobre la misma cuerda',
             unit: '°',
             params: { r: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_circ_tan_inscriptible',
               data: {
                 mode: 'semiinscrito',
@@ -5111,7 +5135,7 @@
       graphKey: 'circunferencia',
       unit: '°',
       tex: '\\theta = \\alpha + \\beta - 180^\\circ',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         const tuples = [];
         for (let alpha = 98; alpha <= 142; alpha += 4) {
           for (let beta = 98; beta <= 142; beta += 4) {
@@ -5130,12 +5154,12 @@
           unit: '°',
         });
 
-        const isPlaza = targetId === 'faro_plaza_deco' || isDeco;
+        const isPlaza = Boolean(targetId === 'faro_plaza_deco' || isDeco || level === 'deco');
         return {
           title: isPlaza ? 'Plaza circular con seis miradores (DECO)' : 'Seis puntos sobre la circunferencia',
           unit: '°',
           params: { r: 6 },
-          diagram: isDeco ? null : {
+          diagram: isPlaza ? null : {
             type: 'pdf2_circ_tan_inscriptible',
             data: { mode: 'hex_cuerdas', alpha, beta, alphaLabel: `${alpha}°`, betaLabel: `${beta}°`, xLabel: 'x' },
           },
@@ -5170,7 +5194,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm²',
       tex: 'S = \\sqrt{p(p-a)(p-b)(p-c)},\\; r = \\frac{S}{p},\\; S = m \\cdot n',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'rect_tangencia_mn') {
           const tuples = [];
           for (let m = 2; m <= 10; m++) {
@@ -5191,7 +5215,7 @@
             unit: 'cm²',
             graphKey: 'triangulo_rect',
             params: { a: m + 2, b: n + 2, c: m + n },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_tri_heron',
               data: { mode: 'rect_tangencia', m, n, mLabel: `${m}`, nLabel: `${n}` },
             },
@@ -5237,7 +5261,7 @@
             unit: 'cm²',
             graphKey: 'cuadrilatero',
             params: { a, b: a, h: a },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_tri_heron',
               data: { mode: 'cuad_arcos', a, aLabel: `${a}` },
             },
@@ -5289,7 +5313,7 @@
             title: 'Inradio de un triángulo por fórmula de Herón',
             unit: 'cm',
             params: { a, b, c },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_tri_heron',
               data: { mode: 'heron', showIncircle: true, a, b, c, abLabel: `${c}`, bcLabel: `${a}`, acLabel: `${b}`, rLabel: 'x' },
             },
@@ -5351,7 +5375,7 @@
       graphKey: 'cuadrilatero',
       unit: 'cm²',
       tex: 'S_{\\text{trap}} = \\frac{B + b}{2}\\cdot h,\\; S_{\\text{rombo}} = \\frac{d_1\\cdot d_2}{2} = L\\cdot 2r',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'rombo_perim_inradio') {
           const tuples = [];
           for (let L = 6; L <= 20; L += 2) {
@@ -5371,7 +5395,7 @@
             title: 'Área de un rombo por perímetro e inradio',
             unit: 'cm²',
             params: { a: L, b: L, h: 2 * r },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_trap_rombo',
               data: { mode: 'rombo', subMode: 'inradio', L, r, lLabel: `${L}`, rLabel: `${r}` },
             },
@@ -5415,7 +5439,7 @@
             title: 'Área de un rombo por perímetro y una diagonal',
             unit: 'cm²',
             params: { a: L, b: L, h: d1 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_trap_rombo',
               data: { mode: 'rombo', subMode: 'diag', d1, d2, lLabel: `${L}`, d1Label: `${d1 / 2}`, d2Label: `${d2 / 2}` },
             },
@@ -5506,7 +5530,7 @@
       graphKey: 'cuadrilatero',
       unit: 'cm²',
       tex: 'S = k(3 - \\sqrt{3}),\\; S = 2R^2(\\sqrt{3} + 1),\\; S_{\\triangle PCD} = \\frac{Bp + bq}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'octogono_pucp_2020') {
           const Rvals = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
           const R = pickOne(Rvals);
@@ -5531,7 +5555,7 @@
             unit: 'cm²',
             graphKey: 'poligono',
             params: { n: 8, a: R },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_cuad_somb',
               data: { mode: 'octogono_pucp', rLabel: `${R}` },
             },
@@ -5580,7 +5604,7 @@
             unit: 'cm²',
             graphKey: 'trapecio',
             params: { B, b, h: p + q },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_cuad_somb',
               data: { mode: 'trap_rect_tri', b, B, p, q, bLabel: `${b}`, BLabel: `${B}`, pLabel: `${p}`, qLabel: `${q}` },
             },
@@ -5654,7 +5678,7 @@
       graphKey: 'cuadrilatero',
       unit: 'm²',
       tex: 'S = \\frac{(P/2)^2 - d^2}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'talento_2020_perpend_deco') {
           const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
           const tuples = [];
@@ -5782,7 +5806,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'cm²',
       tex: 'A_{\\triangle AGM} = \\frac{S}{6},\\; \\frac{A_1}{A_T} = \\left(\\frac{MN}{AC}\\right)^2,\\; A_{\\triangle PMD} = \\frac{A_{ABCD}}{12}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'paralela_razon_areas') {
           const tuples = [];
           for (let m = 1; m <= 5; m++) {
@@ -5814,7 +5838,7 @@
             title: 'Paralela que divide un triángulo en razón de áreas',
             unit: 'cm',
             params: { a: ac, b: ac + 2, c: ac + 3 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_rel_baricentro',
               data: { mode: 'paralela', p, q, mnLabel: 'x', acLabel: `${ac}`, topLabel: `${p}S`, botLabel: `${q}S` },
             },
@@ -5853,7 +5877,7 @@
             unit: 'cm²',
             graphKey: 'cuadrilatero',
             params: { a: 10, b: 6, h: 5 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_rel_baricentro',
               data: { mode: 'romboide_pm' },
             },
@@ -5920,7 +5944,7 @@
       graphKey: 'triangulo_oblicuo',
       unit: 'm²',
       tex: '\\frac{A_1}{A_2} = \\frac{b_1}{b_2},\\; \\pi r^2 = \\frac{\\pi R^2\\theta}{360^\\circ}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'mediana_ceviana_razon') {
           const tuples = [];
           for (let p = 1; p <= 6; p++) {
@@ -6054,7 +6078,7 @@
       graphKey: 'sector_circular',
       unit: 'cm²',
       tex: 'S = R^2(2\\sqrt{3} - \\pi),\\; r_{\\text{sector }60^\\circ} = \\frac{R}{3}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'rombo_4_sectores') {
           const R = randInt(2, 9);
           const r2 = R * R;
@@ -6077,7 +6101,7 @@
             unit: 'cm²',
             graphKey: 'cuadrilatero',
             params: { a: 2 * R, b: 2 * R, h: Math.round(R * Math.sqrt(3)) },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_rombo_sectores',
               data: { rLabel: `${R}` },
             },
@@ -6117,7 +6141,7 @@
             title: 'Círculo inscrito en sector circular de 60°',
             unit: 'cm²',
             params: { r: R, r2: 0, angle: 60 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_sector_circ',
               data: { rLabel: `${R}` },
             },
@@ -6159,7 +6183,7 @@
             title: 'Triángulo equilátero menos sector circular de 60°',
             unit: 'cm²',
             params: { r: 2 * r, r2: 0, angle: 60 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_circ_tri',
               data: { mode: 'un_sector', rLabel: `${r}`, sideLabel: `${2 * r}` },
             },
@@ -6228,7 +6252,7 @@
       graphKey: 'sector_circular',
       unit: 'cm²',
       tex: 'A_{\\text{arbelos}} = \\frac{\\pi h^2}{4},\\; A_{\\text{seg}} = \\frac{\\pi R^2\\theta}{360^\\circ} - \\frac{R^2\\sin\\theta}{2}',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'corona_razon_radios') {
           const ks = [3, 8, 15, 24, 35, 48, 63, 80];
           const k = pickOne(ks);
@@ -6304,7 +6328,7 @@
             title: `Segmento circular de ${theta}°`,
             unit: 'cm²',
             params: { r: R, r2: 0, angle: theta },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_arbelos_seg',
               data: { mode: 'segmento', theta, rLabel: `${R}` },
             },
@@ -6383,7 +6407,7 @@
       graphKey: 'cuadrilatero',
       unit: 'cm',
       tex: 'AP^2 = PF \\cdot PG,\\; \\frac{BO}{OD} = \\frac{BE}{AD},\\; a\\cdot h_1 = b\\cdot h_2',
-      build({ isDeco, targetId }) {
+      build({ level, isDeco, targetId }) {
         if (targetId === 'razon_bo_od') {
           const pairs = [];
           for (let be = 2; be <= 10; be++) {
@@ -6411,7 +6435,7 @@
             title: 'Razón de segmentos sobre la diagonal del paralelogramo',
             unit: '',
             params: { a: ad, b: 8, h: 6 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_sem_paralelogramo',
               data: { mode: 'razon_bo_od', ratio: be / ad, beLabel: `${be}`, ecLabel: `${ec}` },
             },
@@ -6457,7 +6481,7 @@
             title: 'Alturas relativas a lados consecutivos de un romboide',
             unit: 'cm',
             params: { a, b, h: h1 },
-            diagram: isDeco ? null : {
+            diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf2_sem_paralelogramo',
               data: { mode: 'alturas_romboide', adLabel: `${a}`, cdLabel: `${b}`, h1Label: `${h1}`, h2Label: 'x' },
             },
