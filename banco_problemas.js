@@ -6521,61 +6521,20 @@
       },
     },
 
-    // ==================== 6. GEOMETRÍA DEL ESPACIO (10 plantillas PUCP) ====================
-    // 1. Hexaedro regular (cubo): centro-vértice, triángulo de diagonales y octaedro conjugado
+    // ==================== 6. GEOMETRÍA DEL ESPACIO (PDF #4A: Poliedros y Prismas + Pirámide/Revolución) ====================
+    // 1. Cubo: triángulo BEG, centro de cara AO, centros TOP, diagonal y volumen
     {
-      tplId: 'pucp_esp_cubo_octaedro',
+      tplId: 'pdf4_pol_cubo_secciones',
       topic: 'Geometría del Espacio',
       levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['dist_centro_vertice', 'triangulo_diagonales', 'octaedro_conjugado'],
-      title: 'Hexaedro regular y octaedro conjugado',
+      targets: ['cubo_triangulo_beg', 'cubo_centro_cara_ao', 'cubo_centros_top', 'cubo_diagonal_vol'],
+      title: 'Hexaedro regular: secciones, centros y diagonal',
       graphKey: 'cubo',
       unit: 'cm²',
-      tex: 'd = \\frac{a\\sqrt{6}}{2},\\; S = \\frac{a^2\\sqrt{3}}{2},\\; V_{\\text{oct}} = \\frac{a^3}{6}',
+      tex: 'A_{\\triangle BEG} = \\frac{a^2\\sqrt{3}}{2},\\; A_T = 4\\cdot AO^2,\\; S_{TOP} = \\frac{a^2\\sqrt{3}}{8},\\; D = a\\sqrt{3}',
       build({ level, targetId }) {
-        if (targetId === 'triangulo_diagonales') {
-          if (Math.random() < 0.45) {
-            const k = randInt(1, 5);
-            const a = 2 * k;
-            const coef = k * k;
-            const sTex = coef === 1 ? '\\sqrt{3}' : `${coef}\\sqrt{3}`;
-            const vol = a * a * a;
-            const opt = buildSmartOptions({
-              correctTex: String(vol),
-              correctRaw: String(vol),
-              correctNum: vol,
-              distractors: [
-                { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
-                { tex: String(vol * 2), raw: String(vol * 2), num: vol * 2 },
-                { tex: String(Math.max(1, Math.round(vol / 8))), raw: String(Math.max(1, Math.round(vol / 8))), num: Math.max(1, Math.round(vol / 8)) },
-              ],
-              unit: 'cm³',
-            });
-            return {
-              title: 'Cubo desde el triángulo de centros de tres caras',
-              graphKey: 'cubo',
-              unit: 'cm³',
-              tex: 'S_{TOP} = \\frac{a^2\\sqrt{3}}{8},\\; V = a^3',
-              params: { a },
-              prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, se unen los centros $T$, $O$ y $P$ de tres caras concurrentes en un mismo vértice. Si el área del triángulo $TOP$ es $${sTex}\\text{ cm}^2$, calcula el volumen del cubo.`,
-              answerNum: vol,
-              answerRaw: String(vol),
-              formulasUsed: [
-                { name: 'Segmento entre centros de caras adyacentes', tex: 'L = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo y $L$ la distancia entre centros de dos caras concurrentes.' },
-                { name: 'Área del triángulo equilátero y volumen del cubo', tex: 'S_{\\triangle} = \\frac{L^2\\sqrt{3}}{4},\\quad V = a^3', note: 'Al sustituir $L = a\\sqrt{2}/2$ se obtiene $S_{TOP} = a^2\\sqrt{3}/8$.' },
-              ],
-              steps: [
-                { title: 'Identificar la naturaleza del triángulo $TOP$', text: 'Cada lado de $\\triangle TOP$ une los centros de dos caras adyacentes del cubo. Si trazamos las paralelas medias en el triángulo formado por las diagonales de esas caras, cada lado mide $L = \\frac{a\\sqrt{2}}{2}$, por lo que $\\triangle TOP$ es equilátero:' , tex: `S_{TOP} = \\frac{(a\\sqrt{2}/2)^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8}` },
-                { title: 'Despejar la arista $a$ del cubo', text: `Igualamos esta expresión con el área dada ($${sTex}\\text{ cm}^2$):`, tex: `\\frac{a^2\\sqrt{3}}{8} = ${sTex} \\implies a^2 = ${8 * coef} \\implies a = ${a}\\text{ cm}` },
-                { title: 'Calcular el volumen del cubo', text: 'Elevamos la arista encontrada al cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
-              ],
-              tip: 'Recuerda que el segmento que une centros de caras adyacentes mide $a\\sqrt{2}/2$, exactamente la mitad de la diagonal de una cara.',
-              hint: `S_TOP = a²√3/8 = ${coef}√3 → a = ${a} cm → V = ${vol} cm³.`,
-              ...opt,
-            };
-          }
-
-          const k = randInt(2, 9);
+        if (targetId === 'cubo_triangulo_beg') {
+          const k = randInt(2, 13);
           const a = 2 * k;
           const coef = 2 * k * k;
           const ansTex = `${coef}\\sqrt{3}`;
@@ -6592,71 +6551,424 @@
             unit: 'cm²',
           });
           return {
-            title: 'Área del triángulo de tres vértices no consecutivos',
+            title: 'Área del triángulo BEG en el hexaedro regular',
             graphKey: 'cubo',
             unit: 'cm²',
-            tex: 'S = \\frac{(a\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{2}',
+            tex: 'A_{\\triangle BEG} = \\frac{a^2\\sqrt{3}}{2}',
             params: { a },
-            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$ cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo $\\triangle BEG$ formado al unir tres vértices no consecutivos dos a dos.`,
+            diagram: { type: 'pdf4_esp_cubo_secciones', data: { mode: 'triangulo_beg', aLabel: `${a} cm` } },
+            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$ de arista $a = ${a}\\text{ cm}$, se unen los vértices alternados $B$, $E$ y $G$. Calcula el área exacta del triángulo $\\triangle BEG$.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
             formulasUsed: [
-              { name: 'Diagonal de una cara del cubo', tex: 'd_{\\text{cara}} = a\\sqrt{2}', note: 'Donde $a$ es la arista de cada cara cuadrada.' },
-              { name: 'Área del triángulo equilátero', tex: 'S = \\frac{L^2\\sqrt{3}}{4}', note: 'Con $L = a\\sqrt{2}$ resulta la fórmula directa $S = a^2\\sqrt{3}/2$.' },
+              { name: 'Diagonal de una cara del cubo', tex: 'd_{\\text{cara}} = a\\sqrt{2}', note: 'Cada lado de $\\triangle BEG$ es diagonal de una cara cuadrada de lado $a$.' },
+              { name: 'Área del triángulo equilátero', tex: 'A = \\frac{L^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{2}', note: 'Al reemplazar $L = a\\sqrt{2}$ resulta $\\frac{a^2\\sqrt{3}}{2}$.' },
             ],
             steps: [
-              { title: 'Determinar la longitud de los lados', text: 'Al unir tres vértices no consecutivos ($B$, $E$ y $G$), cada segmento ($BE$, $EG$ y $BG$) es la diagonal de una cara cuadrada del cubo:', tex: `L = a\\sqrt{2} = ${a}\\sqrt{2}\\text{ cm}` },
-              { title: 'Reconocer el triángulo equilátero', text: 'Como los tres lados miden lo mismo ($' + a + '\\sqrt{2}\\text{ cm}$), $\\triangle BEG$ es un triángulo equilátero.' },
-              { title: 'Calcular el área exacta', text: 'Aplicamos la fórmula del área del triángulo equilátero:', tex: `S = \\frac{L^2\\sqrt{3}}{4} = \\frac{(${a}\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{${2 * a * a}\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^2` },
+              { title: 'Hallar los lados del triángulo $BEG$', text: 'Los segmentos $BE$, $EG$ y $BG$ son diagonales de caras cuadradas congruentes de lado $a$:', tex: `L = a\\sqrt{2} = ${a}\\sqrt{2}\\text{ cm}` },
+              { title: 'Calcular el área del triángulo equilátero', text: 'Aplicamos la fórmula del área equilátera:', tex: `A_{\\triangle BEG} = \\frac{(${a}\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{${2 * a * a}\\sqrt{3}}{4} = ${ansTex}\\text{ cm}^2` },
             ],
-            tip: 'Al unir tres vértices alternados de un cubo siempre obtienes un triángulo equilátero de lado $a\\sqrt{2}$, nunca un triángulo rectángulo.',
-            hint: `Triángulo equilátero de lado ${a}√2 cm → S = (${a}²√3)/2 = ${ansRaw} cm².`,
+            tip: 'Al unir tres vértices alternados de un cubo siempre se forma un triángulo equilátero de lado $a\\sqrt{2}$.',
+            hint: `L = ${a}√2 cm → A = (${a}√2)²√3 / 4 = ${ansRaw} cm².`,
             ...opt,
           };
         }
 
-        if (targetId === 'octaedro_conjugado') {
-          const askVol = Math.random() < 0.5;
-          if (askVol) {
-            const k = randInt(1, 4);
-            const a = 6 * k;
-            const vol = (a * a * a) / 6;
+        if (targetId === 'cubo_centro_cara_ao') {
+          const useSqrt6 = Math.random() < 0.45;
+          let aoTex, aoRaw, at;
+          if (useSqrt6) {
+            const k = randInt(1, 10);
+            aoTex = k === 1 ? '\\sqrt{6}' : `${k}\\sqrt{6}`;
+            aoRaw = k === 1 ? '√6' : `${k}√6`;
+            at = 24 * k * k;
+          } else {
+            const d = randInt(2, 16) * 2;
+            aoTex = String(d);
+            aoRaw = String(d);
+            at = 4 * d * d;
+          }
+          const opt = buildSmartOptions({
+            correctTex: String(at),
+            correctRaw: String(at),
+            correctNum: at,
+            distractors: [
+              { tex: String(at / 2), raw: String(at / 2), num: at / 2 },
+              { tex: String(6 * Math.round(at / 4)), raw: String(6 * Math.round(at / 4)), num: 6 * Math.round(at / 4) },
+              { tex: String(at + 24), raw: String(at + 24), num: at + 24 },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área total del cubo desde el centro de una cara',
+            graphKey: 'cubo',
+            unit: 'cm²',
+            tex: 'AO^2 = \\frac{3}{2}a^2 \\implies A_T = 6a^2 = 4\\cdot AO^2',
+            params: { d: at },
+            diagram: { type: 'pdf4_esp_cubo_secciones', data: { mode: 'centro_cara', dLabel: `${aoRaw} cm` } },
+            prompt: `En un cubo $ABCD\\text{-}EFGH$, $O$ es el centro de la cara $CDHG$. Si la distancia $AO = ${aoTex}\\text{ cm}$, calcula el área total del cubo.`,
+            answerNum: at,
+            answerRaw: String(at),
+            formulasUsed: [
+              { name: 'Distancia vértice-centro de cara opuesta', tex: 'AO^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3}{2}a^2', note: 'Por Pitágoras entre la arista $AD = a$ y la semidiagonal $DO = a\\sqrt{2}/2$.' },
+              { name: 'Área total del hexaedro', tex: 'A_T = 6a^2 = 4\\cdot AO^2', note: 'Despejando $a^2 = \\frac{2}{3}AO^2$ se obtiene directamente $A_T = 4\\cdot AO^2$.' },
+            ],
+            steps: [
+              { title: 'Relacionar $AO$ con la arista $a$', text: 'En el triángulo rectángulo $ADO$ (recto en $D$), $AD = a$ y $DO = \\frac{a\\sqrt{2}}{2}$:', tex: `AO^2 = a^2 + \\frac{a^2}{2} = \\frac{3}{2}a^2` },
+              { title: 'Calcular el área total $A_T = 6a^2$', text: `Sustituyendo $AO = ${aoTex}$:`, tex: `A_T = 6\\left(\\frac{2}{3}AO^2\\right) = 4\\cdot(${aoTex})^2 = ${at}\\text{ cm}^2` },
+            ],
+            tip: 'La relación $A_T = 4\\cdot AO^2$ permite hallar el área total sin necesidad de extraer raíces cuadradas.',
+            hint: `AO² = (3/2)a² → A_T = 6a² = 4·AO² = ${at} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'cubo_centros_top') {
+          const m = randInt(1, 7);
+          const a = 4 * m;
+          const coef = 2 * m * m;
+          const sTex = `${coef}\\sqrt{3}`;
+          const sRaw = `${coef}√3`;
+          const vol = a * a * a;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
+              { tex: String(vol * 2), raw: String(vol * 2), num: vol * 2 },
+              { tex: String(Math.max(1, Math.round(vol / 4))), raw: String(Math.max(1, Math.round(vol / 4))), num: Math.max(1, Math.round(vol / 4)) },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del cubo desde el triángulo TOP de centros',
+            graphKey: 'cubo',
+            unit: 'cm³',
+            tex: 'S_{TOP} = \\frac{a^2\\sqrt{3}}{8},\\; V = a^3',
+            params: { a },
+            diagram: { type: 'pdf4_esp_cubo_secciones', data: { mode: 'centros_top', sLabel: `${sRaw} cm²` } },
+            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, $T$, $O$ y $P$ son los centros de tres caras concurrentes en un mismo vértice. Si el área de $\\triangle TOP$ es $${sTex}\\text{ cm}^2$, halla el volumen del cubo.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            formulasUsed: [
+              { name: 'Lado de $\\triangle TOP$', tex: 'L = \\frac{a\\sqrt{2}}{2}', note: 'Une los puntos medios de dos diagonales concurrentes en el vértice común.' },
+              { name: 'Área de $\\triangle TOP$ y volumen', tex: 'S_{TOP} = \\frac{L^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8},\\quad V = a^3', note: 'Despeja $a$ y eleva al cubo.' },
+            ],
+            steps: [
+              { title: 'Expresar $S_{TOP}$ en función de $a$', text: 'Cada lado de $\\triangle TOP$ mide $L = \\frac{a\\sqrt{2}}{2}$, por lo que es equilátero:', tex: `S_{TOP} = \\frac{(a\\sqrt{2}/2)^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{8}` },
+              { title: 'Despejar $a$ y hallar el volumen', text: `Igualamos con $${sTex}$:`, tex: `\\frac{a^2\\sqrt{3}}{8} = ${sTex} \\implies a^2 = ${a * a} \\implies a = ${a}\\text{ cm} \\implies V = ${a}^3 = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'El triángulo formado por los centros de tres caras concurrentes es equilátero de lado $a\\sqrt{2}/2$.',
+            hint: `a²√3/8 = ${sRaw} → a = ${a} cm → V = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        // cubo_diagonal_vol
+        const a = randInt(2, 16);
+        const vol = a * a * a;
+        const opt = buildSmartOptions({
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
+          distractors: [
+            { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
+            { tex: String(3 * a * a), raw: String(3 * a * a), num: 3 * a * a },
+            { tex: String(vol + 6 * a), raw: String(vol + 6 * a), num: vol + 6 * a },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Volumen del cubo a partir de su diagonal espacial',
+          graphKey: 'cubo',
+          unit: 'cm³',
+          tex: 'D = a\\sqrt{3},\\; V = a^3',
+          params: { a },
+          diagram: { type: 'pdf4_esp_cubo_secciones', data: { mode: 'diagonal', dLabel: `${a}√3 cm`, aLabel: 'x' } },
+          prompt: `La diagonal espacial de un hexaedro regular mide $${a}\\sqrt{3}\\text{ cm}$. Calcula el volumen del cubo.`,
+          answerNum: vol,
+          answerRaw: String(vol),
+          formulasUsed: [
+            { name: 'Diagonal del cubo', tex: 'D = a\\sqrt{3}', note: 'Donde $a$ es la arista del cubo.' },
+            { name: 'Volumen del cubo', tex: 'V = a^3', note: 'Cubo de la arista.' },
+          ],
+          steps: [
+            { title: 'Hallar la arista $a$', text: 'Igualamos la diagonal dada con $a\\sqrt{3}$:', tex: `a\\sqrt{3} = ${a}\\sqrt{3} \\implies a = ${a}\\text{ cm}` },
+            { title: 'Calcular el volumen', text: 'Elevamos la arista al cubo:', tex: `V = ${a}^3 = ${vol}\\text{ cm}^3` },
+          ],
+          tip: 'No confundas la diagonal de una cara ($a\\sqrt{2}$) con la diagonal del cubo ($a\\sqrt{3}$).',
+          hint: `D = a√3 = ${a}√3 → a = ${a} cm → V = ${vol} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 2. Tetraedro regular: distancia entre aristas opuestas PQ, altura PM y suma de aristas
+    {
+      tplId: 'pdf4_pol_tetraedro_regular',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['tetra_aristas_opuestas_pq', 'tetra_altura_pm', 'tetra_suma_aristas_area'],
+      title: 'Tetraedro regular: aristas opuestas, altura y área',
+      graphKey: 'tetraedro',
+      unit: 'cm³',
+      tex: 'PQ = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{PQ^3}{3},\\; AM = \\frac{a\\sqrt{2}}{2},\\; A_T = a^2\\sqrt{3}',
+      build({ level, targetId }) {
+        if (targetId === 'tetra_aristas_opuestas_pq') {
+          const k = randInt(1, 9);
+          const pq = 3 * k;
+          const vol = (pq * pq * pq) / 3;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(pq * pq * pq), raw: String(pq * pq * pq), num: pq * pq * pq },
+              { tex: String(Math.round(vol * 2)), raw: String(Math.round(vol * 2)), num: Math.round(vol * 2) },
+              { tex: String(3 * pq * pq), raw: String(3 * pq * pq), num: 3 * pq * pq },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del tetraedro desde puntos medios de aristas opuestas',
+            graphKey: 'tetraedro',
+            unit: 'cm³',
+            tex: 'PQ = \\frac{a\\sqrt{2}}{2} \\implies V = \\frac{a^3\\sqrt{2}}{12} = \\frac{PQ^3}{3}',
+            params: { pq },
+            diagram: { type: 'pdf4_esp_tetraedro', data: { mode: 'pq', dLabel: `${pq} cm` } },
+            prompt: `En un tetraedro regular, $P$ y $Q$ son los puntos medios de dos aristas opuestas. Si $PQ = ${pq}\\text{ cm}$, calcula el volumen del tetraedro.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            formulasUsed: [
+              { name: 'Distancia entre aristas opuestas', tex: 'PQ = \\frac{a\\sqrt{2}}{2}', note: 'Segmento que une los puntos medios de dos aristas alabeadas opuestas.' },
+              { name: 'Volumen del tetraedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{12} = \\frac{PQ^3}{3}', note: 'Al sustituir $a = PQ\\sqrt{2}$ se simplifica a $PQ^3/3$.' },
+            ],
+            steps: [
+              { title: 'Despejar la arista $a$', text: 'Usamos la relación entre $PQ$ y la arista $a$:', tex: `\\frac{a\\sqrt{2}}{2} = ${pq} \\implies a = ${pq}\\sqrt{2}\\text{ cm}` },
+              { title: 'Calcular el volumen', text: 'Reemplazamos en $V = \\frac{a^3\\sqrt{2}}{12}$:', tex: `V = \\frac{(${pq}\\sqrt{2})^3\\sqrt{2}}{12} = \\frac{${pq}^3}{3} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Memoriza que la distancia entre aristas opuestas de un tetraedro regular es $a\\sqrt{2}/2$, por lo que $V = PQ^3/3$.',
+            hint: `V = PQ³/3 = ${pq}³/3 = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'tetra_altura_pm') {
+          const k = randInt(2, 16);
+          const a = 2 * k;
+          const ansTex = `${k}\\sqrt{2}`;
+          const ansRaw = `${k}√2`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: k * Math.sqrt(2),
+            distractors: [
+              { tex: `${k}\\sqrt{3}`, raw: `${k}√3`, num: k * Math.sqrt(3) },
+              { tex: `${k}\\sqrt{6}`, raw: `${k}√6`, num: k * Math.sqrt(6) },
+              { tex: String(k * 2), raw: String(k * 2), num: k * 2 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Distancia al punto medio de la altura del tetraedro',
+            graphKey: 'tetraedro',
+            unit: 'cm',
+            tex: 'AG = \\frac{a\\sqrt{3}}{3},\\; PG = \\frac{a\\sqrt{6}}{3},\\; AM = \\frac{a\\sqrt{2}}{2}',
+            params: { a },
+            diagram: { type: 'pdf4_esp_tetraedro', data: { mode: 'altura_pm', aLabel: `${a} cm`, xLabel: 'x' } },
+            prompt: `En un tetraedro regular $P\\text{-}ABC$ de arista $a = ${a}\\text{ cm}$, $PG$ es su altura ($G$ en la base $ABC$) y $M$ es el punto medio de $PG$. Calcula la longitud de $AM$.`,
+            answerNum: k * Math.sqrt(2),
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Circunradio de la base y altura', tex: 'AG = \\frac{a\\sqrt{3}}{3},\\quad PG = \\frac{a\\sqrt{6}}{3}', note: '$G$ es el baricentro de la base equilátera $ABC$.' },
+              { name: 'Teorema de Pitágoras en $\\triangle AGM$', tex: 'AM = \\sqrt{AG^2 + \\left(\\frac{PG}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2}', note: '$MG = a\\sqrt{6}/6$, de modo que $AG^2 + MG^2 = a^2/3 + a^2/6 = a^2/2$.' },
+            ],
+            steps: [
+              { title: 'Hallar $AG$ y $MG$', text: 'Con $a = ' + a + '\\text{ cm}$:', tex: `AG = \\frac{${a}\\sqrt{3}}{3},\\quad MG = \\frac{PG}{2} = \\frac{${a}\\sqrt{6}}{6}` },
+              { title: 'Aplicar Pitágoras en $\\triangle AGM$', text: 'Calculamos $AM$:', tex: `AM = \\sqrt{\\frac{${a * a}}{3} + \\frac{${a * a}}{6}} = \\sqrt{\\frac{${a * a}}{2}} = \\frac{${a}\\sqrt{2}}{2} = ${ansTex}\\text{ cm}` },
+            ],
+            tip: 'En un tetraedro regular, la distancia de un vértice al punto medio de la altura opuesta vale exactamente $a\\sqrt{2}/2$.',
+            hint: `AM = a√2/2 = (${a}√2)/2 = ${ansRaw} cm.`,
+            ...opt,
+          };
+        }
+
+        // tetra_suma_aristas_area
+        const a = randInt(2, 20);
+        const suma = 6 * a;
+        const coef = a * a;
+        const ansTex = `${coef}\\sqrt{3}`;
+        const ansRaw = `${coef}√3`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: coef * Math.sqrt(3),
+          distractors: [
+            { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+            { tex: `${Math.max(1, Math.round(coef / 2))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 2))}√3`, num: Math.max(1, Math.round(coef / 2)) * Math.sqrt(3) },
+            { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Área total del tetraedro regular desde su suma de aristas',
+          graphKey: 'tetraedro',
+          unit: 'cm²',
+          tex: 'S_{\\text{aristas}} = 6a,\\; A_T = a^2\\sqrt{3}',
+          params: { a },
+          diagram: { type: 'pdf4_esp_tetraedro', data: { mode: 'basico', aLabel: 'a' } },
+          prompt: `La suma de las longitudes de todas las aristas de un tetraedro regular es $${suma}\\text{ cm}$. Calcula el área total del tetraedro.`,
+          answerNum: coef * Math.sqrt(3),
+          answerRaw: ansRaw,
+          formulasUsed: [
+            { name: 'Número de aristas del tetraedro', tex: 'A = 6 \\implies \\text{Suma} = 6a', note: 'El tetraedro regular tiene 6 aristas congruentes.' },
+            { name: 'Área total del tetraedro regular', tex: 'A_T = 4\\cdot\\frac{a^2\\sqrt{3}}{4} = a^2\\sqrt{3}', note: 'Cuatro caras triangulares equiláteras.' },
+          ],
+          steps: [
+            { title: 'Calcular la arista $a$', text: 'Dividimos la suma total entre 6 aristas:', tex: `6a = ${suma} \\implies a = ${a}\\text{ cm}` },
+            { title: 'Calcular el área total', text: 'Aplicamos $A_T = a^2\\sqrt{3}$:', tex: `A_T = ${a}^2\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+          ],
+          tip: 'Un tetraedro regular tiene 4 caras, 4 vértices y 6 aristas.',
+          hint: `6a = ${suma} → a = ${a} cm → A_T = ${ansRaw} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 3. Octaedro regular y conjugado en el cubo
+    {
+      tplId: 'pdf4_pol_octaedro_conjugado',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['octaedro_diag_vol', 'octaedro_centro_cara', 'conjugado_en_cubo'],
+      title: 'Octaedro regular y poliedro conjugado',
+      graphKey: 'octaedro',
+      unit: 'cm³',
+      tex: 'V = \\frac{a^3\\sqrt{2}}{3} = \\frac{D^3}{6},\\; d = \\frac{a\\sqrt{6}}{6},\\; A_{\\text{conj}} = a^2\\sqrt{3}',
+      build({ level, targetId }) {
+        if (targetId === 'octaedro_diag_vol') {
+          const useDiagInt = Math.random() < 0.55;
+          if (useDiagInt) {
+            const k = randInt(1, 7);
+            const D = 6 * k;
+            const vol = (D * D * D) / 6;
             const opt = buildSmartOptions({
               correctTex: String(vol),
               correctRaw: String(vol),
               correctNum: vol,
               distractors: [
-                { tex: String((a * a * a) / 3), raw: String((a * a * a) / 3), num: (a * a * a) / 3 },
-                { tex: String((a * a * a) / 2), raw: String((a * a * a) / 2), num: (a * a * a) / 2 },
-                { tex: String((a * a * a) / 12), raw: String((a * a * a) / 12), num: (a * a * a) / 12 },
+                { tex: String(vol * 2), raw: String(vol * 2), num: vol * 2 },
+                { tex: String(Math.max(1, Math.round(vol / 2))), raw: String(Math.max(1, Math.round(vol / 2))), num: Math.max(1, Math.round(vol / 2)) },
+                { tex: String(D * D), raw: String(D * D), num: D * D },
               ],
               unit: 'cm³',
             });
             return {
-              title: 'Volumen del octaedro conjugado inscrito en un cubo',
+              title: 'Volumen del octaedro regular desde su diagonal',
               graphKey: 'octaedro',
               unit: 'cm³',
-              tex: 'V_{\\text{oct}} = \\frac{a^3}{6}',
-              params: { a },
-              prompt: `Al unir los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista se forma un octaedro regular inscrito. Calcula el volumen de dicho octaedro.`,
+              tex: 'V = \\frac{D^3}{6}',
+              params: { d: D },
+              diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'diag', dLabel: `${D} cm`, aLabel: '' } },
+              prompt: `La diagonal $MN$ de un octaedro regular mide $${D}\\text{ cm}$. Calcula el volumen del octaedro.`,
               answerNum: vol,
               answerRaw: String(vol),
               formulasUsed: [
-                { name: 'Arista del octaedro conjugado', tex: 'l = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo circunscrito y $l$ la del octaedro inscrito.' },
-                { name: 'Volumen del octaedro regular', tex: 'V_{\\text{oct}} = \\frac{l^3\\sqrt{2}}{3} = \\frac{a^3}{6}', note: 'Equivale a la sexta parte del volumen del cubo que lo contiene.' },
+                { name: 'Diagonal del octaedro regular', tex: 'D = a\\sqrt{2}', note: 'Las tres diagonales del octaedro son perpendiculares y miden $a\\sqrt{2}$.' },
+                { name: 'Volumen en función de la diagonal', tex: 'V = \\frac{a^3\\sqrt{2}}{3} = \\frac{D^3}{6}', note: 'Dos pirámides cuadrangulares de base $a^2$ y altura $D/2$.' },
               ],
               steps: [
-                { title: 'Hallar la arista del octaedro inscrito', text: 'La arista $l$ del octaedro une los centros de dos caras contiguas del cubo, formando un triángulo rectángulo isósceles de catetos $a/2$:', tex: `l = \\frac{a\\sqrt{2}}{2} = \\frac{${a}\\sqrt{2}}{2} = ${3 * k}\\sqrt{2}\\text{ cm}` },
-                { title: 'Descomponer en dos pirámides', text: 'El octaedro se divide por su plano ecuatorial en dos pirámides cuadrangulares de base $l^2 = \\frac{a^2}{2}$ y altura $\\frac{a}{2}$.' },
-                { title: 'Calcular el volumen total', text: 'Sumamos el volumen de ambas pirámides (o aplicamos directamente $V_{\\text{oct}} = \\frac{a^3}{6}$):', tex: `V_{\\text{oct}} = 2\\cdot\\frac{1}{3}\\left(\\frac{a^2}{2}\\right)\\left(\\frac{a}{2}\\right) = \\frac{a^3}{6} = \\frac{${a}^3}{6} = ${vol}\\text{ cm}^3` },
+                { title: 'Expresar el volumen en función de $D$', text: 'Como $a = \\frac{D}{\\sqrt{2}}$, sustituimos en $V = \\frac{a^3\\sqrt{2}}{3}$:', tex: `V = \\frac{D^3}{6}` },
+                { title: 'Calcular el volumen', text: `Con $D = ${D}\\text{ cm}$:`, tex: `V = \\frac{${D}^3}{6} = ${vol}\\text{ cm}^3` },
               ],
-              tip: 'El octaedro conjugado ocupa exactamente $1/6$ del volumen del cubo; memorizar $V = a^3/6$ ahorra mucho tiempo en examen.',
-              hint: `Octaedro inscrito en cubo de arista ${a} cm: V = a³/6 = ${vol} cm³.`,
+              tip: 'Conocida la diagonal $D$ de un octaedro regular, su volumen es directamente $D^3/6$.',
+              hint: `V = D³/6 = ${D}³/6 = ${vol} cm³.`,
               ...opt,
             };
           }
 
-          const a = randInt(3, 12);
+          const k = randInt(1, 8);
+          const a = 3 * k;
+          const coef = 9 * k * k * k;
+          const ansTex = `${coef}\\sqrt{2}`;
+          const ansRaw = `${coef}√2`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(2),
+            distractors: [
+              { tex: `${coef * 3}\\sqrt{2}`, raw: `${coef * 3}√2`, num: coef * 3 * Math.sqrt(2) },
+              { tex: `${coef}\\sqrt{3}`, raw: `${coef}√3`, num: coef * Math.sqrt(3) },
+              { tex: `${Math.max(1, Math.round(coef / 3))}\\sqrt{2}`, raw: `${Math.max(1, Math.round(coef / 3))}√2`, num: Math.max(1, Math.round(coef / 3)) * Math.sqrt(2) },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del octaedro regular desde su arista',
+            graphKey: 'octaedro',
+            unit: 'cm³',
+            tex: 'V = \\frac{a^3\\sqrt{2}}{3}',
+            params: { a },
+            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'diag', dLabel: 'D', aLabel: `${a} cm` } },
+            prompt: `Calcula el volumen exacto de un octaedro regular cuya arista mide $a = ${a}\\text{ cm}$.`,
+            answerNum: coef * Math.sqrt(2),
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Volumen del octaedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{3}', note: 'Donde $a$ es la longitud de la arista.' },
+            ],
+            steps: [
+              { title: 'Sustituir la arista en la fórmula', text: `Para $a = ${a}\\text{ cm}$:`, tex: `V = \\frac{${a}^3\\sqrt{2}}{3} = ${ansTex}\\text{ cm}^3` },
+            ],
+            tip: 'El volumen del octaedro regular es exactamente 4 veces el volumen del tetraedro regular de igual arista.',
+            hint: `V = a³√2/3 = ${a}³√2/3 = ${ansRaw} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'octaedro_centro_cara') {
+          const k = randInt(1, 10);
+          const a = 6 * k;
+          const ansTex = k === 1 ? '\\sqrt{6}' : `${k}\\sqrt{6}`;
+          const ansRaw = k === 1 ? '√6' : `${k}√6`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: k * Math.sqrt(6),
+            distractors: [
+              { tex: k === 1 ? '\\sqrt{3}' : `${k}\\sqrt{3}`, raw: k === 1 ? '√3' : `${k}√3`, num: k * Math.sqrt(3) },
+              { tex: k === 1 ? '\\sqrt{2}' : `${k}\\sqrt{2}`, raw: k === 1 ? '√2' : `${k}√2`, num: k * Math.sqrt(2) },
+              { tex: `${2 * k}\\sqrt{6}`, raw: `${2 * k}√6`, num: 2 * k * Math.sqrt(6) },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Distancia del centro del octaedro al baricentro de una cara',
+            graphKey: 'octaedro',
+            unit: 'cm',
+            tex: 'd = \\frac{a\\sqrt{6}}{6}',
+            params: { a },
+            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'centro_cara', dLabel: 'x' } },
+            prompt: `En un octaedro regular de arista $a = ${a}\\text{ cm}$, calcula la distancia $OK$ desde su centro $O$ hasta el baricentro $K$ de una de sus caras.`,
+            answerNum: k * Math.sqrt(6),
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Inradio del octaedro regular', tex: 'd = \\frac{a\\sqrt{6}}{6}', note: 'Equivale al radio de la esfera inscrita en el octaedro.' },
+            ],
+            steps: [
+              { title: 'Igualar volumen por caras y por pirámides', text: 'El volumen total es 8 veces la pirámide de base cara ($\\frac{a^2\\sqrt{3}}{4}$) y altura $d$:', tex: `\\frac{a^3\\sqrt{2}}{3} = 8\\cdot\\frac{1}{3}\\cdot\\frac{a^2\\sqrt{3}}{4}\\cdot d \\implies d = \\frac{a\\sqrt{6}}{6}` },
+              { title: 'Evaluar para $a = ' + a + '\\text{ cm}$', text: 'Reemplazando:', tex: `d = \\frac{${a}\\sqrt{6}}{6} = ${ansTex}\\text{ cm}` },
+            ],
+            tip: 'La distancia del centro del octaedro a cualquiera de sus caras es el inradio $r = a\\sqrt{6}/6$.',
+            hint: `d = a√6/6 = ${a}√6/6 = ${ansRaw} cm.`,
+            ...opt,
+          };
+        }
+
+        // conjugado_en_cubo
+        const askArea = Math.random() < 0.5;
+        if (askArea) {
+          const a = randInt(2, 16);
           const coef = a * a;
           const ansTex = `${coef}\\sqrt{3}`;
           const ansRaw = `${coef}√3`;
@@ -6665,587 +6977,535 @@
             correctRaw: ansRaw,
             correctNum: coef * Math.sqrt(3),
             distractors: [
-              { tex: `${2 * coef}\\sqrt{3}`, raw: `${2 * coef}√3`, num: 2 * coef * Math.sqrt(3) },
-              { tex: formatFrac(coef, 2) + '\\sqrt{3}', raw: `${coef / 2}√3`, num: (coef / 2) * Math.sqrt(3) },
+              { tex: `${Math.max(1, Math.round(coef / 2))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 2))}√3`, num: Math.max(1, Math.round(coef / 2)) * Math.sqrt(3) },
+              { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
               { tex: `${coef}\\sqrt{2}`, raw: `${coef}√2`, num: coef * Math.sqrt(2) },
             ],
             unit: 'cm²',
           });
           return {
-            title: 'Área total del octaedro conjugado inscrito',
+            title: 'Área total del octaedro conjugado inscrito en un cubo',
             graphKey: 'octaedro',
             unit: 'cm²',
-            tex: 'l = \\frac{a\\sqrt{2}}{2},\\; A_{\\text{oct}} = 2l^2\\sqrt{3} = a^2\\sqrt{3}',
+            tex: 'b = \\frac{a\\sqrt{2}}{2},\\; A_{\\text{oct}} = 2b^2\\sqrt{3} = a^2\\sqrt{3}',
             params: { a },
-            prompt: `Un octaedro regular tiene sus vértices en los centros de las seis caras de un cubo de $${a}\\text{ cm}$ de arista. Halla el área total exacta del octaedro.`,
+            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'conjugado', aLabel: `${a} cm` } },
+            prompt: `Un octaedro regular tiene sus vértices en los centros de las 6 caras de un cubo de arista $a = ${a}\\text{ cm}$. Calcula el área total del octaedro.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
             formulasUsed: [
-              { name: 'Arista del octaedro conjugado', tex: 'l = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del cubo y $l$ la del octaedro inscrito.' },
-              { name: 'Área total del octaedro regular', tex: 'A_{\\text{oct}} = 8\\cdot\\frac{l^2\\sqrt{3}}{4} = 2l^2\\sqrt{3}', note: 'El octaedro está formado por $8$ triángulos equiláteros congruentes de lado $l$.' },
+              { name: 'Arista del octaedro conjugado', tex: 'b = \\frac{a\\sqrt{2}}{2}', note: 'Distancia entre los centros de dos caras adyacentes del cubo.' },
+              { name: 'Área total del octaedro', tex: 'A_{\\text{oct}} = 8\\cdot\\frac{b^2\\sqrt{3}}{4} = 2b^2\\sqrt{3} = a^2\\sqrt{3}', note: 'Al sustituir $b = a\\sqrt{2}/2$ se simplifica a $a^2\\sqrt{3}$.' },
             ],
             steps: [
-              { title: 'Relacionar las aristas $l$ y $a$', text: 'Cada arista $l$ del octaedro une centros de caras adyacentes del cubo, por lo que mide la mitad de la diagonal de una cara:', tex: `l = \\frac{a\\sqrt{2}}{2} \\implies l^2 = \\frac{a^2}{2}` },
-              { title: 'Expresar el área de las $8$ caras', text: 'El área total de un octaedro regular es $8$ veces el área de un triángulo equilátero de lado $l$, es decir $2l^2\\sqrt{3}$.' },
-              { title: 'Sustituir $a = ' + a + '\\text{ cm}$', text: 'Reemplazamos $l^2 = a^2/2$ para obtener el área exacta:', tex: `A_{\\text{oct}} = 2\\left(\\frac{${a}^2}{2}\\right)\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
+              { title: 'Hallar la arista $b$ del octaedro', text: 'La distancia entre centros de caras adyacentes es:', tex: `b = \\frac{a\\sqrt{2}}{2} = \\frac{${a}\\sqrt{2}}{2}\\text{ cm}` },
+              { title: 'Calcular el área total del octaedro', text: 'Con 8 caras equiláteras de lado $b$:', tex: `A_{\\text{oct}} = 2b^2\\sqrt{3} = a^2\\sqrt{3} = ${ansTex}\\text{ cm}^2` },
             ],
-            tip: 'En función de la arista $a$ del cubo, el área del octaedro inscrito se simplifica directamente a $a^2\\sqrt{3}$.',
-            hint: `l = a√2/2 → A = 2l²√3 = a²√3 = ${ansRaw} cm².`,
+            tip: 'El área del octaedro conjugado de un cubo de arista $a$ es siempre $a^2\\sqrt{3}$.',
+            hint: `A_oct = a²√3 = ${a}²√3 = ${ansRaw} cm².`,
             ...opt,
           };
         }
 
-        if (Math.random() < 0.45) {
-          const d = randInt(3, 14);
-          const areaT = 4 * d * d;
-          const opt = buildSmartOptions({
-            correctTex: String(areaT),
-            correctRaw: String(areaT),
-            correctNum: areaT,
-            distractors: [
-              { tex: String(6 * d * d), raw: String(6 * d * d), num: 6 * d * d },
-              { tex: String(2 * d * d), raw: String(2 * d * d), num: 2 * d * d },
-              { tex: String(8 * d * d), raw: String(8 * d * d), num: 8 * d * d },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Área total del cubo desde distancia centro-vértice',
-            graphKey: 'cubo',
-            unit: 'cm²',
-            tex: 'd = \\frac{a\\sqrt{6}}{2} \\implies A_T = 6a^2 = 4d^2',
-            params: { a: Math.max(2, Math.round((2 * d) / Math.sqrt(6))) },
-            prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, $O$ es el centro de la cara $CDHG$ y la distancia $AO$ mide $${d}\\text{ cm}$. Calcula el área total del hexaedro.`,
-            answerNum: areaT,
-            answerRaw: String(areaT),
-            formulasUsed: [
-              { name: 'Pitágoras en el espacio (centro-vértice)', tex: 'd^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2}', note: 'Donde $a$ es la arista del cubo y $d$ la distancia del centro de una cara a un vértice opuesto.' },
-              { name: 'Área total del hexaedro regular', tex: 'A_T = 6a^2', note: 'Suma de las áreas de las $6$ caras cuadradas de lado $a$.' },
-            ],
-            steps: [
-              { title: 'Formar el triángulo rectángulo auxiliar', text: 'Proyectamos el segmento $AO$ sobre la cara $CDHG$ (o bajamos la perpendicular desde $O$ a la arista $AD$): los catetos miden la arista $a$ y la semidiagonal de una cara $\\frac{a\\sqrt{2}}{2}$.' },
-              { title: 'Aplicar Pitágoras en el espacio', text: 'Relacionamos $d = AO$ con la arista $a$:', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = a^2 + \\frac{a^2}{2} = \\frac{3a^2}{2}` },
-              { title: 'Despejar $6a^2$ sin hallar $a$', text: `Multiplicamos por $4$ ambos lados para obtener directamente el área total ($6a^2 = 4d^2$):`, tex: `A_T = 6a^2 = 4(${d})^2 = ${areaT}\\text{ cm}^2` },
-            ],
-            tip: 'No necesitas despejar $a$ con radicales: de $d^2 = \\frac{3}{2}a^2$ pasa directo a $A_T = 6a^2 = 4d^2$.',
-            hint: `d² = 3a²/2 → A_T = 6a² = 4d² = 4(${d}²) = ${areaT} cm².`,
-            ...opt,
-          };
-        }
-
-        const k = randInt(2, 7);
-        const a = 2 * k;
-        const dTex = `${k}\\sqrt{6}`;
-        const askVol = Math.random() < 0.5;
-        if (askVol) {
-          const vol = a * a * a;
-          const opt = buildSmartOptions({
-            correctTex: String(vol),
-            correctRaw: String(vol),
-            correctNum: vol,
-            distractors: [
-              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
-              { tex: String(Math.round(vol * 1.5)), raw: String(Math.round(vol * 1.5)), num: Math.round(vol * 1.5) },
-              { tex: String(4 * a * a), raw: String(4 * a * a), num: 4 * a * a },
-              { tex: String(a * a), raw: String(a * a), num: a * a },
-              { tex: String(vol / 2), raw: String(vol / 2), num: vol / 2 },
-            ],
-            unit: 'cm³',
-          });
-          return {
-            title: 'Hexaedro regular: distancia centro-vértice opuesto',
-            graphKey: 'cubo',
-            unit: 'cm³',
-            tex: 'd = \\frac{a\\sqrt{6}}{2},\\; V = a^3',
-            params: { a },
-            prompt: `En un cubo, la distancia desde el centro de una cara hasta un vértice de la cara opuesta mide $${dTex}\\text{ cm}$. Calcula el volumen del cubo.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            formulasUsed: [
-              { name: 'Distancia centro de cara a vértice opuesto', tex: 'd = \\frac{a\\sqrt{6}}{2}', note: 'Resulta de Pitágoras entre la arista $a$ y la semidiagonal de una cara $a\\sqrt{2}/2$.' },
-              { name: 'Volumen del cubo', tex: 'V = a^3', note: 'Donde $a$ es la longitud de la arista.' },
-            ],
-            steps: [
-              { title: 'Plantear el triángulo rectángulo espacial', text: 'El segmento $d$ es la hipotenusa de un triángulo rectángulo cuyos catetos son la arista $a$ (perpendicular entre caras opuestas) y la mitad de la diagonal de la cara ($\\frac{a\\sqrt{2}}{2}$):', tex: `d^2 = a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2 = \\frac{3a^2}{2} \\implies d = \\frac{a\\sqrt{6}}{2}` },
-              { title: 'Despejar la arista $a$', text: `Igualamos con el dato $d = ${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-              { title: 'Calcular el volumen del cubo', text: 'Elevamos la arista al cubo:', tex: `V = a^3 = ${a}^3 = ${vol}\\text{ cm}^3` },
-            ],
-            tip: 'No confundas la diagonal del cubo ($a\\sqrt{3}$) con la distancia centro-vértice opuesto ($a\\sqrt{6}/2$).',
-            hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → V = ${vol} cm³.`,
-            ...opt,
-          };
-        }
-
-        const areaT = 6 * a * a;
-        const opt = buildSmartOptions({
-          correctTex: String(areaT),
-          correctRaw: String(areaT),
-          correctNum: areaT,
-          distractors: [
-            { tex: String(4 * a * a), raw: String(4 * a * a), num: 4 * a * a },
-            { tex: String(8 * a * a), raw: String(8 * a * a), num: 8 * a * a },
-            { tex: String(3 * a * a), raw: String(3 * a * a), num: 3 * a * a },
-            { tex: String(12 * a * a), raw: String(12 * a * a), num: 12 * a * a },
-            { tex: String(2 * a * a), raw: String(2 * a * a), num: 2 * a * a },
-          ],
-          unit: 'cm²',
-        });
-        return {
-          title: 'Hexaedro regular: área total desde centro-vértice',
-          graphKey: 'cubo',
-          unit: 'cm²',
-          tex: 'd = \\frac{a\\sqrt{6}}{2},\\; A_T = 6a^2',
-          params: { a },
-          prompt: `En un hexaedro regular, la distancia del centro de una cara a un vértice de la cara opuesta es $${dTex}\\text{ cm}$. Halla el área total del hexaedro.`,
-          answerNum: areaT,
-          answerRaw: String(areaT),
-          formulasUsed: [
-            { name: 'Distancia centro de cara a vértice opuesto', tex: 'd = \\frac{a\\sqrt{6}}{2}', note: 'Donde $a$ es la arista del hexaedro regular.' },
-            { name: 'Área total del cubo', tex: 'A_T = 6a^2', note: 'Suma de las $6$ caras cuadradas congruentes.' },
-          ],
-          steps: [
-            { title: 'Relacionar $d$ con la arista $a$', text: 'Por Pitágoras entre una arista $a$ y la semidiagonal de una cara ($\\frac{a\\sqrt{2}}{2}$):', tex: `d = \\sqrt{a^2 + \\left(\\frac{a\\sqrt{2}}{2}\\right)^2} = \\frac{a\\sqrt{6}}{2}` },
-            { title: 'Despejar la arista $a$', text: `Igualamos con $${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{6}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-            { title: 'Calcular el área total', text: 'Multiplicamos por $6$ el área de una cara:', tex: `A_T = 6a^2 = 6(${a})^2 = ${areaT}\\text{ cm}^2` },
-          ],
-          tip: 'Verifica si el enunciado pide área total ($6a^2$) o volumen ($a^3$) antes de marcar la alternativa.',
-          hint: `d = a√6/2 = ${k}√6 → a = ${a} cm → A_T = 6(${a}²) = ${areaT} cm².`,
-          ...opt,
-        };
-      },
-    },
-
-    // 2. Tetraedro regular, octaedro regular y Teorema de Euler
-    {
-      tplId: 'pucp_esp_tetra_octa_euler',
-      topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado', 'deco'],
-      targets: ['tetra_aristas_opuestas', 'octa_diagonal', 'euler_caras'],
-      title: 'Tetraedro, octaedro y Teorema de Euler',
-      graphKey: 'tetraedro',
-      unit: 'cm³',
-      tex: 'd_{\\text{op}} = \\frac{a\\sqrt{2}}{2},\\; V_{\\text{oct}} = \\frac{D^3}{6},\\; C + V = A + 2',
-      build({ level, isDeco, targetId }) {
-        if (targetId === 'octa_diagonal') {
-          const k = randInt(1, 4);
-          const D = 6 * k;
-          const vol = (D * D * D) / 6;
-          const aApprox = Math.max(2, Math.round(D / Math.SQRT2));
-          const opt = buildSmartOptions({
-            correctTex: String(vol),
-            correctRaw: String(vol),
-            correctNum: vol,
-            distractors: [
-              { tex: String((D * D * D) / 3), raw: String((D * D * D) / 3), num: (D * D * D) / 3 },
-              { tex: String((D * D * D) / 2), raw: String((D * D * D) / 2), num: (D * D * D) / 2 },
-              { tex: String(D * D), raw: String(D * D), num: D * D },
-              { tex: String((D * D * D) / 12), raw: String((D * D * D) / 12), num: (D * D * D) / 12 },
-              { tex: String(2 * vol + D), raw: String(2 * vol + D), num: 2 * vol + D },
-            ],
-            unit: 'cm³',
-          });
-          return {
-            title: 'Volumen del octaedro regular dada su diagonal',
-            graphKey: 'octaedro',
-            unit: 'cm³',
-            tex: 'D = a\\sqrt{2},\\; V = \\frac{D^3}{6}',
-            params: { a: aApprox },
-            prompt: isDeco
-              ? `Un cristal tallado con forma de octaedro regular tiene una diagonal principal de $${D}\\text{ cm}$ entre vértices opuestos. Determina su volumen.`
-              : `En un octaedro regular, la distancia entre dos vértices opuestos es $${D}\\text{ cm}$. Calcula su volumen.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            formulasUsed: [
-              { name: 'Diagonal del octaedro regular', tex: 'D = a\\sqrt{2}', note: 'Donde $a$ es la arista del octaedro y $D$ la distancia entre vértices opuestos.' },
-              { name: 'Volumen del octaedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{3} = \\frac{D^3}{6}', note: 'El octaedro equivale a dos pirámides cuadrangulares de base $a^2 = D^2/2$ y altura $D/2$.' },
-            ],
-            steps: [
-              { title: 'Descomponer el octaedro por su plano ecuatorial', text: 'La diagonal $D = a\\sqrt{2}$ une dos vértices opuestos y es perpendicular al cuadrado central de lado $a$. Así, el sólido se divide en dos pirámides cuadrangulares iguales de altura $h = \\frac{D}{2}$.' },
-              { title: 'Expresar el volumen en función de $D$', text: 'Como $D = a\\sqrt{2} \\implies a^2 = \\frac{D^2}{2}$, sumamos ambas pirámides:', tex: `V = 2\\cdot\\frac{1}{3}a^2\\left(\\frac{D}{2}\\right) = \\frac{1}{3}\\left(\\frac{D^2}{2}\\right)D = \\frac{D^3}{6}` },
-              { title: 'Sustituir $D = ' + D + '\\text{ cm}$', text: 'Evaluamos la expresión directamente:', tex: `V = \\frac{${D}^3}{6} = ${vol}\\text{ cm}^3` },
-            ],
-            tip: 'Cuando te den la diagonal $D$ de un octaedro regular, usa $V = D^3/6$ directamente sin pasar por radicales en la arista.',
-            hint: `V = D³/6 = ${D}³/6 = ${vol} cm³.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'euler_caras') {
-          const c3 = 2 * randInt(2, 6);
-          const c4 = randInt(2, 6);
-          const c5 = 2 * randInt(1, 4);
-          const C = c3 + c4 + c5;
-          const A = (3 * c3 + 4 * c4 + 5 * c5) / 2;
-          const V = A + 2 - C;
-          const askV = Math.random() < 0.5;
-
-          if (askV) {
-            const opt = buildSmartOptions({
-              correctTex: String(V),
-              correctRaw: String(V),
-              correctNum: V,
-              distractors: [
-                { tex: String(A), raw: String(A), num: A },
-                { tex: String(A - C - 2), raw: String(A - C - 2), num: Math.max(1, A - C - 2) },
-                { tex: String(2 * A + 2 - C), raw: String(2 * A + 2 - C), num: 2 * A + 2 - C },
-              ],
-              unit: '',
-            });
-            return {
-              title: 'Teorema de Euler en poliedro convexo',
-              graphKey: 'dodecaedro',
-              unit: '',
-              tex: 'A = \\frac{\\sum k\\,c_k}{2},\\; C + V = A + 2',
-              params: { a: 4 },
-              prompt: `Un poliedro convexo está limitado por $${c3}$ regiones triangulares, $${c4}$ cuadrangulares y $${c5}$ pentagonales. ¿Cuántos vértices posee dicho poliedro?`,
-              answerNum: V,
-              answerRaw: String(V),
-              formulasUsed: [
-                { name: 'Conteo de aristas en un poliedro', tex: 'A = \\frac{3c_3 + 4c_4 + 5c_5}{2}', note: 'Cada arista es compartida por exactamente $2$ caras ($c_k$ es la cantidad de caras de $k$ lados).' },
-                { name: 'Teorema de Euler para poliedros convexos', tex: 'C + V = A + 2', note: 'Donde $C$ es el número de caras, $V$ de vértices y $A$ de aristas.' },
-              ],
-              steps: [
-                { title: 'Contar el total de caras $C$', text: 'Sumamos la cantidad de caras de cada tipo de polígono:', tex: `C = ${c3} + ${c4} + ${c5} = ${C}` },
-                { title: 'Calcular el número de aristas $A$', text: 'Multiplicamos cada tipo de cara por su número de lados y dividimos entre $2$ porque cada arista une dos caras:', tex: `A = \\frac{3(${c3}) + 4(${c4}) + 5(${c5})}{2} = \\frac{${2 * A}}{2} = ${A}` },
-                { title: 'Aplicar el Teorema de Euler', text: 'Despejamos los vértices $V$ de $C + V = A + 2$:', tex: `V = ${A} + 2 - ${C} = ${V}` },
-              ],
-              tip: 'Nunca olvides dividir entre $2$ al sumar los lados de todas las caras; si no divides, contarás cada arista dos veces.',
-              hint: `C = ${C}, A = ${A} → V = A + 2 − C = ${V}.`,
-              ...opt,
-            };
-          }
-
-          const opt = buildSmartOptions({
-            correctTex: String(c5),
-            correctRaw: String(c5),
-            correctNum: c5,
-            distractors: [
-              { tex: String(c5 + 2), raw: String(c5 + 2), num: c5 + 2 },
-              { tex: String(Math.max(1, c5 - 2)), raw: String(Math.max(1, c5 - 2)), num: Math.max(1, c5 - 2) },
-              { tex: String(c3 + c4), raw: String(c3 + c4), num: c3 + c4 },
-            ],
-            unit: '',
-          });
-          return {
-            title: 'Cálculo de caras faltantes por Euler',
-            graphKey: 'dodecaedro',
-            unit: '',
-            tex: 'C + V = A + 2,\\; 2A = 3c_3 + 4c_4 + 5c_5',
-            params: { a: 4 },
-            prompt: `Un poliedro convexo tiene $${V}$ vértices y sus caras son $${c3}$ triángulos, $${c4}$ cuadriláteros y $x$ pentágonos. Determina el valor de $x$.`,
-            answerNum: c5,
-            answerRaw: String(c5),
-            formulasUsed: [
-              { name: 'Conteo de aristas en función de $x$', tex: 'A = \\frac{\\sum k\\,c_k}{2}', note: 'Cada arista pertenece a $2$ caras simultáneamente.' },
-              { name: 'Teorema de Euler', tex: 'C + V = A + 2', note: 'Relaciona caras ($C$), vértices ($V$) y aristas ($A$) de todo poliedro convexo.' },
-            ],
-            steps: [
-              { title: 'Expresar $C$ y $A$ en términos de $x$', text: 'Planteamos el total de caras y la mitad de la suma de lados:', tex: `C = ${c3 + c4} + x,\\quad A = \\frac{3(${c3}) + 4(${c4}) + 5x}{2} = \\frac{${3 * c3 + 4 * c4} + 5x}{2}` },
-              { title: 'Sustituir en $C + V = A + 2$', text: 'Reemplazamos $C$, $V = ' + V + '$ y $A$:', tex: `(${c3 + c4} + x) + ${V} = \\frac{${3 * c3 + 4 * c4} + 5x}{2} + 2` },
-              { title: 'Despejar $x$', text: 'Multiplicamos toda la ecuación por $2$ para eliminar denominadores:', tex: `${2 * (c3 + c4 + V)} + 2x = ${3 * c3 + 4 * c4 + 4} + 5x \\implies 3x = ${3 * c5} \\implies x = ${c5}` },
-            ],
-            tip: 'Multiplica toda la ecuación de Euler por $2$ desde el inicio para trabajar solo con enteros y evitar errores de fracciones.',
-            hint: `C = ${c3 + c4}+x, A = (${3 * c3 + 4 * c4}+5x)/2 en C+V=A+2 → x = ${c5}.`,
-            ...opt,
-          };
-        }
-
-        if (Math.random() < 0.45) {
-          const k = randInt(1, 5);
-          const d = 3 * k;
-          const vol = (d * d * d) / 3;
-          const aApprox = Math.max(2, Math.round(d * Math.SQRT2));
-          const opt = buildSmartOptions({
-            correctTex: String(vol),
-            correctRaw: String(vol),
-            correctNum: vol,
-            distractors: [
-              { tex: String(d * d * d), raw: String(d * d * d), num: d * d * d },
-              { tex: String(Math.round((d * d * d) / 6)), raw: String(Math.round((d * d * d) / 6)), num: (d * d * d) / 6 },
-              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
-            ],
-            unit: 'cm³',
-          });
-          return {
-            title: 'Tetraedro regular desde segmento entre puntos medios',
-            graphKey: 'tetraedro',
-            unit: 'cm³',
-            tex: 'PQ = \\frac{a\\sqrt{2}}{2} = d \\implies V = \\frac{d^3}{3}',
-            params: { a: aApprox },
-            prompt: `En un tetraedro regular $A\\text{-}BCD$, $P$ y $Q$ son puntos medios de las aristas opuestas $AB$ y $CD$. Si $PQ = ${d}\\text{ cm}$, calcula el volumen exacto del tetraedro.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            formulasUsed: [
-              { name: 'Distancia entre aristas opuestas del tetraedro', tex: 'd = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del tetraedro regular y $d = PQ$ une los puntos medios de dos aristas opuestas.' },
-              { name: 'Volumen del tetraedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{12}', note: 'Al sustituir $a = d\\sqrt{2}$ se simplifica a $V = d^3/3$.' },
-            ],
-            steps: [
-              { title: 'Relacionar $PQ$ con la arista $a$', text: 'El segmento $PQ$ entre los puntos medios de dos aristas opuestas es perpendicular a ambas y mide $d = \\frac{a\\sqrt{2}}{2}$:', tex: `a = d\\sqrt{2} = ${d}\\sqrt{2}\\text{ cm}` },
-              { title: 'Sustituir en la fórmula del volumen', text: 'Reemplazamos $a = ' + d + '\\sqrt{2}$ en $V = \\frac{a^3\\sqrt{2}}{12}$:', tex: `V = \\frac{(${d}\\sqrt{2})^3\\sqrt{2}}{12} = \\frac{${d}^3\\cdot 2\\sqrt{2}\\cdot\\sqrt{2}}{12} = \\frac{${d}^3}{3}` },
-              { title: 'Calcular el valor numérico', text: 'Evaluamos para $d = ' + d + '\\text{ cm}$:', tex: `V = \\frac{${d}^3}{3} = ${vol}\\text{ cm}^3` },
-            ],
-            tip: 'Si conoces la distancia $d$ entre dos aristas opuestas de un tetraedro regular, su volumen siempre es $d^3/3$.',
-            hint: `a = d√2 → V = d³/3 = ${d}³/3 = ${vol} cm³.`,
-            ...opt,
-          };
-        }
-
-        const k = randInt(1, 4);
+        const k = randInt(1, 8);
         const a = 6 * k;
-        const dTex = `${3 * k}\\sqrt{2}`;
-        const coef = 18 * k * k * k;
-        const ansTex = `${coef}\\sqrt{2}`;
-        const ansRaw = `${coef}√2`;
-        const opt = buildSmartOptions({
-          correctTex: ansTex,
-          correctRaw: ansRaw,
-          correctNum: coef * Math.sqrt(2),
-          distractors: [
-            { tex: `${coef * 2}\\sqrt{2}`, raw: `${coef * 2}√2`, num: coef * 2 * Math.sqrt(2) },
-            { tex: `${Math.round(coef / 2)}\\sqrt{2}`, raw: `${Math.round(coef / 2)}√2`, num: (coef / 2) * Math.sqrt(2) },
-            { tex: `${coef}\\sqrt{3}`, raw: `${coef}√3`, num: coef * Math.sqrt(3) },
-          ],
-          unit: 'cm³',
-        });
-        return {
-          title: 'Tetraedro regular: distancia entre aristas opuestas',
-          graphKey: 'tetraedro',
-          unit: 'cm³',
-          tex: 'd = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{a^3\\sqrt{2}}{12}',
-          params: { a },
-          prompt: `En un tetraedro regular $A\\text{-}BCD$, la distancia entre dos aristas opuestas (cruzadas) mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
-          answerNum: coef * Math.sqrt(2),
-          answerRaw: ansRaw,
-          formulasUsed: [
-            { name: 'Distancia entre aristas opuestas', tex: 'd = \\frac{a\\sqrt{2}}{2}', note: 'Donde $a$ es la arista del tetraedro regular.' },
-            { name: 'Volumen del tetraedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{12}', note: 'Fórmula exacta del volumen en función de la arista $a$.' },
-          ],
-          steps: [
-            { title: 'Identificar la fórmula de la distancia mínima', text: 'La menor distancia entre dos aristas cruzadas opuestas de un tetraedro regular une sus puntos medios y vale:', tex: `d = \\frac{a\\sqrt{2}}{2}` },
-            { title: 'Despejar la arista $a$', text: `Igualamos con $${dTex}\\text{ cm}$:`, tex: `\\frac{a\\sqrt{2}}{2} = ${dTex} \\implies a = ${a}\\text{ cm}` },
-            { title: 'Calcular el volumen exacto', text: 'Sustituimos $a = ' + a + '\\text{ cm}$ en la fórmula del volumen:', tex: `V = \\frac{${a}^3\\sqrt{2}}{12} = ${ansTex}\\text{ cm}^3` },
-          ],
-          tip: 'En un tetraedro regular, no confundas la altura ($a\\sqrt{6}/3$) con la distancia entre aristas opuestas ($a\\sqrt{2}/2$).',
-          hint: `d = a√2/2 = ${3 * k}√2 → a = ${a} cm → V = a³√2/12 = ${ansRaw} cm³.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 3. Paralelepípedo rectangular (rectoedro)
-    {
-      tplId: 'pucp_esp_rectoedro',
-      topic: 'Geometría del Espacio',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['razon_pitagorica', 'tres_diagonales_caras', 'aristas_pa'],
-      title: 'Paralelepípedo rectangular (rectoedro)',
-      graphKey: 'prisma',
-      unit: 'cm³',
-      tex: 'D^2 = a^2 + b^2 + c^2,\\; A_T = 2(ab + bc + ac)',
-      build({ targetId }) {
-        if (targetId === 'tres_diagonales_caras') {
-          const a = randInt(2, 6);
-          const b = randInt(a + 1, 8);
-          const c = randInt(b + 1, 10);
-          const s1 = a * a + b * b;
-          const s2 = b * b + c * c;
-          const s3 = a * a + c * c;
-          const d1 = simplifySqrt(s1);
-          const d2 = simplifySqrt(s2);
-          const d3 = simplifySqrt(s3);
-          const vol = a * b * c;
-          const opt = buildSmartOptions({
-            correctTex: String(vol),
-            correctRaw: String(vol),
-            correctNum: vol,
-            distractors: [
-              { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
-              { tex: String(a * a + b * b + c * c), raw: String(a * a + b * b + c * c), num: a * a + b * b + c * c },
-              { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
-            ],
-            unit: 'cm³',
-          });
-          return {
-            title: 'Volumen de rectoedro dadas tres diagonales de caras',
-            graphKey: 'prisma',
-            unit: 'cm³',
-            tex: 'd_1^2 = a^2+b^2,\\; d_2^2 = b^2+c^2,\\; d_3^2 = a^2+c^2',
-            params: { n: 4, a: Math.round((a + b) / 2), h: c },
-            prompt: `Las diagonales de las tres caras distintas de un paralelepípedo rectangular miden $${d1.tex}\\text{ cm}$, $${d2.tex}\\text{ cm}$ y $${d3.tex}\\text{ cm}$. Calcula su volumen.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            formulasUsed: [
-              { name: 'Diagonales de las caras del rectoedro', tex: 'd_1^2 = a^2+b^2,\\quad d_2^2 = b^2+c^2,\\quad d_3^2 = a^2+c^2', note: 'Donde $a, b, c$ son las tres dimensiones (aristas) del paralelepípedo rectangular.' },
-              { name: 'Volumen del rectoedro', tex: 'V = a\\cdot b\\cdot c', note: 'Producto de sus tres dimensiones.' },
-            ],
-            steps: [
-              { title: 'Elevar al cuadrado las tres diagonales', text: 'Aplicamos el teorema de Pitágoras en cada una de las tres caras distintas:', tex: `a^2+b^2 = ${s1},\\quad b^2+c^2 = ${s2},\\quad a^2+c^2 = ${s3}` },
-              { title: 'Sumar las tres ecuaciones', text: 'Al sumar aparece dos veces cada cuadrado; dividimos entre $2$ para hallar $a^2+b^2+c^2$:', tex: `a^2+b^2+c^2 = \\frac{${s1}+${s2}+${s3}}{2} = ${a * a + b * b + c * c}` },
-              { title: 'Despejar $a, b, c$ y calcular el volumen', text: `Restando cada ecuación de la suma total obtenemos $a = ${a}\\text{ cm}$, $b = ${b}\\text{ cm}$ y $c = ${c}\\text{ cm}$:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
-            ],
-            tip: 'Sumar las tres ecuaciones $d_1^2, d_2^2, d_3^2$ y dividir entre $2$ te da la diagonal espacial al cuadrado ($a^2+b^2+c^2$) en un solo paso.',
-            hint: `a²+b²+c² = ${a * a + b * b + c * c} → a=${a}, b=${b}, c=${c} → V = ${vol} cm³.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'aristas_pa') {
-          const x = randInt(5, 11);
-          const r = randInt(1, Math.min(4, x - 3));
-          const a = x - r;
-          const b = x;
-          const c = x + r;
-          const sumEdges = 12 * x;
-          const areaT = 2 * (3 * x * x - r * r);
-          const vol = a * b * c;
-          const opt = buildSmartOptions({
-            correctTex: String(vol),
-            correctRaw: String(vol),
-            correctNum: vol,
-            distractors: [
-              { tex: String(x * x * x), raw: String(x * x * x), num: x * x * x },
-              { tex: String(areaT), raw: String(areaT), num: areaT },
-              { tex: String(vol + r * r), raw: String(vol + r * r), num: vol + r * r },
-            ],
-            unit: 'cm³',
-          });
-          return {
-            title: 'Paralelepípedo con aristas en progresión aritmética',
-            graphKey: 'prisma',
-            unit: 'cm³',
-            tex: 'a = x-r,\\; b = x,\\; c = x+r',
-            params: { n: 4, a: b, h: c },
-            prompt: `Las tres dimensiones de un paralelepípedo rectangular están en progresión aritmética. Si la suma de todas sus $12$ aristas es $${sumEdges}\\text{ cm}$ y su área total es $${areaT}\\text{ cm}^2$, halla su volumen.`,
-            answerNum: vol,
-            answerRaw: String(vol),
-            formulasUsed: [
-              { name: 'Suma de aristas del rectoedro', tex: 'S_{\\text{aristas}} = 4(a + b + c)', note: 'Un paralelepípedo tiene $4$ aristas de cada una de sus $3$ dimensiones.' },
-              { name: 'Área total y volumen del rectoedro', tex: 'A_T = 2(ab + bc + ac),\\quad V = abc', note: 'Con $a=x-r$, $b=x$, $c=x+r$ se cumple $ab+bc+ac = 3x^2-r^2$.' },
-            ],
-            steps: [
-              { title: 'Hallar el término central $x$', text: 'Representamos las aristas como $x-r$, $x$ y $x+r$. Como hay $4$ aristas de cada longitud:', tex: `4[(x-r) + x + (x+r)] = ${sumEdges} \\implies 12x = ${sumEdges} \\implies x = ${x}\\text{ cm}` },
-              { title: 'Calcular la razón $r$ usando el área total', text: 'Reemplazamos $x = ' + x + '$ en $A_T = 2(ab + bc + ac) = 2(3x^2 - r^2)$:', tex: `2(3(${x})^2 - r^2) = ${areaT} \\implies ${3 * x * x} - r^2 = ${areaT / 2} \\implies r = ${r}\\text{ cm}` },
-              { title: 'Calcular el volumen', text: `Las dimensiones son $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$:`, tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
-            ],
-            tip: 'Cuando tres términos están en progresión aritmética, escríbelos siempre como $x-r$, $x$, $x+r$ para que la razón $r$ se cancele al sumar.',
-            hint: `12x = ${sumEdges} → x = ${x}; 3x² − r² = ${areaT / 2} → r = ${r} → V = ${vol} cm³.`,
-            ...opt,
-          };
-        }
-
-        const [p, q, r, d0] = pickOne([
-          [1, 2, 2, 3],
-          [2, 3, 6, 7],
-          [3, 4, 12, 13],
-          [1, 4, 8, 9],
-          [2, 6, 9, 11],
-        ]);
-        const k = randInt(2, 5);
-        const a = p * k;
-        const b = q * k;
-        const c = r * k;
-        const D = d0 * k;
-        const askArea = Math.random() < 0.5;
-        if (askArea) {
-          const areaT = 2 * (a * b + b * c + a * c);
-          const opt = buildSmartOptions({
-            correctTex: String(areaT),
-            correctRaw: String(areaT),
-            correctNum: areaT,
-            distractors: [
-              { tex: String(areaT / 2), raw: String(areaT / 2), num: areaT / 2 },
-              { tex: String(D * D), raw: String(D * D), num: D * D },
-              { tex: String(2 * areaT), raw: String(2 * areaT), num: 2 * areaT },
-              { tex: String(areaT + 2 * a * b), raw: String(areaT + 2 * a * b), num: areaT + 2 * a * b },
-              { tex: String(Math.max(1, areaT - 2 * a * b)), raw: String(Math.max(1, areaT - 2 * a * b)), num: Math.max(1, areaT - 2 * a * b) },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Área total de rectoedro con diagonal espacial',
-            graphKey: 'prisma',
-            unit: 'cm²',
-            tex: 'D = \\sqrt{a^2+b^2+c^2},\\; A_T = 2(ab+bc+ac)',
-            params: { n: 4, a: Math.round((a + b) / 2), h: c },
-            prompt: `Las tres dimensiones de un paralelepípedo rectangular están en la razón $${p}:${q}:${r}$. Si su diagonal espacial mide $${D}\\text{ cm}$, calcula su área total.`,
-            answerNum: areaT,
-            answerRaw: String(areaT),
-            formulasUsed: [
-              { name: 'Diagonal espacial del rectoedro', tex: 'D^2 = a^2 + b^2 + c^2', note: 'Donde $a, b, c$ son las tres aristas perpendiculares entre sí.' },
-              { name: 'Área total del rectoedro', tex: 'A_T = 2(ab + bc + ac)', note: 'Suma del área de los $3$ pares de caras opuestas.' },
-            ],
-            steps: [
-              { title: 'Expresar las aristas con constante $k$', text: `Sean las dimensiones $${p}k$, $${q}k$ y $${r}k$. Aplicamos la fórmula de la diagonal espacial:`, tex: `(${p}k)^2 + (${q}k)^2 + (${r}k)^2 = ${D}^2 \\implies ${d0 * d0}k^2 = ${D * D} \\implies k = ${k}` },
-              { title: 'Hallar las dimensiones reales', text: `Multiplicamos por $k = ${k}$: $a = ${a}\\text{ cm}$, $b = ${b}\\text{ cm}$ y $c = ${c}\\text{ cm}$.` },
-              { title: 'Calcular el área total', text: 'Reemplazamos en $A_T = 2(ab + bc + ac)$:', tex: `A_T = 2(${a}\\cdot${b} + ${b}\\cdot${c} + ${a}\\cdot${c}) = ${areaT}\\text{ cm}^2` },
-            ],
-            tip: 'En razones pitagóricas espaciales ($1:2:2 \\to 3$, $2:3:6 \\to 7$, $3:4:12 \\to 13$), recuerda multiplicar cada término por $k$ antes de calcular el área.',
-            hint: `(${p}²+${q}²+${r}²)k² = ${D}² → k = ${k} → A_T = ${areaT} cm².`,
-            ...opt,
-          };
-        }
-
-        const vol = a * b * c;
+        const vol = (a * a * a) / 6;
         const opt = buildSmartOptions({
           correctTex: String(vol),
           correctRaw: String(vol),
           correctNum: vol,
           distractors: [
-            { tex: String(2 * vol), raw: String(2 * vol), num: 2 * vol },
-            { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
-            { tex: String(p * q * r), raw: String(p * q * r), num: p * q * r },
-            { tex: String(vol + a * b), raw: String(vol + a * b), num: vol + a * b },
-            { tex: String(Math.max(1, vol - a * b)), raw: String(Math.max(1, vol - a * b)), num: Math.max(1, vol - a * b) },
+            { tex: String(a * a * a), raw: String(a * a * a), num: a * a * a },
+            { tex: String(Math.round(vol * 2)), raw: String(Math.round(vol * 2)), num: Math.round(vol * 2) },
+            { tex: String(Math.max(1, Math.round(vol / 2))), raw: String(Math.max(1, Math.round(vol / 2))), num: Math.max(1, Math.round(vol / 2)) },
           ],
           unit: 'cm³',
         });
         return {
-          title: 'Volumen de rectoedro por razón pitagórica espacial',
-          graphKey: 'prisma',
+          title: 'Volumen del octaedro conjugado inscrito en un cubo',
+          graphKey: 'octaedro',
           unit: 'cm³',
-          tex: 'D = k\\sqrt{p^2+q^2+r^2},\\; V = abc',
-          params: { n: 4, a: Math.round((a + b) / 2), h: c },
-          prompt: `En un rectoedro, sus tres dimensiones son proporcionales a $${p}$, $${q}$ y $${r}$. Si su diagonal mide $${D}\\text{ cm}$, determina su volumen.`,
+          tex: 'V_{\\text{oct}} = \\frac{a^3}{6}',
+          params: { a },
+          diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'conjugado', aLabel: `${a} cm` } },
+          prompt: `Se unen los centros de las seis caras de un cubo de arista $a = ${a}\\text{ cm}$ formando un octaedro regular inscrito. Calcula el volumen del octaedro.`,
           answerNum: vol,
           answerRaw: String(vol),
           formulasUsed: [
-            { name: 'Diagonal espacial del rectoedro', tex: 'D = \\sqrt{a^2 + b^2 + c^2}', note: 'Donde $a, b, c$ son las dimensiones del paralelepípedo.' },
-            { name: 'Volumen del rectoedro', tex: 'V = a\\cdot b\\cdot c', note: 'Producto de las tres aristas concurrentes.' },
+            { name: 'Volumen del octaedro conjugado', tex: 'V_{\\text{oct}} = \\frac{D^3}{6} = \\frac{a^3}{6}', note: 'La diagonal del octaedro inscrito coincide con la arista $a$ del cubo.' },
           ],
           steps: [
-            { title: 'Hallar la constante de proporcionalidad $k$', text: `Planteamos $a = ${p}k$, $b = ${q}k$, $c = ${r}k$ en la diagonal espacial:`, tex: `D = k\\sqrt{${p}^2 + ${q}^2 + ${r}^2} = ${d0}k = ${D} \\implies k = ${k}` },
-            { title: 'Obtener las tres dimensiones', text: `Sustituyendo $k = ${k}$, las aristas miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$.` },
-            { title: 'Calcular el volumen', text: 'Multiplicamos las tres dimensiones:', tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            { title: 'Identificar la diagonal del octaedro', text: 'La distancia entre centros de caras opuestas del cubo es $D = a = ' + a + '\\text{ cm}$.' },
+            { title: 'Aplicar $V = D^3/6$', text: 'Calculamos el volumen:', tex: `V_{\\text{oct}} = \\frac{${a}^3}{6} = ${vol}\\text{ cm}^3` },
           ],
-          tip: 'Memoriza la terna $1^2+2^2+2^2=3^2$ y $2^2+3^2+6^2=7^2$: aparecen constantemente en rectoedros PUCP.',
-          hint: `D = ${d0}k = ${D} → k = ${k} → V = ${a}·${b}·${c} = ${vol} cm³.`,
+          tip: 'El volumen del octaedro conjugado es exactamente la sexta parte del volumen del cubo ($V_{\\text{cubo}}/6$).',
+          hint: `V_oct = a³/6 = ${a}³/6 = ${vol} cm³.`,
           ...opt,
         };
       },
     },
 
-    // 4. Prismas regulares, desarrollos laterales y depósitos DECO
+    // 4. Teorema de Euler, suma de ángulos faciales y poliedros DECO (sin SVG, unit: '')
     {
-      tplId: 'pucp_esp_prisma_desarrollo_deco',
+      tplId: 'pdf4_pol_euler_deco',
       topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado', 'deco'],
-      targets: ['desarrollo_triangular', 'desarrollo_hexagonal', 'deposito_deco'],
-      title: 'Prismas regulares, desarrollos y depósitos DECO',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['euler_caras_vertices', 'euler_suma_angulos', 'balon_futbol_deco'],
+      title: 'Teorema de Euler y conteo poliédrico',
+      graphKey: 'dodecaedro',
+      unit: '',
+      tex: 'C + V = A + 2,\\; 2A = \\sum k F_k,\\; \\sum \\measuredangle = 360^\\circ(V - 2)',
+      build({ level, targetId }) {
+        if (targetId === 'euler_caras_vertices') {
+          const [f3, f4, f5, f6] = pickOne([
+            [4, 2, 0, 0], [4, 4, 0, 0], [6, 3, 0, 0], [8, 2, 0, 0], [8, 6, 0, 0],
+            [2, 5, 0, 0], [4, 0, 4, 0], [6, 0, 2, 0], [2, 4, 2, 0], [0, 6, 2, 0],
+            [4, 2, 2, 0], [6, 2, 2, 0], [0, 4, 4, 0], [2, 2, 4, 0], [4, 4, 2, 0],
+            [0, 6, 0, 2], [2, 3, 0, 2], [4, 0, 0, 4], [6, 0, 0, 2], [0, 8, 0, 2],
+            [4, 3, 2, 1], [6, 2, 0, 3], [8, 0, 4, 0], [10, 2, 0, 2], [4, 6, 2, 0],
+          ]);
+          const C = f3 + f4 + f5 + f6;
+          const A = (3 * f3 + 4 * f4 + 5 * f5 + 6 * f6) / 2;
+          const V = A + 2 - C;
+          const parts = [];
+          if (f3) parts.push(`${f3}$ regiones triangulares`);
+          if (f4) parts.push(`${f4}$ cuadrangulares`);
+          if (f5) parts.push(`${f5}$ pentagonales`);
+          if (f6) parts.push(`${f6}$ hexagonales`);
+          const desc = parts.join(', ').replace(/, ([^,]+)$/, ' y $1');
+          const opt = buildSmartOptions({
+            correctTex: String(V),
+            correctRaw: String(V),
+            correctNum: V,
+            distractors: [
+              { tex: String(A), raw: String(A), num: A },
+              { tex: String(V + 2), raw: String(V + 2), num: V + 2 },
+              { tex: String(Math.max(4, V - 2)), raw: String(Math.max(4, V - 2)), num: Math.max(4, V - 2) },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Número de vértices por el teorema de Euler',
+            graphKey: 'dodecaedro',
+            unit: '',
+            tex: '2A = \\sum kF_k,\\; C + V = A + 2',
+            params: { C, A, V },
+            diagram: null,
+            prompt: `Un poliedro convexo está limitado por $${desc}. Calcula el número de vértices del poliedro.`,
+            answerNum: V,
+            answerRaw: String(V),
+            formulasUsed: [
+              { name: 'Conteo de aristas por caras', tex: '2A = 3F_3 + 4F_4 + 5F_5 + 6F_6', note: 'Cada arista es compartida por dos caras.' },
+              { name: 'Teorema de Euler', tex: 'C + V = A + 2', note: 'Relaciona caras ($C$), vértices ($V$) y aristas ($A$).' },
+            ],
+            steps: [
+              { title: 'Contar caras $C$ y aristas $A$', text: 'Sumamos las caras y aplicamos $2A = \\sum kF_k$:', tex: `C = ${C},\\quad 2A = ${2 * A} \\implies A = ${A}` },
+              { title: 'Aplicar Euler para hallar $V$', text: 'Despejamos $V = A + 2 - C$:', tex: `V = ${A} + 2 - ${C} = ${V}` },
+            ],
+            tip: 'Siempre divide entre 2 la suma total de lados de todas las caras para obtener el número de aristas.',
+            hint: `C = ${C}, A = ${A} → V = ${A} + 2 − ${C} = ${V}.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'euler_suma_angulos') {
+          const V = randInt(6, 26);
+          const sumaDeg = 360 * (V - 2);
+          const opt = buildSmartOptions({
+            correctTex: String(V),
+            correctRaw: String(V),
+            correctNum: V,
+            distractors: [
+              { tex: String(V + 2), raw: String(V + 2), num: V + 2 },
+              { tex: String(Math.max(4, V - 2)), raw: String(Math.max(4, V - 2)), num: Math.max(4, V - 2) },
+              { tex: String(V + 4), raw: String(V + 4), num: V + 4 },
+            ],
+            unit: '',
+          });
+          return {
+            title: 'Vértices desde la suma de ángulos interiores de caras',
+            graphKey: 'dodecaedro',
+            unit: '',
+            tex: '\\sum \\measuredangle = 360^\\circ(V - 2)',
+            params: { V },
+            diagram: null,
+            prompt: `La suma de las medidas de todos los ángulos interiores de las caras de un poliedro convexo es $${sumaDeg}^\\circ$. ¿Cuántos vértices tiene el poliedro?`,
+            answerNum: V,
+            answerRaw: String(V),
+            formulasUsed: [
+              { name: 'Suma de ángulos de caras', tex: '\\sum \\measuredangle = 360^\\circ(V - 2)', note: 'Fórmula de Descartes-Euler en función del número de vértices $V$.' },
+            ],
+            steps: [
+              { title: 'Igualar con $360^\\circ(V - 2)$', text: 'Dividimos la suma total entre $360^\\circ$:', tex: `360^\\circ(V - 2) = ${sumaDeg}^\\circ \\implies V - 2 = ${V - 2}` },
+              { title: 'Despejar $V$', text: 'Sumamos 2:', tex: `V = ${V}` },
+            ],
+            tip: 'Recuerda el $-2$ en $360^\\circ(V - 2)$: para un tetraedro ($V=4$) la suma es $720^\\circ$.',
+            hint: `${sumaDeg} / 360 + 2 = ${V}.`,
+            ...opt,
+          };
+        }
+
+        // balon_futbol_deco
+        const [P, H] = pickOne([
+          [12, 20], [12, 10], [12, 8], [12, 14], [12, 16],
+          [12, 22], [12, 24], [12, 26], [12, 30], [12, 12],
+          [12, 6], [12, 4], [12, 18], [12, 28], [12, 32],
+          [10, 15], [8, 12], [6, 8], [14, 21], [16, 24],
+          [12, 34], [12, 36], [12, 38], [12, 40], [12, 42],
+        ]);
+        const C = P + H;
+        const A = (5 * P + 6 * H) / 2;
+        const V = A + 2 - C;
+        const opt = buildSmartOptions({
+          correctTex: String(V),
+          correctRaw: String(V),
+          correctNum: V,
+          distractors: [
+            { tex: String(A), raw: String(A), num: A },
+            { tex: String(C), raw: String(C), num: C },
+            { tex: String(V + 4), raw: String(V + 4), num: V + 4 },
+          ],
+          unit: '',
+        });
+        return {
+          title: 'Modelo geométrico de un balón de fútbol (DECO)',
+          graphKey: 'dodecaedro',
+          unit: '',
+          tex: 'C = P + H,\\; 2A = 5P + 6H,\\; V = A + 2 - C',
+          params: { P, H },
+          diagram: null,
+          prompt: `Un diseñador fabrica un balón geodésico poliédrico cociendo $${P}$ paneles pentagonales regulares y $${H}$ paneles hexagonales regulares. ¿Cuántos vértices (nudos de costura) tiene el balón?`,
+          answerNum: V,
+          answerRaw: String(V),
+          formulasUsed: [
+            { name: 'Conteo de aristas y caras', tex: 'C = P + H,\\quad A = \\frac{5P + 6H}{2}', note: 'Cada costura une dos paneles.' },
+            { name: 'Teorema de Euler', tex: 'V = A + 2 - C', note: 'Válido para todo poliedro convexo o esfera geodésica.' },
+          ],
+          steps: [
+            { title: 'Calcular caras $C$ y aristas $A$', text: 'Contamos paneles y costuras:', tex: `C = ${P} + ${H} = ${C},\\quad A = \\frac{5(${P}) + 6(${H})}{2} = ${A}` },
+            { title: 'Hallar el número de vértices $V$', text: 'Aplicamos Euler:', tex: `V = ${A} + 2 - ${C} = ${V}` },
+          ],
+          tip: 'En un balón clásico ($P=12, H=20$), hay $C=32$ caras, $A=90$ aristas y $V=60$ vértices.',
+          hint: `C = ${C}, A = ${A} → V = ${V}.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 5. Prisma triangular recto, regular y punto medio M
+    {
+      tplId: 'pdf4_pri_recto_regular',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['prisma_tri_eq_vol_at', 'prisma_tri_rect_vol', 'prisma_tri_punto_m'],
+      title: 'Prisma triangular recto y punto medio lateral',
       graphKey: 'prisma',
       unit: 'cm³',
-      tex: 'D_{\\text{lat}} = \\sqrt{P_{\\text{base}}^2 + h^2},\\; 1\\text{ L} = 1000\\text{ cm}^3',
+      tex: 'V = B\\cdot h,\\; A_T = A_L + 2B,\\; AM = \\frac{L\\sqrt{5}}{2}',
       build({ level, targetId }) {
-        if (targetId === 'desarrollo_triangular') {
-          const [p, q, r] = pickOne([
-            [6, 8, 10],
-            [12, 5, 13],
-            [18, 24, 30],
+        if (targetId === 'prisma_tri_eq_vol_at') {
+          const k = randInt(1, 8);
+          const a = 2 * k;
+          const h = randInt(3, 18);
+          const coef = k * k * h;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+              { tex: `${Math.max(1, Math.round(coef / 3))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 3))}√3`, num: Math.max(1, Math.round(coef / 3)) * Math.sqrt(3) },
+              { tex: String(3 * a * h), raw: String(3 * a * h), num: 3 * a * h },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del prisma triangular regular',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
+            params: { a, h },
+            diagram: { type: 'pdf4_esp_prisma_tri', data: { mode: 'regular', aLabel: `${a} cm`, hLabel: `${h} cm` } },
+            prompt: `Calcula el volumen de un prisma triangular regular cuya arista básica mide $${a}\\text{ cm}$ y su altura mide $${h}\\text{ cm}$.`,
+            answerNum: coef * Math.sqrt(3),
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Área de la base equilátera', tex: 'B = \\frac{a^2\\sqrt{3}}{4}', note: 'La base es un triángulo equilátero de lado $a$.' },
+              { name: 'Volumen del prisma recto', tex: 'V = B\\cdot h', note: 'Producto del área de la base por la altura.' },
+            ],
+            steps: [
+              { title: 'Calcular el área de la base', text: `Con $a = ${a}\\text{ cm}$:`, tex: `B = \\frac{${a}^2\\sqrt{3}}{4} = ${k * k}\\sqrt{3}\\text{ cm}^2` },
+              { title: 'Multiplicar por la altura $h$', text: `Con $h = ${h}\\text{ cm}$:`, tex: `V = ${k * k}\\sqrt{3}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+            ],
+            tip: 'En un prisma regular, las bases son polígonos regulares y las aristas laterales son perpendiculares a las bases.',
+            hint: `B = ${k * k}√3 cm² → V = ${k * k}√3 · ${h} = ${ansRaw} cm³.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'prisma_tri_rect_vol') {
+          const [a0, b0] = pickOne([
+            [3, 4], [5, 12], [6, 8], [8, 15], [7, 24], [9, 12], [10, 24], [12, 16],
           ]);
-          const k = randInt(1, 3);
-          const perim = p * k;
+          const h = randInt(4, 20);
+          const vol = ((a0 * b0) / 2) * h;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(a0 * b0 * h), raw: String(a0 * b0 * h), num: a0 * b0 * h },
+              { tex: String(Math.round(vol / 3)), raw: String(Math.round(vol / 3)), num: Math.round(vol / 3) },
+              { tex: String((a0 + b0) * h), raw: String((a0 + b0) * h), num: (a0 + b0) * h },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del prisma triangular recto de base rectángula',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'V = \\frac{ab}{2}\\cdot h',
+            params: { a: a0, b: b0, h },
+            diagram: { type: 'pdf4_esp_prisma_tri', data: { mode: 'recto', aLabel: `${a0} cm`, bLabel: `${b0} cm`, hLabel: `${h} cm` } },
+            prompt: `La base de un prisma recto es un triángulo rectángulo cuyos catetos miden $${a0}\\text{ cm}$ y $${b0}\\text{ cm}$. Si la altura del prisma es $${h}\\text{ cm}$, calcula su volumen.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            formulasUsed: [
+              { name: 'Área del triángulo rectángulo', tex: 'B = \\frac{a\\cdot b}{2}', note: 'Semiproducto de los catetos.' },
+              { name: 'Volumen del prisma', tex: 'V = B\\cdot h', note: 'Área de la base por la altura.' },
+            ],
+            steps: [
+              { title: 'Hallar el área de la base', text: 'Multiplicamos los catetos y dividimos entre 2:', tex: `B = \\frac{${a0}\\cdot${b0}}{2} = ${(a0 * b0) / 2}\\text{ cm}^2` },
+              { title: 'Calcular el volumen', text: `Multiplicamos por $h = ${h}\\text{ cm}$:`, tex: `V = ${(a0 * b0) / 2}\\cdot ${h} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'No confundas el área lateral con el volumen ni olvides dividir entre 2 el producto de los catetos.',
+            hint: `V = (${a0}·${b0}/2)·${h} = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        // prisma_tri_punto_m
+        const [ab0, ac0, l0] = pickOne([
+          [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41],
+        ]);
+        const k = pickOne([2, 4, 6, 8, 10]);
+        const swap = Math.random() < 0.5;
+        const catDado = (swap ? ac0 : ab0) * k;
+        const catOtro = (swap ? ab0 : ac0) * k;
+        const dadoName = swap ? 'AC' : 'AB';
+        const otroName = swap ? 'AB' : 'AC';
+        const L = l0 * k;
+        const halfL = L / 2;
+        const amTex = `${halfL}\\sqrt{5}`;
+        const amRaw = `${halfL}√5`;
+        const vol = (catDado * catOtro * L) / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
+          distractors: [
+            { tex: String(catDado * catOtro * L), raw: String(catDado * catOtro * L), num: catDado * catOtro * L },
+            { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
+            { tex: String(vol + L * L), raw: String(vol + L * L), num: vol + L * L },
+          ],
+          unit: 'cm³',
+        });
+        return {
+          title: 'Prisma triangular recto con cara cuadrada y punto medio M',
+          graphKey: 'prisma',
+          unit: 'cm³',
+          tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
+          params: { a: catDado, b: catOtro, h: L },
+          diagram: {
+            type: 'pdf4_esp_prisma_tri',
+            data: {
+              mode: 'punto_m',
+              amLabel: `${amRaw} cm`,
+              [swap ? 'acLabel' : 'abLabel']: `${catDado} cm`,
+            },
+          },
+          prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $${dadoName} = ${catDado}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
+          answerNum: vol,
+          answerRaw: String(vol),
+          formulasUsed: [
+            { name: 'Mediana relativa a la hipotenusa', tex: 'AM\' = \\frac{BC}{2} = \\frac{L}{2}', note: 'En $\\triangle ABC$ recto en $A$, la mediana al punto medio $M\'$ de $BC = L$ mide $L/2$.' },
+            { name: 'Pitágoras en $\\triangle AM\'M$ y volumen', tex: 'AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2},\\quad V = \\frac{AB\\cdot AC}{2}\\cdot L', note: '$L$ es tanto la hipotenusa de la base como la altura del prisma.' },
+          ],
+          steps: [
+            { title: 'Hallar el lado $L$ del cuadrado $EBCF$', text: 'Proyectando $M$ al punto medio $M\'$ de $BC$, tenemos $AM\' = L/2$ y $MM\' = L$:', tex: `AM = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
+            { title: 'Hallar el otro cateto de la base', text: `En $\\triangle ABC$ con hipotenusa $BC = ${L}\\text{ cm}$ y $${dadoName} = ${catDado}\\text{ cm}$:`, tex: `${otroName} = \\sqrt{${L}^2 - ${catDado}^2} = ${catOtro}\\text{ cm}` },
+            { title: 'Calcular el volumen del prisma', text: 'Área de la base por altura $L$:', tex: `V = \\frac{${catDado}\\cdot${catOtro}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
+          ],
+          tip: 'Proyecta siempre el punto medio superior sobre la arista inferior paralela para formar un triángulo rectángulo en el espacio.',
+          hint: `AM = L√5/2 → L = ${L}, ${otroName} = ${catOtro} cm → V = ${vol} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 6. Rectoedro: proporciones con terna 3D, diagonales de caras y progresión aritmética
+    {
+      tplId: 'pdf4_pri_rectoedro',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['rectoedro_prop_diag', 'rectoedro_diag_caras', 'rectoedro_pa_at'],
+      title: 'Rectoedro: diagonal espacial, diagonales de caras y área total',
+      graphKey: 'prisma',
+      unit: 'cm²',
+      tex: 'D^2 = a^2 + b^2 + c^2,\\; A_T = 2(ab + bc + ac),\\; V = abc',
+      build({ level, targetId }) {
+        if (targetId === 'rectoedro_prop_diag') {
+          const [p, q, r, d0] = pickOne([
+            [1, 2, 2, 3], [2, 3, 6, 7], [3, 4, 12, 13], [1, 4, 8, 9], [2, 6, 9, 11], [4, 4, 7, 9],
+          ]);
+          const k = randInt(1, 6);
+          const a = p * k, b = q * k, c = r * k, D = d0 * k;
+          const at = 2 * (a * b + b * c + a * c);
+          const opt = buildSmartOptions({
+            correctTex: String(at),
+            correctRaw: String(at),
+            correctNum: at,
+            distractors: [
+              { tex: String(a * b * c), raw: String(a * b * c), num: a * b * c },
+              { tex: String(a * b + b * c + a * c), raw: String(a * b + b * c + a * c), num: a * b + b * c + a * c },
+              { tex: String(at + 2 * k * k), raw: String(at + 2 * k * k), num: at + 2 * k * k },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área total del rectoedro con dimensiones proporcionales',
+            graphKey: 'prisma',
+            unit: 'cm²',
+            tex: 'D = \\sqrt{a^2 + b^2 + c^2},\\; A_T = 2(ab + bc + ac)',
+            params: { a, b, c },
+            diagram: { type: 'pdf4_esp_rectoedro', data: { mode: 'diagonal', dLabel: `${D} cm`, aLabel: `${p}k`, bLabel: `${q}k`, cLabel: `${r}k` } },
+            prompt: `Las dimensiones de un rectoedro son proporcionales a $${p}$, $${q}$ y $${r}$. Si su diagonal espacial mide $${D}\\text{ cm}$, calcula su área total.`,
+            answerNum: at,
+            answerRaw: String(at),
+            formulasUsed: [
+              { name: 'Diagonal del rectoedro', tex: 'D^2 = a^2 + b^2 + c^2', note: 'Generalización 3D del teorema de Pitágoras.' },
+              { name: 'Área total del rectoedro', tex: 'A_T = 2(ab + bc + ac)', note: 'Suma de las seis caras rectangulares.' },
+            ],
+            steps: [
+              { title: 'Hallar la constante de proporcionalidad $k$', text: `Sea $(a, b, c) = (${p}k, ${q}k, ${r}k)$:`, tex: `D = k\\sqrt{${p}^2 + ${q}^2 + ${r}^2} = ${d0}k = ${D} \\implies k = ${k}` },
+              { title: 'Calcular las aristas y el área total', text: `Las aristas son $${a}$, $${b}$ y $${c}\\text{ cm}$:`, tex: `A_T = 2(${a}\\cdot${b} + ${b}\\cdot${c} + ${a}\\cdot${c}) = ${at}\\text{ cm}^2` },
+            ],
+            tip: 'Reconocer ternas pitagóricas 3D como $(1,2,2)\\to 3$, $(2,3,6)\\to 7$ o $(3,4,12)\\to 13$ ahorra mucho tiempo.',
+            hint: `${d0}k = ${D} → k = ${k} → A_T = ${at} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'rectoedro_diag_caras') {
+          const [a, b, c] = pickOne([
+            [3, 4, 12], [6, 8, 15], [5, 12, 16], [6, 8, 10], [4, 6, 12],
+            [8, 15, 20], [9, 12, 20], [3, 6, 8], [4, 8, 10], [5, 10, 12],
+          ]);
+          const d1Sq = a * a + b * b;
+          const d2Sq = b * b + c * c;
+          const d3Sq = a * a + c * c;
+          const d1 = simplifySqrt(d1Sq);
+          const d2 = simplifySqrt(d2Sq);
+          const d3 = simplifySqrt(d3Sq);
+          const vol = a * b * c;
+          const opt = buildSmartOptions({
+            correctTex: String(vol),
+            correctRaw: String(vol),
+            correctNum: vol,
+            distractors: [
+              { tex: String(2 * (a * b + b * c + a * c)), raw: String(2 * (a * b + b * c + a * c)), num: 2 * (a * b + b * c + a * c) },
+              { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
+              { tex: String(vol + a * b), raw: String(vol + a * b), num: vol + a * b },
+            ],
+            unit: 'cm³',
+          });
+          return {
+            title: 'Volumen del rectoedro desde las diagonales de tres caras',
+            graphKey: 'prisma',
+            unit: 'cm³',
+            tex: 'a^2+b^2=d_1^2,\\; b^2+c^2=d_2^2,\\; a^2+c^2=d_3^2,\\; V = abc',
+            params: { a, b, c },
+            diagram: { type: 'pdf4_esp_rectoedro', data: { mode: 'caras', d1Label: d1.raw, d2Label: d2.raw, d3Label: d3.raw } },
+            prompt: `Las diagonales de tres caras concurrentes de un rectoedro miden $${d1.tex}\\text{ cm}$, $${d2.tex}\\text{ cm}$ y $${d3.tex}\\text{ cm}$. Calcula el volumen del rectoedro.`,
+            answerNum: vol,
+            answerRaw: String(vol),
+            formulasUsed: [
+              { name: 'Sistema de diagonales de caras', tex: 'a^2+b^2=d_1^2,\\; b^2+c^2=d_2^2,\\; a^2+c^2=d_3^2', note: 'Sumando las tres ecuaciones se obtiene $2(a^2+b^2+c^2) = d_1^2+d_2^2+d_3^2$.' },
+              { name: 'Volumen del rectoedro', tex: 'V = abc', note: 'Producto de sus tres dimensiones.' },
+            ],
+            steps: [
+              { title: 'Hallar $a^2 + b^2 + c^2$', text: 'Sumamos los cuadrados de las tres diagonales:', tex: `a^2 + b^2 + c^2 = \\frac{${d1Sq} + ${d2Sq} + ${d3Sq}}{2} = ${(d1Sq + d2Sq + d3Sq) / 2}` },
+              { title: 'Despejar $a$, $b$, $c$ y calcular el volumen', text: 'Restando cada par de caras se obtiene $a=' + a + '$, $b=' + b + '$, $c=' + c + '$:', tex: `V = ${a}\\cdot${b}\\cdot${c} = ${vol}\\text{ cm}^3` },
+            ],
+            tip: 'Suma los cuadrados de las 3 diagonales de cara y divide entre 2 para hallar $D^2 = a^2 + b^2 + c^2$.',
+            hint: `a = ${a}, b = ${b}, c = ${c} → V = ${vol} cm³.`,
+            ...opt,
+          };
+        }
+
+        // rectoedro_pa_at
+        const m = randInt(4, 14);
+        const r = randInt(1, Math.min(4, m - 2));
+        const a = m - r, b = m, c = m + r;
+        const sumaAristas = 12 * m;
+        const diagSq = a * a + b * b + c * c;
+        const dSimp = simplifySqrt(diagSq);
+        const at = 2 * (a * b + b * c + a * c);
+        const opt = buildSmartOptions({
+          correctTex: String(at),
+          correctRaw: String(at),
+          correctNum: at,
+          distractors: [
+            { tex: String(a * b * c), raw: String(a * b * c), num: a * b * c },
+            { tex: String(6 * m * m), raw: String(6 * m * m), num: 6 * m * m },
+            { tex: String(at + 2 * r * r), raw: String(at + 2 * r * r), num: at + 2 * r * r },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Área total del rectoedro en progresión aritmética',
+          graphKey: 'prisma',
+          unit: 'cm²',
+          tex: 'D^2 = (m-r)^2 + m^2 + (m+r)^2 = 3m^2 + 2r^2,\\; A_T = 2(3m^2 - r^2)',
+          params: { a, b, c },
+          diagram: { type: 'pdf4_esp_rectoedro', data: { mode: 'diagonal', dLabel: dSimp.raw, aLabel: 'm−r', bLabel: 'm', cLabel: 'm+r' } },
+          prompt: `Las tres dimensiones de un rectoedro están en progresión aritmética. Si la suma de todas sus aristas es $${sumaAristas}\\text{ cm}$ y su diagonal mide $${dSimp.tex}\\text{ cm}$, calcula su área total.`,
+          answerNum: at,
+          answerRaw: String(at),
+          formulasUsed: [
+            { name: 'Suma de las 12 aristas', tex: '4(a + b + c) = 12m', note: 'Con dimensiones $m-r, m, m+r$.' },
+            { name: 'Identidad para $A_T$ y $D^2$', tex: 'D^2 = 3m^2 + 2r^2,\\quad A_T = 6m^2 - 2r^2', note: 'Permite hallar $A_T$ usando $(a+b+c)^2 = D^2 + A_T$.' },
+          ],
+          steps: [
+            { title: 'Hallar la suma $a + b + c$', text: 'Dividimos la suma de las 12 aristas entre 4:', tex: `a + b + c = \\frac{${sumaAristas}}{4} = ${3 * m}\\text{ cm}` },
+            { title: 'Usar la identidad $(a+b+c)^2 = D^2 + A_T$', text: 'Despejamos $A_T$ directamente:', tex: `A_T = ${3 * m}^2 - ${diagSq} = ${9 * m * m} - ${diagSq} = ${at}\\text{ cm}^2` },
+          ],
+          tip: 'La identidad $(a+b+c)^2 = a^2+b^2+c^2 + 2(ab+bc+ac) = D^2 + A_T$ resuelve el problema en una línea.',
+          hint: `(a+b+c)² = D² + A_T → A_T = ${3 * m}² − ${diagSq} = ${at} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    // 7. Desarrollo lateral del prisma y prisma oblicuo con inradio
+    {
+      tplId: 'pdf4_pri_desarrollo_oblicuo',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['desarrollo_tri_eq', 'desarrollo_hex_cuad', 'prisma_oblicuo_inradio'],
+      title: 'Desarrollo lateral de prismas y prisma oblicuo',
+      graphKey: 'prisma',
+      unit: 'cm³',
+      tex: '2p = \\sqrt{D^2 - h^2},\\; V = A_{SR}\\cdot l = \\frac{A_L\\cdot r}{2}',
+      build({ level, targetId }) {
+        if (targetId === 'desarrollo_tri_eq') {
+          const [perim, h, D] = pickOne([
+            [6, 8, 10], [12, 5, 13], [12, 9, 15], [12, 16, 20],
+            [18, 24, 30], [24, 7, 25], [24, 10, 26], [30, 16, 34], [36, 15, 39],
+          ]);
           const a = perim / 3;
-          const h = q * k;
-          const D = r * k;
           const coef = (a * a * h) / 4;
           const ansTex = `${coef}\\sqrt{3}`;
           const ansRaw = `${coef}√3`;
@@ -7254,48 +7514,43 @@
             correctRaw: ansRaw,
             correctNum: coef * Math.sqrt(3),
             distractors: [
-              { tex: `${a * a * h}\\sqrt{3}`, raw: `${a * a * h}√3`, num: a * a * h * Math.sqrt(3) },
-              { tex: `${Math.round(coef / 2)}\\sqrt{3}`, raw: `${Math.round(coef / 2)}√3`, num: (coef / 2) * Math.sqrt(3) },
               { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+              { tex: `${Math.max(1, Math.round(coef / 2))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 2))}√3`, num: Math.max(1, Math.round(coef / 2)) * Math.sqrt(3) },
+              { tex: String(perim * h), raw: String(perim * h), num: perim * h },
             ],
             unit: 'cm³',
           });
           return {
-            title: 'Prisma triangular regular desde su desarrollo lateral',
+            title: 'Volumen de prisma triangular desde su desarrollo lateral',
             graphKey: 'prisma',
             unit: 'cm³',
-            tex: 'P_{\\text{base}} = 3a,\\; V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
-            params: { n: 3, a, h },
-            prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de $${h}\\text{ cm}$ de altura cuya diagonal mide $${D}\\text{ cm}$. Calcula el volumen exacto del prisma.`,
+            tex: '3a = \\sqrt{D^2 - h^2},\\; V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
+            params: { a, h },
+            diagram: { type: 'pdf4_esp_desarrollo_prisma', data: { n: 3, dLabel: `${D} cm`, hLabel: `${h} cm` } },
+            prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de altura $${h}\\text{ cm}$ y diagonal $${D}\\text{ cm}$. Calcula el volumen del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
             formulasUsed: [
-              { name: 'Desarrollo lateral de un prisma recto', tex: 'D_{\\text{lat}}^2 = P_{\\text{base}}^2 + h^2', note: 'Al abrir la superficie lateral se forma un rectángulo de base igual al perímetro $P_{\\text{base}}$ y altura $h$.' },
-              { name: 'Volumen del prisma triangular regular', tex: 'V = \\frac{a^2\\sqrt{3}}{4}\\cdot h', note: 'Donde $a$ es la arista básica del triángulo equilátero y $h$ la altura del prisma.' },
+              { name: 'Base del desarrollo lateral', tex: '2p_{\\text{base}} = 3a = \\sqrt{D^2 - h^2}', note: 'El ancho del rectángulo desplegado es el perímetro de la base.' },
+              { name: 'Volumen del prisma triangular regular', tex: 'V = \\frac{a^2\\sqrt{3}}{4}\\cdot h', note: 'Área de la base equilátera por la altura.' },
             ],
             steps: [
-              { title: 'Hallar el perímetro de la base por Pitágoras', text: 'El desarrollo lateral es un rectángulo cuya base coincide con el perímetro del triángulo equilátero ($P_{\\text{base}} = 3a$) y su altura es $h = ' + h + '\\text{ cm}$:', tex: `3a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
-              { title: 'Calcular el área de la base equilátera', text: `Con arista básica $a = ${a}\\text{ cm}$, el área de la base triangular es:`, tex: `A_B = \\frac{a^2\\sqrt{3}}{4} = \\frac{${a}^2\\sqrt{3}}{4} = ${(a * a) / 4}\\sqrt{3}\\text{ cm}^2` },
-              { title: 'Multiplicar por la altura del prisma', text: `Calculamos el volumen $V = A_B\\cdot h$:`, tex: `V = \\frac{${a}^2\\sqrt{3}}{4}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+              { title: 'Hallar el perímetro y la arista básica $a$', text: 'Por Pitágoras en el desarrollo rectangular:', tex: `3a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { title: 'Calcular el volumen del prisma', text: `Con $a = ${a}\\text{ cm}$ y $h = ${h}\\text{ cm}$:`, tex: `V = \\frac{${a}^2\\sqrt{3}}{4}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
             ],
-            tip: 'Al desenrollar un prisma recto, la base del rectángulo es el perímetro completo de la base ($3a$ si es triangular, $6a$ si es hexagonal), no una sola arista.',
-            hint: `Perímetro = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
+            tip: 'La diagonal del desarrollo lateral forma un triángulo rectángulo con la altura del prisma y el perímetro de la base.',
+            hint: `3a = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
             ...opt,
           };
         }
 
-        if (targetId === 'desarrollo_hexagonal') {
-          const [p, q, r] = pickOne([
-            [12, 5, 13],
-            [12, 16, 20],
-            [24, 7, 25],
+        if (targetId === 'desarrollo_hex_cuad') {
+          const [perim, h, D] = pickOne([
+            [12, 5, 13], [12, 9, 15], [12, 16, 20], [18, 24, 30],
+            [24, 7, 25], [24, 10, 26], [30, 16, 34], [36, 15, 39], [24, 18, 30],
           ]);
-          const k = randInt(1, 2);
-          const perim = p * k;
           const a = perim / 6;
-          const h = q * k;
-          const D = r * k;
-          const coef = ((3 * a * a) / 2) * h;
+          const coef = (3 * a * a * h) / 2;
           const ansTex = `${coef}\\sqrt{3}`;
           const ansRaw = `${coef}√3`;
           const opt = buildSmartOptions({
@@ -7303,82 +7558,209 @@
             correctRaw: ansRaw,
             correctNum: coef * Math.sqrt(3),
             distractors: [
-              { tex: `${a * a * h}\\sqrt{3}`, raw: `${a * a * h}√3`, num: a * a * h * Math.sqrt(3) },
-              { tex: `${2 * coef}\\sqrt{3}`, raw: `${2 * coef}√3`, num: 2 * coef * Math.sqrt(3) },
-              { tex: `${(3 * a * a) / 2}\\sqrt{3}`, raw: `${(3 * a * a) / 2}√3`, num: ((3 * a * a) / 2) * Math.sqrt(3) },
+              { tex: `${Math.max(1, Math.round(coef / 3))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 3))}√3`, num: Math.max(1, Math.round(coef / 3)) * Math.sqrt(3) },
+              { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+              { tex: String(perim * h), raw: String(perim * h), num: perim * h },
             ],
             unit: 'cm³',
           });
           return {
-            title: 'Prisma hexagonal regular desde su desarrollo lateral',
+            title: 'Volumen de prisma hexagonal desde su desarrollo lateral',
             graphKey: 'prisma',
             unit: 'cm³',
-            tex: 'P_{\\text{base}} = 6a,\\; V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
-            params: { n: 6, a, h },
-            prompt: `Al desarrollar la superficie lateral de un prisma hexagonal regular se obtiene un rectángulo de $${h}\\text{ cm}$ de altura y $${D}\\text{ cm}$ de diagonal. Determina el volumen exacto del prisma.`,
+            tex: '6a = \\sqrt{D^2 - h^2},\\; V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
+            params: { a, h },
+            diagram: { type: 'pdf4_esp_desarrollo_prisma', data: { n: 6, dLabel: `${D} cm`, hLabel: `${h} cm` } },
+            prompt: `El desarrollo de la superficie lateral de un prisma hexagonal regular es un rectángulo de altura $${h}\\text{ cm}$ y diagonal $${D}\\text{ cm}$. Calcula el volumen del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
             formulasUsed: [
-              { name: 'Desarrollo lateral del prisma recto', tex: 'P_{\\text{base}} = \\sqrt{D_{\\text{lat}}^2 - h^2}', note: 'En un prisma hexagonal regular, $P_{\\text{base}} = 6a$.' },
-              { name: 'Volumen del prisma hexagonal regular', tex: 'V = \\left(6\\cdot\\frac{a^2\\sqrt{3}}{4}\\right)h = \\frac{3a^2\\sqrt{3}}{2}\\cdot h', note: 'El hexágono regular equivale a $6$ triángulos equiláteros de lado $a$.' },
+              { name: 'Perímetro de la base hexagonal', tex: '6a = \\sqrt{D^2 - h^2}', note: 'Ancho del desarrollo lateral.' },
+              { name: 'Volumen del prisma hexagonal regular', tex: 'V = 6\\cdot\\frac{a^2\\sqrt{3}}{4}\\cdot h = \\frac{3a^2\\sqrt{3}}{2}\\cdot h', note: 'Seis triángulos equiláteros en la base.' },
             ],
             steps: [
-              { title: 'Obtener el perímetro de la base hexagonal', text: 'En el rectángulo del desarrollo lateral aplicamos Pitágoras para hallar la base $6a$:', tex: `6a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
-              { title: 'Calcular el área del hexágono regular', text: `Un hexágono regular de lado $a = ${a}\\text{ cm}$ equivale a $6$ triángulos equiláteros:`, tex: `A_B = \\frac{3(${a})^2\\sqrt{3}}{2} = ${(3 * a * a) / 2}\\sqrt{3}\\text{ cm}^2` },
-              { title: 'Calcular el volumen del prisma', text: `Multiplicamos el área de la base por la altura $h = ${h}\\text{ cm}$:`, tex: `V = \\frac{3(${a})^2\\sqrt{3}}{2}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
+              { title: 'Hallar la arista básica $a$', text: 'Calculamos el perímetro de la base:', tex: `6a = \\sqrt{${D}^2 - ${h}^2} = ${perim}\\text{ cm} \\implies a = ${a}\\text{ cm}` },
+              { title: 'Calcular el volumen del prisma', text: `Sustituimos $a = ${a}$ y $h = ${h}$:`, tex: `V = \\frac{3(${a})^2\\sqrt{3}}{2}\\cdot ${h} = ${ansTex}\\text{ cm}^3` },
             ],
-            tip: 'En un prisma hexagonal regular, divide el perímetro obtenido entre $6$ para hallar $a$, y usa $A_B = \\frac{3}{2}a^2\\sqrt{3}$.',
-            hint: `6a = √(${D}²−${h}²) = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
+            tip: 'Un hexágono regular de lado $a$ equivale a 6 triángulos equiláteros de lado $a$.',
+            hint: `6a = ${perim} → a = ${a} cm → V = ${ansRaw} cm³.`,
             ...opt,
           };
         }
 
-        const [a, b, hAgua] = pickOne([
-          [25, 40, 12],
-          [20, 50, 14],
-          [25, 20, 16],
-          [40, 50, 15],
-          [20, 25, 18],
-          [50, 50, 12],
-        ]);
-        const mult = randInt(1, 3);
-        const hW = hAgua + mult * 2;
-        const freeH = randInt(4, 14);
-        const H = hW + freeH;
-        const litros = (a * b * hW) / 1000;
+        // prisma_oblicuo_inradio
+        const al = randInt(12, 48) * 2;
+        const r = randInt(2, 9);
+        const vol = (al * r) / 2;
         const opt = buildSmartOptions({
-          correctTex: String(freeH),
-          correctRaw: String(freeH),
-          correctNum: freeH,
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
           distractors: [
-            { tex: String(hW), raw: String(hW), num: hW },
-            { tex: String(Math.max(1, Math.round(H - hW / 2))), raw: String(Math.max(1, Math.round(H - hW / 2))), num: Math.max(1, Math.round(H - hW / 2)) },
-            { tex: String(freeH + Math.max(2, Math.round(hW / 3))), raw: String(freeH + Math.max(2, Math.round(hW / 3))), num: freeH + Math.max(2, Math.round(hW / 3)) },
-            { tex: String(H), raw: String(H), num: H },
-            { tex: String(freeH + 3), raw: String(freeH + 3), num: freeH + 3 },
+            { tex: String(al * r), raw: String(al * r), num: al * r },
+            { tex: String(Math.max(1, Math.round(vol / 2))), raw: String(Math.max(1, Math.round(vol / 2))), num: Math.max(1, Math.round(vol / 2)) },
+            { tex: String(vol + al), raw: String(vol + al), num: vol + al },
           ],
-          unit: 'cm',
+          unit: 'cm³',
         });
         return {
-          title: 'Altura libre al borde en vasija prismática (DECO)',
+          title: 'Volumen del prisma oblicuo con inradio de la sección recta',
           graphKey: 'prisma',
-          unit: 'cm',
-          tex: 'V = a\\cdot b\\cdot h_{\\text{agua}},\\; 1\\text{ L} = 1000\\text{ cm}^3',
-          params: { n: 4, a: Math.round((a + b) / 2), h: H },
-          prompt: `Un acuario rectangular de $${a}\\text{ cm}$ de ancho, $${b}\\text{ cm}$ de largo y $${H}\\text{ cm}$ de altura contiene exactamente $${litros}\\text{ litros}$ de agua. ¿A cuántos centímetros del borde superior llega el nivel del agua?`,
-          answerNum: freeH,
-          answerRaw: String(freeH),
+          unit: 'cm³',
+          tex: 'V = A_{SR}\\cdot l = (p_{SR}\\cdot r)\\cdot l = \\frac{A_L\\cdot r}{2}',
+          params: { al, r },
+          diagram: null,
+          prompt: `En un prisma oblicuo, el área de su superficie lateral es $${al}\\text{ cm}^2$ y la circunferencia inscrita en su sección recta tiene radio $r = ${r}\\text{ cm}$. Calcula el volumen del prisma.`,
+          answerNum: vol,
+          answerRaw: String(vol),
           formulasUsed: [
-            { name: 'Conversión de litros a centímetros cúbicos', tex: '1\\text{ L} = 1000\\text{ cm}^3', note: 'Equivalencia necesaria para trabajar todas las dimensiones en centímetros.' },
-            { name: 'Volumen de líquido en prisma rectangular', tex: 'V_{\\text{agua}} = a\\cdot b\\cdot h_{\\text{agua}}', note: 'Donde $a$ y $b$ son los lados de la base y $h_{\\text{agua}}$ la altura que alcanza el agua.' },
+            { name: 'Área lateral del prisma oblicuo', tex: 'A_L = 2p_{SR}\\cdot l', note: 'Donde $2p_{SR}$ es el perímetro de la sección recta y $l$ la arista lateral.' },
+            { name: 'Área de la sección recta con inradio', tex: 'A_{SR} = p_{SR}\\cdot r \\implies V = A_{SR}\\cdot l = \\frac{A_L\\cdot r}{2}', note: 'Todo polígono circunscrito tiene área igual al semiperímetro por el inradio.' },
           ],
           steps: [
-            { title: 'Convertir los litros a $\\text{cm}^3$', text: 'Como las dimensiones del acuario están en centímetros, multiplicamos por $1000$:', tex: `V_{\\text{agua}} = ${litros} \\times 1000 = ${litros * 1000}\\text{ cm}^3` },
-            { title: 'Calcular la altura del agua $h_{\\text{agua}}$', text: `Dividimos el volumen de agua entre el área de la base ($${a}\\times ${b}\\text{ cm}^2$):`, tex: `h_{\\text{agua}} = \\frac{${litros * 1000}}{${a}\\cdot${b}} = ${hW}\\text{ cm}` },
-            { title: 'Restar de la altura total del acuario', text: 'La distancia desde la superficie del agua hasta el borde superior es:', tex: `h_{\\text{libre}} = ${H} - ${hW} = ${freeH}\\text{ cm}` },
+            { title: 'Relacionar $A_L$ y $A_{SR}$', text: 'Como $A_L = 2p_{SR}\\cdot l$ y $A_{SR} = p_{SR}\\cdot r$, multiplicamos por $l$:', tex: `V = A_{SR}\\cdot l = \\frac{(2p_{SR}\\cdot l)\\cdot r}{2} = \\frac{A_L\\cdot r}{2}` },
+            { title: 'Calcular el volumen', text: `Con $A_L = ${al}\\text{ cm}^2$ y $r = ${r}\\text{ cm}$:`, tex: `V = \\frac{${al}\\cdot${r}}{2} = ${vol}\\text{ cm}^3` },
           ],
-          tip: 'Convierte siempre los litros a $\\text{cm}^3$ ($\\times 1000$) y revisa si preguntan por el nivel del agua o por el espacio libre hasta el borde.',
-          hint: `V = ${litros * 1000} cm³ → h_agua = ${hW} cm → libre = ${H} − ${hW} = ${freeH} cm.`,
+          tip: 'En cualquier prisma oblicuo con sección recta circunscrita a una circunferencia de radio $r$, se cumple $V = A_L\\cdot r/2$.',
+          hint: `V = A_L·r/2 = ${al}·${r}/2 = ${vol} cm³.`,
+          ...opt,
+        };
+      },
+    },
+
+    // 8. Vasija con litros, piscina hexagonal y pozo triangular (DECO, sin SVG)
+    {
+      tplId: 'pdf4_pri_vasija_piscina_deco',
+      topic: 'Geometría del Espacio',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['vasija_litros_deco', 'piscina_hexagonal_deco', 'pozo_triangular_deco'],
+      title: 'Aplicaciones de prismas y rectoedros (DECO)',
+      graphKey: 'prisma',
+      unit: 'cm',
+      tex: '1\\text{ L} = 1000\\text{ cm}^3,\\; V = B\\cdot h',
+      build({ level, targetId }) {
+        if (targetId === 'vasija_litros_deco') {
+          const [a, b, hw, freeH, litros] = pickOne([
+            [20, 25, 10, 5, 5], [20, 25, 12, 8, 6], [25, 40, 10, 6, 10],
+            [25, 40, 15, 5, 15], [20, 50, 12, 8, 12], [20, 50, 18, 7, 18],
+            [40, 50, 10, 4, 20], [40, 50, 15, 5, 30], [25, 20, 16, 4, 8],
+            [50, 20, 14, 6, 14], [40, 25, 18, 6, 18], [50, 40, 12, 8, 24],
+          ]);
+          const H = hw + freeH;
+          const d1 = H;
+          const d2 = hw;
+          const d3 = freeH + 4;
+          const opt = buildSmartOptions({
+            correctTex: String(freeH),
+            correctRaw: String(freeH),
+            correctNum: freeH,
+            distractors: [
+              { tex: String(d1), raw: String(d1), num: d1 },
+              { tex: String(d2), raw: String(d2), num: d2 },
+              { tex: String(d3), raw: String(d3), num: d3 },
+            ],
+            unit: 'cm',
+          });
+          return {
+            title: 'Altura libre en un depósito rectangular (DECO)',
+            graphKey: 'prisma',
+            unit: 'cm',
+            tex: 'h_{\\text{agua}} = \\frac{1000\\cdot L}{a\\cdot b},\\; h_{\\text{libre}} = H - h_{\\text{agua}}',
+            params: { a, b, H, litros },
+            diagram: null,
+            prompt: `Un acuario rectangular tiene base de $${a}\\text{ cm}\\times ${b}\\text{ cm}$ y altura total de $${H}\\text{ cm}$. Si se vierten $${litros}\\text{ litros}$ de agua, ¿a cuántos centímetros del borde superior queda el nivel del agua?`,
+            answerNum: freeH,
+            answerRaw: String(freeH),
+            formulasUsed: [
+              { name: 'Conversión de litros a $\\text{cm}^3$', tex: '1\\text{ L} = 1000\\text{ cm}^3', note: 'Volumen ocupado por el agua.' },
+              { name: 'Altura del agua y espacio libre', tex: 'h_{\\text{agua}} = \\frac{V}{a\\cdot b},\\quad h_{\\text{libre}} = H - h_{\\text{agua}}', note: 'Diferencia hasta el borde superior.' },
+            ],
+            steps: [
+              { title: 'Convertir litros a $\\text{cm}^3$ y hallar $h_{\\text{agua}}$', text: `$${litros}\\text{ L} = ${litros * 1000}\\text{ cm}^3$:`, tex: `h_{\\text{agua}} = \\frac{${litros * 1000}}{${a}\\cdot${b}} = ${hw}\\text{ cm}` },
+              { title: 'Calcular la distancia al borde superior', text: 'Restamos de la altura total $H$:', tex: `h_{\\text{libre}} = ${H} - ${hw} = ${freeH}\\text{ cm}` },
+            ],
+            tip: 'Revisa siempre si la pregunta pide la altura del agua o la distancia libre hasta el borde superior.',
+            hint: `h_agua = ${litros * 1000}/(${a}·${b}) = ${hw} cm → libre = ${H} − ${hw} = ${freeH} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'piscina_hexagonal_deco') {
+          const a = randInt(2, 6) * 2;
+          const h = randInt(2, 4);
+          const coef = (3 * a * a * h) / 2;
+          const ansTex = `${coef}\\sqrt{3}`;
+          const ansRaw = `${coef}√3`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.sqrt(3),
+            distractors: [
+              { tex: `${Math.max(1, Math.round(coef / 2))}\\sqrt{3}`, raw: `${Math.max(1, Math.round(coef / 2))}√3`, num: Math.max(1, Math.round(coef / 2)) * Math.sqrt(3) },
+              { tex: `${coef * 2}\\sqrt{3}`, raw: `${coef * 2}√3`, num: coef * 2 * Math.sqrt(3) },
+              { tex: String(6 * a * h), raw: String(6 * a * h), num: 6 * a * h },
+            ],
+            unit: 'm³',
+          });
+          return {
+            title: 'Capacidad de una piscina hexagonal regular (DECO)',
+            graphKey: 'prisma',
+            unit: 'm³',
+            tex: 'V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
+            params: { a, h },
+            diagram: null,
+            prompt: `Una piscina tiene forma de prisma hexagonal regular de $${a}\\text{ m}$ de lado en la base y $${h}\\text{ m}$ de profundidad constante. ¿Cuál es su capacidad máxima en metros cúbicos?`,
+            answerNum: coef * Math.sqrt(3),
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Área del hexágono regular', tex: 'B = \\frac{3a^2\\sqrt{3}}{2}', note: 'Base de la piscina.' },
+              { name: 'Volumen del prisma', tex: 'V = B\\cdot h', note: 'Capacidad total.' },
+            ],
+            steps: [
+              { title: 'Calcular el área de la base hexagonal', text: `Con $a = ${a}\\text{ m}$:`, tex: `B = \\frac{3(${a})^2\\sqrt{3}}{2} = ${(3 * a * a) / 2}\\sqrt{3}\\text{ m}^2` },
+              { title: 'Multiplicar por la profundidad $h$', text: `Con $h = ${h}\\text{ m}$:`, tex: `V = ${(3 * a * a) / 2}\\sqrt{3}\\cdot ${h} = ${ansTex}\\text{ m}^3` },
+            ],
+            tip: 'La capacidad de una piscina de fondo plano es el área de su superficie por su profundidad.',
+            hint: `V = (3·${a}²√3/2)·${h} = ${ansRaw} m³.`,
+            ...opt,
+          };
+        }
+
+        // pozo_triangular_deco
+        const [a, b] = pickOne([
+          [3, 4], [4, 5], [5, 6], [6, 8], [8, 9], [6, 10], [8, 12], [5, 12],
+        ]);
+        const h = randInt(2, 8);
+        const vol = ((a * b) / 2) * h;
+        const opt = buildSmartOptions({
+          correctTex: String(vol),
+          correctRaw: String(vol),
+          correctNum: vol,
+          distractors: [
+            { tex: String(a * b * h), raw: String(a * b * h), num: a * b * h },
+            { tex: String(Math.max(1, Math.round(vol / 2))), raw: String(Math.max(1, Math.round(vol / 2))), num: Math.max(1, Math.round(vol / 2)) },
+            { tex: String((a + b) * h), raw: String((a + b) * h), num: (a + b) * h },
+          ],
+          unit: 'm³',
+        });
+        return {
+          title: 'Volumen de una cisterna triangular (DECO)',
+          graphKey: 'prisma',
+          unit: 'm³',
+          tex: 'V = \\frac{a\\cdot b}{2}\\cdot h',
+          params: { a, b, h },
+          diagram: null,
+          prompt: `Una cisterna subterránea en esquina tiene sección horizontal de triángulo rectángulo con catetos de $${a}\\text{ m}$ y $${b}\\text{ m}$, y una profundidad de $${h}\\text{ m}$. ¿Cuántos metros cúbicos de agua almacena?`,
+          answerNum: vol,
+          answerRaw: String(vol),
+          formulasUsed: [
+            { name: 'Volumen de cisterna prismática', tex: 'V = \\frac{a\\cdot b}{2}\\cdot h', note: 'Área de la base triangular rectángula por la profundidad.' },
+          ],
+          steps: [
+            { title: 'Calcular el volumen', text: 'Multiplicamos el área de la base por la profundidad:', tex: `V = \\frac{${a}\\cdot${b}}{2}\\cdot ${h} = ${vol}\\text{ m}^3` },
+          ],
+          tip: 'Verifica que todas las dimensiones estén en metros antes de multiplicar.',
+          hint: `V = (${a}·${b}/2)·${h} = ${vol} m³.`,
           ...opt,
         };
       },
@@ -8315,71 +8697,6 @@
           ],
           tip: 'Simplifica $\\frac{4}{3}\\pi$ antes de multiplicar números grandes; solo necesitas igualar $\\frac{\\theta}{360}R^3 = N r^3$.',
           hint: `r³ = (${theta}/360)·${R}³/${N} = ${r * r * r} → r = ${r} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 11. Prisma triangular recto con cara lateral cuadrada y punto medio M
-    {
-      tplId: 'pucp_esp_prisma_recto_punto_m',
-      topic: 'Geometría del Espacio',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Prisma triangular recto y punto medio lateral',
-      graphKey: 'prisma',
-      unit: 'cm³',
-      tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
-      build({ level }) {
-        const [ab0, ac0, l0] = pickOne([
-          [3, 4, 5],
-          [5, 12, 13],
-          [8, 15, 17],
-          [7, 24, 25],
-          [20, 21, 29],
-        ]);
-        const k = pickOne([2, 4, 6, 8]);
-        const swap = Math.random() < 0.5;
-        const catDado = (swap ? ac0 : ab0) * k;
-        const catOtro = (swap ? ab0 : ac0) * k;
-        const dadoName = swap ? 'AC' : 'AB';
-        const otroName = swap ? 'AB' : 'AC';
-        const L = l0 * k;
-        const halfL = L / 2;
-        const amTex = `${halfL}\\sqrt{5}`;
-        const vol = (catDado * catOtro * L) / 2;
-        const opt = buildSmartOptions({
-          correctTex: String(vol),
-          correctRaw: String(vol),
-          correctNum: vol,
-          distractors: [
-            { tex: String(catDado * catOtro * L), raw: String(catDado * catOtro * L), num: catDado * catOtro * L },
-            { tex: String(Math.round(vol / 2)), raw: String(Math.round(vol / 2)), num: Math.round(vol / 2) },
-            { tex: String(vol + L * L), raw: String(vol + L * L), num: vol + L * L },
-          ],
-          unit: 'cm³',
-        });
-        return {
-          title: 'Prisma triangular recto con cara cuadrada y punto medio',
-          graphKey: 'prisma',
-          unit: 'cm³',
-          tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
-          params: { n: 3, a: L, h: L },
-          prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $${dadoName} = ${catDado}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
-          answerNum: vol,
-          answerRaw: String(vol),
-          formulasUsed: [
-            { name: 'Mediana relativa a la hipotenusa', tex: 'AM\' = \\frac{BC}{2} = \\frac{L}{2}', note: 'En el triángulo rectángulo $ABC$ (recto en $A$), la mediana al punto medio $M\'$ de la hipotenusa $BC = L$ mide la mitad.' },
-            { name: 'Teorema de Pitágoras en el espacio y volumen del prisma', tex: 'AM^2 = \\left(\\frac{L}{2}\\right)^2 + L^2,\\quad V = \\frac{AB\\cdot AC}{2}\\cdot L', note: 'Donde $L$ es tanto la hipotenusa de la base como la altura del prisma.' },
-          ],
-          steps: [
-            { title: 'Trazar el triángulo rectángulo auxiliar $AM\'M$', text: 'Proyectamos $M$ sobre la base en el punto medio $M\'$ de $BC$. Como $\\triangle ABC$ es rectángulo en $A$ e hipotenusa $BC = L$, la mediana mide $AM\' = \\frac{L}{2}$ y la arista lateral mide $MM\' = L$.' },
-            { title: 'Hallar el lado $L$ por Pitágoras', text: 'Aplicamos Pitágoras en el triángulo rectángulo $\\triangle AM\'M$ (recto en $M\'$):', tex: `AM = \\sqrt{\\left(\\frac{L}{2}\\right)^2 + L^2} = \\frac{L\\sqrt{5}}{2} = ${amTex} \\implies L = ${L}\\text{ cm}` },
-            { title: 'Hallar el otro cateto de la base', text: `En $\\triangle ABC$ conocemos la hipotenusa $BC = ${L}\\text{ cm}$ y el cateto $${dadoName} = ${catDado}\\text{ cm}$:`, tex: `${otroName} = \\sqrt{${L}^2 - ${catDado}^2} = ${catOtro}\\text{ cm}` },
-            { title: 'Calcular el volumen del prisma', text: 'Multiplicamos el área de la base triangular rectángula por la altura $L$:', tex: `V = \\frac{${catDado}\\cdot${catOtro}}{2}\\cdot ${L} = ${vol}\\text{ cm}^3` },
-          ],
-          tip: 'Cuando una cara lateral es un cuadrado de lado $L$, la altura del prisma y la arista básica compartida miden lo mismo ($L$).',
-          hint: `AM = L√5/2 → L = ${L}, ${otroName} = ${catOtro} cm → V = (${catDado}·${catOtro}/2)·${L} = ${vol} cm³.`,
           ...opt,
         };
       },

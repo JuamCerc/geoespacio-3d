@@ -500,6 +500,109 @@
     };
   }
 
+  // --------------------------------------------------------------------------
+  // Mini-motor de proyección ortográfica 3D (sistema derecho: X der, Y atrás, Z arriba)
+  // --------------------------------------------------------------------------
+  function p3(x, y, z) {
+    return { x: num(x, 0), y: num(y, 0), z: num(z, 0) };
+  }
+
+  function add3(a, b) {
+    return { x: num(a.x) + num(b.x), y: num(a.y) + num(b.y), z: num(a.z) + num(b.z) };
+  }
+
+  function sub3(a, b) {
+    return { x: num(a.x) - num(b.x), y: num(a.y) - num(b.y), z: num(a.z) - num(b.z) };
+  }
+
+  function scale3(a, k) {
+    const s = num(k, 1);
+    return { x: num(a.x) * s, y: num(a.y) * s, z: num(a.z) * s };
+  }
+
+  function lerp3(a, b, t) {
+    const k = num(t, 0);
+    return {
+      x: num(a.x) + (num(b.x) - num(a.x)) * k,
+      y: num(a.y) + (num(b.y) - num(a.y)) * k,
+      z: num(a.z) + (num(b.z) - num(a.z)) * k,
+    };
+  }
+
+  function mid3(a, b) {
+    return lerp3(a, b, 0.5);
+  }
+
+  function project3D(p, cam = {}) {
+    const yaw = (num(cam?.yawDeg, 24) * Math.PI) / 180;
+    const pitch = (num(cam?.pitchDeg, 22) * Math.PI) / 180;
+    const px = num(p?.x, 0);
+    const py = num(p?.y, 0);
+    const pz = num(p?.z, 0);
+    const yr = -px * Math.sin(yaw) + py * Math.cos(yaw);
+    const u = px * Math.cos(yaw) + py * Math.sin(yaw);
+    const v = pz * Math.cos(pitch) + yr * Math.sin(pitch);
+    return pt(u, v);
+  }
+
+  function ellipse3DBounds(center3, r, cam = {}) {
+    const c = project3D(center3, cam);
+    const pitch = (num(cam?.pitchDeg, 22) * Math.PI) / 180;
+    const rad = Math.max(0, num(r, 0));
+    const ry = rad * Math.abs(Math.sin(pitch));
+    return [
+      pt(c.x - rad, c.y - ry),
+      pt(c.x + rad, c.y - ry),
+      pt(c.x + rad, c.y + ry),
+      pt(c.x - rad, c.y + ry),
+    ];
+  }
+
+  function ellipse3D(scene, center3, r, cam = {}, opts = {}) {
+    const c = scene.toSvg(project3D(center3, cam));
+    const pitch = (num(cam?.pitchDeg, 22) * Math.PI) / 180;
+    const rad = Math.max(0, num(r, 0));
+    const rx = Math.max(0.5, rad * scene.scale);
+    const ry = Math.max(0.5, rad * Math.abs(Math.sin(pitch)) * scene.scale);
+    const stroke = opts.stroke || opts.color || PALETTE.line;
+    const backStroke = opts.backStroke || PALETTE.aux;
+    const width = num(opts.width, 2);
+    const fullSolid = Boolean(opts.fullSolid);
+    const dashedBack = opts.dashedBack !== false;
+    let out = '';
+    if (opts.fill) {
+      out += `<ellipse cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${opts.fill}" stroke="none"/>`;
+    }
+    if (fullSolid || !dashedBack) {
+      out += `<ellipse cx="${f(c.x)}" cy="${f(c.y)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${stroke}" stroke-width="${f(width)}"/>`;
+      return out;
+    }
+    const xL = c.x - rx;
+    const xR = c.x + rx;
+    out += `<path d="M ${f(xL)} ${f(c.y)} A ${f(rx)} ${f(ry)} 0 0 1 ${f(xR)} ${f(c.y)}" fill="none" stroke="${backStroke}" stroke-width="${f(num(opts.backWidth, 1.5))}" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+    out += `<path d="M ${f(xL)} ${f(c.y)} A ${f(rx)} ${f(ry)} 0 0 0 ${f(xR)} ${f(c.y)}" fill="none" stroke="${stroke}" stroke-width="${f(width)}" stroke-linecap="round"/>`;
+    return out;
+  }
+
+  function coneTangentPoints(cx, cy, rx, ry, apexY) {
+    const H = Math.abs(num(cy) - num(apexY));
+    const rX = Math.max(0.5, num(rx, 1));
+    const rY = Math.max(0.5, num(ry, 1));
+    if (H <= rY) {
+      return {
+        left: { x: num(cx) - rX, y: num(cy) },
+        right: { x: num(cx) + rX, y: num(cy) },
+      };
+    }
+    const dy = (rY * rY) / H;
+    const dx = rX * Math.sqrt(Math.max(0, 1 - (rY * rY) / (H * H)));
+    const ty = num(cy) + (num(apexY) < num(cy) ? -dy : dy);
+    return {
+      left: { x: num(cx) - dx, y: ty },
+      right: { x: num(cx) + dx, y: ty },
+    };
+  }
+
   const GEO = {
     VIEW_W,
     VIEW_H,
@@ -520,6 +623,16 @@
     rotate,
     intersectLines,
     footOfPerp,
+    p3,
+    add3,
+    sub3,
+    scale3,
+    lerp3,
+    mid3,
+    project3D,
+    ellipse3DBounds,
+    ellipse3D,
+    coneTangentPoints,
     createScene,
     wrapSvg,
   };
@@ -3818,6 +3931,520 @@
       sc.vertexLabel(D, 'D', B, 14);
 
     return sc.svg(body, 'Rombo de 60° con cuatro sectores circulares interiores');
+  });
+
+  // ============================================================================
+  // PDF #4 — Geometría del Espacio (Proyección ortográfica 3D real)
+  // ============================================================================
+
+  // 1. Cubo / Hexaedro regular con secciones y diagonales
+  register('pdf4_esp_cubo_secciones', (d = {}) => {
+    const cam = { yawDeg: 25, pitchDeg: 21 };
+    const mode = d.mode || 'triangulo_beg';
+    // Tapa superior ABCD (z=1), base inferior EFGH (z=0), H=(0,1,0) atrás-izq-abajo
+    const A3 = p3(0, 0, 1);
+    const B3 = p3(1, 0, 1);
+    const C3 = p3(1, 1, 1);
+    const D3 = p3(0, 1, 1);
+    const E3 = p3(0, 0, 0);
+    const F3 = p3(1, 0, 0);
+    const G3 = p3(1, 1, 0);
+    const H3 = p3(0, 1, 0);
+    const center3 = p3(0.5, 0.5, 0.5);
+
+    const A = project3D(A3, cam);
+    const B = project3D(B3, cam);
+    const C = project3D(C3, cam);
+    const D = project3D(D3, cam);
+    const E = project3D(E3, cam);
+    const F = project3D(F3, cam);
+    const G = project3D(G3, cam);
+    const H = project3D(H3, cam);
+    const CTR = project3D(center3, cam);
+
+    const extraPts = [];
+    let body = '';
+
+    // Aristas ocultas (3 concurrentes en H)
+    body += scPlaceholder();
+    function scPlaceholder() { return ''; }
+
+    const allPts = [A, B, C, D, E, F, G, H, ...extraPts];
+    const sc = createScene(allPts, { pad: 34 });
+
+    const hiddenEdges = [
+      [E, H],
+      [H, G],
+      [H, D],
+    ];
+    const visibleEdges = [
+      [A, B], [B, C], [C, D], [D, A],
+      [E, F], [F, G],
+      [A, E], [B, F], [C, G],
+    ];
+
+    body = '';
+    for (const [p1, p2] of hiddenEdges) {
+      body += sc.dashed(p1, p2, { color: PALETTE.aux, width: 1.4 });
+    }
+    for (const [p1, p2] of visibleEdges) {
+      body += sc.segment(p1, p2, { color: PALETTE.line, width: 1.9 });
+    }
+
+    if (mode === 'triangulo_beg') {
+      body += sc.polygon([B, E, G], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.1 });
+      if (d.aLabel) body += sc.segmentLabel(E, F, d.aLabel, -1, 14, { color: PALETTE.amber });
+      body +=
+        sc.point(B) + sc.point(E) + sc.point(G) +
+        sc.vertexLabel(A, 'A', CTR, 12) +
+        sc.vertexLabel(B, 'B', CTR, 13) +
+        sc.vertexLabel(C, 'C', CTR, 12) +
+        sc.vertexLabel(D, 'D', CTR, 12) +
+        sc.vertexLabel(E, 'E', CTR, 13) +
+        sc.vertexLabel(F, 'F', CTR, 12) +
+        sc.vertexLabel(G, 'G', CTR, 13) +
+        sc.vertexLabel(H, 'H', CTR, 12);
+      return sc.svg(body, 'Hexaedro regular con triángulo BEG sombreado');
+    }
+
+    if (mode === 'centro_cara') {
+      const O3 = mid3(C3, H3);
+      const O = project3D(O3, cam);
+      body +=
+        sc.dashed(C, H, { color: PALETTE.aux, width: 1.1 }) +
+        sc.dashed(D, G, { color: PALETTE.aux, width: 1.1 }) +
+        sc.segment(A, O, { color: PALETTE.accent, width: 2.3 }) +
+        sc.segmentLabel(A, O, d.dLabel || 'x', 1, 12, { color: PALETTE.accent }) +
+        sc.point(A) + sc.point(O, { color: PALETTE.amber }) +
+        sc.vertexLabel(A, 'A', CTR, 13) +
+        sc.vertexLabel(B, 'B', CTR, 12) +
+        sc.vertexLabel(C, 'C', CTR, 12) +
+        sc.vertexLabel(D, 'D', CTR, 12) +
+        sc.vertexLabel(E, 'E', CTR, 12) +
+        sc.vertexLabel(F, 'F', CTR, 12) +
+        sc.vertexLabel(G, 'G', CTR, 12) +
+        sc.vertexLabel(H, 'H', CTR, 12) +
+        sc.vertexLabel(O, 'O', A, 13, { color: PALETTE.amber });
+      return sc.svg(body, 'Hexaedro regular con segmento AO al centro de la cara CDHG');
+    }
+
+    if (mode === 'centros_top') {
+      const T3 = p3(0.5, 0.5, 1); // cara superior ABCD
+      const O3 = p3(0.5, 0, 0.5); // cara frontal ABFE
+      const P3 = p3(1, 0.5, 0.5); // cara derecha BCGF
+      const T = project3D(T3, cam);
+      const O = project3D(O3, cam);
+      const P = project3D(P3, cam);
+      const triC = project3D(scale3(add3(add3(T3, O3), P3), 1 / 3), cam);
+      body +=
+        sc.polygon([T, O, P], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.1 }) +
+        sc.point(T, { color: PALETTE.accent }) +
+        sc.point(O, { color: PALETTE.accent }) +
+        sc.point(P, { color: PALETTE.accent }) +
+        sc.vertexLabel(T, 'T', triC, 13, { color: PALETTE.accent }) +
+        sc.vertexLabel(O, 'O', triC, 13, { color: PALETTE.accent }) +
+        sc.vertexLabel(P, 'P', triC, 13, { color: PALETTE.accent });
+      if (d.sLabel) {
+        const sPos = sc.toSvg(triC);
+        body += svgText(sPos.x, sPos.y, d.sLabel, { color: PALETTE.amber, size: 11, weight: '700' });
+      }
+      return sc.svg(body, 'Hexaedro regular con triángulo TOP de centros de tres caras');
+    }
+
+    // mode === 'diagonal'
+    body +=
+      sc.dashed(A, G, { color: PALETTE.accent, width: 2.2 }) +
+      sc.segmentLabel(A, G, d.dLabel || 'D', 1, 12, { color: PALETTE.accent }) +
+      sc.point(A) + sc.point(G) +
+      sc.vertexLabel(A, 'A', CTR, 12) +
+      sc.vertexLabel(B, 'B', CTR, 12) +
+      sc.vertexLabel(C, 'C', CTR, 12) +
+      sc.vertexLabel(D, 'D', CTR, 12) +
+      sc.vertexLabel(E, 'E', CTR, 12) +
+      sc.vertexLabel(F, 'F', CTR, 12) +
+      sc.vertexLabel(G, 'G', CTR, 12) +
+      sc.vertexLabel(H, 'H', CTR, 12);
+    if (d.aLabel) {
+      body += sc.segmentLabel(C, G, d.aLabel, -1, 14, { color: PALETTE.amber });
+    }
+    return sc.svg(body, 'Hexaedro regular con diagonal espacial');
+  });
+
+  // 2. Tetraedro regular exacto en 3D
+  register('pdf4_esp_tetraedro', (d = {}) => {
+    const cam = { yawDeg: 22, pitchDeg: 20 };
+    const mode = d.mode || 'basico';
+    const A3 = p3(-0.5, -Math.sqrt(3) / 6, 0);
+    const B3 = p3(0.5, -Math.sqrt(3) / 6, 0);
+    const C3 = p3(0, Math.sqrt(3) / 3, 0);
+    const P3 = p3(0, 0, Math.sqrt(2 / 3));
+    const G3 = p3(0, 0, 0);
+
+    const A = project3D(A3, cam);
+    const B = project3D(B3, cam);
+    const C = project3D(C3, cam);
+    const P = project3D(P3, cam);
+    const G = project3D(G3, cam);
+    const CTR = project3D(p3(0, 0, 0.25), cam);
+
+    const sc = createScene([A, B, C, P], { pad: 34 });
+    let body =
+      sc.dashed(A, C, { color: PALETTE.aux, width: 1.5 }) +
+      sc.segment(A, B, { color: PALETTE.line, width: 2 }) +
+      sc.segment(B, C, { color: PALETTE.line, width: 2 }) +
+      sc.segment(P, A, { color: PALETTE.line, width: 2 }) +
+      sc.segment(P, B, { color: PALETTE.line, width: 2 }) +
+      sc.segment(P, C, { color: PALETTE.line, width: 2 });
+
+    if (mode === 'pq') {
+      const Pmid3 = mid3(P3, A3);
+      const Qmid3 = mid3(B3, C3);
+      const Pmid = project3D(Pmid3, cam);
+      const Qmid = project3D(Qmid3, cam);
+      body +=
+        sc.tickMark(P, Pmid, 1, { color: PALETTE.green }) +
+        sc.tickMark(Pmid, A, 1, { color: PALETTE.green }) +
+        sc.tickMark(B, Qmid, 2, { color: PALETTE.green }) +
+        sc.tickMark(Qmid, C, 2, { color: PALETTE.green }) +
+        sc.segment(Pmid, Qmid, { color: PALETTE.accent, width: 2.3 }) +
+        sc.segmentLabel(Pmid, Qmid, d.dLabel || 'd', 1, 12, { color: PALETTE.accent }) +
+        sc.point(Pmid, { color: PALETTE.amber }) +
+        sc.point(Qmid, { color: PALETTE.amber }) +
+        sc.vertexLabel(P, 'D', CTR, 13) +
+        sc.vertexLabel(A, 'A', CTR, 13) +
+        sc.vertexLabel(B, 'B', CTR, 13) +
+        sc.vertexLabel(C, 'C', CTR, 13) +
+        sc.vertexLabel(Pmid, 'P', B, 13, { color: PALETTE.amber }) +
+        sc.vertexLabel(Qmid, 'Q', A, 13, { color: PALETTE.amber });
+      return sc.svg(body, 'Tetraedro regular con segmento PQ entre aristas opuestas');
+    }
+
+    if (mode === 'altura_pm') {
+      const M3 = mid3(P3, G3);
+      const M = project3D(M3, cam);
+      body +=
+        sc.dashed(P, G, { color: PALETTE.aux, width: 1.6 }) +
+        sc.rightAngle(B, G, P, 9, { color: PALETTE.green }) +
+        sc.tickMark(P, M, 1, { color: PALETTE.green }) +
+        sc.tickMark(M, G, 1, { color: PALETTE.green }) +
+        sc.segment(A, M, { color: PALETTE.accent, width: 2.3 }) +
+        sc.segmentLabel(A, M, d.xLabel || 'x', 1, 12, { color: PALETTE.accent }) +
+        sc.point(G, { color: PALETTE.aux, r: 2.6 }) +
+        sc.point(M, { color: PALETTE.amber }) +
+        sc.vertexLabel(P, 'P', CTR, 13) +
+        sc.vertexLabel(A, 'A', CTR, 13) +
+        sc.vertexLabel(B, 'B', CTR, 13) +
+        sc.vertexLabel(C, 'C', CTR, 13) +
+        sc.vertexLabel(G, 'G', P, 13, { color: PALETTE.aux }) +
+        sc.vertexLabel(M, 'M', A, 13, { color: PALETTE.amber });
+      if (d.aLabel) {
+        body += sc.segmentLabel(P, B, d.aLabel, -1, 13, { color: PALETTE.amber });
+      }
+      return sc.svg(body, 'Tetraedro regular con altura PG y punto medio M');
+    }
+
+    // mode === 'basico'
+    if (d.aLabel) {
+      body += sc.segmentLabel(A, B, d.aLabel, -1, 14, { color: PALETTE.amber });
+    }
+    body +=
+      sc.vertexLabel(P, 'P', CTR, 13) +
+      sc.vertexLabel(A, 'A', CTR, 13) +
+      sc.vertexLabel(B, 'B', CTR, 13) +
+      sc.vertexLabel(C, 'C', CTR, 13);
+    return sc.svg(body, 'Tetraedro regular');
+  });
+
+  // 3. Octaedro regular y conjugado en cubo
+  register('pdf4_esp_octaedro', (d = {}) => {
+    const cam = { yawDeg: 26, pitchDeg: 20 };
+    const mode = d.mode || 'diag';
+    const A3 = p3(-1, 0, 0);
+    const B3 = p3(0, -1, 0);
+    const C3 = p3(1, 0, 0);
+    const D3 = p3(0, 1, 0);
+    const M3 = p3(0, 0, 1);
+    const N3 = p3(0, 0, -1);
+    const O3 = p3(0, 0, 0);
+
+    const A = project3D(A3, cam);
+    const B = project3D(B3, cam);
+    const C = project3D(C3, cam);
+    const D = project3D(D3, cam);
+    const M = project3D(M3, cam);
+    const N = project3D(N3, cam);
+    const O = project3D(O3, cam);
+
+    if (mode === 'conjugado') {
+      // Cubo exterior [-1, 1]^3 con vértice trasero (-1, 1, -1)
+      const cA3 = p3(-1, -1, 1), cB3 = p3(1, -1, 1), cC3 = p3(1, 1, 1), cD3 = p3(-1, 1, 1);
+      const cE3 = p3(-1, -1, -1), cF3 = p3(1, -1, -1), cG3 = p3(1, 1, -1), cH3 = p3(-1, 1, -1);
+      const cA = project3D(cA3, cam), cB = project3D(cB3, cam), cC = project3D(cC3, cam), cD = project3D(cD3, cam);
+      const cE = project3D(cE3, cam), cF = project3D(cF3, cam), cG = project3D(cG3, cam), cH = project3D(cH3, cam);
+      const sc = createScene([cA, cB, cC, cD, cE, cF, cG, cH], { pad: 32 });
+      let body = '';
+      for (const [p1, p2] of [[cE, cH], [cH, cG], [cH, cD]]) {
+        body += sc.dashed(p1, p2, { color: PALETTE.aux, width: 1.2 });
+      }
+      for (const [p1, p2] of [[cA, cB], [cB, cC], [cC, cD], [cD, cA], [cE, cF], [cF, cG], [cA, cE], [cB, cF], [cC, cG]]) {
+        body += sc.segment(p1, p2, { color: PALETTE.aux, width: 1.4, opacity: 0.7 });
+      }
+      // Octaedro conjugado sombreado (caras frontales)
+      body +=
+        sc.polygon([M, A, B], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+        sc.polygon([M, B, C], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+        sc.polygon([N, A, B], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+        sc.polygon([N, B, C], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+        sc.dashed(D, A, { color: PALETTE.accent, width: 1.2 }) +
+        sc.dashed(D, C, { color: PALETTE.accent, width: 1.2 }) +
+        sc.dashed(D, M, { color: PALETTE.accent, width: 1.2 }) +
+        sc.dashed(D, N, { color: PALETTE.accent, width: 1.2 });
+      if (d.aLabel) {
+        body += sc.segmentLabel(cE, cF, d.aLabel, -1, 14, { color: PALETTE.amber });
+      }
+      return sc.svg(body, 'Octaedro regular conjugado inscrito en un cubo');
+    }
+
+    const sc = createScene([A, B, C, D, M, N], { pad: 34 });
+    let body = '';
+    for (const [p1, p2] of [[D, A], [D, C], [D, M], [D, N]]) {
+      body += sc.dashed(p1, p2, { color: PALETTE.aux, width: 1.4 });
+    }
+    for (const [p1, p2] of [[A, B], [B, C], [M, A], [M, B], [M, C], [N, A], [N, B], [N, C]]) {
+      body += sc.segment(p1, p2, { color: PALETTE.line, width: 1.9 });
+    }
+
+    if (mode === 'centro_cara') {
+      const K3 = scale3(add3(add3(M3, B3), C3), 1 / 3);
+      const K = project3D(K3, cam);
+      body +=
+        sc.dashed(O, K, { color: PALETTE.accent, width: 2.2 }) +
+        sc.rightAngle(M, K, O, 8, { color: PALETTE.green }) +
+        sc.segmentLabel(O, K, d.dLabel || 'd', -1, 12, { color: PALETTE.accent }) +
+        sc.point(O, { color: PALETTE.aux, r: 2.8 }) +
+        sc.point(K, { color: PALETTE.amber }) +
+        sc.vertexLabel(M, 'M', O, 13) +
+        sc.vertexLabel(N, 'N', O, 13) +
+        sc.vertexLabel(A, 'A', O, 13) +
+        sc.vertexLabel(B, 'B', O, 13) +
+        sc.vertexLabel(C, 'C', O, 13) +
+        sc.vertexLabel(O, 'O', K, 12, { color: PALETTE.aux }) +
+        sc.vertexLabel(K, 'K', O, 13, { color: PALETTE.amber });
+      return sc.svg(body, 'Octaedro regular con distancia del centro O al baricentro K de una cara');
+    }
+
+    // mode === 'diag'
+    body +=
+      sc.dashed(M, N, { color: PALETTE.accent, width: 2.1 }) +
+      sc.segmentLabel(M, N, d.dLabel || 'D', -1, 12, { color: PALETTE.accent }) +
+      sc.point(M) + sc.point(N) +
+      sc.vertexLabel(M, 'M', O, 13) +
+      sc.vertexLabel(N, 'N', O, 13) +
+      sc.vertexLabel(A, 'A', O, 13) +
+      sc.vertexLabel(B, 'B', O, 13) +
+      sc.vertexLabel(C, 'C', O, 13) +
+      sc.vertexLabel(D, 'D', O, 13);
+    if (d.aLabel) {
+      body += sc.segmentLabel(N, C, d.aLabel, 1, 15, { color: PALETTE.amber });
+    }
+    return sc.svg(body, 'Octaedro regular con diagonal MN');
+  });
+
+  // 4. Prisma triangular recto exacto en 3D
+  register('pdf4_esp_prisma_tri', (d = {}) => {
+    const cam = { yawDeg: 24, pitchDeg: 20 };
+    const mode = d.mode || 'regular';
+
+    if (mode === 'punto_m') {
+      // Cara trasera EBCF cuadrada de lado L=1; B=(0,1,0), C=(1,1,0), E=(0,1,1), F=(1,1,1)
+      // A en semicircunferencia de diámetro BC (ángulo BAC = 90° real en 3D)
+      const B3 = p3(0, 1, 0);
+      const C3 = p3(1, 1, 0);
+      const A3 = p3(0.36, 0.52, 0); // (0.36)(0.64) = 0.2304 = (0.48)^2 -> recto en A!
+      const E3 = p3(0, 1, 1);
+      const F3 = p3(1, 1, 1);
+      const D3 = p3(0.36, 0.52, 1);
+      const M3 = mid3(E3, F3);
+
+      const A = project3D(A3, cam);
+      const B = project3D(B3, cam);
+      const C = project3D(C3, cam);
+      const D = project3D(D3, cam);
+      const E = project3D(E3, cam);
+      const F = project3D(F3, cam);
+      const M = project3D(M3, cam);
+      const CTR = project3D(p3(0.45, 0.85, 0.5), cam);
+
+      const sc = createScene([A, B, C, D, E, F], { pad: 34 });
+      let body =
+        sc.dashed(B, C, { color: PALETTE.aux, width: 1.5 }) +
+        sc.segment(A, B, { color: PALETTE.line, width: 2 }) +
+        sc.segment(A, C, { color: PALETTE.line, width: 2 }) +
+        sc.segment(D, E, { color: PALETTE.line, width: 2 }) +
+        sc.segment(E, F, { color: PALETTE.line, width: 2 }) +
+        sc.segment(F, D, { color: PALETTE.line, width: 2 }) +
+        sc.segment(A, D, { color: PALETTE.line, width: 2 }) +
+        sc.segment(B, E, { color: PALETTE.line, width: 2 }) +
+        sc.segment(C, F, { color: PALETTE.line, width: 2 }) +
+        sc.rightAngle(B, A, C, 9, { color: PALETTE.green }) +
+        sc.tickMark(E, M, 1, { color: PALETTE.green }) +
+        sc.tickMark(M, F, 1, { color: PALETTE.green }) +
+        sc.segment(A, M, { color: PALETTE.accent, width: 2.3 }) +
+        sc.segmentLabel(A, M, d.amLabel || 'AM', 1, 12, { color: PALETTE.accent }) +
+        sc.point(A) +
+        sc.point(M, { color: PALETTE.amber }) +
+        sc.vertexLabel(A, 'A', CTR, 14) +
+        sc.vertexLabel(B, 'B', CTR, 13) +
+        sc.vertexLabel(C, 'C', CTR, 13) +
+        sc.vertexLabel(D, 'D', CTR, 13) +
+        sc.vertexLabel(E, 'E', CTR, 13) +
+        sc.vertexLabel(F, 'F', CTR, 13) +
+        sc.vertexLabel(M, 'M', A, 13, { color: PALETTE.amber });
+
+      // Cero spoilers en CF/BE: solo rotular el cateto conocido
+      if (d.abLabel) body += sc.segmentLabel(A, B, d.abLabel, -1, 14, { color: PALETTE.amber });
+      if (d.acLabel) body += sc.segmentLabel(A, C, d.acLabel, 1, 14, { color: PALETTE.amber });
+      return sc.svg(body, 'Prisma triangular recto con cara cuadrada EBCF y punto medio M');
+    }
+
+    const h = 1.25;
+    let A3, B3, C3;
+    if (mode === 'recto') {
+      A3 = p3(-0.6, 0.25, 0);
+      B3 = p3(-0.2, -0.45, 0);
+      C3 = p3(0.65, 0.05, 0);
+      // Recto en B: (A-B)·(C-B) = (-0.4)(0.85) + (0.7)(0.5) = -0.34 + 0.35 ≈ 0 -> ajustemos exacto:
+      A3 = p3(-0.55, 0.25, 0);
+      B3 = p3(-0.15, -0.45, 0);
+      // (A-B) = (-0.4, 0.7), perp = (0.7, 0.4) -> C = B + (0.7, 0.4) = (0.55, -0.05, 0)
+      C3 = p3(0.55, -0.05, 0);
+    } else {
+      // Equilátero rotado para que AC sea atrás y AB, BC adelante
+      const angA = (165 * Math.PI) / 180;
+      const angB = (285 * Math.PI) / 180;
+      const angC = (45 * Math.PI) / 180;
+      const r = 0.62;
+      A3 = p3(r * Math.cos(angA), r * Math.sin(angA), 0);
+      B3 = p3(r * Math.cos(angB), r * Math.sin(angB), 0);
+      C3 = p3(r * Math.cos(angC), r * Math.sin(angC), 0);
+    }
+    const D3 = add3(A3, p3(0, 0, h));
+    const E3 = add3(B3, p3(0, 0, h));
+    const F3 = add3(C3, p3(0, 0, h));
+
+    const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam);
+    const D = project3D(D3, cam), E = project3D(E3, cam), F = project3D(F3, cam);
+    const CTR = project3D(p3(0, 0, h / 2), cam);
+
+    const sc = createScene([A, B, C, D, E, F], { pad: 34 });
+    let body =
+      sc.dashed(A, C, { color: PALETTE.aux, width: 1.5 }) +
+      sc.segment(A, B, { color: PALETTE.line, width: 2 }) +
+      sc.segment(B, C, { color: PALETTE.line, width: 2 }) +
+      sc.segment(D, E, { color: PALETTE.line, width: 2 }) +
+      sc.segment(E, F, { color: PALETTE.line, width: 2 }) +
+      sc.segment(F, D, { color: PALETTE.line, width: 2 }) +
+      sc.segment(A, D, { color: PALETTE.line, width: 2 }) +
+      sc.segment(B, E, { color: PALETTE.line, width: 2 }) +
+      sc.segment(C, F, { color: PALETTE.line, width: 2 });
+
+    if (mode === 'recto') {
+      body += sc.rightAngle(A, B, C, 9, { color: PALETTE.green });
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 14, { color: PALETTE.amber });
+      if (d.bLabel) body += sc.segmentLabel(B, C, d.bLabel, 1, 14, { color: PALETTE.amber });
+    } else {
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 14, { color: PALETTE.amber });
+    }
+
+    if (d.dLabel) {
+      body +=
+        sc.segment(B, F, { color: PALETTE.accent, width: 2.1 }) +
+        sc.segmentLabel(B, F, d.dLabel, 1, 12, { color: PALETTE.accent });
+    } else if (d.hLabel) {
+      body += sc.segmentLabel(C, F, d.hLabel, -1, 15, { color: PALETTE.accent });
+    }
+
+    body +=
+      sc.vertexLabel(A, 'A', CTR, 13) +
+      sc.vertexLabel(B, 'B', CTR, 13) +
+      sc.vertexLabel(C, 'C', CTR, 13) +
+      sc.vertexLabel(D, 'D', CTR, 13) +
+      sc.vertexLabel(E, 'E', CTR, 13) +
+      sc.vertexLabel(F, 'F', CTR, 13);
+    return sc.svg(body, 'Prisma triangular recto');
+  });
+
+  // 5. Rectoedro (paralelepípedo rectangular) en 3D
+  register('pdf4_esp_rectoedro', (d = {}) => {
+    const cam = { yawDeg: 25, pitchDeg: 21 };
+    const mode = d.mode || 'diagonal';
+    const ax = 1.45, by = 0.9, cz = 0.85;
+    const A3 = p3(0, 0, cz), B3 = p3(ax, 0, cz), C3 = p3(ax, by, cz), D3 = p3(0, by, cz);
+    const E3 = p3(0, 0, 0), F3 = p3(ax, 0, 0), G3 = p3(ax, by, 0), H3 = p3(0, by, 0);
+    const CTR = project3D(p3(ax / 2, by / 2, cz / 2), cam);
+
+    const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam), D = project3D(D3, cam);
+    const E = project3D(E3, cam), F = project3D(F3, cam), G = project3D(G3, cam), H = project3D(H3, cam);
+
+    const sc = createScene([A, B, C, D, E, F, G, H], { pad: 34 });
+    let body = '';
+    for (const [p1, p2] of [[E, H], [H, G], [H, D]]) {
+      body += sc.dashed(p1, p2, { color: PALETTE.aux, width: 1.4 });
+    }
+    for (const [p1, p2] of [[A, B], [B, C], [C, D], [D, A], [E, F], [F, G], [A, E], [B, F], [C, G]]) {
+      body += sc.segment(p1, p2, { color: PALETTE.line, width: 1.9 });
+    }
+
+    if (mode === 'caras') {
+      body +=
+        sc.segment(A, F, { color: PALETTE.accent, width: 2.0 }) +
+        sc.segment(B, G, { color: PALETTE.amber, width: 2.0 }) +
+        sc.segment(A, C, { color: PALETTE.green, width: 2.0 }) +
+        sc.segmentLabel(A, F, d.d1Label || 'd₁', -1, 12, { color: PALETTE.accent }) +
+        sc.segmentLabel(B, G, d.d2Label || 'd₂', 1, 12, { color: PALETTE.amber }) +
+        sc.segmentLabel(A, C, d.d3Label || 'd₃', 1, 11, { color: PALETTE.green });
+    } else {
+      body +=
+        sc.dashed(A, G, { color: PALETTE.accent, width: 2.2 }) +
+        sc.segmentLabel(A, G, d.dLabel || 'D', 1, 12, { color: PALETTE.accent });
+      if (d.aLabel) body += sc.segmentLabel(E, F, d.aLabel, -1, 14, { color: PALETTE.amber });
+      if (d.bLabel) body += sc.segmentLabel(F, G, d.bLabel, 1, 14, { color: PALETTE.amber });
+      if (d.cLabel) body += sc.segmentLabel(C, G, d.cLabel, -1, 14, { color: PALETTE.amber });
+    }
+
+    body +=
+      sc.vertexLabel(A, 'A', CTR, 12) +
+      sc.vertexLabel(B, 'B', CTR, 12) +
+      sc.vertexLabel(C, 'C', CTR, 12) +
+      sc.vertexLabel(D, 'D', CTR, 12) +
+      sc.vertexLabel(E, 'E', CTR, 12) +
+      sc.vertexLabel(F, 'F', CTR, 12) +
+      sc.vertexLabel(G, 'G', CTR, 12) +
+      sc.vertexLabel(H, 'H', CTR, 12);
+    return sc.svg(body, 'Rectoedro o paralelepípedo rectangular');
+  });
+
+  // 6. Desarrollo lateral 2D exacto de prisma recto
+  register('pdf4_esp_desarrollo_prisma', (d = {}) => {
+    const n = d.n === 6 ? 6 : 3;
+    const h = 1.0;
+    const w = n === 6 ? 2.4 : 1.8;
+    const A = pt(0, 0), B = pt(w, 0), C = pt(w, h), D = pt(0, h);
+    const sc = createScene([A, B, C, D], { pad: 34 });
+    let body = sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line, width: 2 });
+    for (let i = 1; i < n; i++) {
+      const xi = (w * i) / n;
+      body += sc.dashed(pt(xi, 0), pt(xi, h), { color: PALETTE.aux, width: 1.4 });
+    }
+    body +=
+      sc.rightAngle(B, A, D, 9, { color: PALETTE.green }) +
+      sc.segment(A, C, { color: PALETTE.accent, width: 2.2 }) +
+      sc.segmentLabel(A, C, d.dLabel || 'D', 1, 13, { color: PALETTE.accent }) +
+      sc.segmentLabel(B, C, d.hLabel || 'h', -1, 15, { color: PALETTE.amber });
+    if (d.baseLabel) {
+      body += sc.segmentLabel(A, B, d.baseLabel, -1, 15, { color: PALETTE.line });
+    }
+    return sc.svg(body, `Desarrollo de la superficie lateral de un prisma de ${n} caras`);
   });
 
   // 31. Círculo inscrito en sector circular de 60°
