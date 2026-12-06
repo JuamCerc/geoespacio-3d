@@ -2589,351 +2589,962 @@
         };
       },
     },
+    // ==================== 4. CIRCUNFERENCIA (PDF 2A: 8 ARQUETIPOS MAESTROS CURADOS) ====================
+    // Cap. 1: Propiedades de la Circunferencia (1–4)
     {
-      tplId: 'pucp_circ_tangente_rueda',
+      tplId: 'pdf2_circ_tangentes_cuerda',
       topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['tangente_comun', 'rueda_escalon'],
-      title: 'Tangencia y distancias entre circunferencias',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['tangentes_ecuacion', 'tangentes_angulo_pab', 'cuerda_flecha_pitagoras'],
+      title: 'Tangentes exteriores, cuerda y flecha',
       graphKey: 'circunferencia',
       unit: 'cm',
-      tex: 't = \\sqrt{d^2 - (R - r)^2}',
+      tex: 'PA = PB,\\; R^2 = m^2 + d^2',
       build({ isDeco, targetId }) {
-        if (targetId === 'rueda_escalon') {
-          const h = randInt(3, 12);
-          const d = randInt(h + 2, h + 16);
-          const num = d * d + h * h;
-          const den = 2 * h;
-          const g = gcd(num, den);
-          const texAns = formatFrac(num, den);
-          const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
+        if (targetId === 'tangentes_angulo_pab') {
+          const thetas = [];
+          for (let t = 20; t <= 84; t += 2) thetas.push(t); // 33 tuplas
+          const theta = pickOne(thetas);
+          const x = 90 - theta / 2;
           const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: num / den,
-            distractors: [
-              { tex: formatFrac(num, h), raw: formatFracRaw(num, h), num: num / h },
-              { tex: formatFrac(d * d - h * h, den), raw: formatFracRaw(d * d - h * h, den), num: (d * d - h * h) / den },
-              { tex: String(d + h), raw: String(d + h), num: d + h },
-            ],
-            unit: 'cm',
-          });
-          return {
-            title: 'Rueda apoyada contra un escalón',
-            params: { r: Math.max(4, Math.round(num / den)) },
-            prompt: isDeco
-              ? `Una rueda circular descansa sobre el piso horizontal y topa contra la esquina superior de un escalón rectangular de $${h}\\text{ cm}$ de altura. Si la distancia horizontal entre el punto de apoyo en el piso y la cara vertical del escalón es $${d}\\text{ cm}$, calcula el radio de la rueda.`
-              : `Una circunferencia es tangente a una recta horizontal en $T$ y pasa por un punto $P$ situado a $${h}\\text{ cm}$ sobre la recta y a $${d}\\text{ cm}$ horizontalmente de $T$. Halla el radio de la circunferencia.`,
-            answerNum: num / den,
-            answerRaw: rawAns,
-            formulasUsed: [
-              { name: 'Radio perpendicular a la tangente', tex: 'OT \\perp \\text{piso}', note: 'El centro $O$ se ubica exactamente a altura $R$ sobre el punto de apoyo $T$.' },
-              { name: 'Teorema de Pitágoras', tex: '(R - h)^2 + d^2 = R^2', note: 'Donde $R$ es el radio de la rueda, $h$ la altura del escalón y $d$ la distancia horizontal.' },
-            ],
-            steps: [
-              { title: 'Ubicar el centro $O$ y proyectar', text: `Como el radio al punto de tangencia en el piso es vertical, el centro $O$ está a altura $R$. Al trazar la horizontal desde la esquina del escalón hasta $OT$, la diferencia vertical es $R - ${h}$ y la distancia horizontal es $${d}$.` },
-              { title: 'Aplicar Pitágoras al radio $OP = R$', text: 'La hipotenusa del triángulo rectángulo formado es el radio hacia la esquina del escalón:', tex: `(R - ${h})^2 + ${d}^2 = R^2` },
-              { title: 'Desarrollar y despejar $R$', text: 'Al expandir el binomio se cancela $R^2$ en ambos lados, quedando una ecuación lineal:', tex: `R^2 - ${2 * h}R + ${h * h} + ${d * d} = R^2 \\implies ${2 * h}R = ${num} \\implies R = ${texAns}\\text{ cm}` },
-            ],
-            tip: 'No temas al cuadrado $(R - h)^2 = R^2 - 2Rh + h^2$: el $R^2$ siempre se cancela y despejas $R$ en un solo paso.',
-            hint: `(R − ${h})² + ${d}² = R² → R = (${d}² + ${h}²)/(2·${h}) = ${rawAns} cm.`,
-            ...opt,
-          };
-        }
-
-        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-        const k = randInt(1, 3);
-        const diffR = k * a0;
-        const t = k * b0;
-        const d = k * c0;
-        const r = randInt(2, Math.max(3, Math.floor((d - diffR - 2) / 2)));
-        const R = r + diffR;
-        const opt = buildSmartOptions({
-          correctTex: String(t),
-          correctRaw: String(t),
-          correctNum: t,
-          distractors: [Math.round(Math.hypot(d, diffR)), d - (R - r), t + k, R + r],
-          unit: 'cm',
-        });
-        return {
-          title: 'Tangente común exterior a dos circunferencias',
-          params: { r: R, r2: r },
-          prompt: `Dos circunferencias exteriores de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ tienen sus centros separados por una distancia de $${d}\\text{ cm}$. Calcula la longitud del segmento tangente común exterior.`,
-          answerNum: t,
-          answerRaw: String(t),
-          formulasUsed: [
-            { name: 'Tangente común exterior', tex: 't = \\sqrt{d^2 - (R - r)^2}', note: 'Donde $d$ es la distancia entre centros y $R, r$ los radios de ambas circunferencias.' },
-          ],
-          steps: [
-            { title: 'Trazar radios a los puntos de tangencia', text: 'Los radios $R$ y $r$ trazados hacia los puntos de tangencia son perpendiculares a la tangente común exterior.' },
-            { title: 'Formar el rectángulo y triángulo rectángulo auxiliar', text: 'Trazando desde el centro menor una paralela a la tangente común, se forma un triángulo rectángulo de hipotenusa $d = ${d}\\text{ cm}$ y un cateto igual a $R - r = ${R} - ${r} = ${diffR}\\text{ cm}$.' },
-            { title: 'Calcular $t$ por Pitágoras', text: 'El otro cateto coincide con el segmento tangente común $t$:', tex: `t = \\sqrt{${d}^2 - (${R} - ${r})^2} = \\sqrt{${d * d - diffR * diffR}} = ${t}\\text{ cm}` },
-          ],
-          tip: 'Usa $(R - r)$ cuando la tangente es común EXTERIOR, y $(R + r)$ solo cuando la tangente es común INTERIOR (cruzada).',
-          hint: `t = √(${d}² − (${R}−${r})²) = ${t} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_circ_inscrita',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['trapecio_inradio', 'rombo_diametro'],
-      title: 'Circunferencia inscrita en cuadriláteros',
-      graphKey: 'circunferencia',
-      unit: 'cm',
-      tex: 'r = \\frac{\\sqrt{B\\cdot b}}{2},\\; r^2 = m\\cdot n',
-      build({ targetId }) {
-        if (targetId === 'rombo_diametro') {
-          const m = randInt(2, 12);
-          const n = randInt(m + 1, 18);
-          const sim = simplifySqrt(m * n);
-          const dCoef = 2 * sim.coef;
-          const dTex = sim.rad === 1 ? String(dCoef) : `${dCoef}\\sqrt{${sim.rad}}`;
-          const dRaw = sim.rad === 1 ? String(dCoef) : `${dCoef}√${sim.rad}`;
-          const dNum = 2 * sim.num;
-          const opt = buildSmartOptions({
-            correctTex: dTex,
-            correctRaw: dRaw,
-            correctNum: dNum,
-            distractors: [
-              { tex: sim.tex, raw: sim.rad === 1 ? String(sim.coef) : `${sim.coef === 1 ? '' : sim.coef}√${sim.rad}`, num: sim.num },
-              { tex: String(m + n), raw: String(m + n), num: m + n },
-              { tex: String(2 * Math.min(m, n)), raw: String(2 * Math.min(m, n)), num: 2 * Math.min(m, n) },
-            ],
-            unit: 'cm',
-          });
-          return {
-            title: 'Diámetro inscrito en un rombo',
-            params: { r: Math.max(3, Math.round(sim.num)) },
-            prompt: `En un rombo se inscribe una circunferencia. El punto de tangencia en uno de los lados lo divide en dos segmentos de $${m}\\text{ cm}$ y $${n}\\text{ cm}$. Calcula el diámetro de la circunferencia.`,
-            answerNum: dNum,
-            answerRaw: dRaw,
-            formulasUsed: [
-              { name: 'Relación métrica de la altura en triángulo rectángulo', tex: 'r^2 = m \\cdot n', note: 'En el triángulo rectángulo formado por las semidiagonales y el lado del rombo, el inradio $r$ es la altura relativa a la hipotenusa.' },
-              { name: 'Diámetro de la circunferencia', tex: 'D = 2r', note: 'El diámetro siempre equivale al doble del radio.' },
-            ],
-            steps: [
-              { title: 'Identificar el triángulo rectángulo en el rombo', text: 'Las diagonales del rombo se cortan perpendicularmente en el centro $O$ de la circunferencia inscrita, y el radio al punto de tangencia es perpendicular al lado.' },
-              { title: 'Hallar el inradio $r$', text: 'Por relaciones métricas en el triángulo rectángulo, el cuadrado de la altura $r$ iguala al producto de las proyecciones $m$ y $n$:', tex: `r^2 = ${m} \\cdot ${n} = ${m * n} \\implies r = ${sim.tex}\\text{ cm}` },
-              { title: 'Duplicar para obtener el diámetro', text: 'Como el enunciado pide el diámetro y no el radio:', tex: `D = 2r = ${dTex}\\text{ cm}` },
-            ],
-            tip: 'Error clásico de examen: marcar $r = \\sqrt{mn}$ olvidando multiplicar por $2$ cuando piden el diámetro.',
-            hint: `r = √(${m}·${n}) = √${m * n} cm → D = 2r = ${dRaw} cm.`,
-            ...opt,
-          };
-        }
-
-        const b = randInt(4, 12);
-        const B = randInt(b + 4, 24);
-        const sim = simplifySqrt(B * b);
-        const g = gcd(sim.coef, 2);
-        const rNum = sim.num / 2;
-        let rTex, rRaw;
-        if (sim.rad === 1) {
-          rTex = formatFrac(sim.coef, 2);
-          rRaw = sim.coef % 2 === 0 ? String(sim.coef / 2) : `${sim.coef}/2`;
-        } else if (g === 2) {
-          const c2 = sim.coef / 2;
-          rTex = c2 === 1 ? `\\sqrt{${sim.rad}}` : `${c2}\\sqrt{${sim.rad}}`;
-          rRaw = c2 === 1 ? `√${sim.rad}` : `${c2}√${sim.rad}`;
-        } else {
-          const numTex = sim.coef === 1 ? `\\sqrt{${sim.rad}}` : `${sim.coef}\\sqrt{${sim.rad}}`;
-          rTex = `\\frac{${numTex}}{2}`;
-          rRaw = sim.coef === 1 ? `√${sim.rad}/2` : `${sim.coef}√${sim.rad}/2`;
-        }
-        const opt = buildSmartOptions({
-          correctTex: rTex,
-          correctRaw: rRaw,
-          correctNum: rNum,
-          distractors: [
-            { tex: sim.tex, raw: sim.raw, num: sim.num },
-            { tex: formatFrac(B + b, 4), raw: formatFracRaw(B + b, 4), num: (B + b) / 4 },
-            { tex: formatFrac(B - b, 2), raw: formatFracRaw(B - b, 2), num: (B - b) / 2 },
-          ],
-          unit: 'cm',
-        });
-        return {
-          title: 'Inradio de un trapecio isósceles',
-          graphKey: 'trapecio',
-          params: { B, b, h: Math.max(4, Math.round(sim.num)) },
-          prompt: `En un trapecio isósceles circunscrito a una circunferencia, sus bases miden $${B}\\text{ cm}$ y $${b}\\text{ cm}$. Calcula el radio de dicha circunferencia.`,
-          answerNum: rNum,
-          answerRaw: rRaw,
-          formulasUsed: [
-            { name: 'Teorema de Pitot', tex: '2L = B + b', note: 'En todo cuadrilátero circunscrito, la suma de lados opuestos es igual; al ser isósceles, ambos lados laterales miden $L$.' },
-            { name: 'Inradio de trapecio isósceles circunscrito', tex: '2r = \\sqrt{B \\cdot b} \\implies r = \\frac{\\sqrt{B \\cdot b}}{2}', note: 'La altura del trapecio coincide con el diámetro $2r$ de la circunferencia inscrita.' },
-          ],
-          steps: [
-            { title: 'Hallar el lado lateral $L$ por Pitot', text: 'Como el trapecio está circunscrito, la suma de las bases iguala a la suma de los dos lados laterales iguales:', tex: `2L = ${B} + ${b} \\implies L = ${formatFrac(B + b, 2)}\\text{ cm}` },
-            { title: 'Aplicar Pitágoras para la altura $2r$', text: 'Al bajar las alturas desde la base menor, la proyección en la base mayor es $\\frac{B - b}{2}$ y la altura equivale al diámetro $2r$:', tex: `2r = \\sqrt{L^2 - \\left(\\frac{${B} - ${b}}{2}\\right)^2} = \\sqrt{${B} \\cdot ${b}} = ${sim.tex}\\text{ cm}` },
-            { title: 'Dividir entre $2$ para el radio', text: 'El radio es la mitad de la altura del trapecio:', tex: `r = ${rTex}\\text{ cm}` },
-          ],
-          tip: 'Atajo PUCP: en todo trapecio isósceles circunscrito, la altura es la media geométrica de las bases ($h = \\sqrt{Bb}$) y el radio es la mitad.',
-          hint: `Altura 2r = √(${B}·${b}) → r = ${rRaw} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_circ_cuadrado_potencia',
-      topic: 'Circunferencia',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['circ_en_cuadrado', 'potencia_sec_tan'],
-      title: 'Circunferencia, cuadrado y potencia',
-      graphKey: 'circunferencia',
-      unit: 'cm',
-      tex: 'R = \\frac{5a}{8},\\; PT^2 = PA\\cdot PB',
-      build({ level, targetId }) {
-        if (targetId === 'potencia_sec_tan') {
-          const pa = randInt(3, 12);
-          const ab = randInt(4, 16);
-          const pb = pa + ab;
-          const sim = simplifySqrt(pa * pb);
-          const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
-          const opt = buildSmartOptions({
-            correctTex: sim.tex,
-            correctRaw: rawAns,
-            correctNum: sim.num,
-            distractors: [
-              { tex: simplifySqrt(pa * ab).tex, raw: simplifySqrt(pa * ab).raw, num: Math.sqrt(pa * ab) },
-              { tex: formatFrac(pa + pb, 2), raw: formatFracRaw(pa + pb, 2), num: (pa + pb) / 2 },
-              { tex: String(ab), raw: String(ab), num: ab },
-            ],
-            unit: 'cm',
-          });
-          return {
-            title: 'Tangente y secante desde un punto exterior',
-            params: { r: Math.max(4, Math.round(sim.num / 2)) },
-            prompt: `Desde un punto exterior $P$ se trazan la tangente $PT$ ($T$ punto de tangencia) y la secante $PAB$ a una circunferencia. Si $PA = ${pa}\\text{ cm}$ y la cuerda $AB = ${ab}\\text{ cm}$, calcula $PT$.`,
-            answerNum: sim.num,
-            answerRaw: sim.raw,
-            formulasUsed: [
-              { name: 'Teorema de la tangente y la secante (Potencia)', tex: 'PT^2 = PA \\cdot PB', note: 'Donde $PA$ es la parte externa de la secante y $PB = PA + AB$ es la secante completa.' },
-            ],
-            steps: [
-              { title: 'Calcular la secante completa $PB$', text: 'Sumamos el tramo externo $PA$ y la cuerda interna $AB$ para obtener toda la secante $PB$:', tex: `PB = PA + AB = ${pa} + ${ab} = ${pb}\\text{ cm}` },
-              { title: 'Aplicar potencia del punto $P$', text: 'Igualamos el cuadrado de la tangente al producto de la parte externa por la secante total:', tex: `PT^2 = PA \\cdot PB = ${pa} \\cdot ${pb} = ${pa * pb}` },
-              { title: 'Extraer y simplificar la raíz', text: 'Tomamos raíz cuadrada positiva:', tex: `PT = \\sqrt{${pa * pb}} = ${sim.tex}\\text{ cm}` },
-            ],
-            tip: 'Error clásico: multiplicar $PA \\cdot AB$ en lugar de $PA \\cdot PB$. Recuerda siempre incluir toda la secante desde $P$ hasta el segundo corte.',
-            hint: `PT² = ${pa}·(${pa}+${ab}) = ${pa * pb} → PT = ${sim.raw} cm.`,
-            ...opt,
-          };
-        }
-
-        const a = randInt(4, 32);
-        const num = 5 * a;
-        const g = gcd(num, 8);
-        const texAns = formatFrac(num, 8);
-        const rawAns = g === 8 ? String(num / 8) : `${num / g}/${8 / g}`;
-        const opt = buildSmartOptions({
-          correctTex: texAns,
-          correctRaw: rawAns,
-          correctNum: num / 8,
-          distractors: [
-            { tex: formatFrac(a, 2), raw: formatFracRaw(a, 2), num: a / 2 },
-            { tex: formatFrac(3 * a, 4), raw: formatFracRaw(3 * a, 4), num: (3 * a) / 4 },
-            { tex: formatFrac(3 * a, 8), raw: formatFracRaw(3 * a, 8), num: (3 * a) / 8 },
-          ],
-          unit: 'cm',
-        });
-        return {
-          title: 'Circunferencia en un cuadrado',
-          params: { r: Math.max(3, Math.round(num / 8)) },
-          prompt: `Una circunferencia pasa por dos vértices consecutivos de un cuadrado de lado $${a}\\text{ cm}$ y es tangente al lado opuesto. Halla el radio de la circunferencia.`,
-          answerNum: num / 8,
-          answerRaw: rawAns,
-          formulasUsed: [
-            { name: 'Teorema de Pitágoras con simetría', tex: '(a - R)^2 + \\left(\\frac{a}{2}\\right)^2 = R^2', note: 'Donde $a$ es el lado del cuadrado y $R$ el radio de la circunferencia.' },
-          ],
-          steps: [
-            { title: 'Ubicar el centro $O$ por simetría', text: `Por simetría, el centro $O$ dista $\\frac{${a}}{2}$ de los dos lados perpendiculares al lado tangente, y dista $R$ del lado tangente, por lo que su distancia al lado de los vértices es $|${a} - R|$.` },
-            { title: 'Plantear Pitágoras hacia un vértice', text: 'El radio $R$ hacia uno de los vértices forma la hipotenusa del triángulo rectángulo:', tex: `(${a} - R)^2 + \\left(\\frac{${a}}{2}\\right)^2 = R^2` },
-            { title: 'Desarrollar y despejar $R$', text: 'Al expandir se cancela $R^2$, quedando la relación clásica $R = \\frac{5a}{8}$:', tex: `${a}^2 - ${2 * a}R + \\frac{${a * a}}{4} = 0 \\implies R = \\frac{5(${a})}{8} = ${texAns}\\text{ cm}` },
-          ],
-          tip: 'Propiedad clásica PUCP: el radio de esta circunferencia siempre es $\\frac{5}{8}$ del lado del cuadrado.',
-          hint: `(a − R)² + (a/2)² = R² → R = 5a/8 = ${rawAns} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_circ_angulos',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['cuerdas_perp', 'secantes_cuerdas'],
-      title: 'Ángulos y arcos en la circunferencia',
-      graphKey: 'circunferencia',
-      unit: '°',
-      tex: 'x = \\frac{m\\widehat{AB} \\pm m\\widehat{CD}}{2}',
-      build({ targetId }) {
-        if (targetId === 'secantes_cuerdas') {
-          const cd = randInt(24, 68);
-          const alpha = randInt(18, 44);
-          const ab = cd + 2 * alpha;
-          const theta = (ab + cd) / 2;
-          const opt = buildSmartOptions({
-            correctTex: String(theta),
-            correctRaw: String(theta),
-            correctNum: theta,
-            distractors: [ab, Math.round((ab - cd) / 2), 180 - theta, theta + 10],
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [theta, 180 - theta, Math.max(5, 90 - theta), x + 6],
             unit: '°',
           });
           return {
-            title: 'Secantes exteriores y cruce de cuerdas',
-            params: { r: 5 },
-            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PDC$ a una circunferencia ($A$ entre $P$ y $B$; $D$ entre $P$ y $C$) formando un ángulo $\\angle BPC = ${alpha}^\\circ$. Si el arco $\\widehat{AD}$ mide $${cd}^\\circ$, calcula la medida del ángulo $\\theta$ formado al cortarse las cuerdas $AC$ y $BD$ frente a los arcos $\\widehat{BC}$ y $\\widehat{AD}$.`,
-            answerNum: theta,
-            answerRaw: String(theta),
+            title: 'Ángulo en el triángulo isósceles de tangentes',
+            unit: '°',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_tangentes_ext',
+              data: { mode: 'angulo', pLabel: `${theta}°`, xLabel: 'x' },
+            },
+            prompt: `Desde un punto exterior $P$ se trazan las rectas tangentes $PA$ y $PB$ a una circunferencia ($A$ y $B$ son puntos de tangencia). Si $m\\angle APB = ${theta}^\\circ$, calcula $x = m\\angle PAB$.`,
+            answerNum: x,
+            answerRaw: String(x),
             formulasUsed: [
-              { name: 'Ángulo exterior entre secantes', tex: '\\alpha = \\frac{m\\widehat{BC} - m\\widehat{AD}}{2}', note: 'Es la semidiferencia entre el arco mayor lejano y el arco menor cercano.' },
-              { name: 'Ángulo interior entre cuerdas', tex: '\\theta = \\frac{m\\widehat{BC} + m\\widehat{AD}}{2}', note: 'Es la semisuma de los dos arcos opuestos al ángulo interior.' },
+              { name: 'Tangentes desde un punto exterior', tex: 'PA = PB', note: 'Los segmentos tangentes trazados desde un mismo punto exterior son congruentes.' },
+              { name: 'Suma de ángulos en $\\triangle PAB$', tex: '2x + m\\angle APB = 180^\\circ', note: 'El triángulo $PAB$ es isósceles de base $AB$.' },
             ],
             steps: [
-              { title: 'Hallar el arco mayor $\\widehat{BC}$', text: `Aplicamos la fórmula del ángulo exterior con $\\angle BPC = ${alpha}^\\circ$ y $m\\widehat{AD} = ${cd}^\\circ$:`, tex: `${alpha}^\\circ = \\frac{m\\widehat{BC} - ${cd}^\\circ}{2} \\implies m\\widehat{BC} = ${ab}^\\circ` },
-              { title: 'Identificar los arcos opuestos a $\\theta$', text: `Las cuerdas $AC$ y $BD$ se cortan en el interior de la circunferencia dejando frente a $\\theta$ los arcos $\\widehat{BC} = ${ab}^\\circ$ y $\\widehat{AD} = ${cd}^\\circ$.` },
-              { title: 'Calcular el ángulo interior $\\theta$', text: 'Aplicamos la semisuma de los dos arcos opuestos:', tex: `\\theta = \\frac{${ab}^\\circ + ${cd}^\\circ}{2} = ${theta}^\\circ` },
+              { title: 'Identificar la congruencia de tangentes', text: 'Como $PA$ y $PB$ son tangentes desde $P$, se cumple $PA = PB$, por lo que $\\triangle PAB$ es isósceles y $m\\angle PAB = m\\angle PBA = x$.' },
+              { title: 'Plantear la suma interna en $\\triangle PAB$', text: 'Sumamos los tres ángulos interiores del triángulo:', tex: `x + x + ${theta}^\\circ = 180^\\circ` },
+              { title: 'Despejar $x$', text: 'Resolvemos la ecuación lineal:', tex: `2x = ${180 - theta}^\\circ \\implies x = ${x}^\\circ` },
             ],
-            tip: 'Como atajo directo: cuando tengas ambos ángulos sobre los mismos arcos, el ángulo interior siempre supera al exterior en la medida del arco menor ($\\theta = \\alpha + m\\widehat{AD}$).',
-            hint: `m(BC) = 2(${alpha}°) + ${cd}° = ${ab}° → θ = (${ab}° + ${cd}°)/2 = ${theta}°.`,
+            tip: 'Dos tangentes desde un punto exterior siempre forman un triángulo isósceles con la cuerda de contacto $AB$.',
+            hint: `PA = PB → 2x + ${theta}° = 180° → x = ${x}°.`,
             ...opt,
           };
         }
 
-        const x = randInt(12, 34);
-        const a = randInt(2, 4);
-        const c = randInt(1, 3);
-        const b = randInt(6, 20);
-        const d = 180 - (a + c) * x - b;
-        const arc1 = a * x + b;
+        if (targetId === 'cuerda_flecha_pitagoras') {
+          const baseTriples = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]];
+          const tuples = [];
+          for (const [a0, b0, c0] of baseTriples) {
+            for (let k = 1; k <= 4; k++) {
+              tuples.push({ d: k * a0, m: k * b0, R: k * c0 }); // 32 tuplas
+            }
+          }
+          const { d, m, R } = pickOne(tuples);
+          const askFlecha = pickOne([true, false]);
+          if (askFlecha) {
+            const flecha = R - d;
+            const ab = 2 * m;
+            const opt = buildSmartOptions({
+              correctTex: String(flecha),
+              correctRaw: String(flecha),
+              correctNum: flecha,
+              distractors: [d, m, R - m > 0 ? R - m : flecha + 3, flecha + 2],
+              unit: 'cm',
+            });
+            return {
+              title: 'Flecha o sagita de una cuerda',
+              unit: 'cm',
+              params: { r: R },
+              diagram: isDeco ? null : {
+                type: 'pdf2_circ_cuerda_flecha',
+                data: { mode: 'flecha', R, d, rLabel: `${R}`, cuerdaLabel: `${ab}`, flechaLabel: 'x' },
+              },
+              prompt: `En una circunferencia de centro $O$ y radio $R = ${R}\\text{ cm}$, se traza una cuerda $AB$ de longitud $${ab}\\text{ cm}$. Si $OH \\perp AB$ ($H \\in AB$) y su prolongación corta al arco $AB$ en $M$, calcula la longitud de la flecha $HM = x$.`,
+              answerNum: flecha,
+              answerRaw: String(flecha),
+              formulasUsed: [
+                { name: 'Perpendicular del centro a la cuerda', tex: 'AH = HB = \\frac{AB}{2}', note: 'Todo radio perpendicular a una cuerda la biseca.' },
+                { name: 'Teorema de Pitágoras en $\\triangle OHA$', tex: 'OH^2 + AH^2 = OA^2', note: 'Permite hallar la distancia $OH$ del centro a la cuerda; la flecha es $HM = R - OH$.' },
+              ],
+              steps: [
+                { title: 'Bisecar la cuerda $AB$', text: 'Como $OH \\perp AB$, el punto $H$ es punto medio de $AB$:', tex: `AH = \\frac{${ab}}{2} = ${m}\\text{ cm}` },
+                { title: 'Calcular $OH$ por Pitágoras', text: 'En el triángulo rectángulo $OHA$ de hipotenusa $OA = R$:', tex: `OH = \\sqrt{${R}^2 - ${m}^2} = \\sqrt{${R * R - m * m}} = ${d}\\text{ cm}` },
+                { title: 'Obtener la flecha $HM$', text: 'Restamos $OH$ del radio $OM = R$:', tex: `x = HM = ${R} - ${d} = ${flecha}\\text{ cm}` },
+              ],
+              tip: 'La flecha $HM$ siempre completa el radio $OM = R$ junto con la distancia $OH$ del centro a la cuerda.',
+              hint: `AH = ${m} cm → OH = √(${R}² − ${m}²) = ${d} cm → x = ${R} − ${d} = ${flecha} cm.`,
+              ...opt,
+            };
+          }
+
+          const ab = 2 * m;
+          const opt = buildSmartOptions({
+            correctTex: String(ab),
+            correctRaw: String(ab),
+            correctNum: ab,
+            distractors: [m, d + m, ab + 4, Math.max(2, ab - 4)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Longitud de una cuerda por Pitágoras',
+            unit: 'cm',
+            params: { r: R },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_cuerda_flecha',
+              data: { mode: 'cuerda', R, d, rLabel: `${R}`, dLabel: `${d}`, cuerdaLabel: 'x' },
+            },
+            prompt: `En una circunferencia de centro $O$ y radio $R = ${R}\\text{ cm}$, la distancia del centro $O$ a una cuerda $AB$ es $OH = ${d}\\text{ cm}$ ($OH \\perp AB$). Calcula la longitud de la cuerda $AB = x$.`,
+            answerNum: ab,
+            answerRaw: String(ab),
+            formulasUsed: [
+              { name: 'Radio perpendicular a la cuerda', tex: 'AB = 2 \\cdot AH', note: 'La perpendicular trazada desde el centro divide a la cuerda en dos segmentos iguales.' },
+              { name: 'Teorema de Pitágoras', tex: 'AH = \\sqrt{R^2 - OH^2}', note: 'En el triángulo rectángulo $OHA$.' },
+            ],
+            steps: [
+              { title: 'Hallar la semicuerda $AH$', text: 'Aplicamos el teorema de Pitágoras en $\\triangle OHA$:', tex: `AH = \\sqrt{${R}^2 - ${d}^2} = \\sqrt{${R * R - d * d}} = ${m}\\text{ cm}` },
+              { title: 'Duplicar para hallar $AB$', text: 'Como $H$ es punto medio de $AB$:', tex: `x = AB = 2(${m}) = ${ab}\\text{ cm}` },
+            ],
+            tip: 'Recuerda multiplicar por $2$ al final: Pitágoras te da solo la mitad de la cuerda ($AH$).',
+            hint: `AH = √(${R}² − ${d}²) = ${m} cm → AB = 2(${m}) = ${ab} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'tangentes_ecuacion'
+        const tuples = [];
+        for (let a = 3; a <= 6; a++) {
+          for (let c = 1; c < a; c++) {
+            for (let x = 3; x <= 9; x++) {
+              const b = randInt(2, 9);
+              const dVal = (a - c) * x + b;
+              if (dVal <= 36 && tuples.length < 40) {
+                tuples.push({ a, b, c, d: dVal, x, pa: a * x + b });
+              }
+            }
+          }
+        }
+        const { a, b, c, d: dVal, x, pa } = pickOne(tuples);
+        const askPA = pickOne([true, false]);
+        const ans = askPA ? pa : x;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [askPA ? x : pa, ans + 3, Math.max(2, ans - 2), b + dVal],
+          unit: 'cm',
+        });
+        return {
+          title: 'Igualdad de tangentes desde punto exterior',
+          unit: 'cm',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_tangentes_ext',
+            data: { mode: 'lados', paLabel: `${a}x + ${b}`, pbLabel: `${c === 1 ? 'x' : c + 'x'} + ${dVal}` },
+          },
+          prompt: `Desde un punto exterior $P$ se trazan los segmentos tangentes $PA$ y $PB$ a una circunferencia. Si $PA = (${a}x + ${b})\\text{ cm}$ y $PB = (${c === 1 ? 'x' : c + 'x'} + ${dVal})\\text{ cm}$, calcula ${askPA ? 'la longitud de $PA$' : 'el valor de $x$'}.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Teorema de las dos tangentes', tex: 'PA = PB', note: 'Los segmentos tangentes desde un punto exterior hacia los puntos de tangencia miden igual.' },
+          ],
+          steps: [
+            { title: 'Igualar las longitudes tangentes', text: 'Por propiedad de tangentes desde un punto exterior $P$:', tex: `${a}x + ${b} = ${c === 1 ? 'x' : c + 'x'} + ${dVal}` },
+            { title: 'Despejar $x$', text: 'Agrupamos los términos con $x$ y las constantes:', tex: `${a - c}x = ${dVal - b} \\implies x = ${x}` },
+            ...(askPA ? [{ title: 'Evaluar $PA$', text: 'Reemplazamos $x$ en la expresión de $PA$:', tex: `PA = ${a}(${x}) + ${b} = ${pa}\\text{ cm}` }] : []),
+          ],
+          tip: 'Lee bien la pregunta final: a veces piden $x$ y otras veces piden la longitud total del segmento tangente $PA$.',
+          hint: `${a}x + ${b} = ${c}x + ${dVal} → x = ${x}${askPA ? ` → PA = ${pa} cm` : ''}.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_poncelet_pitot',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['poncelet_inradio', 'pitot_algebraico', 'exradios_hipotenusa'],
+      title: 'Teoremas de Poncelet, Pitot y exradios',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'a + b = c + 2r,\\; AB + CD = BC + DA',
+      build({ isDeco, targetId }) {
+        if (targetId === 'pitot_algebraico') {
+          const tuples = [];
+          for (let a = 12; a <= 22; a += 2) {
+            for (let k1 = 4; k1 <= 9; k1++) {
+              for (let k2 = 1; k2 <= 5; k2++) {
+                for (let k3 = 2; k3 <= 6; k3++) {
+                  const x = k1 - k2 + k3;
+                  if (x >= 3 && x <= 12 && a - x >= 3 && a - k3 >= 3 && tuples.length < 40) {
+                    tuples.push({ a, k1, k2, k3, x });
+                  }
+                }
+              }
+            }
+          }
+          const { a, k1, k2, k3, x } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [k1 + k2 + k3, Math.max(1, Math.abs(k1 - k3)), x + 2, x + 4],
+            unit: 'cm',
+          });
+          return {
+            title: 'Teorema de Pitot en cuadrilátero circunscrito',
+            unit: 'cm',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_poncelet_pitot',
+              data: {
+                mode: 'pitot',
+                abLabel: `${a} - x`,
+                bcLabel: `${a} + ${k2}`,
+                cdLabel: `${a} + ${k1}`,
+                daLabel: `${a} - ${k3}`,
+              },
+            },
+            prompt: `Un cuadrilátero $ABCD$ está circunscrito a una circunferencia. Si sus lados miden $AB = (${a} - x)\\text{ cm}$, $BC = (${a} + ${k2})\\text{ cm}$, $CD = (${a} + ${k1})\\text{ cm}$ y $DA = (${a} - ${k3})\\text{ cm}$, calcula $x$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Teorema de Pitot', tex: 'AB + CD = BC + DA', note: 'En todo cuadrilátero circunscrito, la suma de lados opuestos es constante.' },
+            ],
+            steps: [
+              { title: 'Aplicar el teorema de Pitot', text: 'Igualamos la suma de los pares de lados opuestos:', tex: `(${a} - x) + (${a} + ${k1}) = (${a} + ${k2}) + (${a} - ${k3})` },
+              { title: 'Simplificar $2a$ y despejar $x$', text: `Cancelamos $${2 * a}$ en ambos miembros:`, tex: `${k1} - x = ${k2 - k3} \\implies x = ${k1} - ${k2} + ${k3} = ${x}\\text{ cm}` },
+            ],
+            tip: 'En Pitot algebraico el término constante $2a$ siempre se cancela de inmediato; concéntrate en los signos de las desviaciones.',
+            hint: `(${a}−x) + (${a}+${k1}) = (${a}+${k2}) + (${a}−${k3}) → x = ${x} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'exradios_hipotenusa') {
+          const pairs = [];
+          for (let ra = 3; ra <= 14; ra++) {
+            for (let rb = ra + 2; rb <= ra + 10; rb += 2) {
+              if (pairs.length < 36) pairs.push({ ra, rb, c: ra + rb });
+            }
+          }
+          const { ra, rb, c } = pickOne(pairs);
+          const opt = buildSmartOptions({
+            correctTex: String(c),
+            correctRaw: String(c),
+            correctNum: c,
+            distractors: [Math.round((ra + rb) / 2), Math.abs(rb - ra), c + 4, 2 * Math.min(ra, rb)],
+            unit: 'cm',
+          });
+          return {
+            title: 'Exradios relativos a los catetos e hipotenusa',
+            unit: 'cm',
+            params: { r: Math.round(c / 2) },
+            diagram: null,
+            prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), las circunferencias exinscritas relativas a los catetos $AB$ y $BC$ tienen radios $r_a = ${ra}\\text{ cm}$ y $r_b = ${rb}\\text{ cm}$, respectivamente. Calcula la longitud de la hipotenusa $AC$.`,
+            answerNum: c,
+            answerRaw: String(c),
+            formulasUsed: [
+              { name: 'Exradios en triángulo rectángulo', tex: 'r_a = p - b,\\; r_b = p - a', note: 'Donde $p = \\frac{a + b + c}{2}$ es el semiperímetro del triángulo rectángulo.' },
+              { name: 'Suma de exradios a los catetos', tex: 'AC = c = r_a + r_b', note: 'Al sumar $r_a + r_b = 2p - (a + b) = c$, resulta exactamente la hipotenusa.' },
+            ],
+            steps: [
+              { title: 'Expresar los exradios con el semiperímetro $p$', text: 'En todo triángulo rectángulo de catetos $a, b$ e hipotenusa $c$, los exradios relativos a los catetos cumplen $r_a = p - b$ y $r_b = p - a$.' },
+              { title: 'Sumar ambos exradios', text: 'Al sumar $r_a + r_b$, el doble del semiperímetro es $a + b + c$, de modo que los catetos se cancelan:', tex: `r_a + r_b = (a + b + c) - (a + b) = c` },
+              { title: 'Calcular la hipotenusa $AC$', text: 'Sustituimos los valores dados:', tex: `AC = ${ra} + ${rb} = ${c}\\text{ cm}` },
+            ],
+            tip: 'Propiedad fija de examen: en todo triángulo rectángulo, la hipotenusa equivale a la suma de los exradios relativos a los dos catetos ($c = r_a + r_b$).',
+            hint: `AC = r_a + r_b = ${ra} + ${rb} = ${c} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'poncelet_inradio'
+        const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [9, 40, 41], [11, 60, 61]];
+        const tuples = [];
+        for (const [a0, b0, c0] of triples) {
+          for (let k = 1; k <= 5; k++) {
+            const a = k * a0;
+            const b = k * b0;
+            const c = k * c0;
+            const r = (a + b - c) / 2;
+            tuples.push({ a, b, c, r }); // 30 tuplas
+          }
+        }
+        const { a, b, c, r } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(r),
+          correctRaw: String(r),
+          correctNum: r,
+          distractors: [2 * r, Math.max(1, r + 2), Math.max(1, c - a), Math.round((a + b) / 4)],
+          unit: 'cm',
+        });
+        return {
+          title: 'Inradio de un triángulo rectángulo (Poncelet)',
+          unit: 'cm',
+          params: { r },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_poncelet_pitot',
+            data: { mode: 'poncelet', a, b, abLabel: `${b}`, bcLabel: `${a}`, acLabel: `${c}`, rLabel: 'x' },
+          },
+          prompt: `En un triángulo rectángulo $ABC$ (recto en $B$), sus catetos miden $AB = ${b}\\text{ cm}$ y $BC = ${a}\\text{ cm}$, y su hipotenusa mide $AC = ${c}\\text{ cm}$. Calcula el inradio $x$ de la circunferencia inscrita.`,
+          answerNum: r,
+          answerRaw: String(r),
+          formulasUsed: [
+            { name: 'Teorema de Poncelet', tex: 'AB + BC = AC + 2r', note: 'La suma de los catetos iguala a la hipotenusa más el doble del inradio.' },
+          ],
+          steps: [
+            { title: 'Plantear el teorema de Poncelet', text: 'Sustituimos los catetos y la hipotenusa en la relación de Poncelet:', tex: `${b} + ${a} = ${c} + 2x` },
+            { title: 'Despejar el inradio $x$', text: 'Resolvemos la ecuación:', tex: `2x = ${a + b - c} \\implies x = ${r}\\text{ cm}` },
+          ],
+          tip: 'Memoriza $r = \\frac{a + b - c}{2}$ para no olvidar dividir entre $2$ al final.',
+          hint: `${b} + ${a} = ${c} + 2x → x = ${r} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_tri_trap_insc',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['tri_segmento_tangente', 'trapecio_rect_pitot'],
+      title: 'Circunferencia inscrita en triángulo y trapecio rectángulo',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'AP = p - BC,\\; B + b = 2r + L',
+      build({ isDeco, targetId }) {
+        if (targetId === 'trapecio_rect_pitot') {
+          // Ternas pitagóricas (2r, delta, L) con b >= r + 1
+          const baseT = [[4, 3, 5], [6, 8, 10], [8, 6, 10], [12, 5, 13], [8, 15, 17], [10, 24, 26], [12, 16, 20], [16, 12, 20]];
+          const tuples = [];
+          for (const [h0, d0, l0] of baseT) {
+            for (let k = 1; k <= 4; k++) {
+              const twoR = k * h0;
+              const r = twoR / 2;
+              const delta = k * d0;
+              const L = k * l0;
+              if ((twoR + L - delta) % 2 === 0) {
+                const B = (twoR + L + delta) / 2;
+                const b = (twoR + L - delta) / 2;
+                if (b >= r + 1) {
+                  tuples.push({ r, b, B, L });
+                }
+              }
+            }
+          }
+          const { r, b, B, L } = pickOne(tuples);
+          const askMode = pickOne(['r', 'b', 'B']);
+          if (askMode === 'r') {
+            const opt = buildSmartOptions({
+              correctTex: String(r),
+              correctRaw: String(r),
+              correctNum: r,
+              distractors: [2 * r, B - b, Math.max(1, r + 2), Math.max(1, Math.round((B + b) / 4))],
+              unit: 'cm',
+            });
+            return {
+              title: 'Inradio de un trapecio rectángulo circunscrito',
+              unit: 'cm',
+              params: { r },
+              diagram: isDeco ? null : {
+                type: 'pdf2_circ_tri_trap_insc',
+                data: { mode: 'trap_rect', r, b, B, rLabel: 'x', bcLabel: `${b}`, adLabel: `${B}`, cdLabel: `${L}` },
+              },
+              prompt: `En un trapecio rectángulo $ABCD$ (recto en $A$ y $B$) circunscrito a una circunferencia, las bases miden $BC = ${b}\\text{ cm}$ y $AD = ${B}\\text{ cm}$, y el lado oblicuo mide $CD = ${L}\\text{ cm}$. Halla el radio $x$ de la circunferencia inscrita.`,
+              answerNum: r,
+              answerRaw: String(r),
+              formulasUsed: [
+                { name: 'Teorema de Pitot', tex: 'AB + CD = BC + AD', note: 'En el trapecio rectángulo, el lado perpendicular a las bases equivale al diámetro $AB = 2r$.' },
+              ],
+              steps: [
+                { title: 'Relacionar la altura $AB$ con el radio', text: 'Como la circunferencia inscrita es tangente a ambas bases paralelas, la altura del trapecio coincide con el diámetro: $AB = 2x$.' },
+                { title: 'Aplicar el teorema de Pitot', text: 'Igualamos la suma de los lados opuestos:', tex: `2x + ${L} = ${b} + ${B}` },
+                { title: 'Despejar el radio $x$', text: 'Resolvemos para $x$:', tex: `2x = ${b + B - L} \\implies x = ${r}\\text{ cm}` },
+              ],
+              tip: 'En todo trapecio circunscrito, la altura mide $2r$. En un trapecio rectángulo, esa altura es directamente el lado recto $AB$.',
+              hint: `2x + ${L} = ${b} + ${B} → x = ${r} cm.`,
+              ...opt,
+            };
+          }
+
+          const ansVal = askMode === 'b' ? b : B;
+          const otherBase = askMode === 'b' ? B : b;
+          const opt = buildSmartOptions({
+            correctTex: String(ansVal),
+            correctRaw: String(ansVal),
+            correctNum: ansVal,
+            distractors: [otherBase, r, L, ansVal + 3],
+            unit: 'cm',
+          });
+          return {
+            title: 'Base de un trapecio rectángulo circunscrito',
+            unit: 'cm',
+            params: { r },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_tri_trap_insc',
+              data: {
+                mode: 'trap_rect',
+                r,
+                b,
+                B,
+                rLabel: `${r}`,
+                bcLabel: askMode === 'b' ? 'x' : `${b}`,
+                adLabel: askMode === 'B' ? 'x' : `${B}`,
+                cdLabel: `${L}`,
+              },
+            },
+            prompt: `Un trapecio rectángulo $ABCD$ (recto en $A$ y $B$) está circunscrito a una circunferencia de radio $r = ${r}\\text{ cm}$. Si ${askMode === 'b' ? `la base mayor mide $AD = ${B}\\text{ cm}$` : `la base menor mide $BC = ${b}\\text{ cm}$`} y el lado oblicuo mide $CD = ${L}\\text{ cm}$, calcula ${askMode === 'b' ? '$BC = x$' : '$AD = x$'}.`,
+            answerNum: ansVal,
+            answerRaw: String(ansVal),
+            formulasUsed: [
+              { name: 'Altura y Teorema de Pitot', tex: '2r + CD = BC + AD', note: 'La altura recta mide $AB = 2r$.' },
+            ],
+            steps: [
+              { title: 'Calcular el lado recto $AB$', text: 'El lado perpendicular a las bases equivale al diámetro de la circunferencia inscrita:', tex: `AB = 2(${r}) = ${2 * r}\\text{ cm}` },
+              { title: 'Aplicar Pitot', text: 'Igualamos la suma de los lados opuestos:', tex: `${2 * r} + ${L} = ${askMode === 'b' ? `x + ${B}` : `${b} + x`}` },
+              { title: 'Despejar $x$', text: 'Resolvemos la ecuación:', tex: `x = ${2 * r + L} - ${otherBase} = ${ansVal}\\text{ cm}` },
+            ],
+            tip: 'No necesitas Pitágoras si ya conoces $r$, $CD$ y una base: Pitot te da la otra base en un solo paso.',
+            hint: `2(${r}) + ${L} = x + ${otherBase} → x = ${ansVal} cm.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'tri_segmento_tangente'
+        const tuples = [];
+        for (let ab = 7; ab <= 16; ab++) {
+          for (let ac = 8; ac <= 17; ac++) {
+            for (let bc = 6; bc <= 18; bc++) {
+              if (isTriangleValid(ab, ac, bc) && (ab + ac + bc) % 2 === 0) {
+                const ap = (ab + ac - bc) / 2;
+                if (ap >= 2 && ab - ap >= 2 && ac - ap >= 2 && tuples.length < 40) {
+                  tuples.push({ ab, ac, bc, ap });
+                }
+              }
+            }
+          }
+        }
+        const { ab, ac, bc, ap } = pickOne(tuples);
+        const p = (ab + ac + bc) / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(ap),
+          correctRaw: String(ap),
+          correctNum: ap,
+          distractors: [ab - ap, bc - (ab - ap), Math.max(1, ap + 3), p],
+          unit: 'cm',
+        });
+        return {
+          title: 'Segmento tangente desde un vértice del triángulo',
+          unit: 'cm',
+          params: { r: 4 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_tri_trap_insc',
+            data: { mode: 'tri_inscrita', a: bc, b: ac, c: ab, abLabel: `${ab}`, bcLabel: `${bc}`, acLabel: `${ac}`, xLabel: 'x' },
+          },
+          prompt: `Una circunferencia está inscrita en un triángulo $ABC$ y es tangente a los lados $AB$, $BC$ y $AC$ en los puntos $P$, $Q$ y $R$, respectivamente. Si $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$, calcula $AP = x$.`,
+          answerNum: ap,
+          answerRaw: String(ap),
+          formulasUsed: [
+            { name: 'Segmento tangente al incírculo', tex: 'AP = p - BC = \\frac{AB + AC - BC}{2}', note: 'Donde $p$ es el semiperímetro de $\\triangle ABC$.' },
+          ],
+          steps: [
+            { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${ab} + ${bc} + ${ac}}{2} = ${p}\\text{ cm}` },
+            { title: 'Aplicar la fórmula del segmento tangente', text: 'El tramo tangente desde el vértice $A$ es el semiperímetro menos el lado opuesto $BC$:', tex: `x = AP = p - BC = ${p} - ${bc} = ${ap}\\text{ cm}` },
+          ],
+          tip: 'Atajo infalible: el segmento tangente desde un vértice siempre es el semiperímetro menos el lado opuesto a ese vértice.',
+          hint: `p = ${p} cm → AP = ${p} − ${bc} = ${ap} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_dos_tangentes_deco',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['tangente_comun_ab', 'hallar_radio_menor', 'poleas_correa_deco'],
+      title: 'Tangente común a dos circunferencias tangentes exteriores',
+      graphKey: 'circunferencia',
+      unit: 'cm',
+      tex: 'AB = 2\\sqrt{R \\cdot r}',
+      build({ isDeco, targetId }) {
+        const tuples = [];
+        for (let m = 2; m <= 6; m++) {
+          for (let n = 1; n < m; n++) {
+            for (let k = 1; k <= 3; k++) {
+              const R = m * m * k;
+              const r = n * n * k;
+              const ab = 2 * m * n * k;
+              if (R <= 48 && tuples.length < 36) {
+                tuples.push({ R, r, ab });
+              }
+            }
+          }
+        }
+        const { R, r, ab } = pickOne(tuples);
+
+        if (targetId === 'hallar_radio_menor') {
+          const opt = buildSmartOptions({
+            correctTex: String(r),
+            correctRaw: String(r),
+            correctNum: r,
+            distractors: [2 * r, Math.round(ab / 2), Math.max(1, R - ab), r + 2],
+            unit: 'cm',
+          });
+          return {
+            title: 'Radio menor en circunferencias tangentes exteriores',
+            unit: 'cm',
+            params: { r: R, r2: r },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_dos_tangentes',
+              data: { R, r, RLabel: `${R}`, rLabel: 'x', xLabel: `${ab}` },
+            },
+            prompt: `Dos circunferencias de centros $O_1$ y $O_2$ son tangentes exteriores entre sí y tangentes a una misma recta en los puntos $A$ y $B$, respectivamente. Si el radio mayor es $R = ${R}\\text{ cm}$ y $AB = ${ab}\\text{ cm}$, calcula el radio menor $r = x$.`,
+            answerNum: r,
+            answerRaw: String(r),
+            formulasUsed: [
+              { name: 'Tangente común exterior (circunferencias tangentes)', tex: 'AB = 2\\sqrt{R \\cdot r}', note: 'Relación exacta cuando la distancia entre centros es $d = R + r$.' },
+            ],
+            steps: [
+              { title: 'Plantear la fórmula de la tangente común', text: 'Como las circunferencias son tangentes exteriores ($O_1O_2 = R + r$), la tangente común $AB$ satisface:', tex: `${ab} = 2\\sqrt{${R} \\cdot x}` },
+              { title: 'Dividir entre $2$ y elevar al cuadrado', text: `Despejamos la raíz y elevamos al cuadrado ambos miembros:`, tex: `\\sqrt{${R}x} = ${ab / 2} \\implies ${R}x = ${(ab / 2) * (ab / 2)} \\implies x = ${r}\\text{ cm}` },
+            ],
+            tip: 'En lugar de repetir Pitágoras cada vez, usa directo $AB = 2\\sqrt{Rr}$ cuando las dos circunferencias se toquen por fuera.',
+            hint: `2√(${R}x) = ${ab} → ${R}x = ${(ab / 2) * (ab / 2)} → x = ${r} cm.`,
+            ...opt,
+          };
+        }
+
+        const opt = buildSmartOptions({
+          correctTex: String(ab),
+          correctRaw: String(ab),
+          correctNum: ab,
+          distractors: [R + r, R - r, ab + 4, Math.max(2, ab - 4)],
+          unit: 'cm',
+        });
+        const isPolea = targetId === 'poleas_correa_deco' || isDeco;
+        return {
+          title: isPolea ? 'Poleas tangentes sobre una faja plana' : 'Segmento tangente común AB',
+          unit: 'cm',
+          params: { r: R, r2: r },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_dos_tangentes',
+            data: { R, r, RLabel: `${R}`, rLabel: `${r}`, xLabel: 'x' },
+          },
+          prompt: isPolea
+            ? `En un taller mecánico, dos rodillos circulares de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ están en contacto exterior entre sí y apoyados sobre un piso horizontal perfectamente plano en los puntos $A$ y $B$. Determina la distancia horizontal entre los puntos de apoyo $A$ y $B$.`
+            : `Dos circunferencias de radios $R = ${R}\\text{ cm}$ y $r = ${r}\\text{ cm}$ son tangentes exteriores entre sí y tangentes a una recta común en los puntos $A$ y $B$. Calcula la longitud del segmento $AB = x$.`,
+          answerNum: ab,
+          answerRaw: String(ab),
+          formulasUsed: [
+            { name: 'Teorema de Pitágoras con centros tangentes', tex: 'AB = \\sqrt{(R + r)^2 - (R - r)^2} = 2\\sqrt{R \\cdot r}', note: 'Al trazar la paralela a $AB$ desde el centro menor, la hipotenusa es $R + r$ y el cateto vertical es $R - r$.' },
+          ],
+          steps: [
+            { title: 'Identificar la distancia entre centros', text: 'Al ser tangentes exteriores, la distancia entre sus centros es la suma de radios: $d = R + r$.' },
+            { title: 'Aplicar la relación directa $AB = 2\\sqrt{Rr}$', text: 'Sustituimos los valores de ambos radios:', tex: `AB = 2\\sqrt{${R} \\cdot ${r}} = 2\\sqrt{${R * r}} = 2(${ab / 2}) = ${ab}\\text{ cm}` },
+          ],
+          tip: 'Cuando dos ruedas o circunferencias son tangentes exteriores sobre una recta, la distancia entre sus apoyos siempre es $2\\sqrt{Rr}$.',
+          hint: `AB = 2√(${R}·${r}) = ${ab} cm.`,
+          ...opt,
+        };
+      },
+    },
+
+    // Cap. 2: Ángulos en la Circunferencia (5–8)
+    {
+      tplId: 'pdf2_circ_central_semicirc',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['central_e_inscrito', 'diametro_semicirc'],
+      title: 'Ángulo central, inscrito y semicircunferencia',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'm\\angle AOC = 2\\cdot m\\angle ABC,\\; m\\angle APB = 90^\\circ',
+      build({ isDeco, targetId }) {
+        if (targetId === 'diametro_semicirc') {
+          const alphas = [];
+          for (let a = 25; a <= 62; a++) alphas.push(a); // 38 tuplas
+          const alpha = pickOne(alphas);
+          const x = 90 - alpha;
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [alpha, 180 - alpha, Math.round(alpha / 2), x + 8],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo inscrito en una semicircunferencia',
+            unit: '°',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_ang_central_insc',
+              data: { mode: 'semicirc_diam', phi: 2 * alpha, aLabel: `${alpha}°`, bLabel: 'x' },
+            },
+            prompt: `En la semicircunferencia de diámetro $AB$ y centro $O$, se ubica un punto $P$ sobre el arco $AB$ tal que $m\\angle PAB = ${alpha}^\\circ$. Calcula $x = m\\angle PBA$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Ángulo inscrito en semicircunferencia', tex: 'm\\angle APB = 90^\\circ', note: 'Todo ángulo inscrito que subtiende un diámetro es recto.' },
+              { name: 'Ángulos agudos en $\\triangle APB$', tex: 'm\\angle PAB + m\\angle PBA = 90^\\circ', note: 'Los dos ángulos agudos del triángulo rectángulo son complementarios.' },
+            ],
+            steps: [
+              { title: 'Reconocer el ángulo recto en $P$', text: 'Como $AB$ es diámetro de la semicircunferencia, el ángulo inscrito en $P$ mide $m\\angle APB = 90^\\circ$.' },
+              { title: 'Calcular $x$ por complemento', text: 'En el triángulo rectángulo $APB$:', tex: `x = 90^\\circ - ${alpha}^\\circ = ${x}^\\circ` },
+            ],
+            tip: 'Siempre que veas un diámetro $AB$ y un punto $P$ sobre la circunferencia, marca al instante el ángulo recto $m\\angle APB = 90^\\circ$.',
+            hint: `m∠APB = 90° → x = 90° − ${alpha}° = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'central_e_inscrito'
+        const thetas = [];
+        for (let t = 64; t <= 136; t += 2) thetas.push(t); // 37 tuplas
+        const theta = pickOne(thetas);
+        const x = theta / 2;
+        const askCentral = pickOne([true, false]);
+        const ans = askCentral ? theta : x;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [askCentral ? x : theta, 180 - ans, ans + 10, Math.max(8, ans - 8)],
+          unit: '°',
+        });
+        return {
+          title: 'Relación entre ángulo central e inscrito',
+          unit: '°',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_ang_central_insc',
+            data: {
+              mode: 'central_insc',
+              theta,
+              oLabel: askCentral ? 'x' : `${theta}°`,
+              bLabel: askCentral ? `${x}°` : 'x',
+            },
+          },
+          prompt: askCentral
+            ? `En una circunferencia de centro $O$, el ángulo inscrito $\\angle ABC$ mide $${x}^\\circ$. Calcula la medida del ángulo central $x = m\\angle AOC$ que subtiende el mismo arco $\\widehat{AC}$.`
+            : `En una circunferencia de centro $O$, el ángulo central $\\angle AOC$ mide $${theta}^\\circ$. Calcula la medida del ángulo inscrito $x = m\\angle ABC$ que subtiende el mismo arco $\\widehat{AC}$.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Ángulo central e inscrito', tex: 'm\\angle AOC = 2 \\cdot m\\angle ABC', note: 'El ángulo central mide igual que su arco, y el ángulo inscrito mide la mitad de dicho arco.' },
+          ],
+          steps: [
+            { title: 'Relacionar ambos ángulos con el arco $\\widehat{AC}$', text: `El ángulo central $\\angle AOC$ mide igual que el arco $\\widehat{AC}$, mientras que el ángulo inscrito $\\angle ABC$ mide la mitad del mismo arco.` },
+            { title: askCentral ? 'Duplicar el ángulo inscrito' : 'Dividir el ángulo central entre $2$', text: 'Aplicamos $m\\angle AOC = 2\\cdot m\\angle ABC$:', tex: askCentral ? `x = 2(${x}^\\circ) = ${theta}^\\circ` : `x = \\frac{${theta}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          tip: 'Verifica siempre que ambos ángulos abarquen el mismo arco $\\widehat{AC}$: el del centro es el doble del inscrito.',
+          hint: askCentral ? `x = 2(${x}°) = ${theta}°.` : `x = ${theta}° / 2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_interior_exterior',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['cuerdas_perp_arcos', 'secantes_y_cuerdas_ang'],
+      title: 'Ángulo interior y ángulo exterior',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: '\\angle M = \\frac{m\\widehat{AB} + m\\widehat{CD}}{2},\\; \\angle P = \\frac{m\\widehat{BD} - m\\widehat{AC}}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'secantes_y_cuerdas_ang') {
+          const tuples = [];
+          for (let p = 14; p <= 34; p += 2) {
+            for (let ac = 26; ac <= 58; ac += 4) {
+              const bd = ac + 2 * p;
+              const m = ac + p;
+              if (bd <= 130 && tuples.length < 40) {
+                tuples.push({ p, ac, bd, m });
+              }
+            }
+          }
+          const { p, ac, bd, m } = pickOne(tuples);
+          const askBD = pickOne([true, false]);
+          if (askBD) {
+            const opt = buildSmartOptions({
+              correctTex: String(bd),
+              correctRaw: String(bd),
+              correctNum: bd,
+              distractors: [m - p, 2 * m - p, bd + 10, Math.max(10, bd - 12)],
+              unit: '°',
+            });
+            return {
+              title: 'Sistema con ángulo exterior e interior',
+              unit: '°',
+              params: { r: 6 },
+              diagram: isDeco ? null : {
+                type: 'pdf2_circ_int_ext',
+                data: { mode: 'secantes_cuerdas', pLabel: `${p}°`, mLabel: `${m}°`, bdLabel: 'x' },
+              },
+              prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PCD$ a una circunferencia formando $m\\angle BPD = ${p}^\\circ$. Si las cuerdas $AD$ y $BC$ se cortan en $M$ formando $m\\angle BMD = ${m}^\\circ$, calcula la medida del arco $x = m\\widehat{BD}$.`,
+              answerNum: bd,
+              answerRaw: String(bd),
+              formulasUsed: [
+                { name: 'Ángulo exterior entre secantes', tex: 'm\\angle BPD = \\frac{m\\widehat{BD} - m\\widehat{AC}}{2}', note: 'Semidiferencia entre el arco mayor lejano y el menor cercano.' },
+                { name: 'Ángulo interior entre cuerdas', tex: 'm\\angle BMD = \\frac{m\\widehat{BD} + m\\widehat{AC}}{2}', note: 'Semisuma de los arcos opuestos al ángulo interior.' },
+              ],
+              steps: [
+                { title: 'Sumar las ecuaciones de ambos ángulos', text: 'Al sumar $m\\angle BMD + m\\angle BPD$, el arco menor $m\\widehat{AC}$ se cancela:', tex: `m\\angle BMD + m\\angle BPD = \\frac{m\\widehat{BD} + m\\widehat{AC}}{2} + \\frac{m\\widehat{BD} - m\\widehat{AC}}{2} = m\\widehat{BD}` },
+                { title: 'Calcular $x = m\\widehat{BD}$', text: 'Sumamos directamente ambos ángulos dados:', tex: `x = ${m}^\\circ + ${p}^\\circ = ${bd}^\\circ` },
+              ],
+              tip: 'Atajo directo PUCP: el arco mayor siempre es la suma del ángulo interior y el exterior ($m\\widehat{BD} = \\angle M + \\angle P$).',
+              hint: `m(BD) = ∠M + ∠P = ${m}° + ${p}° = ${bd}°.`,
+              ...opt,
+            };
+          }
+
+          const opt = buildSmartOptions({
+            correctTex: String(m),
+            correctRaw: String(m),
+            correctNum: m,
+            distractors: [bd - 2 * p, bd + p, Math.round(bd / 2), m + 8],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo interior a partir del arco mayor y ángulo exterior',
+            unit: '°',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_int_ext',
+              data: { mode: 'secantes_cuerdas', pLabel: `${p}°`, mLabel: 'x', bdLabel: `${bd}°` },
+            },
+            prompt: `Desde un punto exterior $P$ se trazan las secantes $PAB$ y $PCD$ formando $m\\angle BPD = ${p}^\\circ$, y el arco exterior mide $m\\widehat{BD} = ${bd}^\\circ$. Si las cuerdas $AD$ y $BC$ se cortan en $M$, calcula $x = m\\angle BMD$.`,
+            answerNum: m,
+            answerRaw: String(m),
+            formulasUsed: [
+              { name: 'Ángulo exterior', tex: 'm\\angle BPD = \\frac{m\\widehat{BD} - m\\widehat{AC}}{2}', note: 'Permite hallar $m\\widehat{AC}$.' },
+              { name: 'Ángulo interior', tex: 'm\\angle BMD = \\frac{m\\widehat{BD} + m\\widehat{AC}}{2}', note: 'Semisuma de los arcos opuestos.' },
+            ],
+            steps: [
+              { title: 'Despejar el arco menor $m\\widehat{AC}$', text: 'De la fórmula del ángulo exterior:', tex: `${p}^\\circ = \\frac{${bd}^\\circ - m\\widehat{AC}}{2} \\implies m\\widehat{AC} = ${ac}^\\circ` },
+              { title: 'Calcular $x = m\\angle BMD$', text: 'Aplicamos la semisuma de los arcos opuestos:', tex: `x = \\frac{${bd}^\\circ + ${ac}^\\circ}{2} = ${m}^\\circ` },
+            ],
+            tip: 'Como $m\\widehat{BD} = \\angle M + \\angle P$, también puedes hallar al instante $\\angle M = m\\widehat{BD} - \\angle P$.',
+            hint: `m(AC) = ${bd}° − 2(${p}°) = ${ac}° → x = (${bd}° + ${ac}°)/2 = ${m}°.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'cuerdas_perp_arcos'
+        const tuples = [];
+        for (let x = 10; x <= 30; x += 2) {
+          for (let p = 2; p <= 4; p++) {
+            for (let q = 1; q <= 3; q++) {
+              const c1 = randInt(6, 18);
+              const c2 = 180 - (p + q) * x - c1;
+              if (p * x + c1 >= 24 && q * x + c2 >= 24 && Math.abs(c2) <= 30 && tuples.length < 40) {
+                tuples.push({ x, p, q, c1, c2 });
+              }
+            }
+          }
+        }
+        const { x, p, q, c1, c2 } = pickOne(tuples);
+        const c2Str = c2 === 0 ? '' : (c2 > 0 ? ` + ${c2}` : ` - ${Math.abs(c2)}`);
         const opt = buildSmartOptions({
           correctTex: String(x),
           correctRaw: String(x),
           correctNum: x,
-          distractors: [Math.round(180 / (a + c)), x + 5, Math.max(4, x - 4), arc1],
+          distractors: [Math.round(90 / (p + q)), x + 5, Math.max(4, x - 4), p * x + c1],
           unit: '°',
         });
         return {
           title: 'Cuerdas perpendiculares y arcos opuestos',
-          params: { r: 5 },
-          prompt: `Dos cuerdas $AB$ y $CD$ se cortan perpendicularmente dentro de una circunferencia. Si los arcos opuestos $\\widehat{AC}$ y $\\widehat{BD}$ miden $(${a}x + ${b})^\\circ$ y $(${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)})^\\circ$, calcula el valor de $x$.`,
+          unit: '°',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_int_ext',
+            data: {
+              mode: 'cuerdas',
+              perp: true,
+              arcAB: `(${p}x+${c1})°`,
+              arcCD: `(${q === 1 ? 'x' : q + 'x'}${c2Str.replace(/\s+/g, '')})°`,
+            },
+          },
+          prompt: `Dos cuerdas $AC$ y $BD$ se cortan perpendicularmente dentro de una circunferencia. Si los arcos opuestos miden $m\\widehat{AB} = (${p}x + ${c1})^\\circ$ y $m\\widehat{CD} = (${q === 1 ? 'x' : q + 'x'}${c2Str})^\\circ$, calcula el valor de $x$.`,
           answerNum: x,
           answerRaw: String(x),
           formulasUsed: [
-            { name: 'Ángulo interior en la circunferencia', tex: '90^\\circ = \\frac{m\\widehat{AC} + m\\widehat{BD}}{2}', note: 'Al cortarse perpendicularmente, el ángulo interior mide $90^\\circ$, por lo que los arcos opuestos suman $180^\\circ$.' },
+            { name: 'Ángulo interior recto', tex: '90^\\circ = \\frac{m\\widehat{AB} + m\\widehat{CD}}{2} \\implies m\\widehat{AB} + m\\widehat{CD} = 180^\\circ', note: 'Cuando dos cuerdas son perpendiculares, los arcos opuestos siempre suman $180^\\circ$.' },
           ],
           steps: [
-            { title: 'Igualar la suma de arcos a $180^\\circ$', text: 'Como las cuerdas forman $90^\\circ$, la semisuma de los arcos opuestos es $90^\\circ$:', tex: `\\frac{m\\widehat{AC} + m\\widehat{BD}}{2} = 90^\\circ \\implies m\\widehat{AC} + m\\widehat{BD} = 180^\\circ` },
-            { title: 'Sustituir las expresiones algebraicas', text: 'Sumamos ambos arcos e igualamos a $180$:', tex: `(${a}x + ${b}) + (${c === 1 ? 'x' : c + 'x'} ${d >= 0 ? '+ ' + d : '- ' + Math.abs(d)}) = 180` },
-            { title: 'Resolver para $x$', text: 'Agrupamos los términos semejantes y despejamos:', tex: `${a + c}x = ${(a + c) * x} \\implies x = ${x}^\\circ` },
+            { title: 'Igualar la suma de arcos opuestos a $180^\\circ$', text: 'Como el ángulo interior es $90^\\circ$, la suma de los arcos opuestos es el doble:', tex: `(${p}x + ${c1}) + (${q === 1 ? 'x' : q + 'x'}${c2Str}) = 180` },
+            { title: 'Resolver para $x$', text: 'Agrupamos los términos semejantes y despejamos:', tex: `${p + q}x = ${(p + q) * x} \\implies x = ${x}^\\circ` },
           ],
-          tip: 'Cuerdas perpendiculares siempre implican que la suma de arcos opuestos vale $180^\\circ$ (nunca $90^\\circ$).',
-          hint: `m(AC) + m(BD) = 180° → ${a + c}x = ${(a + c) * x}° → x = ${x}°.`,
+          tip: 'Cuerdas perpendiculares equivalen a decir que la suma de arcos opuestos es $180^\\circ$ (nunca $90^\\circ$).',
+          hint: `${p + q}x + (${c1 + c2}) = 180 → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_tangentes_semiinscrito',
+      topic: 'Circunferencia',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['sombrero_arco_mayor', 'semiinscrito_inscrito'],
+      title: 'Regla del sombrero y ángulo semiinscrito',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: 'm\\angle AMB = 90^\\circ - \\frac{P}{2},\\; \\angle_{\\text{semiinscrito}} = \\angle_{\\text{inscrito}}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'semiinscrito_inscrito') {
+          const tuples = [];
+          for (let x = 10; x <= 30; x += 2) {
+            for (let a = 2; a <= 4; a++) {
+              for (let c = 1; c < a; c++) {
+                const b = randInt(4, 16);
+                const dVal = (a - c) * x + b;
+                const ang = a * x + b;
+                if (ang >= 24 && ang <= 78 && dVal <= 55 && tuples.length < 40) {
+                  tuples.push({ x, a, b, c, d: dVal, ang });
+                }
+              }
+            }
+          }
+          const { x, a, b, c, d: dVal, ang } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [ang, Math.round(ang / 2), x + 5, Math.max(3, x - 4)],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo semiinscrito e inscrito sobre la misma cuerda',
+            unit: '°',
+            params: { r: 6 },
+            diagram: isDeco ? null : {
+              type: 'pdf2_circ_tan_inscriptible',
+              data: {
+                mode: 'semiinscrito',
+                semiLabel: `(${a}x+${b})°`,
+                inscLabel: `(${c === 1 ? 'x' : c + 'x'}+${dVal})°`,
+              },
+            },
+            prompt: `Una recta es tangente a una circunferencia en $A$. Con la cuerda $AB$ forma un ángulo semiinscrito de medida $(${a}x + ${b})^\\circ$, mientras que el ángulo inscrito $\\angle ACB$ que subtiende el mismo arco $\\widehat{AB}$ mide $(${c === 1 ? 'x' : c + 'x'} + ${dVal})^\\circ$. Calcula $x$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Ángulo semiinscrito', tex: 'm\\angle_{\\text{semiinscrito}} = \\frac{m\\widehat{AB}}{2}', note: 'Mide la mitad del arco determinado por la cuerda y la tangente.' },
+              { name: 'Igualdad con ángulo inscrito', tex: 'm\\angle_{\\text{semiinscrito}} = m\\angle_{\\text{inscrito}}', note: 'Ambos miden la mitad del mismo arco $\\widehat{AB}$.' },
+            ],
+            steps: [
+              { title: 'Igualar ambos ángulos', text: 'Como el ángulo semiinscrito y el ángulo inscrito $\\angle ACB$ subtienden el mismo arco $\\widehat{AB}$, tienen igual medida:', tex: `${a}x + ${b} = ${c === 1 ? 'x' : c + 'x'} + ${dVal}` },
+              { title: 'Despejar $x$', text: 'Agrupamos los términos semejantes:', tex: `${a - c}x = ${dVal - b} \\implies x = ${x}^\\circ` },
+            ],
+            tip: 'El ángulo entre la tangente y una cuerda siempre iguala al ángulo inscrito que "mira" a esa misma cuerda desde el arco opuesto.',
+            hint: `${a}x + ${b} = ${c}x + ${dVal} → x = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'sombrero_arco_mayor'
+        const pVals = [];
+        for (let p = 24; p <= 84; p += 2) pVals.push(p); // 31 tuplas
+        const P = pickOne(pVals);
+        const x = 90 - P / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [180 - P, P, Math.round(P / 2), x + 8],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo inscrito frente a dos tangentes (regla del sombrero)',
+          unit: '°',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_tan_inscriptible',
+            data: { mode: 'dos_tan_m', pLabel: `${P}°`, mLabel: 'x' },
+          },
+          prompt: `Desde un punto exterior $P$ se trazan las tangentes $PA$ y $PB$ a una circunferencia formando $m\\angle APB = ${P}^\\circ$. Si $M$ es un punto ubicado en el arco mayor $\\widehat{AB}$, calcula $x = m\\angle AMB$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Regla del sombrero (tangentes)', tex: 'm\\angle APB + m\\widehat{AB}_{\\text{menor}} = 180^\\circ', note: 'El ángulo exterior entre dos tangentes es suplementario al arco menor.' },
+            { name: 'Ángulo inscrito $m\\angle AMB$', tex: 'm\\angle AMB = \\frac{m\\widehat{AB}_{\\text{menor}}}{2} = 90^\\circ - \\frac{m\\angle APB}{2}', note: 'Subtiende el arco menor $\\widehat{AB}$.' },
+          ],
+          steps: [
+            { title: 'Hallar el arco menor $\\widehat{AB}$', text: 'Por la propiedad de las dos tangentes desde $P$:', tex: `m\\widehat{AB} = 180^\\circ - ${P}^\\circ = ${180 - P}^\\circ` },
+            { title: 'Calcular el ángulo inscrito en $M$', text: 'El ángulo inscrito $\\angle AMB$ mide la mitad del arco $\\widehat{AB}$:', tex: `x = \\frac{${180 - P}^\\circ}{2} = ${x}^\\circ` },
+          ],
+          tip: 'Atajo directo: cuando $M$ está en el arco mayor frente a dos tangentes, $m\\angle AMB = 90^\\circ - \\frac{P}{2}$.',
+          hint: `m(AB) = 180° − ${P}° = ${180 - P}° → x = ${180 - P}° / 2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf2_circ_inscriptible_hex_deco',
+      topic: 'Circunferencia',
+      levels: ['intermedio', 'avanzado', 'deco'],
+      targets: ['seis_puntos_cuerdas', 'faro_plaza_deco'],
+      title: 'Seis puntos en la circunferencia y cuerdas secantes',
+      graphKey: 'circunferencia',
+      unit: '°',
+      tex: '\\theta = \\alpha + \\beta - 180^\\circ',
+      build({ isDeco, targetId }) {
+        const tuples = [];
+        for (let alpha = 98; alpha <= 142; alpha += 4) {
+          for (let beta = 98; beta <= 142; beta += 4) {
+            const sum = alpha + beta;
+            if (sum >= 200 && sum <= 264 && tuples.length < 40) {
+              tuples.push({ alpha, beta, theta: sum - 180 });
+            }
+          }
+        }
+        const { alpha, beta, theta } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: String(theta),
+          correctRaw: String(theta),
+          correctNum: theta,
+          distractors: [360 - (alpha + beta), Math.round((alpha + beta) / 2), Math.abs(alpha - beta) + 12, theta + 10],
+          unit: '°',
+        });
+
+        const isPlaza = targetId === 'faro_plaza_deco' || isDeco;
+        return {
+          title: isPlaza ? 'Plaza circular con seis miradores (DECO)' : 'Seis puntos sobre la circunferencia',
+          unit: '°',
+          params: { r: 6 },
+          diagram: isDeco ? null : {
+            type: 'pdf2_circ_tan_inscriptible',
+            data: { mode: 'hex_cuerdas', alpha, beta, alphaLabel: `${alpha}°`, betaLabel: `${beta}°`, xLabel: 'x' },
+          },
+          prompt: isPlaza
+            ? `En una plaza circular se ubican seis postes de observación $A, B, C, D, E$ y $F$ en sentido horario sobre el borde. Desde el poste $B$ se observa el tramo $AC$ bajo un ángulo $\\angle ABC = ${alpha}^\\circ$ y desde el poste $E$ se observa el tramo $FD$ bajo un ángulo $\\angle FED = ${beta}^\\circ$. Si se tienden dos cables rectos $AD$ y $FC$ que se cruzan en el interior en $K$, calcula la medida del ángulo agudo $x$ formado por dichos cables.`
+            : `Sobre una circunferencia se ubican seis puntos consecutivos $A, B, C, D, E$ y $F$ en sentido horario. Si $m\\angle ABC = ${alpha}^\\circ$ y $m\\angle FED = ${beta}^\\circ$, calcula la medida del ángulo agudo $x$ que forman las cuerdas $AD$ y $FC$ al cortarse en $K$.`,
+          answerNum: theta,
+          answerRaw: String(theta),
+          formulasUsed: [
+            { name: 'Arcos complementarios por ángulo inscrito', tex: 'm\\widehat{AC} = 360^\\circ - 2\\alpha,\\; m\\widehat{DF} = 360^\\circ - 2\\beta', note: 'Cada ángulo inscrito obtuso deja un arco menor igual a $360^\\circ$ menos el doble del ángulo.' },
+            { name: 'Ángulo interior agudo en $K$', tex: 'x = 180^\\circ - \\frac{m\\widehat{AC} + m\\widehat{DF}}{2} = \\alpha + \\beta - 180^\\circ', note: 'El ángulo obtuso $m\\angle AKC$ es $360^\\circ - (\\alpha + \\beta)$, cuyo suplemento agudo es $\\alpha + \\beta - 180^\\circ$.' },
+          ],
+          steps: [
+            { title: 'Hallar los arcos menores $\\widehat{AC}$ y $\\widehat{DF}$', text: 'El ángulo inscrito $\\angle ABC$ subtiende el arco mayor $\\widehat{CDA} = 2\\alpha$, por lo que el arco menor $\\widehat{AC}$ mide $360^\\circ - 2\\alpha$. Análogamente para $\\widehat{DF}$:', tex: `m\\widehat{AC} = 360^\\circ - 2(${alpha}^\\circ) = ${360 - 2 * alpha}^\\circ,\\quad m\\widehat{DF} = 360^\\circ - 2(${beta}^\\circ) = ${360 - 2 * beta}^\\circ` },
+            { title: 'Calcular el ángulo interior obtuso en $K$', text: 'Por ángulo interior frente a los arcos $\\widehat{AC}$ y $\\widehat{DF}$:', tex: `m\\angle AKC = \\frac{${360 - 2 * alpha}^\\circ + ${360 - 2 * beta}^\\circ}{2} = ${360 - (alpha + beta)}^\\circ` },
+            { title: 'Tomar el suplemento para el ángulo agudo $x$', text: 'Como $AD$ y $FC$ se cruzan formando pares suplementarios:', tex: `x = 180^\\circ - ${360 - (alpha + beta)}^\\circ = ${theta}^\\circ` },
+          ],
+          tip: 'Fórmula rápida para este clásico de 6 puntos: el ángulo agudo en el cruce siempre vale $\\alpha + \\beta - 180^\\circ$.',
+          hint: `x = α + β − 180° = ${alpha}° + ${beta}° − 180° = ${theta}°.`,
           ...opt,
         };
       },
@@ -3464,224 +4075,6 @@
           ],
           tip: 'Recuerda que $AP^2 = PF\\cdot PG$ usa el segmento completo $PG = PF + FG$, nunca $FG$ directamente.',
           hint: `AP² = PF·PG → PG = ${ap}²/${pf} = ${pg} → FG = ${pg} − ${pf} = ${fg} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 4. Circunferencia (3 plantillas con gráfico)
-    {
-      tplId: 'pucp_graf_circ_tangentes_perp',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Tangentes exteriores y perpendicular a tangente',
-      graphKey: 'circunferencia',
-      unit: '°',
-      tex: 'x = 90^\\circ - 2\\beta',
-      build({ level }) {
-        const beta = randInt(15, 42);
-        const x = 90 - 2 * beta;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [2 * beta, 90 - beta, 180 - 2 * beta, x + 6],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo entre tangentes desde punto exterior',
-          params: { r: 6 },
-          prompt: `Desde un punto exterior $P$ se trazan las tangentes $PA$ y $PB$ a una circunferencia. Se traza una perpendicular desde $A$ hacia la recta tangente en $B$, determinando con la cuerda $AB$ un ángulo de $45^\\circ - \\beta$ (tal que $m\\angle PAB = 45^\\circ + \\beta$, con $\\beta = ${beta}^\\circ$). Calcula $x = m\\angle APB$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Tangentes iguales desde un punto exterior', tex: 'PA = PB \\implies m\\angle PAB = m\\angle PBA', note: 'Las dos tangentes trazadas desde $P$ tienen igual longitud y forman un triángulo isósceles $PAB$.' },
-            { name: 'Suma interna en $\\triangle PAB$', tex: 'x + 2\\cdot m\\angle PAB = 180^\\circ', note: 'Permite despejar el ángulo exterior $x = m\\angle APB$.' },
-          ],
-          steps: [
-            { title: 'Identificar el triángulo isósceles $PAB$', text: `Como $PA$ y $PB$ son tangentes desde $P$, se cumple $PA = PB$, por lo que ambos ángulos en la base $AB$ son iguales:` },
-            { title: 'Evaluar el ángulo en la base $AB$', text: `Con $\\beta = ${beta}^\\circ$, cada ángulo basal mide:`, tex: `m\\angle PAB = m\\angle PBA = 45^\\circ + ${beta}^\\circ = ${45 + beta}^\\circ` },
-            { title: 'Despejar $x$ en $\\triangle PAB$', text: 'Restamos el doble del ángulo basal de $180^\\circ$:', tex: `x = 180^\\circ - 2(${45 + beta}^\\circ) = 90^\\circ - 2(${beta}^\\circ) = ${x}^\\circ` },
-          ],
-          tip: 'Siempre que tengas dos tangentes desde un punto exterior $P$, marca al instante $PA = PB$ para aprovechar la simetría isósceles.',
-          hint: `∠PAB = ∠PBA = 45° + ${beta}° → x = 90° − 2(${beta}°) = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_circ_hex_semicirc',
-      topic: 'Circunferencia',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['hexagono_pitot', 'semicirc_cuerdas'],
-      title: 'Hexágono circunscrito y cuerdas en semicircunferencia',
-      graphKey: 'circunferencia',
-      unit: '°',
-      tex: 'L_1+L_3+L_5 = L_2+L_4+L_6,\\; x = \\frac{180^\\circ - \\alpha}{2}',
-      build({ level, targetId }) {
-        if (targetId === 'hexagono_pitot') {
-          const x = randInt(3, 12);
-          const a = randInt(1, 3);
-          const b = randInt(1, 3);
-          const c = randInt(1, 3);
-          const l2 = randInt(5, 14);
-          const l4 = randInt(6, 15);
-          const l6 = (a + b + c) * x - l2 - l4;
-          const safeL6 = l6 >= 3 ? l6 : l6 + (a + b + c) * 4;
-          const safeX = Math.round((l2 + l4 + safeL6) / (a + b + c));
-          const opt = buildSmartOptions({
-            correctTex: String(safeX),
-            correctRaw: String(safeX),
-            correctNum: safeX,
-            distractors: [safeX + 2, Math.max(1, safeX - 2), l2 + l4, safeX * 2],
-            unit: 'cm',
-          });
-          return {
-            title: 'Hexágono circunscrito a una circunferencia',
-            unit: 'cm',
-            params: { r: 6 },
-            prompt: `En la figura, un hexágono convexo está circunscrito a una circunferencia. Sus lados alternos impares miden $${a === 1 ? 'x' : a + 'x'}\\text{ cm}$, $${b === 1 ? 'x' : b + 'x'}\\text{ cm}$ y $${c === 1 ? 'x' : c + 'x'}\\text{ cm}$, mientras que los lados pares miden $${l2}\\text{ cm}$, $${l4}\\text{ cm}$ y $${safeL6}\\text{ cm}$. Calcula $x$.`,
-            answerNum: safeX,
-            answerRaw: String(safeX),
-            formulasUsed: [
-              { name: 'Generalización de Pitot (Hexágono circunscrito)', tex: 'L_1 + L_3 + L_5 = L_2 + L_4 + L_6', note: 'En todo polígono de número par de lados circunscrito, la suma de los lados alternos impares iguala a la de los pares.' },
-            ],
-            steps: [
-              { title: 'Justificar por tangentes iguales', text: 'Desde cada uno de los $6$ vértices salen dos segmentos tangentes iguales hacia la circunferencia; al agrupar los lados alternos, cada par de tangentes aparece una vez en cada lado de la igualdad.' },
-              { title: 'Plantear la ecuación de lados alternos', text: 'Igualamos la suma de los tres lados impares con la de los tres lados pares:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} + ${c === 1 ? 'x' : c + 'x'} = ${l2} + ${l4} + ${safeL6}` },
-              { title: 'Despejar $x$', text: `Sumamos ambos lados y dividimos entre $${a + b + c}$:`, tex: `${a + b + c}x = ${l2 + l4 + safeL6} \\implies x = ${safeX}\\text{ cm}` },
-            ],
-            tip: 'La propiedad de Pitot no es exclusiva de cuadriláteros: funciona en cualquier polígono circunscrito con número PAR de lados (6, 8, ...).',
-            hint: `(${a}+${b}+${c})x = ${l2}+${l4}+${safeL6} → x = ${safeX} cm.`,
-            ...opt,
-          };
-        }
-
-        const alpha = 2 * randInt(20, 70);
-        const x = (180 - alpha) / 2;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [alpha / 2, 180 - alpha, 90 - x, x + 10],
-          unit: '°',
-        });
-        return {
-          title: 'Cuerdas cruzadas en semicircunferencia',
-          params: { r: 6 },
-          prompt: `En la semicircunferencia mostrada de diámetro $AB$, las cuerdas desde los extremos $A$ y $B$ se cruzan dejando un arco superior $\\widehat{CD}$ de medida $${alpha}^\\circ$. Calcula la medida del ángulo agudo $x$ formado en su intersección.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Arco de la semicircunferencia', tex: 'm\\widehat{AC} + m\\widehat{CD} + m\\widehat{DB} = 180^\\circ', note: 'La semicircunferencia completa mide $180^\\circ$.' },
-            { name: 'Ángulo interior en la circunferencia', tex: 'x = \\frac{m\\widehat{AC} + m\\widehat{DB}}{2}', note: 'El ángulo agudo en el cruce de las cuerdas es la semisuma de los dos arcos laterales.' },
-          ],
-          steps: [
-            { title: 'Identificar la medida de la semicircunferencia', text: `Como $AB$ es diámetro, el arco superior completo $\\widehat{AB}$ mide $180^\\circ$.` },
-            { title: 'Hallar la suma de los arcos laterales', text: `Restando el arco central $\\widehat{CD} = ${alpha}^\\circ$ de $180^\\circ$, los arcos laterales $\\widehat{AC}$ y $\\widehat{DB}$ suman:`, tex: `m\\widehat{AC} + m\\widehat{DB} = 180^\\circ - ${alpha}^\\circ = ${180 - alpha}^\\circ` },
-            { title: 'Aplicar la fórmula del ángulo interior', text: 'El ángulo agudo $x$ en la intersección de las cuerdas es la semisuma de dichos arcos:', tex: `x = \\frac{${180 - alpha}^\\circ}{2} = ${x}^\\circ` },
-          ],
-          tip: 'También puedes unir $C$ con $B$ y usar ángulo inscrito: $\\angle CBD = \\frac{\\alpha}{2}$ y $\\angle ACB = 90^\\circ$, dando $x = 90^\\circ - \\frac{\\alpha}{2}$.',
-          hint: `x = (180° − ${alpha}°)/2 = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_circ_secantes_potencia',
-      topic: 'Circunferencia',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['dos_secantes', 'tangente_cuerdas'],
-      title: 'Secantes cruzadas y potencia con tangente',
-      graphKey: 'circunferencia',
-      unit: '°',
-      tex: 'AT^2 = AB\\cdot AD,\\; BC\\cdot CD = TC\\cdot CQ',
-      build({ level, targetId }) {
-        if (targetId === 'tangente_cuerdas') {
-          const combos = [];
-          for (let ab = 2; ab <= 8; ab++) {
-            for (let bc = 2; bc <= 8; bc++) {
-              for (let tc = 2; tc <= 10; tc++) {
-                for (let cq = 2; cq <= 10; cq++) {
-                  if ((tc * cq) % bc === 0) {
-                    const cd = (tc * cq) / bc;
-                    const ad = ab + bc + cd;
-                    if (cd >= 2 && cd <= 24) {
-                      combos.push({ ab, bc, tc, cq, cd, ad });
-                    }
-                  }
-                }
-              }
-            }
-          }
-          const { ab, bc, tc, cq, cd, ad } = pickOne(combos);
-          const sq = ab * ad;
-          const sim = simplifySqrt(sq);
-          const rawAns = sim.rad === 1 ? String(sim.coef) : (sim.coef === 1 ? `√${sim.rad}` : `${sim.coef}√${sim.rad}`);
-          const opt = buildSmartOptions({
-            correctTex: sim.tex,
-            correctRaw: rawAns,
-            correctNum: sim.num,
-            distractors: [
-              { tex: String(cd), raw: String(cd), num: cd },
-              { tex: simplifySqrt(ab * (ab + bc)).tex, raw: simplifySqrt(ab * (ab + bc)).raw, num: Math.sqrt(ab * (ab + bc)) },
-              { tex: String(ad), raw: String(ad), num: ad },
-            ],
-            unit: 'cm',
-          });
-          return {
-            title: 'Tangente, secante y cuerdas secantes',
-            unit: 'cm',
-            params: { r: 6 },
-            prompt: `En el gráfico adjunto, $AT$ es tangente a la circunferencia y la secante $ABCD$ es cortada en $C$ por la cuerda $TQ$. Si $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$, $TC = ${tc}\\text{ cm}$ y $CQ = ${cq}\\text{ cm}$, halla la longitud de $AT$.`,
-            answerNum: sim.num,
-            answerRaw: sim.raw,
-            formulasUsed: [
-              { name: 'Teorema de las cuerdas', tex: 'BC \\cdot CD = TC \\cdot CQ', note: 'Para dos cuerdas que se cortan en un punto interior $C$, los productos de sus segmentos son iguales.' },
-              { name: 'Teorema de la tangente y secante', tex: 'AT^2 = AB \\cdot AD', note: 'Donde $AD = AB + BC + CD$ es la secante completa desde el punto exterior $A$.' },
-            ],
-            steps: [
-              { title: 'Calcular $CD$ por teorema de las cuerdas', text: 'En la intersección interior $C$ de las cuerdas $BD$ y $TQ$, igualamos los productos de segmentos:', tex: `${bc} \\cdot CD = ${tc} \\cdot ${cq} \\implies CD = \\frac{${tc * cq}}{${bc}} = ${cd}\\text{ cm}` },
-              { title: 'Obtener la secante total $AD$', text: 'Sumamos los tres tramos consecutivos desde $A$ hasta $D$:', tex: `AD = AB + BC + CD = ${ab} + ${bc} + ${cd} = ${ad}\\text{ cm}` },
-              { title: 'Hallar $AT$ por potencia desde $A$', text: 'Aplicamos $AT^2 = AB \\cdot AD$ y simplificamos la raíz:', tex: `AT = \\sqrt{${ab} \\cdot ${ad}} = \\sqrt{${sq}} = ${sim.tex}\\text{ cm}` },
-            ],
-            tip: 'Resuelve en orden: primero cuerdas adentro para hallar $CD$, luego potencia afuera con toda la secante $AD$.',
-            hint: `CD = (${tc}·${cq})/${bc} = ${cd} → AT = √(${ab}·${ad}) = ${sim.raw} cm.`,
-            ...opt,
-          };
-        }
-
-        const k = randInt(1, 3);
-        const x = randInt(10, 24);
-        const arcMin = randInt(20, 48);
-        const arcMid = arcMin + 2 * x;
-        const arcMax = arcMid + 2 * k * x;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [k * x + 4, Math.round((arcMax - arcMin) / 2), x + 6, Math.max(4, x - 4)],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulos exteriores con dos pares de secantes',
-          params: { r: 6 },
-          prompt: `En la figura, dos pares de secantes determinan tres arcos consecutivos $\\widehat{AB} = ${arcMin}^\\circ$, $\\widehat{CD}$ y $\\widehat{EF} = ${arcMax}^\\circ$. Si el ángulo exterior entre los dos primeros arcos mide $x$ y entre los dos últimos mide $${k === 1 ? 'x' : k + 'x'}$, calcula $x$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Ángulo exterior entre dos secantes', tex: '\\alpha = \\frac{\\text{Arco mayor} - \\text{Arco menor}}{2}', note: 'Aplica la semidiferencia a cada par de secantes que comparten el arco intermedio $\\widehat{CD}$.' },
-          ],
-          steps: [
-            { title: 'Expresar el arco intermedio $\\widehat{CD}$', text: `Del primer ángulo exterior $x$ entre $\\widehat{CD}$ y $\\widehat{AB} = ${arcMin}^\\circ$:`, tex: `x = \\frac{m\\widehat{CD} - ${arcMin}^\\circ}{2} \\implies m\\widehat{CD} = ${arcMin}^\\circ + 2x` },
-            { title: 'Plantear la ecuación del segundo ángulo exterior', text: `Con el arco mayor $\\widehat{EF} = ${arcMax}^\\circ$ y el arco intermedio $\\widehat{CD}$:`, tex: `${k === 1 ? 'x' : k + 'x'} = \\frac{${arcMax}^\\circ - (${arcMin}^\\circ + 2x)}{2}` },
-            { title: 'Despejar $x$', text: `Multiplicamos por $2$ y agrupamos las $x$ (${2 * k}x + 2x = ${2 * k + 2}x):`, tex: `${2 * k + 2}x = ${arcMax - arcMin}^\\circ \\implies x = ${x}^\\circ` },
-          ],
-          tip: 'Como atajo rápido, la diferencia entre los arcos extremos $\\widehat{EF} - \\widehat{AB}$ siempre iguala al doble de la suma de los ángulos exteriores.',
-          hint: `m(CD) = ${arcMin}° + 2x → ${2 * k + 2}x = ${arcMax - arcMin}° → x = ${x}°.`,
           ...opt,
         };
       },

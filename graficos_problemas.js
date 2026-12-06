@@ -1611,6 +1611,576 @@
     );
   });
 
+  // ==========================================================================
+  // PDF 2A: Cap. 1 (Circunferencia) y Cap. 2 (Ángulos en la Circunferencia)
+  // ==========================================================================
+
+  // Helper local: intersección exacta de rayo (origin -> dirUnit) con círculo (O, R)
+  function rayCircleIntersections(O, R, P, deg) {
+    const rad = (num(deg, 0) * Math.PI) / 180;
+    const dx = Math.cos(rad);
+    const dy = Math.sin(rad);
+    const fx = P.x - O.x;
+    const fy = P.y - O.y;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - R * R;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return [];
+    const s = Math.sqrt(disc);
+    const t1 = (-b - s) / 2;
+    const t2 = (-b + s) / 2;
+    return [
+      pt(P.x + t1 * dx, P.y + t1 * dy),
+      pt(P.x + t2 * dx, P.y + t2 * dy),
+    ];
+  }
+
+  // 1. Tangentes exteriores desde P (lados o ángulo con cuerda AB)
+  register('pdf2_circ_tangentes_ext', (d = {}) => {
+    const O = pt(0, 0);
+    const R = 1;
+    const px = -2.25;
+    const P = pt(px, 0);
+    const ax = -1 / 2.25;
+    const ay = Math.sqrt(1 - ax * ax);
+    const A = pt(ax, ay);
+    const B = pt(ax, -ay);
+
+    const sc = createScene([P, A, B], { circles: [{ c: O, r: R }], pad: 34 });
+    let body =
+      sc.circle(O, R, { stroke: PALETTE.line }) +
+      sc.segment(P, A, { color: PALETTE.accent }) +
+      sc.segment(P, B, { color: PALETTE.accent });
+
+    if (d.mode === 'angulo') {
+      body +=
+        sc.segment(A, B, { color: PALETTE.line }) +
+        sc.angleArc(B, P, A, d.pLabel || 'θ', { radiusPx: 26, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(P, A, B, d.xLabel || 'x', { radiusPx: 18, labelOffsetPx: 13, color: PALETTE.green });
+    } else {
+      body +=
+        sc.segmentLabel(P, A, d.paLabel || 'PA', -1, 15, { color: PALETTE.amber }) +
+        sc.segmentLabel(P, B, d.pbLabel || 'PB', 1, 15, { color: PALETTE.green });
+    }
+
+    body +=
+      sc.point(P) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.vertexLabel(P, 'P', O, 14) +
+      sc.vertexLabel(A, 'A', O, 14) +
+      sc.vertexLabel(B, 'B', O, 14);
+
+    return sc.svg(body, 'Tangentes PA y PB a una circunferencia desde P');
+  });
+
+  // 2. Cuerda AB y flecha/distancia desde el centro O
+  register('pdf2_circ_cuerda_flecha', (d = {}) => {
+    const O = pt(0, 0);
+    const R = Math.max(2, num(d.R, 5));
+    const dVal = clamp(num(d.d, 3), 0.6, R * 0.85);
+    const m = Math.sqrt(R * R - dVal * dVal);
+    const A = pt(-m, dVal);
+    const B = pt(m, dVal);
+    const H = pt(0, dVal);
+    const M = pt(0, R);
+    const showFlecha = d.mode === 'flecha' || Boolean(d.showFlecha);
+
+    const pts = [O, A, B, H];
+    if (showFlecha) pts.push(M);
+    const sc = createScene(pts, { circles: [{ c: O, r: R }], pad: 34 });
+
+    let body =
+      sc.circle(O, R, { stroke: PALETTE.line }) +
+      sc.segment(A, B, { color: PALETTE.line }) +
+      sc.segment(O, A, { color: PALETTE.amber }) +
+      sc.segment(O, showFlecha ? M : H, { color: PALETTE.accent }) +
+      sc.rightAngle(A, H, O, 8);
+
+    if (d.rLabel) {
+      body += sc.segmentLabel(O, A, d.rLabel, -1, 14, { color: PALETTE.amber });
+    }
+    if (d.dLabel) {
+      body += sc.segmentLabel(O, H, d.dLabel, 1, 15, { color: PALETTE.accent });
+    }
+    if (showFlecha && d.flechaLabel) {
+      body += sc.segmentLabel(H, M, d.flechaLabel, 1, 15, { color: PALETTE.green });
+    }
+    if (d.cuerdaLabel) {
+      if (showFlecha) {
+        body += sc.segmentLabel(H, B, d.cuerdaLabel, 1, 15, { color: PALETTE.green });
+      } else {
+        body += sc.segmentLabel(H, B, d.cuerdaLabel, -1, 14, { color: PALETTE.green });
+      }
+    }
+
+    body +=
+      sc.point(O) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(H) +
+      sc.vertexLabel(O, 'O', M, 14) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', A, 14) +
+      sc.vertexLabel(H, 'H', pt(1.5, dVal - 1), 14);
+
+    if (showFlecha) {
+      body += sc.point(M) + sc.vertexLabel(M, 'M', O, 14);
+    }
+
+    return sc.svg(body, 'Circunferencia con cuerda AB y perpendicular desde el centro');
+  });
+
+  // 3. Teorema de Poncelet (triángulo rectángulo) y Teorema de Pitot (cuadrilátero circunscrito)
+  register('pdf2_circ_poncelet_pitot', (d = {}) => {
+    if (d.mode === 'pitot') {
+      const O = pt(0, 0);
+      const R = 1;
+      const degs = [12, 100, 196, 274];
+      const tangs = degs.map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const T = pt(Math.cos(rad), Math.sin(rad));
+        const dir = pt(-Math.sin(rad), Math.cos(rad));
+        return [T, add(T, dir)];
+      });
+      const A = intersectLines(tangs[1][0], tangs[1][1], tangs[2][0], tangs[2][1]);
+      const B = intersectLines(tangs[0][0], tangs[0][1], tangs[1][0], tangs[1][1]);
+      const C = intersectLines(tangs[3][0], tangs[3][1], tangs[0][0], tangs[0][1]);
+      const D = intersectLines(tangs[2][0], tangs[2][1], tangs[3][0], tangs[3][1]);
+
+      const sc = createScene([A, B, C, D], { circles: [{ c: O, r: R }], pad: 38 });
+      const outSide = (P, Q) => {
+        const m = mid(P, Q);
+        const n = perp(norm(sub(Q, P)));
+        return dot(n, sub(m, O)) >= 0 ? -1 : 1; // En SVG Y-down, perp(u) invierte signo Y respecto al mundo
+      };
+
+      const body =
+        sc.circle(O, R, { stroke: PALETTE.accent }) +
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segmentLabel(A, B, d.abLabel || 'a', outSide(A, B), 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(B, C, d.bcLabel || 'b', outSide(B, C), 16, { color: PALETTE.line }) +
+        sc.segmentLabel(C, D, d.cdLabel || 'c', outSide(C, D), 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(D, A, d.daLabel || 'd', outSide(D, A), 16, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.vertexLabel(A, 'A', O, 14) +
+        sc.vertexLabel(B, 'B', O, 14) +
+        sc.vertexLabel(C, 'C', O, 14) +
+        sc.vertexLabel(D, 'D', O, 14);
+
+      return sc.svg(body, 'Cuadrilátero ABCD circunscrito a una circunferencia');
+    }
+
+    // Modo 'poncelet'
+    const a = Math.max(3, num(d.a, 8));
+    const b = Math.max(3, num(d.b, 6));
+    const c = Math.hypot(a, b);
+    const r = (a + b - c) / 2;
+    const B = pt(0, 0);
+    const C = pt(a, 0);
+    const A = pt(0, b);
+    const I = pt(r, r);
+    const T = pt(r, 0);
+
+    const sc = createScene([A, B, C, I], { circles: [{ c: I, r }], pad: 36 });
+    let body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.rightAngle(A, B, C, 9) +
+      sc.circle(I, r, { stroke: PALETTE.accent }) +
+      sc.segment(I, T, { color: PALETTE.green }) +
+      sc.segmentLabel(I, T, d.rLabel || 'r', 1, 12, { color: PALETTE.green }) +
+      sc.segmentLabel(A, B, d.abLabel || `${b}`, 1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(B, C, d.bcLabel || `${a}`, 1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(A, C, d.acLabel || `${f(c)}`, -1, 15, { color: PALETTE.amber });
+
+    body +=
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(I) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', mid(A, C), 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(I, 'I', T, 13);
+
+    return sc.svg(body, 'Triángulo rectángulo ABC con circunferencia inscrita (Poncelet)');
+  });
+
+  // 4. Triángulo con circunferencia inscrita o Trapecio rectángulo circunscrito
+  register('pdf2_circ_tri_trap_insc', (d = {}) => {
+    if (d.mode === 'trap_rect') {
+      const r = Math.max(2, num(d.r, 6));
+      const b = Math.max(r * 1.15, num(d.b, 8));
+      const B = Math.max(b + 2, num(d.B, 14));
+      const A = pt(0, 0);
+      const Bpt = pt(0, 2 * r);
+      const C = pt(b, 2 * r);
+      const D = pt(B, 0);
+      const I = pt(r, r);
+      const T = pt(0, r);
+
+      const sc = createScene([A, Bpt, C, D, I], { circles: [{ c: I, r }], pad: 36 });
+      let body =
+        sc.polygon([A, Bpt, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.circle(I, r, { stroke: PALETTE.accent }) +
+        sc.rightAngle(D, A, Bpt, 9) +
+        sc.rightAngle(A, Bpt, C, 9) +
+        sc.segment(I, T, { color: PALETTE.green }) +
+        sc.segmentLabel(I, T, d.rLabel || 'r', 1, 12, { color: PALETTE.green }) +
+        sc.segmentLabel(Bpt, C, d.bcLabel || `${b}`, -1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(C, D, d.cdLabel || 'L', -1, 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(A, D, d.adLabel || `${B}`, 1, 15, { color: PALETTE.line });
+
+      if (d.abLabel) {
+        body += sc.segmentLabel(A, Bpt, d.abLabel, -1, 15, { color: PALETTE.accent });
+      }
+
+      body +=
+        sc.point(A) +
+        sc.point(Bpt) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(I) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(Bpt, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', Bpt, 14);
+
+      return sc.svg(body, 'Trapecio rectángulo ABCD circunscrito');
+    }
+
+    // Modo 'tri_inscrita'
+    const a = Math.max(4, num(d.a, 10)); // BC
+    const b = Math.max(4, num(d.b, 9));  // AC
+    const c = Math.max(4, num(d.c, 8));  // AB
+    const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.85, 0.85);
+    const sinA = Math.sqrt(1 - cosA * cosA);
+    const A = pt(0, 0);
+    const C = pt(b, 0);
+    const B = pt(c * cosA, c * sinA);
+    const per = a + b + c;
+    const I = pt((a * A.x + b * B.x + c * C.x) / per, (a * A.y + b * B.y + c * C.y) / per);
+    const area = 0.5 * b * B.y;
+    const r = (2 * area) / per;
+    const P = footOfPerp(I, A, B);
+    const Q = footOfPerp(I, B, C);
+    const R = footOfPerp(I, A, C);
+
+    const sc = createScene([A, B, C, I], { circles: [{ c: I, r }], pad: 38 });
+    const body =
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.circle(I, r, { stroke: PALETTE.accent }) +
+      sc.segmentLabel(A, B, d.abLabel || `${c}`, -1, 17, { color: PALETTE.line }) +
+      sc.segmentLabel(B, C, d.bcLabel || `${a}`, -1, 16, { color: PALETTE.line }) +
+      sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 16, { color: PALETTE.line }) +
+      sc.segmentLabel(A, P, d.xLabel || 'x', 1, 12, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(P) +
+      sc.point(Q) +
+      sc.point(R) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', R, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(P, 'P', add(P, sub(P, I)), 12) +
+      sc.vertexLabel(Q, 'Q', add(Q, sub(Q, I)), 12) +
+      sc.vertexLabel(R, 'R', add(R, sub(R, I)), 12);
+
+    return sc.svg(body, 'Triángulo ABC con circunferencia inscrita tangente en P, Q y R');
+  });
+
+  // 5. Dos circunferencias tangentes exteriores sobre tangente común AB
+  register('pdf2_circ_dos_tangentes', (d = {}) => {
+    const R = Math.max(2, num(d.R, 9));
+    const r = clamp(num(d.r, 4), 1, R * 0.85);
+    const distAB = 2 * Math.sqrt(R * r);
+    const O1 = pt(0, R);
+    const O2 = pt(distAB, r);
+    const A = pt(0, 0);
+    const B = pt(distAB, 0);
+
+    const sc = createScene([O1, O2, A, B], {
+      circles: [
+        { c: O1, r: R },
+        { c: O2, r },
+      ],
+      pad: 34,
+    });
+
+    const body =
+      sc.circle(O1, R, { stroke: PALETTE.line }) +
+      sc.circle(O2, r, { stroke: PALETTE.accent }) +
+      sc.segment(A, B, { color: PALETTE.amber }) +
+      sc.segment(O1, A, { color: PALETTE.line }) +
+      sc.segment(O2, B, { color: PALETTE.accent }) +
+      sc.rightAngle(B, A, O1, 8) +
+      sc.rightAngle(A, B, O2, 8) +
+      sc.segmentLabel(O1, A, d.RLabel || 'R', 1, 13, { color: PALETTE.line }) +
+      sc.segmentLabel(O2, B, d.rLabel || 'r', -1, 15, { color: PALETTE.accent }) +
+      sc.segmentLabel(A, B, d.xLabel || 'x', 1, 16, { color: PALETTE.green }) +
+      sc.point(O1) +
+      sc.point(O2) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.vertexLabel(O1, 'O₁', A, 13) +
+      sc.vertexLabel(O2, 'O₂', B, 14) +
+      sc.vertexLabel(A, 'A', O1, 14) +
+      sc.vertexLabel(B, 'B', O2, 14);
+
+    return sc.svg(body, 'Dos circunferencias tangentes exteriores apoyadas en tangente común AB');
+  });
+
+  // 6. Ángulo central e inscrito / Semicircunferencia con diámetro AB
+  register('pdf2_circ_ang_central_insc', (d = {}) => {
+    const O = pt(0, 0);
+    const R = 1;
+
+    if (d.mode === 'semicirc_diam') {
+      const phi = clamp(num(d.phi, 74), 50, 125);
+      const A = pt(-1, 0);
+      const B = pt(1, 0);
+      const P = rayPt(O, phi, R);
+
+      const sc = createScene([A, B, O, P, pt(0, 1)], { pad: 34 });
+      const sA = sc.toSvg(A);
+      const sB = sc.toSvg(B);
+      const rp = sc.rToPx(R);
+      const semiPath = `<path d="M ${f(sB.x)} ${f(sB.y)} A ${f(rp)} ${f(rp)} 0 0 0 ${f(sA.x)} ${f(sA.y)}" fill="none" stroke="${PALETTE.line}" stroke-width="2" stroke-linecap="round"/>`;
+
+      const body =
+        semiPath +
+        sc.segment(A, B, { color: PALETTE.line }) +
+        sc.segment(P, A, { color: PALETTE.accent }) +
+        sc.segment(P, B, { color: PALETTE.accent }) +
+        sc.angleArc(B, A, P, d.aLabel || 'α', { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(P, B, A, d.bLabel || 'x', { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(O) +
+        sc.point(P) +
+        sc.vertexLabel(A, 'A', B, 14) +
+        sc.vertexLabel(B, 'B', A, 14) +
+        sc.vertexLabel(O, 'O', P, 14) +
+        sc.vertexLabel(P, 'P', O, 14);
+
+      return sc.svg(body, 'Semicircunferencia de diámetro AB con punto P');
+    }
+
+    // Modo 'central_insc'
+    const theta = clamp(num(d.theta, 96), 64, 136);
+    const A = rayPt(O, 270 - theta / 2, R);
+    const C = rayPt(O, 270 + theta / 2, R);
+    const B = rayPt(O, 78, R);
+
+    const sc = createScene([O, A, B, C], { circles: [{ c: O, r: R }], pad: 34 });
+    const body =
+      sc.circle(O, R, { stroke: PALETTE.line }) +
+      sc.segment(O, A, { color: PALETTE.amber }) +
+      sc.segment(O, C, { color: PALETTE.amber }) +
+      sc.segment(B, A, { color: PALETTE.accent }) +
+      sc.segment(B, C, { color: PALETTE.accent }) +
+      sc.angleArc(A, O, C, d.oLabel || 'θ', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+      sc.angleArc(A, B, C, d.bLabel || 'x', { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.green }) +
+      sc.point(O) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.vertexLabel(O, 'O', pt(0, -1), 14) +
+      sc.vertexLabel(A, 'A', O, 14) +
+      sc.vertexLabel(B, 'B', O, 14) +
+      sc.vertexLabel(C, 'C', O, 14);
+
+    return sc.svg(body, 'Ángulo central AOC y ángulo inscrito ABC');
+  });
+
+  // 7. Ángulo interior entre cuerdas y exterior entre secantes
+  register('pdf2_circ_int_ext', (d = {}) => {
+    const O = pt(0, 0);
+    const R = 1;
+
+    if (d.mode === 'secantes_cuerdas') {
+      const P = pt(-2.35, 0);
+      const [A, B] = rayCircleIntersections(O, R, P, 15);
+      const [C, D] = rayCircleIntersections(O, R, P, -17);
+      const M = intersectLines(A, D, B, C);
+      const midBD = norm(mid(B, D));
+      const bdLabelPos = scale(midBD, 1.24);
+
+      const sc = createScene([P, B, D, bdLabelPos], { circles: [{ c: O, r: R }], pad: 34 });
+      const body =
+        sc.circle(O, R, { stroke: PALETTE.line }) +
+        sc.segment(P, B, { color: PALETTE.accent }) +
+        sc.segment(P, D, { color: PALETTE.accent }) +
+        sc.segment(A, D, { color: PALETTE.amber }) +
+        sc.segment(B, C, { color: PALETTE.amber }) +
+        sc.angleArc(D, P, B, d.pLabel || 'α', { radiusPx: 26, labelOffsetPx: 14, color: PALETTE.accent }) +
+        sc.angleArc(B, M, D, d.mLabel || 'x', { radiusPx: 16, labelOffsetPx: 13, color: PALETTE.green }) +
+        sc.vertexLabel(bdLabelPos, d.bdLabel || 'BD', O, 0, { color: PALETTE.amber, size: 11.5 }) +
+        sc.point(P) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(M) +
+        sc.vertexLabel(P, 'P', O, 14) +
+        sc.vertexLabel(A, 'A', pt(A.x + 0.3, A.y - 0.5), 13) +
+        sc.vertexLabel(B, 'B', O, 14) +
+        sc.vertexLabel(C, 'C', pt(C.x + 0.3, C.y + 0.5), 13) +
+        sc.vertexLabel(D, 'D', O, 14) +
+        sc.vertexLabel(M, 'M', pt(M.x - 0.5, M.y), 14);
+
+      return sc.svg(body, 'Secantes PAB y PCD con cuerdas interiores AD y BC');
+    }
+
+    // Modo 'cuerdas'
+    const angA = num(d.angA, 138);
+    const angB = num(d.angB, 42);
+    const angC = num(d.angC, 308);
+    const angD = num(d.angD, 224);
+    const A = rayPt(O, angA, R);
+    const B = rayPt(O, angB, R);
+    const C = rayPt(O, angC, R);
+    const D = rayPt(O, angD, R);
+    const M = intersectLines(A, C, B, D) || O;
+    const bisAB = rayPt(O, (angA + angB) / 2, 1.24);
+    const bisCD = rayPt(O, (angC + angD) / 2, 1.24);
+
+    const sc = createScene([A, B, C, D, bisAB, bisCD], { circles: [{ c: O, r: R }], pad: 34 });
+    let body =
+      sc.circle(O, R, { stroke: PALETTE.line }) +
+      sc.segment(A, C, { color: PALETTE.accent }) +
+      sc.segment(B, D, { color: PALETTE.accent });
+
+    if (d.perp) {
+      body += sc.rightAngle(A, M, B, 9);
+    } else if (d.mLabel) {
+      body += sc.angleArc(A, M, B, d.mLabel, { radiusPx: 16, labelOffsetPx: 13, color: PALETTE.green });
+    }
+
+    body +=
+      sc.vertexLabel(bisAB, d.arcAB || 'AB', O, 0, { color: PALETTE.amber, size: 11.5 }) +
+      sc.vertexLabel(bisCD, d.arcCD || 'CD', O, 0, { color: PALETTE.green, size: 11.5 }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.point(M) +
+      sc.vertexLabel(A, 'A', O, 14) +
+      sc.vertexLabel(B, 'B', O, 14) +
+      sc.vertexLabel(C, 'C', O, 14) +
+      sc.vertexLabel(D, 'D', O, 14) +
+      sc.vertexLabel(M, 'M', pt(M.x + 0.5, M.y), 14);
+
+    return sc.svg(body, 'Cuerdas secantes AC y BD en la circunferencia');
+  });
+
+  // 8. Tangentes + arco mayor, semiinscrito e inscrito, y hexágono de cuerdas
+  register('pdf2_circ_tan_inscriptible', (d = {}) => {
+    const O = pt(0, 0);
+    const R = 1;
+
+    if (d.mode === 'semiinscrito') {
+      const A = pt(0, -1);
+      const B = rayPt(O, 34, R);
+      const C = rayPt(O, 146, R);
+      const tL = pt(-1.35, -1);
+      const tR = pt(1.35, -1);
+
+      const sc = createScene([tL, tR, B, C], { circles: [{ c: O, r: R }], pad: 34 });
+      const body =
+        sc.circle(O, R, { stroke: PALETTE.line }) +
+        sc.segment(tL, tR, { color: PALETTE.amber }) +
+        sc.segment(A, B, { color: PALETTE.accent }) +
+        sc.segment(B, C, { color: PALETTE.line }) +
+        sc.segment(A, C, { color: PALETTE.accent }) +
+        sc.angleArc(tR, A, B, d.semiLabel || 'α', { radiusPx: 24, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, C, B, d.inscLabel || 'x', { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.vertexLabel(A, 'A', O, 14) +
+        sc.vertexLabel(B, 'B', O, 14) +
+        sc.vertexLabel(C, 'C', O, 14);
+
+      return sc.svg(body, 'Ángulo semiinscrito y ángulo inscrito sobre la misma cuerda AB');
+    }
+
+    if (d.mode === 'hex_cuerdas') {
+      const alpha = clamp(num(d.alpha, 118), 96, 144);
+      const beta = clamp(num(d.beta, 112), 96, 144);
+      const arcAC = 360 - 2 * alpha;
+      const arcDF = 360 - 2 * beta;
+      const A = rayPt(O, 180 + arcAC / 2, R);
+      const B = rayPt(O, 180, R);
+      const C = rayPt(O, 180 - arcAC / 2, R);
+      const D = rayPt(O, arcDF / 2, R);
+      const E = rayPt(O, 0, R);
+      const F = rayPt(O, -arcDF / 2, R);
+      const K = intersectLines(A, D, F, C) || O;
+
+      const sc = createScene([A, B, C, D, E, F], { circles: [{ c: O, r: R }], pad: 34 });
+      const body =
+        sc.circle(O, R, { stroke: PALETTE.line }) +
+        sc.segment(A, B, { color: PALETTE.line }) +
+        sc.segment(B, C, { color: PALETTE.line }) +
+        sc.segment(F, E, { color: PALETTE.line }) +
+        sc.segment(E, D, { color: PALETTE.line }) +
+        sc.segment(A, D, { color: PALETTE.accent }) +
+        sc.segment(F, C, { color: PALETTE.accent }) +
+        sc.angleArc(C, B, A, d.alphaLabel || `${alpha}°`, { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(F, E, D, d.betaLabel || `${beta}°`, { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, K, F, d.xLabel || 'x', { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(E) +
+        sc.point(F) +
+        sc.point(K) +
+        sc.vertexLabel(A, 'A', O, 14) +
+        sc.vertexLabel(B, 'B', O, 14) +
+        sc.vertexLabel(C, 'C', O, 14) +
+        sc.vertexLabel(D, 'D', O, 14) +
+        sc.vertexLabel(E, 'E', O, 14) +
+        sc.vertexLabel(F, 'F', O, 14) +
+        sc.vertexLabel(K, 'K', mid(C, D), 13);
+
+      return sc.svg(body, 'Seis puntos en la circunferencia con cuerdas secantes AD y FC');
+    }
+
+    // Modo 'dos_tan_m'
+    const P = pt(-2.3, 0);
+    const ax = -1 / 2.3;
+    const ay = Math.sqrt(1 - ax * ax);
+    const A = pt(ax, ay);
+    const B = pt(ax, -ay);
+    const M = rayPt(O, 12, R);
+
+    const sc = createScene([P, A, B, M], { circles: [{ c: O, r: R }], pad: 34 });
+    const body =
+      sc.circle(O, R, { stroke: PALETTE.line }) +
+      sc.segment(P, A, { color: PALETTE.amber }) +
+      sc.segment(P, B, { color: PALETTE.amber }) +
+      sc.segment(M, A, { color: PALETTE.accent }) +
+      sc.segment(M, B, { color: PALETTE.accent }) +
+      sc.angleArc(B, P, A, d.pLabel || 'θ', { radiusPx: 24, labelOffsetPx: 14, color: PALETTE.amber }) +
+      sc.angleArc(A, M, B, d.mLabel || 'x', { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.green }) +
+      sc.point(P) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(M) +
+      sc.vertexLabel(P, 'P', O, 14) +
+      sc.vertexLabel(A, 'A', O, 14) +
+      sc.vertexLabel(B, 'B', O, 14) +
+      sc.vertexLabel(M, 'M', O, 14);
+
+    return sc.svg(body, 'Tangentes PA y PB con punto M en el arco mayor');
+  });
+
   function has(type) {
     return Boolean(type && Object.prototype.hasOwnProperty.call(BUILDERS, type));
   }
