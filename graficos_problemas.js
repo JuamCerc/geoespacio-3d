@@ -4447,6 +4447,472 @@
     return sc.svg(body, `Desarrollo de la superficie lateral de un prisma de ${n} caras`);
   });
 
+  // 7. Pirámide cuadrangular regular en 3D
+  register('pdf4_esp_piramide_cuad', (d = {}) => {
+    const cam = { yawDeg: 24, pitchDeg: 21 };
+    const mode = d.mode || 'estandar';
+    const h = 1.45;
+    const s = 0.72;
+    const A3 = p3(-s, -s, 0);
+    const B3 = p3(s, -s, 0);
+    const C3 = p3(s, s, 0);
+    const D3 = p3(-s, s, 0);
+    const O3 = p3(0, 0, 0);
+    const V3 = p3(0, 0, h);
+    const M3 = mid3(B3, C3);
+
+    const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam), D = project3D(D3, cam);
+    const O = project3D(O3, cam), V = project3D(V3, cam), M = project3D(M3, cam);
+    const CTR = project3D(p3(0, 0, h * 0.35), cam);
+
+    const sc = createScene([A, B, C, D, V], { pad: 34 });
+    let body =
+      sc.dashed(A, D, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(C, D, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(V, D, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(V, O, { color: PALETTE.aux, width: 1.5 }) +
+      sc.segment(A, B, { color: PALETTE.line, width: 2 }) +
+      sc.segment(B, C, { color: PALETTE.line, width: 2 }) +
+      sc.segment(V, A, { color: PALETTE.line, width: 2 }) +
+      sc.segment(V, B, { color: PALETTE.line, width: 2 }) +
+      sc.segment(V, C, { color: PALETTE.line, width: 2 }) +
+      sc.rightAngle(M, O, V, 8, { color: PALETTE.green });
+
+    if (mode === 'apotema_perp') {
+      const vecVM = sub3(M3, V3);
+      const t = (-(h * (-h))) / (s * s + h * h); // dot(O-V, M-V) / |M-V|^2
+      const K3 = lerp3(V3, M3, t);
+      const K = project3D(K3, cam);
+      body +=
+        sc.dashed(O, M, { color: PALETTE.aux, width: 1.3 }) +
+        sc.segment(V, M, { color: PALETTE.accent, width: 2.2 }) +
+        sc.segment(O, K, { color: PALETTE.amber, width: 2.1 }) +
+        sc.rightAngle(O, K, M, 8, { color: PALETTE.green }) +
+        sc.segmentLabel(V, K, d.mLabel || 'm', 1, 12, { color: PALETTE.accent }) +
+        sc.segmentLabel(K, M, d.nLabel || 'n', 1, 12, { color: PALETTE.amber }) +
+        sc.point(O, { color: PALETTE.aux, r: 2.6 }) +
+        sc.point(K, { color: PALETTE.amber }) +
+        sc.point(M, { color: PALETTE.accent }) +
+        sc.vertexLabel(K, 'K', O, 13, { color: PALETTE.amber }) +
+        sc.vertexLabel(M, 'M', CTR, 13, { color: PALETTE.accent });
+    } else if (mode === 'equilatera') {
+      body +=
+        sc.tickMark(A, B, 1, { color: PALETTE.green }) +
+        sc.tickMark(V, A, 1, { color: PALETTE.green }) +
+        sc.tickMark(V, B, 1, { color: PALETTE.green }) +
+        sc.tickMark(V, C, 1, { color: PALETTE.green });
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 14, { color: PALETTE.amber });
+    } else {
+      body +=
+        sc.dashed(O, M, { color: PALETTE.aux, width: 1.3 }) +
+        sc.segment(V, M, { color: PALETTE.accent, width: 2.1 }) +
+        sc.point(M, { color: PALETTE.accent }) +
+        sc.vertexLabel(M, 'M', CTR, 13, { color: PALETTE.accent });
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 14, { color: PALETTE.amber });
+      if (d.hLabel) body += sc.segmentLabel(V, O, d.hLabel, -1, 12, { color: PALETTE.green });
+      if (d.apLabel) body += sc.segmentLabel(V, M, d.apLabel, 1, 12, { color: PALETTE.accent });
+    }
+
+    body +=
+      sc.point(O, { color: PALETTE.aux, r: 2.5 }) +
+      sc.vertexLabel(V, 'V', CTR, 13) +
+      sc.vertexLabel(A, 'A', CTR, 13) +
+      sc.vertexLabel(B, 'B', CTR, 13) +
+      sc.vertexLabel(C, 'C', CTR, 13) +
+      sc.vertexLabel(D, 'D', CTR, 12) +
+      sc.vertexLabel(O, 'O', V, 13, { color: PALETTE.aux });
+    return sc.svg(body, 'Pirámide cuadrangular regular');
+  });
+
+  // 8. Ortoedro con pirámide inscrita
+  register('pdf4_esp_ortoedro_piramide', (d = {}) => {
+    const cam = { yawDeg: 25, pitchDeg: 21 };
+    const subMode = d.subMode || 'cuad';
+    const ax = 1.4, by = 0.95, cz = 0.9;
+    const A3 = p3(0, 0, cz), B3 = p3(ax, 0, cz), C3 = p3(ax, by, cz), D3 = p3(0, by, cz);
+    const E3 = p3(0, 0, 0), F3 = p3(ax, 0, 0), G3 = p3(ax, by, 0), H3 = p3(0, by, 0);
+    const V3 = p3(0.45 * ax, 0.55 * by, cz);
+    const CTR = project3D(p3(ax / 2, by / 2, cz / 2), cam);
+
+    const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam), D = project3D(D3, cam);
+    const E = project3D(E3, cam), F = project3D(F3, cam), G = project3D(G3, cam), H = project3D(H3, cam);
+    const V = project3D(V3, cam);
+
+    const sc = createScene([A, B, C, D, E, F, G, H], { pad: 34 });
+    let body = '';
+    for (const [p1, p2] of [[E, H], [H, G], [H, D]]) {
+      body += sc.dashed(p1, p2, { color: PALETTE.aux, width: 1.3 });
+    }
+    for (const [p1, p2] of [[A, B], [B, C], [C, D], [D, A], [E, F], [F, G], [A, E], [B, F], [C, G]]) {
+      body += sc.segment(p1, p2, { color: PALETTE.aux, width: 1.4, opacity: 0.75 });
+    }
+
+    if (subMode === 'tri') {
+      body +=
+        sc.polygon([V, E, F], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.0 }) +
+        sc.polygon([V, F, G], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.0 }) +
+        sc.dashed(E, G, { color: PALETTE.accent, width: 1.6 });
+    } else {
+      body +=
+        sc.polygon([V, E, F], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.0 }) +
+        sc.polygon([V, F, G], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.0 }) +
+        sc.dashed(V, H, { color: PALETTE.accent, width: 1.5 });
+    }
+
+    body += sc.point(V, { color: PALETTE.amber }) + sc.vertexLabel(V, 'V', E, 13, { color: PALETTE.amber });
+    if (d.aLabel) body += sc.segmentLabel(E, F, d.aLabel, -1, 14, { color: PALETTE.amber });
+    if (d.bLabel) body += sc.segmentLabel(F, G, d.bLabel, 1, 14, { color: PALETTE.amber });
+    if (d.cLabel) body += sc.segmentLabel(C, G, d.cLabel, -1, 14, { color: PALETTE.amber });
+    return sc.svg(body, 'Ortoedro con pirámide inscrita');
+  });
+
+  // 9. Tronco de pirámide y cortes paralelos
+  register('pdf4_esp_tronco_piramide', (d = {}) => {
+    const cam = { yawDeg: 24, pitchDeg: 21 };
+    const mode = d.mode || 'planos_paralelos';
+
+    if (mode === 'planos_paralelos') {
+      const h = 1.65, s = 0.78;
+      const A3 = p3(-s, -s, 0), B3 = p3(s, -s, 0), C3 = p3(s, s, 0), D3 = p3(-s, s, 0);
+      const V3 = p3(0, 0, h);
+      const t1 = clamp(num(d.t1, 0.35), 0.2, 0.55);
+      const t2 = clamp(num(d.t2, 0.68), t1 + 0.18, 0.85);
+
+      const lerpRing = (t) => [lerp3(V3, A3, t), lerp3(V3, B3, t), lerp3(V3, C3, t), lerp3(V3, D3, t)].map(p => project3D(p, cam));
+      const r1 = lerpRing(t1);
+      const r2 = lerpRing(t2);
+      const [A, B, C, D] = [A3, B3, C3, D3].map(p => project3D(p, cam));
+      const V = project3D(V3, cam);
+
+      const sc = createScene([A, B, C, D, V], { pad: 34 });
+      let body =
+        sc.dashed(A, D, { color: PALETTE.aux, width: 1.3 }) +
+        sc.dashed(C, D, { color: PALETTE.aux, width: 1.3 }) +
+        sc.dashed(V, D, { color: PALETTE.aux, width: 1.3 });
+
+      if (d.shadeTop) {
+        body +=
+          sc.polygon([V, r1[0], r1[1]], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+          sc.polygon([V, r1[1], r1[2]], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 });
+      } else {
+        body +=
+          sc.polygon([r1[0], r1[1], r2[1], r2[0]], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+          sc.polygon([r1[1], r1[2], r2[2], r2[1]], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 });
+      }
+
+      body +=
+        sc.segment(A, B, { color: PALETTE.line, width: 2 }) +
+        sc.segment(B, C, { color: PALETTE.line, width: 2 }) +
+        sc.segment(V, A, { color: PALETTE.line, width: 2 }) +
+        sc.segment(V, B, { color: PALETTE.line, width: 2 }) +
+        sc.segment(V, C, { color: PALETTE.line, width: 2 }) +
+        sc.segment(r1[0], r1[1], { color: PALETTE.accent, width: 1.7 }) +
+        sc.segment(r1[1], r1[2], { color: PALETTE.accent, width: 1.7 }) +
+        sc.segment(r2[0], r2[1], { color: PALETTE.accent, width: 1.7 }) +
+        sc.segment(r2[1], r2[2], { color: PALETTE.accent, width: 1.7 });
+
+      if (d.pLabel) body += sc.segmentLabel(V, r1[2], d.pLabel, -1, 13, { color: PALETTE.amber });
+      if (d.qLabel) body += sc.segmentLabel(r1[2], r2[2], d.qLabel, -1, 13, { color: PALETTE.amber });
+      if (d.rLabel) body += sc.segmentLabel(r2[2], C, d.rLabel, -1, 13, { color: PALETTE.amber });
+      return sc.svg(body, 'Pirámide cortada por dos planos paralelos');
+    }
+
+    // mode === 'tronco_apotema'
+    const sBot = 0.85, sTop = 0.45, h = 0.95;
+    const bA = project3D(p3(-sBot, -sBot, 0), cam), bB = project3D(p3(sBot, -sBot, 0), cam), bC = project3D(p3(sBot, sBot, 0), cam), bD = project3D(p3(-sBot, sBot, 0), cam);
+    const tA = project3D(p3(-sTop, -sTop, h), cam), tB = project3D(p3(sTop, -sTop, h), cam), tC = project3D(p3(sTop, sTop, h), cam), tD = project3D(p3(-sTop, sTop, h), cam);
+    const mTop = mid(tA, tB), mBot = mid(bA, bB);
+
+    const sc = createScene([bA, bB, bC, bD, tA, tB, tC, tD], { pad: 34 });
+    let body =
+      sc.dashed(bA, bD, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(bC, bD, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(tD, bD, { color: PALETTE.aux, width: 1.4 }) +
+      sc.segment(bA, bB, { color: PALETTE.line, width: 2 }) +
+      sc.segment(bB, bC, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tA, tB, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tB, tC, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tC, tD, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tD, tA, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tA, bA, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tB, bB, { color: PALETTE.line, width: 2 }) +
+      sc.segment(tC, bC, { color: PALETTE.line, width: 2 }) +
+      sc.segment(mTop, mBot, { color: PALETTE.accent, width: 2.2 }) +
+      sc.rightAngle(bB, mBot, mTop, 8, { color: PALETTE.green }) +
+      sc.segmentLabel(mTop, mBot, d.apLabel || 'x', 1, 11, { color: PALETTE.accent });
+    if (d.a1Label) body += sc.segmentLabel(tA, tB, d.a1Label, 1, 14, { color: PALETTE.amber });
+    if (d.a2Label) body += sc.segmentLabel(bA, bB, d.a2Label, -1, 14, { color: PALETTE.amber });
+    if (d.lLabel) body += sc.segmentLabel(tC, bC, d.lLabel, -1, 14, { color: PALETTE.line });
+    return sc.svg(body, 'Tronco de pirámide regular');
+  });
+
+  // 10. Pirámide inscrita en semiesfera
+  register('pdf4_esp_piramide_semiesfera', (d = {}) => {
+    const cam = { yawDeg: 24, pitchDeg: 21 };
+    const R = 1;
+    const O3 = p3(0, 0, 0);
+    const V3 = p3(0, 0, R);
+    const deg = (a) => (a * Math.PI) / 180;
+    const A3 = p3(R * Math.cos(deg(210)), R * Math.sin(deg(210)), 0);
+    const B3 = p3(R * Math.cos(deg(330)), R * Math.sin(deg(330)), 0);
+    const C3 = p3(R * Math.cos(deg(90)), R * Math.sin(deg(90)), 0);
+
+    const O = project3D(O3, cam), V = project3D(V3, cam);
+    const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam);
+    const bounds = [...ellipse3DBounds(O3, R, cam), V, pt(-R, 0), pt(R, 0), pt(0, R)];
+
+    const sc = createScene(bounds, { pad: 32 });
+    const cSvg = sc.toSvg(O);
+    const rp = sc.rToPx(R);
+    const dome = `<path d="M ${f(cSvg.x - rp)} ${f(cSvg.y)} A ${f(rp)} ${f(rp)} 0 0 1 ${f(cSvg.x + rp)} ${f(cSvg.y)}" fill="none" stroke="${PALETTE.aux}" stroke-width="1.6"/>`;
+
+    let body =
+      dome +
+      ellipse3D(sc, O3, R, cam, { stroke: PALETTE.aux, backStroke: PALETTE.aux, width: 1.5 }) +
+      sc.polygon([V, A, B], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.9 }) +
+      sc.polygon([V, B, C], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.9 }) +
+      sc.dashed(A, C, { color: PALETTE.aux, width: 1.4 }) +
+      sc.dashed(O, V, { color: PALETTE.amber, width: 1.8 }) +
+      sc.rightAngle(B, O, V, 8, { color: PALETTE.green }) +
+      sc.segmentLabel(O, V, d.rLabel || 'R', -1, 12, { color: PALETTE.amber }) +
+      sc.point(O, { color: PALETTE.aux, r: 2.5 }) +
+      sc.vertexLabel(V, 'V', O, 13) +
+      sc.vertexLabel(A, 'A', O, 13) +
+      sc.vertexLabel(B, 'B', O, 13) +
+      sc.vertexLabel(C, 'C', O, 13) +
+      sc.vertexLabel(O, 'O', V, 13, { color: PALETTE.aux });
+    return sc.svg(body, 'Pirámide triangular regular inscrita en una semiesfera');
+  });
+
+  // 11. Cilindro recto y sección inscrita/circunscrita
+  register('pdf4_esp_cilindro', (d = {}) => {
+    const mode = d.mode || 'estandar';
+    if (mode === 'inscrito_hex') {
+      const n = d.n === 4 ? 4 : 6;
+      const R = 1;
+      const r = R * Math.cos(Math.PI / n);
+      const O = pt(0, 0);
+      const verts = [];
+      for (let i = 0; i < n; i++) {
+        const ang = ((i * 360) / n + (n === 4 ? 45 : 0)) * (Math.PI / 180);
+        verts.push(pt(R * Math.cos(ang), R * Math.sin(ang)));
+      }
+      const sc = createScene(verts, { pad: 34, circles: [{ c: O, r: R }] });
+      const P_r = pt(0, r);
+      const P_R = verts[0];
+      let body =
+        sc.circle(O, R, { stroke: PALETTE.accent, width: 1.9 }) +
+        sc.polygon(verts, { fill: PALETTE.fill, stroke: PALETTE.line, width: 2 }) +
+        sc.circle(O, r, { stroke: PALETTE.green, width: 1.8, dashed: true }) +
+        sc.segment(O, P_R, { color: PALETTE.accent, width: 1.8 }) +
+        sc.segment(O, P_r, { color: PALETTE.green, width: 1.8 }) +
+        sc.segmentLabel(O, P_R, d.RLabel || 'R', 1, 12, { color: PALETTE.accent }) +
+        sc.segmentLabel(O, P_r, d.rLabel || 'r', -1, 12, { color: PALETTE.green }) +
+        sc.point(O);
+      return sc.svg(body, 'Cilindro inscrito y circunscrito a un prisma regular');
+    }
+
+    const cam = { yawDeg: 0, pitchDeg: 22 };
+    const r = 0.72, h = 1.45;
+    const O_bot = p3(0, 0, 0);
+    const O_top = p3(0, 0, h);
+    const bounds = [...ellipse3DBounds(O_bot, r, cam), ...ellipse3DBounds(O_top, r, cam)];
+    const sc = createScene(bounds, { pad: 32 });
+    const cBot = sc.toSvg(project3D(O_bot, cam));
+    const cTop = sc.toSvg(project3D(O_top, cam));
+    const rx = r * sc.scale;
+
+    let body =
+      ellipse3D(sc, O_bot, r, cam, { stroke: PALETTE.line, width: 2 }) +
+      ellipse3D(sc, O_top, r, cam, { fullSolid: true, fill: PALETTE.fill, stroke: PALETTE.line, width: 2 }) +
+      `<line x1="${f(cBot.x - rx)}" y1="${f(cBot.y)}" x2="${f(cTop.x - rx)}" y2="${f(cTop.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+      `<line x1="${f(cBot.x + rx)}" y1="${f(cBot.y)}" x2="${f(cTop.x + rx)}" y2="${f(cTop.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+      sc.dashed(project3D(O_bot, cam), project3D(O_top, cam), { color: PALETTE.aux, width: 1.4 }) +
+      sc.segment(project3D(O_top, cam), project3D(p3(r, 0, h), cam), { color: PALETTE.amber, width: 2 }) +
+      sc.segmentLabel(project3D(O_top, cam), project3D(p3(r, 0, h), cam), d.rLabel || 'R', 1, 12, { color: PALETTE.amber }) +
+      sc.segmentLabel(project3D(p3(r, 0, 0), cam), project3D(p3(r, 0, h), cam), d.hLabel || 'h', -1, 15, { color: PALETTE.accent }) +
+      sc.point(project3D(O_top, cam), { color: PALETTE.amber, r: 2.6 });
+    return sc.svg(body, 'Cilindro circular recto');
+  });
+
+  // 12. Cono circular recto: desarrollo, distancia a generatriz, corte paralelo y giro 360
+  register('pdf4_esp_cono', (d = {}) => {
+    const mode = d.mode || 'dist_gen';
+
+    if (mode === 'desarrollo') {
+      const deg = clamp(num(d.thetaDeg, 216), 120, 300);
+      const r = 6;
+      const O = pt(0, 0);
+      const a1 = 90 - deg / 2;
+      const a2 = 90 + deg / 2;
+      const pts = [O, rayPt(O, a1, r), rayPt(O, a2, r)];
+      for (let ang = Math.ceil(a1 / 30) * 30; ang < a2; ang += 30) {
+        pts.push(rayPt(O, ang, r));
+      }
+      const sc = createScene(pts, { pad: 34 });
+      const body =
+        sc.sector(O, r, a1, a2, { fill: PALETTE.fill, stroke: PALETTE.line, width: 2 }) +
+        sc.angleArc(rayPt(O, a1, r), O, rayPt(O, a2, r), d.thetaLabel || `${deg}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 14 }) +
+        sc.segmentLabel(O, rayPt(O, a1, r), d.gLabel || 'g', -1, 14, { color: PALETTE.accent }) +
+        sc.point(O);
+      return sc.svg(body, 'Desarrollo de la superficie lateral de un cono');
+    }
+
+    if (mode === 'giro_360') {
+      const A = pt(0, 0);
+      const C = pt(0, 5);
+      const B = pt(3.2, 2.2);
+      const L1 = pt(0, -1);
+      const L2 = pt(0, 6);
+      const sc = createScene([L1, L2, B], { pad: 36 });
+      const sA = sc.toSvg(A), sC = sc.toSvg(C);
+      const body =
+        sc.dashed(L1, L2, { color: PALETTE.aux, width: 1.6 }) +
+        sc.polygon([A, B, C], { fill: PALETTE.fill, stroke: PALETTE.line, width: 2 }) +
+        sc.angleArc(C, A, B, d.theta1 || '30°', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 12 }) +
+        sc.angleArc(B, C, A, d.theta2 || '45°', { radiusPx: 20, color: PALETTE.green, labelOffsetPx: 12 }) +
+        sc.segmentLabel(A, C, d.sideLabel || 'L', 1, 16, { color: PALETTE.accent }) +
+        `<path d="M ${f(sC.x - 16)} ${f(sC.y - 6)} A 16 6 0 1 0 ${f(sC.x + 16)} ${f(sC.y - 6)}" fill="none" stroke="${PALETTE.accent}" stroke-width="1.6"/>` +
+        svgText(sC.x + 26, sC.y - 6, '360°', { color: PALETTE.accent, size: 11 }) +
+        sc.vertexLabel(A, 'A', B, 13) +
+        sc.vertexLabel(B, 'B', A, 13) +
+        sc.vertexLabel(C, 'C', B, 13);
+      return sc.svg(body, 'Triángulo girando 360 grados alrededor de un eje');
+    }
+
+    const cam = { yawDeg: 0, pitchDeg: 22 };
+    const r = 0.85, h = 1.5;
+    const O3 = p3(0, 0, 0);
+    const V3 = p3(0, 0, h);
+    const bounds = [...ellipse3DBounds(O3, r, cam), project3D(V3, cam)];
+    const sc = createScene(bounds, { pad: 32 });
+    const cSvg = sc.toSvg(project3D(O3, cam));
+    const vSvg = sc.toSvg(project3D(V3, cam));
+    const rx = r * sc.scale;
+    const ry = r * Math.abs(Math.sin((cam.pitchDeg * Math.PI) / 180)) * sc.scale;
+    const tang = coneTangentPoints(cSvg.x, cSvg.y, rx, ry, vSvg.y);
+
+    if (mode === 'corte_paralelo') {
+      const t = clamp(num(d.t, 0.5), 0.3, 0.75);
+      const zCut = h * (1 - t);
+      const rCut = r * t;
+      const O_cut = p3(0, 0, zCut);
+      const cCut = sc.toSvg(project3D(O_cut, cam));
+      const rxC = rCut * sc.scale;
+      const ryC = rCut * Math.abs(Math.sin((cam.pitchDeg * Math.PI) / 180)) * sc.scale;
+      const tangC = coneTangentPoints(cCut.x, cCut.y, rxC, ryC, vSvg.y);
+
+      let body = '';
+      if (d.shadeTop) {
+        body += `<polygon points="${f(vSvg.x)},${f(vSvg.y)} ${f(tangC.left.x)},${f(tangC.left.y)} ${f(tangC.right.x)},${f(tangC.right.y)}" fill="${PALETTE.fill}" stroke="none"/>`;
+      } else {
+        body += `<polygon points="${f(tangC.left.x)},${f(tangC.left.y)} ${f(tang.left.x)},${f(tang.left.y)} ${f(tang.right.x)},${f(tang.right.y)} ${f(tangC.right.x)},${f(tangC.right.y)}" fill="${PALETTE.fill}" stroke="none"/>`;
+      }
+      body +=
+        ellipse3D(sc, O3, r, cam, { stroke: PALETTE.line, width: 2 }) +
+        ellipse3D(sc, O_cut, rCut, cam, { stroke: PALETTE.accent, width: 1.8 }) +
+        `<line x1="${f(vSvg.x)}" y1="${f(vSvg.y)}" x2="${f(tang.left.x)}" y2="${f(tang.left.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        `<line x1="${f(vSvg.x)}" y1="${f(vSvg.y)}" x2="${f(tang.right.x)}" y2="${f(tang.right.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        sc.dashed(project3D(O3, cam), project3D(V3, cam), { color: PALETTE.aux, width: 1.4 });
+      if (d.hTopLabel) body += sc.segmentLabel(project3D(V3, cam), project3D(O_cut, cam), d.hTopLabel, -1, 14, { color: PALETTE.amber });
+      if (d.hBotLabel) body += sc.segmentLabel(project3D(O_cut, cam), project3D(O3, cam), d.hBotLabel, -1, 14, { color: PALETTE.amber });
+      return sc.svg(body, 'Cono circular recto cortado por plano paralelo a la base');
+    }
+
+    // mode === 'dist_gen'
+    const O2 = project3D(O3, cam);
+    const V2 = project3D(V3, cam);
+    const B2 = project3D(p3(r, 0, 0), cam);
+    const K2 = footOfPerp(O2, V2, B2);
+    const body =
+      ellipse3D(sc, O3, r, cam, { stroke: PALETTE.line, width: 2 }) +
+      `<line x1="${f(vSvg.x)}" y1="${f(vSvg.y)}" x2="${f(tang.left.x)}" y2="${f(tang.left.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+      `<line x1="${f(vSvg.x)}" y1="${f(vSvg.y)}" x2="${f(tang.right.x)}" y2="${f(tang.right.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+      sc.dashed(O2, V2, { color: PALETTE.aux, width: 1.5 }) +
+      sc.dashed(O2, B2, { color: PALETTE.aux, width: 1.4 }) +
+      sc.rightAngle(B2, O2, V2, 8, { color: PALETTE.green }) +
+      sc.segment(O2, K2, { color: PALETTE.accent, width: 2.2 }) +
+      sc.rightAngle(O2, K2, B2, 8, { color: PALETTE.green }) +
+      sc.segmentLabel(O2, K2, d.dLabel || 'd', 1, 12, { color: PALETTE.accent }) +
+      sc.point(O2, { color: PALETTE.aux, r: 2.5 }) +
+      sc.point(K2, { color: PALETTE.amber }) +
+      sc.vertexLabel(V2, 'V', O2, 13) +
+      sc.vertexLabel(O2, 'O', V2, 13, { color: PALETTE.aux }) +
+      sc.vertexLabel(K2, 'K', O2, 13, { color: PALETTE.amber });
+    return sc.svg(body, 'Cono circular recto con distancia del centro de la base a la generatriz');
+  });
+
+  // 13. Esfera (cuña, secciones paralelas) y Tronco de cono recto
+  register('pdf4_esp_esfera_tronco', (d = {}) => {
+    const mode = d.mode || 'cuna';
+
+    if (mode === 'tronco_cono') {
+      const cam = { yawDeg: 0, pitchDeg: 22 };
+      const R = 0.9, r = 0.48, h = 1.15;
+      const O_bot = p3(0, 0, 0), O_top = p3(0, 0, h);
+      const bounds = [...ellipse3DBounds(O_bot, R, cam), ...ellipse3DBounds(O_top, r, cam)];
+      const sc = createScene(bounds, { pad: 34 });
+      const cBot = sc.toSvg(project3D(O_bot, cam));
+      const cTop = sc.toSvg(project3D(O_top, cam));
+      const sinP = Math.abs(Math.sin((cam.pitchDeg * Math.PI) / 180));
+      const rxB = R * sc.scale, ryB = R * sinP * sc.scale;
+      const rxT = r * sc.scale, ryT = r * sinP * sc.scale;
+      const apexY = cTop.y - ((cBot.y - cTop.y) * r) / (R - r);
+      const tBot = coneTangentPoints(cBot.x, cBot.y, rxB, ryB, apexY);
+      const tTop = coneTangentPoints(cTop.x, cTop.y, rxT, ryT, apexY);
+
+      let body =
+        ellipse3D(sc, O_bot, R, cam, { stroke: PALETTE.line, width: 2 }) +
+        ellipse3D(sc, O_top, r, cam, { fullSolid: true, fill: PALETTE.fill, stroke: PALETTE.line, width: 2 }) +
+        `<line x1="${f(tBot.left.x)}" y1="${f(tBot.left.y)}" x2="${f(tTop.left.x)}" y2="${f(tTop.left.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        `<line x1="${f(tBot.right.x)}" y1="${f(tBot.right.y)}" x2="${f(tTop.right.x)}" y2="${f(tTop.right.y)}" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        sc.dashed(project3D(O_bot, cam), project3D(O_top, cam), { color: PALETTE.aux, width: 1.4 }) +
+        sc.segment(project3D(O_top, cam), project3D(p3(r, 0, h), cam), { color: PALETTE.accent, width: 1.9 }) +
+        sc.segment(project3D(O_bot, cam), project3D(p3(R, 0, 0), cam), { color: PALETTE.amber, width: 1.9 }) +
+        sc.segmentLabel(project3D(O_top, cam), project3D(p3(r, 0, h), cam), d.rLabel || 'r', 1, 12, { color: PALETTE.accent }) +
+        sc.segmentLabel(project3D(O_bot, cam), project3D(p3(R, 0, 0), cam), d.RLabel || 'R', -1, 13, { color: PALETTE.amber });
+      return sc.svg(body, 'Tronco de cono circular recto');
+    }
+
+    const cam = { yawDeg: 0, pitchDeg: 22 };
+    const R = 1;
+    const O3 = p3(0, 0, 0);
+    const sc = createScene([pt(-R, -R), pt(R, -R), pt(R, R), pt(-R, R)], { pad: 30 });
+    const cSvg = sc.toSvg(pt(0, 0));
+    const rp = sc.rToPx(R);
+
+    if (mode === 'secciones') {
+      const z1 = 0.65, z2 = 0.25;
+      const r1 = Math.sqrt(1 - z1 * z1), r2 = Math.sqrt(1 - z2 * z2);
+      const C1 = p3(0, 0, z1), C2 = p3(0, 0, z2);
+      const pC1 = project3D(C1, cam), pC2 = project3D(C2, cam);
+      const body =
+        `<circle cx="${f(cSvg.x)}" cy="${f(cSvg.y)}" r="${f(rp)}" fill="none" stroke="${PALETTE.line}" stroke-width="2"/>` +
+        ellipse3D(sc, C1, r1, cam, { fullSolid: true, fill: PALETTE.fill, stroke: PALETTE.accent, width: 1.8 }) +
+        ellipse3D(sc, C2, r2, cam, { fullSolid: true, fill: PALETTE.fill, stroke: PALETTE.amber, width: 1.8 }) +
+        sc.dashed(pC1, pC2, { color: PALETTE.green, width: 1.8 }) +
+        sc.segmentLabel(pC1, pC2, d.deltaLabel || 'd', 1, 12, { color: PALETTE.green }) +
+        sc.point(project3D(O3, cam), { color: PALETTE.aux, r: 2.4 }) +
+        svgText(cSvg.x - rp * 0.55, sc.toSvg(pC1).y - 10, 'A₁', { color: PALETTE.accent, size: 11 }) +
+        svgText(cSvg.x + rp * 0.6, sc.toSvg(pC2).y + 12, 'A₂', { color: PALETTE.amber, size: 11 });
+      return sc.svg(body, 'Esfera con dos secciones planas paralelas');
+    }
+
+    // mode === 'cuna'
+    const rxW = rp * 0.42;
+    const wedge =
+      `<path d="M ${f(cSvg.x)} ${f(cSvg.y - rp)} A ${f(rp)} ${f(rp)} 0 0 1 ${f(cSvg.x)} ${f(cSvg.y + rp)} A ${f(rxW)} ${f(rp)} 0 0 1 ${f(cSvg.x)} ${f(cSvg.y - rp)} Z" fill="${PALETTE.fill}" stroke="${PALETTE.accent}" stroke-width="1.9"/>`;
+    const body =
+      `<circle cx="${f(cSvg.x)}" cy="${f(cSvg.y)}" r="${f(rp)}" fill="none" stroke="${PALETTE.line}" stroke-width="2"/>` +
+      ellipse3D(sc, O3, R, cam, { stroke: PALETTE.aux, backStroke: PALETTE.aux, width: 1.2 }) +
+      wedge +
+      sc.segment(pt(0, 0), pt(R * 0.85, -R * 0.35), { color: PALETTE.amber, width: 1.8 }) +
+      sc.segmentLabel(pt(0, 0), pt(R * 0.85, -R * 0.35), d.rLabel || 'R', -1, 12, { color: PALETTE.amber }) +
+      svgText(cSvg.x + rxW * 0.55, cSvg.y - 12, d.thetaLabel || 'θ', { color: PALETTE.accent, size: 12, weight: '700' }) +
+      sc.point(pt(0, 0), { color: PALETTE.aux, r: 2.5 });
+    return sc.svg(body, 'Cuña esférica y huso esférico');
+  });
+
   // 31. Círculo inscrito en sector circular de 60°
   register('pdf3_area_sector_circ', (d = {}) => {
     const R = 6;
