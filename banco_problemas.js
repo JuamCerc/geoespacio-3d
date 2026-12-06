@@ -471,519 +471,996 @@
   // 3. Plantillas multi-objetivo PUCP (Geometría Plana y Geometría del Espacio)
   const PROBLEM_TEMPLATES = [
     // ==================== 1. SEGMENTOS Y ÁNGULOS (3 plantillas PUCP) ====================
+    // ==================== PDF 1A: CAP. 1 ÁNGULOS Y PARALELAS (4 arquetipos) ====================
     {
-      tplId: 'pucp_ang_comp_supl',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio'],
-      targets: ['sc', 'cs_obtuso', 'alpha'],
-      title: 'Complemento y suplemento de un ángulo',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'C(\\alpha) = 90^\\circ - \\alpha,\\; S(\\alpha) = 180^\\circ - \\alpha',
-      build({ targetId }) {
-        if (targetId === 'cs_obtuso') {
-          const beta = randInt(102, 166);
-          const k = randInt(2, 4);
-          const cs = beta - 90;
-          const sBeta = 180 - beta;
-          const rhs = sBeta + k * cs;
-          const opt = buildSmartOptions({
-            correctTex: String(cs),
-            correctRaw: String(cs),
-            correctNum: cs,
-            distractors: [sBeta, beta, 180 - cs, cs + 10],
-            unit: '°',
-          });
-          return {
-            title: 'Ecuación con complemento y suplemento',
-            params: { angle: cs, beta: sBeta },
-            prompt: `Para un ángulo obtuso $\\beta$ se cumple que $S(\\beta) + ${k}\\cdot C(S(\\beta)) = ${rhs}^\\circ$. Calcula $C(S(\\beta))$.`,
-            answerNum: cs,
-            answerRaw: String(cs),
-            formulasUsed: [
-              { name: 'Suplemento de un ángulo', tex: 'S(\\beta) = 180^\\circ - \\beta', note: 'Es lo que le falta al ángulo $\\beta$ para completar $180^\\circ$.' },
-              { name: 'Complemento del suplemento', tex: 'C(S(\\beta)) = 90^\\circ - (180^\\circ - \\beta) = \\beta - 90^\\circ', note: 'Para un ángulo obtuso $\\beta$, el exceso sobre $90^\\circ$ coincide con $C(S(\\beta))$.' },
-            ],
-            steps: [
-              { title: 'Traducir las notaciones', text: 'Reemplazamos $S(\\beta)$ y $C(S(\\beta))$ por sus definiciones en grados para trabajar con una sola incógnita ($\\beta$):', tex: 'S(\\beta) = 180^\\circ - \\beta,\\quad C(S(\\beta)) = \\beta - 90^\\circ' },
-              { title: 'Plantear y despejar $\\beta$', text: `Sustituimos ambas expresiones en la ecuación del enunciado y agrupamos términos semejantes:`, tex: `(180^\\circ - \\beta) + ${k}(\\beta - 90^\\circ) = ${rhs}^\\circ \\implies ${k - 1}\\beta = ${(k - 1) * beta}^\\circ \\implies \\beta = ${beta}^\\circ` },
-              { title: 'Calcular lo pedido', text: 'Como la pregunta pide $C(S(\\beta))$ y no $\\beta$, evaluamos $\\beta - 90^\\circ$:', tex: `C(S(\\beta)) = ${beta}^\\circ - 90^\\circ = ${cs}^\\circ` },
-            ],
-            tip: 'En ángulos obtusos, recuerda el atajo $C(S(\\beta)) = \\beta - 90^\\circ$ y verifica al final si te piden $\\beta$ o la expresión compuesta.',
-            hint: `S(β) = 180° − β y C(S(β)) = β − 90° → β = ${beta}° → C(S(β)) = ${cs}°.`,
-            ...opt,
-          };
-        }
-
-        const alpha = randInt(14, 76);
-        if (targetId === 'alpha') {
-          const a = randInt(2, 4);
-          const b = pickOne([1, 2, 3].filter((v) => v !== a));
-          const rhs = a * (90 - alpha) + b * (180 - alpha);
-          const opt = buildSmartOptions({
-            correctTex: String(alpha),
-            correctRaw: String(alpha),
-            correctNum: alpha,
-            distractors: [90 - alpha, 180 - alpha, 90 + alpha, alpha + 12],
-            unit: '°',
-          });
-          return {
-            title: 'Ecuación lineal de complemento y suplemento',
-            params: { angle: alpha, beta: 90 - alpha },
-            prompt: `Si un ángulo agudo $\\alpha$ satisface $${a}\\cdot C(\\alpha) + ${b === 1 ? '' : b + '\\cdot '}S(\\alpha) = ${rhs}^\\circ$, determina la medida de $\\alpha$.`,
-            answerNum: alpha,
-            answerRaw: String(alpha),
-            formulasUsed: [
-              { name: 'Ángulo complementario', tex: 'C(\\alpha) = 90^\\circ - \\alpha', note: 'Diferencia hasta $90^\\circ$ para un ángulo agudo $\\alpha$.' },
-              { name: 'Ángulo suplementario', tex: 'S(\\alpha) = 180^\\circ - \\alpha', note: 'Diferencia hasta $180^\\circ$ para completar el ángulo llano.' },
-            ],
-            steps: [
-              { title: 'Expresar en función de $\\alpha$', text: 'Sustituimos $C(\\alpha)$ y $S(\\alpha)$ en la ecuación dada para eliminar las letras $C$ y $S$:', tex: `${a}(90^\\circ - \\alpha) + ${b}(180^\\circ - \\alpha) = ${rhs}^\\circ` },
-              { title: 'Agrupar constantes y términos con $\\alpha$', text: 'Distribuimos los coeficientes y reunimos los grados en un miembro:', tex: `${a * 90 + b * 180}^\\circ - ${a + b}\\alpha = ${rhs}^\\circ \\implies ${a + b}\\alpha = ${(a + b) * alpha}^\\circ` },
-              { title: 'Despejar el ángulo agudo', text: `Dividimos entre $${a + b}$ para obtener la medida exacta de $\\alpha$:`, tex: `\\alpha = \\frac{${(a + b) * alpha}^\\circ}{${a + b}} = ${alpha}^\\circ` },
-            ],
-            tip: 'No olvides multiplicar el coeficiente por ambos términos dentro del paréntesis ($90^\\circ$ y $-\\alpha$).',
-            hint: `${a}(90° − α) + ${b}(180° − α) = ${rhs}° → α = ${alpha}°.`,
-            ...opt,
-          };
-        }
-
-        const k = randInt(2, 4);
-        const rhs = (180 - alpha) + k * (90 - alpha);
-        const sc = 90 + alpha;
-        const opt = buildSmartOptions({
-          correctTex: String(sc),
-          correctRaw: String(sc),
-          correctNum: sc,
-          distractors: [alpha, 90 - alpha, 180 - alpha, sc - 10],
-          unit: '°',
-        });
-        return {
-          title: 'Suplemento del complemento de un ángulo',
-          params: { angle: alpha, beta: 90 - alpha },
-          prompt: `Para un ángulo agudo $\\alpha$ se cumple que $S(\\alpha) + ${k}\\cdot C(\\alpha) = ${rhs}^\\circ$. Halla $SC(\\alpha)$.`,
-          answerNum: sc,
-          answerRaw: String(sc),
-          formulasUsed: [
-            { name: 'Complemento y suplemento', tex: 'C(\\alpha) = 90^\\circ - \\alpha,\\quad S(\\alpha) = 180^\\circ - \\alpha', note: 'Definiciones básicas respecto a $90^\\circ$ y $180^\\circ$.' },
-            { name: 'Suplemento del complemento', tex: 'SC(\\alpha) = 180^\\circ - (90^\\circ - \\alpha) = 90^\\circ + \\alpha', note: 'Siempre excede en $90^\\circ$ al ángulo agudo $\\alpha$.' },
-          ],
-          steps: [
-            { title: 'Plantear la ecuación lineal', text: 'Reemplazamos $S(\\alpha)$ y $C(\\alpha)$ en la relación del enunciado:', tex: `(180^\\circ - \\alpha) + ${k}(90^\\circ - \\alpha) = ${rhs}^\\circ` },
-            { title: 'Hallar el valor de $\\alpha$', text: 'Reducimos los grados y despejamos $\\alpha$:', tex: `${180 + 90 * k}^\\circ - ${k + 1}\\alpha = ${rhs}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
-            { title: 'Evaluar $SC(\\alpha)$', text: 'Aplicamos el suplemento al complemento de $\\alpha$ (es decir, $90^\\circ + \\alpha$):', tex: `SC(\\alpha) = 90^\\circ + ${alpha}^\\circ = ${sc}^\\circ` },
-          ],
-          tip: 'Cuidado con confundir $SC(\\alpha) = 90^\\circ + \\alpha$ con $CS(\\alpha) = \\alpha - 90^\\circ$; en examen PUCP siempre lee de derecha a izquierda.',
-          hint: `Despejando α = ${alpha}° → SC(α) = 90° + ${alpha}° = ${sc}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_ang_consecutivos',
-      topic: 'Segmentos y Ángulos',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['bisectrices', 'angulo_central'],
-      title: 'Ángulos consecutivos y bisectrices',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'm\\angle MON = \\frac{m\\angle AOB}{2} + m\\angle BOC + \\frac{m\\angle COD}{2}',
-      build({ targetId }) {
-        let a = randInt(2, 6);
-        let b = randInt(2, 7);
-        let c = randInt(2, 6);
-        if ((a + c) % 2 !== 0) c += 1;
-        const g = gcd(gcd(a, b), c);
-        a /= g; b /= g; c /= g;
-        const sumRatio = a + b + c;
-        const kMax = Math.max(3, Math.floor(168 / sumRatio));
-        const k = randInt(3, Math.min(12, kMax)) * ((a + c) % 2 === 0 ? 1 : 2);
-        const aod = sumRatio * k;
-        const boc = b * k;
-        const mon = ((a + c) * k) / 2 + boc;
-
-        if (targetId === 'angulo_central') {
-          const opt = buildSmartOptions({
-            correctTex: String(boc),
-            correctRaw: String(boc),
-            correctNum: boc,
-            distractors: [a * k, c * k, mon, boc + k, boc + 2 * k, Math.max(2, boc - k)],
-            unit: '°',
-          });
-          return {
-            title: 'Ángulo central a partir de bisectrices extremas',
-            params: { angle: boc, beta: Math.max(10, 180 - boc) },
-            prompt: `Se tienen los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ cuyas medidas son proporcionales a $${a}$, $${b}$ y $${c}$, respectivamente. Si el ángulo formado por las bisectrices de $\\angle AOB$ y $\\angle COD$ mide $${mon}^\\circ$, calcula $m\\angle BOC$.`,
-            answerNum: boc,
-            answerRaw: String(boc),
-            formulasUsed: [
-              { name: 'Ángulo entre bisectrices extremas', tex: 'm\\angle MON = \\frac{m\\angle AOB}{2} + m\\angle BOC + \\frac{m\\angle COD}{2}', note: 'Donde $M$ y $N$ pertenecen a las bisectrices de los ángulos extremos $\\angle AOB$ y $\\angle COD$.' },
-            ],
-            steps: [
-              { title: 'Asignar la constante de proporcionalidad', text: `Como los tres ángulos son proporcionales a $${a}$, $${b}$ y $${c}$, los expresamos con una variable común $k$:`, tex: `m\\angle AOB = ${a}k,\\quad m\\angle BOC = ${b}k,\\quad m\\angle COD = ${c}k` },
-              { title: 'Sumar las mitades extremas y el ángulo central', text: 'Las bisectrices dividen a los extremos en dos partes iguales; entre ellas queda la mitad de cada extremo más todo el ángulo central $\\angle BOC$:', tex: `\\frac{${a}k}{2} + ${b}k + \\frac{${c}k}{2} = ${mon}^\\circ \\implies ${formatFrac(a + 2 * b + c, 2)}k = ${mon}^\\circ \\implies k = ${k}^\\circ` },
-              { title: 'Calcular $m\\angle BOC$', text: `Multiplicamos el valor de $k$ por el coeficiente central $${b}$:`, tex: `m\\angle BOC = ${b}(${k}^\\circ) = ${boc}^\\circ` },
-            ],
-            tip: 'En ángulos consecutivos proporcionales, nunca halles cada ángulo por separado antes de tiempo: trabaja todo en función de $k$ hasta el despeje final.',
-            hint: `(${a}/2 + ${b} + ${c}/2)k = ${mon}° → k = ${k}° → m∠BOC = ${boc}°.`,
-            ...opt,
-          };
-        }
-
-        const opt = buildSmartOptions({
-          correctTex: String(mon),
-          correctRaw: String(mon),
-          correctNum: mon,
-          distractors: [aod, Math.round(aod / 2), ((a + c) * k) / 2, mon - k],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo entre bisectrices de ángulos consecutivos',
-          params: { angle: mon, beta: Math.max(10, 180 - mon) },
-          prompt: `En los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ se cumple que $\\frac{m\\angle AOB}{${a}} = \\frac{m\\angle BOC}{${b}} = \\frac{m\\angle COD}{${c}}$ y $m\\angle AOD = ${aod}^\\circ$. Halla la medida del ángulo que forman las bisectrices de $\\angle AOB$ y $\\angle COD$.`,
-          answerNum: mon,
-          answerRaw: String(mon),
-          formulasUsed: [
-            { name: 'Ángulo entre bisectrices extremas', tex: '\\theta = \\frac{m\\angle AOB + m\\angle COD}{2} + m\\angle BOC', note: 'Equivale a la semisuma de los ángulos extremos más el ángulo central completo.' },
-          ],
-          steps: [
-            { title: 'Hallar la constante $k$', text: 'La suma de los tres ángulos consecutivos forma el ángulo total $\\angle AOD$:', tex: `(${a} + ${b} + ${c})k = ${aod}^\\circ \\implies ${sumRatio}k = ${aod}^\\circ \\implies k = ${k}^\\circ` },
-            { title: 'Obtener cada ángulo individual', text: 'Reemplazamos $k$ para conocer las medidas de $\\angle AOB$, $\\angle BOC$ y $\\angle COD$:', tex: `m\\angle AOB = ${a * k}^\\circ,\\; m\\angle BOC = ${boc}^\\circ,\\; m\\angle COD = ${c * k}^\\circ` },
-            { title: 'Calcular el ángulo entre las bisectrices', text: 'Sumamos la mitad de cada extremo junto al ángulo central:', tex: `\\theta = \\frac{${a * k}^\\circ}{2} + ${boc}^\\circ + \\frac{${c * k}^\\circ}{2} = ${mon}^\\circ` },
-          ],
-          tip: 'Recuerda que el ángulo entre dos bisectrices NO es la mitad del total $\\angle AOD$: solo se parten a la mitad los extremos, el central $\\angle BOC$ entra completo.',
-          hint: `k = ${k}° → θ = ${a * k}°/2 + ${boc}° + ${c * k}°/2 = ${mon}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_paralelas_poligonal',
+      tplId: 'pdf1_ang_llano_bisectrices',
       topic: 'Segmentos y Ángulos',
       levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['hallar_x', 'razon_angulos'],
-      title: 'Poligonal entre rectas paralelas',
+      targets: ['bisect_extremos', 'solapados_llano'],
+      title: 'Ángulos consecutivos, solapados y bisectrices',
       graphKey: 'angulos',
       unit: '°',
-      tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}',
-      build({ targetId }) {
-        if (targetId === 'razon_angulos') {
-          const p = randInt(2, 5);
-          const q = randInt(2, 5);
-          const z = randInt(2, 6);
-          const num = p + q;
-          const texAns = formatFrac(num, z);
-          const g = gcd(num, z);
-          const rawAns = g === z ? String(num / z) : `${num / g}/${z / g}`;
-          const sampleTheta = randInt(8, 14);
+      tex: 'm\\angle XOY = \\frac{T + \\beta}{2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'solapados_llano') {
+          const a = randInt(100, 152);
+          const b = randInt(Math.max(100, 198 - a), 156);
+          const x = a + b - 180;
           const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: num / z,
-            distractors: [
-              { tex: formatFrac(z, num), raw: formatFracRaw(z, num), num: z / num },
-              { tex: formatFrac(Math.abs(p - q) || 1, z), raw: formatFracRaw(Math.abs(p - q) || 1, z), num: (Math.abs(p - q) || 1) / z },
-              { tex: formatFrac(num + 1, z), raw: formatFracRaw(num + 1, z), num: (num + 1) / z },
-              { tex: formatFrac(num + 2, z), raw: formatFracRaw(num + 2, z), num: (num + 2) / z },
-              { tex: formatFrac(num, z + 1), raw: formatFracRaw(num, z + 1), num: num / (z + 1) },
-            ],
-            unit: '',
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [180 - a, 180 - b, a + b - 90, x + 12],
+            unit: '°',
           });
           return {
-            title: 'Razón angular en poligonal entre paralelas',
-            unit: '',
-            params: { angle: p * sampleTheta, beta: q * sampleTheta },
-            prompt: `Entre dos rectas paralelas $L_1 \\parallel L_2$ se traza una línea poligonal cuyos ángulos agudos hacia la izquierda miden $${p}\\theta$ y $${q}\\theta$, y hacia la derecha miden $${z}\\phi$. Halla la razón $\\frac{\\phi}{\\theta}$.`,
-            answerNum: num / z,
-            answerRaw: rawAns,
+            title: 'Ángulos consecutivos solapados en un llano',
+            unit: '°',
+            params: { angle: a, beta: b },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_ang_consec_bisect',
+                data: { mode: 'solapados', aVal: a, bVal: b, aocLabel: `${a}°`, bodLabel: `${b}°`, xLabel: 'x' },
+              },
+            }),
+            prompt: `Sobre una recta $AD$ se trazan los rayos $OB$ y $OC$ hacia un mismo semiplano, de modo que $m\\angle AOC = ${a}^\\circ$ y $m\\angle BOD = ${b}^\\circ$. Calcula $x = m\\angle BOC$.`,
+            answerNum: x,
+            answerRaw: String(x),
             formulasUsed: [
-              { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}', note: 'Al trazar paralelas auxiliares por cada vértice, la suma de ángulos hacia un lado iguala a la del lado opuesto.' },
+              { name: 'Ángulo llano y solapamiento', tex: 'm\\angle AOC + m\\angle BOD - m\\angle BOC = 180^\\circ', note: 'Al sumar $\\angle AOC$ y $\\angle BOD$, el ángulo central $\\angle BOC$ se cuenta dos veces.' },
             ],
             steps: [
-              { title: 'Aplicar la regla del serrucho', text: 'Igualamos la suma de los ángulos agudos que apuntan hacia la izquierda con el que apunta hacia la derecha:', tex: `${p}\\theta + ${q}\\theta = ${z}\\phi` },
-              { title: 'Agrupar términos semejantes', text: 'Sumamos los coeficientes de $\\theta$:', tex: `${num}\\theta = ${z}\\phi` },
-              { title: 'Despejar la razón $\\frac{\\phi}{\\theta}$', text: 'Pasamos $\\theta$ y el coeficiente de $\\phi$ dividiendo en cruz, simplificando la fracción:', tex: `\\frac{\\phi}{\\theta} = ${texAns}` },
+              { title: 'Sumar los ángulos solapados', text: 'Al sumar $m\\angle AOC + m\\angle BOD$ cubrimos todo el ángulo llano ($180^\\circ$) más el tramo repetido $x = m\\angle BOC$:', tex: `${a}^\\circ + ${b}^\\circ = 180^\\circ + x` },
+              { title: 'Despejar $x$', text: 'Restamos $180^\\circ$ a la suma de ambos ángulos:', tex: `x = ${a + b}^\\circ - 180^\\circ = ${x}^\\circ` },
+              { title: 'Verificar', text: `Comprobamos que $m\\angle AOB = ${a - x}^\\circ$ y $m\\angle COD = ${b - x}^\\circ$ suman junto a $${x}^\\circ$ exactamente $180^\\circ$.` },
             ],
-            tip: 'Al despejar una razón como $\\frac{\\phi}{\\theta}$, verifica el orden del cociente: el coeficiente que multiplicaba a $\\phi$ pasa al denominador.',
-            hint: `(${p} + ${q})θ = ${z}φ → φ/θ = ${rawAns}.`,
+            tip: 'Cuando dos ángulos sobre una recta se superponen, el ángulo central es simplemente la suma menos $180^\\circ$.',
+            hint: `x = ${a}° + ${b}° − 180° = ${x}°.`,
             ...opt,
           };
         }
 
-        const p = randInt(2, 4);
-        const q = randInt(2, 4);
-        const r = randInt(1, p + q - 1);
-        const maxCoef = Math.max(p, q, r, p + q - r);
-        const x = randInt(10, Math.floor(85 / maxCoef));
-        const theta = (p + q - r) * x;
+        const totalPool = [120, 130, 140, 150, 160, 170, 180];
+        const T = totalPool[randInt(0, totalPool.length - 1)];
+        const beta = 2 * randInt(10, Math.floor((T - 40) / 2));
+        const x = (T + beta) / 2;
+        const rem = T - beta;
+        const aob = Math.max(20, Math.round(rem * 0.45 / 2) * 2);
+        const cod = rem - aob;
         const opt = buildSmartOptions({
           correctTex: String(x),
           correctRaw: String(x),
           correctNum: x,
-          distractors: [Math.round(theta / (p + q)), x + 4, Math.max(2, x - 3), r * x],
+          distractors: [Math.round(T / 2), Math.round((T - beta) / 2), x + 10, Math.max(15, x - 12)],
           unit: '°',
         });
         return {
-          title: 'Cálculo angular en poligonal entre paralelas',
-          params: { angle: p * x, beta: q * x },
-          prompt: `Dos rectas paralelas $L_1 \\parallel L_2$ están unidas por una poligonal quebrada. Los ángulos agudos que apuntan hacia la izquierda miden $${p}x$ y $${q}x$, mientras que los que apuntan hacia la derecha miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. Calcula $x$.`,
+          title: 'Ángulos consecutivos y bisectrices extremas',
+          unit: '°',
+          params: { angle: x, beta },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_ang_consec_bisect',
+              data: {
+                mode: 'bisect',
+                totalDeg: T,
+                aobDeg: aob,
+                betaDeg: beta,
+                codDeg: cod,
+                betaLabel: `${beta}°`,
+                totalLabel: T < 180 ? `${T}°` : '',
+                xLabel: 'x',
+              },
+            },
+          }),
+          prompt: `Se tienen los ángulos consecutivos $\\angle AOB$, $\\angle BOC$ y $\\angle COD$ tales que $m\\angle AOD = ${T}^\\circ$ y $m\\angle BOC = ${beta}^\\circ$. Si $OX$ es bisectriz de $\\angle AOB$ y $OY$ es bisectriz de $\\angle COD$, calcula $x = m\\angle XOY$.`,
           answerNum: x,
           answerRaw: String(x),
           formulasUsed: [
-            { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}', note: 'Válida cuando todos los ángulos considerados son agudos y alternan sentido entre $L_1$ y $L_2$.' },
+            { name: 'Ángulo entre bisectrices extremas', tex: 'm\\angle XOY = \\frac{m\\angle AOD + m\\angle BOC}{2}', note: 'Equivale a $\\alpha + \\beta + \\gamma$ donde $2\\alpha + \\beta + 2\\gamma = m\\angle AOD$.' },
           ],
           steps: [
-            { title: 'Igualar ángulos por sentido', text: 'La suma de los ángulos orientados a la izquierda iguala a la de los orientados a la derecha:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
-            { title: 'Agrupar la incógnita $x$', text: `Restamos $${r === 1 ? 'x' : r + 'x'}$ de $${p + q}x$:`, tex: `${p + q - r}x = ${theta}^\\circ` },
-            { title: 'Calcular $x$', text: `Dividimos entre $${p + q - r}$:`, tex: `x = ${x}^\\circ` },
+            { title: 'Asignar variables a las bisectrices', text: 'Sean $m\\angle AOX = m\\angle XOB = \\alpha$ y $m\\angle COY = m\\angle YOD = \\gamma$. Del total tenemos:', tex: `2\\alpha + ${beta}^\\circ + 2\\gamma = ${T}^\\circ \\implies \\alpha + \\gamma = ${(T - beta) / 2}^\\circ` },
+            { title: 'Sumar para hallar $m\\angle XOY$', text: 'El ángulo pedido reúne $\\alpha$, $\\beta$ y $\\gamma$:', tex: `x = \\alpha + ${beta}^\\circ + \\gamma = ${(T - beta) / 2}^\\circ + ${beta}^\\circ = ${x}^\\circ` },
+            { title: 'Atajo directo', text: `También puedes aplicar directamente la semisuma $\\frac{${T}^\\circ + ${beta}^\\circ}{2} = ${x}^\\circ$.` },
           ],
-          tip: 'Antes de sumar, verifica siempre que cada ángulo esté medido en la orientación correcta (si te dieran un ángulo obtuso exterior, usa primero su suplemento).',
-          hint: `(${p} + ${q})x = ${r}x + ${theta}° → ${p + q - r}x = ${theta}° → x = ${x}°.`,
+          tip: 'En tres ángulos consecutivos con bisectrices en los extremos, el ángulo entre bisectrices siempre es la semisuma del total más el central.',
+          hint: `x = (${T}° + ${beta}°)/2 = ${x}°.`,
           ...opt,
         };
       },
     },
 
-    // ==================== 2. TRIÁNGULOS (5 plantillas PUCP) ====================
     {
-      tplId: 'pucp_tri_existencia',
+      tplId: 'pdf1_ang_comp_supl',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['suma_cs', 'dif_cs_mult', 'transf_deco'],
+      title: 'Complemento y suplemento de un ángulo',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'C(\\alpha) = 90^\\circ - \\alpha,\\; S(\\alpha) = 180^\\circ - \\alpha',
+      build({ level, targetId }) {
+        if (level === 'deco' || targetId === 'transf_deco') {
+          const d = randInt(6, 36);
+          const isComp = Math.random() < 0.5;
+          const total = isComp ? 90 : 180;
+          const half = total / 2;
+          const menor = half - d;
+          const mayor = half + d;
+          const opt = buildSmartOptions({
+            correctTex: String(menor),
+            correctRaw: String(menor),
+            correctNum: menor,
+            distractors: [mayor, half, 2 * d, Math.max(4, menor - 6)],
+            unit: '°',
+          });
+          return {
+            title: isComp ? 'Calibración de brazos complementarios (DECO)' : 'Reparto de ángulo llano por transferencia (DECO)',
+            unit: '°',
+            diagram: null,
+            params: { angle: menor, beta: mayor },
+            prompt: isComp
+              ? `Dos paneles solares forman ángulos complementarios con la horizontal. Si del ángulo mayor se transfieren $${d}^\\circ$ al ángulo menor, ambos quedan con la misma inclinación. ¿Cuánto medía inicialmente el ángulo menor?`
+              : `Un brazo articulado divide un ángulo llano ($180^\\circ$) en dos giros suplementarios. Si se transfieren $${d}^\\circ$ del giro mayor al menor, ambos giros resultan iguales. Calcula la medida inicial del giro menor.`,
+            answerNum: menor,
+            answerRaw: String(menor),
+            formulasUsed: [
+              { name: isComp ? 'Ángulos complementarios' : 'Ángulos suplementarios', tex: isComp ? '\\alpha + \\beta = 90^\\circ' : '\\alpha + \\beta = 180^\\circ', note: 'La transferencia interna conserva la suma total.' },
+            ],
+            steps: [
+              { title: 'Igualar tras la transferencia', text: `Como la suma sigue siendo $${total}^\\circ$, al quedar iguales cada uno mide $${half}^\\circ$.` },
+              { title: 'Revertir la transferencia', text: `El ángulo menor recibió $${d}^\\circ$ para llegar a $${half}^\\circ$, luego inicialmente medía:`, tex: `\\alpha_{\\min} = ${half}^\\circ - ${d}^\\circ = ${menor}^\\circ` },
+              { title: 'Comprobar', text: `El mayor medía $${mayor}^\\circ$, y $${mayor}^\\circ + ${menor}^\\circ = ${total}^\\circ$.` },
+            ],
+            tip: 'En problemas DECO de transferencia angular, la suma nunca cambia: halla primero la mitad y luego resta o suma lo transferido.',
+            hint: `${half}° − ${d}° = ${menor}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'dif_cs_mult') {
+          const ks = [2, 3, 5, 6, 9, 10, 15];
+          const k = ks[randInt(0, ks.length - 1)];
+          const alpha = 90 / k;
+          const comp = 90 - alpha;
+          const askComp = Math.random() < 0.5 && comp > 0;
+          const ans = askComp ? comp : alpha;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [askComp ? alpha : comp, 180 - alpha, 90, ans + 9],
+            unit: '°',
+          });
+          return {
+            title: 'Diferencia entre suplemento y complemento',
+            unit: '°',
+            diagram: null,
+            params: { angle: alpha, beta: comp },
+            prompt: `La diferencia entre el suplemento y el complemento de un ángulo $\\alpha$ es igual a $${k}\\alpha$. ${askComp ? 'Calcula el complemento de $\\alpha$.' : 'Calcula la medida de $\\alpha$.'}`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Identidad $S(\\alpha) - C(\\alpha)$', tex: 'S(\\alpha) - C(\\alpha) = (180^\\circ - \\alpha) - (90^\\circ - \\alpha) = 90^\\circ', note: 'Esta diferencia siempre vale $90^\\circ$ para cualquier ángulo agudo.' },
+            ],
+            steps: [
+              { title: 'Simplificar $S(\\alpha) - C(\\alpha)$', text: 'Al restar $(180^\\circ - \\alpha) - (90^\\circ - \\alpha)$, la incógnita $\\alpha$ se cancela y queda $90^\\circ$.' },
+              { title: 'Despejar $\\alpha$', text: `Igualamos $90^\\circ$ con $${k}\\alpha$:`, tex: `${k}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+              ...(askComp ? [{ title: 'Calcular el complemento', text: 'Restamos de $90^\\circ$:', tex: `C(${alpha}^\\circ) = 90^\\circ - ${alpha}^\\circ = ${comp}^\\circ` }] : [{ title: 'Respuesta', text: `Por tanto, $\\alpha = ${alpha}^\\circ$.` }]),
+            ],
+            tip: 'Memoriza que $S(\\alpha) - C(\\alpha) = 90^\\circ$ siempre; así resuelves el planteo en un solo paso.',
+            hint: `${k}α = 90° → α = ${alpha}°${askComp ? ` → C(α) = ${comp}°` : ''}.`,
+            ...opt,
+          };
+        }
+
+        const alpha = randInt(16, 74);
+        const K = 270 - 2 * alpha;
+        const askSupp = Math.random() < 0.4;
+        const ans = askSupp ? 180 - alpha : alpha;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [askSupp ? alpha : 180 - alpha, 90 - alpha, Math.round(K / 2), ans + 10],
+          unit: '°',
+        });
+        return {
+          title: 'Suma del complemento y suplemento',
+          unit: '°',
+          diagram: null,
+          params: { angle: alpha, beta: 90 - alpha },
+          prompt: `La suma del complemento y del suplemento de un ángulo $\\alpha$ es $${K}^\\circ$. ${askSupp ? 'Halla el suplemento de $\\alpha$.' : 'Determina la medida de $\\alpha$.'}`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Suma $C(\\alpha) + S(\\alpha)$', tex: 'C(\\alpha) + S(\\alpha) = 270^\\circ - 2\\alpha', note: 'Útil para despejar $\\alpha$ rápidamente.' },
+          ],
+          steps: [
+            { title: 'Plantear la suma', text: 'Expresamos el complemento y el suplemento en función de $\\alpha$:', tex: `(90^\\circ - \\alpha) + (180^\\circ - \\alpha) = ${K}^\\circ` },
+            { title: 'Despejar $\\alpha$', text: 'Reducimos términos semejantes:', tex: `270^\\circ - 2\\alpha = ${K}^\\circ \\implies 2\\alpha = ${2 * alpha}^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            ...(askSupp ? [{ title: 'Calcular el suplemento', text: 'Restamos $\\alpha$ de $180^\\circ$:', tex: `S(${alpha}^\\circ) = 180^\\circ - ${alpha}^\\circ = ${ans}^\\circ` }] : [{ title: 'Respuesta', text: `El ángulo buscado mide $\\alpha = ${alpha}^\\circ$.` }]),
+          ],
+          tip: 'Recuerda que $C(\\alpha)+S(\\alpha) = 270^\\circ - 2\\alpha$; despejar $2\\alpha$ evita errores de signo.',
+          hint: `270° − 2α = ${K}° → α = ${alpha}°${askSupp ? ` → S(α) = ${ans}°` : ''}.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_ang_recta_perp_exacto',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['oblicua_perp', 'bisectriz_llano'],
+      title: 'Rectas secantes, perpendicular y bisectriz en llano',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: 'p\\alpha - q\\alpha = 90^\\circ',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'bisectriz_llano') {
+          const beta = 2 * randInt(12, 66);
+          const x = beta / 2;
+          const aob = 180 - beta;
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [beta, 90 - x, aob / 2, x + 14],
+            unit: '°',
+          });
+          return {
+            title: 'Bisectriz en ángulo llano con rayo perpendicular',
+            unit: '°',
+            params: { angle: x, beta },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_secante_perp',
+                data: { mode: 'bisectriz_llano', betaDeg: beta, betaLabel: `${beta}°`, xLabel: 'x' },
+              },
+            }),
+            prompt: `En el ángulo llano $\\angle AOC$ se traza el rayo $OB$ tal que $m\\angle BOC = ${beta}^\\circ$. Luego se traza la bisectriz $OM$ de $\\angle AOB$ y el rayo $ON \\perp OM$ (con $ON$ entre $OM$ y $OC$). Calcula $x = m\\angle NOC$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Bisectriz y perpendicularidad', tex: 'm\\angle MOB = \\frac{180^\\circ - \\beta}{2},\\quad m\\angle MON = 90^\\circ', note: 'Al restar $m\\angle MOB$ de $90^\\circ$ aparece directamente $\\beta / 2$.' },
+            ],
+            steps: [
+              { title: 'Hallar la mitad de $\\angle AOB$', text: `Como $m\\angle AOB = 180^\\circ - ${beta}^\\circ = ${aob}^\\circ$, su bisectriz $OM$ forma:`, tex: `m\\angle MOB = ${aob / 2}^\\circ` },
+              { title: 'Usar la perpendicular $ON \\perp OM$', text: 'Como $m\\angle MON = 90^\\circ$, el ángulo $m\\angle BON$ vale:', tex: `m\\angle BON = 90^\\circ - ${aob / 2}^\\circ = ${beta / 2}^\\circ` },
+              { title: 'Calcular $x = m\\angle NOC$', text: `Restamos $m\\angle BON$ de $m\\angle BOC = ${beta}^\\circ$:`, tex: `x = ${beta}^\\circ - ${beta / 2}^\\circ = ${x}^\\circ` },
+            ],
+            tip: 'Cuando un rayo es perpendicular a la bisectriz de uno de dos ángulos suplementarios, ese rayo resulta ser bisectriz del otro.',
+            hint: `x = ${beta}° / 2 = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        const PAIRS = [
+          [3, 1], [4, 1], [5, 2], [7, 2], [8, 3], [9, 4],
+          [8, 2], [9, 3], [10, 4], [11, 2], [12, 3], [13, 4],
+          [14, 5], [15, 6], [16, 7], [13, 3], [14, 4], [15, 5],
+          [16, 6], [17, 7], [19, 4], [20, 5],
+        ];
+        const [p, q] = PAIRS[randInt(0, PAIRS.length - 1)];
+        const alpha = 90 / (p - q);
+        const qDeg = q * alpha;
+        const askPOC = Math.random() < 0.45;
+        const x = askPOC ? 90 - qDeg : 180 - qDeg;
+        const qTxt = q === 1 ? '\\alpha' : `${q}\\alpha`;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [askPOC ? 180 - qDeg : 90 - qDeg, qDeg, alpha, x + 15],
+          unit: '°',
+        });
+        return {
+          title: 'Rectas secantes y rayo perpendicular',
+          unit: '°',
+          params: { angle: qDeg, beta: 90 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_secante_perp',
+              data: {
+                mode: 'oblicua',
+                qDeg,
+                qLabel: q === 1 ? 'α' : `${q}α`,
+                pLabel: `${p}α`,
+                target: askPOC ? 'POC' : 'AOBp',
+                xLabel: 'x',
+              },
+            },
+          }),
+          prompt: `Las rectas $AC$ y $BB'$ se cortan en $O$, y se traza el rayo $OP \\perp BB'$ (ubicado en el mismo semiplano que $B$). Si $m\\angle AOB = ${qTxt}$ y $m\\angle AOP = ${p}\\alpha$, calcula $x = ${askPOC ? 'm\\angle POC' : "m\\angle AOB'"}$ ${askPOC ? '' : '(suplementario a $m\\angle AOB$)'}.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Relación con el ángulo recto', tex: 'm\\angle AOP - m\\angle AOB = 90^\\circ', note: 'El rayo perpendicular $OP$ fija $m\\angle BOP = 90^\\circ$.' },
+          ],
+          steps: [
+            { title: 'Hallar $\\alpha$ usando $OP \\perp OB$', text: 'Como $m\\angle BOP = 90^\\circ$, restamos $m\\angle AOB$ de $m\\angle AOP$:', tex: `${p}\\alpha - ${qTxt} = 90^\\circ \\implies ${p - q}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
+            { title: 'Calcular $m\\angle AOB$', text: `Reemplazamos $\\alpha = ${alpha}^\\circ$:`, tex: `m\\angle AOB = ${q}(${alpha}^\\circ) = ${qDeg}^\\circ` },
+            { title: 'Calcular la incógnita $x$', text: askPOC ? 'En el ángulo llano $AOC$, restamos $m\\angle AOP$ o usamos $90^\\circ - m\\angle AOB$:' : "Por par lineal sobre la recta $BB'$, $x$ es suplementario a $\\angle AOB$:", tex: askPOC ? `x = 90^\\circ - ${qDeg}^\\circ = ${x}^\\circ` : `x = 180^\\circ - ${qDeg}^\\circ = ${x}^\\circ` },
+          ],
+          tip: 'Identifica primero el ángulo recto ($90^\\circ$) como diferencia entre dos ángulos medidos desde el mismo rayo.',
+          hint: `(${p}−${q})α = 90° → α = ${alpha}° → x = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf1_paralelas_exactas',
+      topic: 'Segmentos y Ángulos',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['pico_simple', 'serrucho_4seg', 'rayos_proporc', 'calles_deco'],
+      title: 'Ángulos entre rectas paralelas',
+      graphKey: 'angulos',
+      unit: '°',
+      tex: '\\sum \\alpha_{\\text{izq}} = \\sum \\beta_{\\text{der}}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (isDeco || targetId === 'calles_deco') {
+          const p = randInt(2, 4);
+          const q = randInt(2, 4);
+          const r = randInt(1, p + q - 1);
+          const maxCoef = Math.max(p, q, r, p + q - r);
+          const x = randInt(10, Math.floor(84 / maxCoef));
+          const theta = (p + q - r) * x;
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [theta, Math.round(theta / (p + q)), x + 5, Math.max(5, x - 4)],
+            unit: '°',
+          });
+          return {
+            title: 'Desvío peatonal entre avenidas paralelas (DECO)',
+            unit: '°',
+            diagram: null,
+            params: { angle: p * x, beta: q * x },
+            prompt: `Dos avenidas rectilíneas paralelas están conectadas por una ciclovía quebrada en tres tramos. Los ángulos agudos que forma la ciclovía hacia el este miden $${p}x$ y $${q}x$, mientras que los orientados hacia el oeste miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. Determina el valor de $x$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{este}} = \\sum \\beta_{\\text{oeste}}', note: 'La suma de giros hacia un sentido iguala a la del sentido contrario.' },
+            ],
+            steps: [
+              { title: 'Modelar el serrucho', text: 'Igualamos los ángulos agudos hacia el este con los orientados hacia el oeste:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
+              { title: 'Agrupar y despejar $x$', text: `Reducimos $${p + q}x - ${r}x = ${p + q - r}x$:`, tex: `${p + q - r}x = ${theta}^\\circ \\implies x = ${x}^\\circ` },
+              { title: 'Verificar ángulos agudos', text: 'Todos los ángulos del desvío son positivos y menores a $90^\\circ$.' },
+            ],
+            tip: 'En problemas DECO urbanos, traduce "hacia el este / oeste" a izquierda / derecha de la regla del serrucho.',
+            hint: `(${p}+${q}−${r})x = ${theta}° → x = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'rayos_proporc') {
+          const k = randInt(2, 4);
+          const m = randInt(1, k - 1);
+          const sumAB = randInt(12, Math.floor(150 / k));
+          const alpha = Math.max(6, Math.floor(sumAB * 0.45));
+          const beta = sumAB - alpha;
+          const M = k * sumAB;
+          const xVal = m * sumAB;
+          const askRatio = level === 'avanzado' && Math.random() < 0.5;
+
+          if (askRatio) {
+            const ans = k + m;
+            const opt = buildSmartOptions({
+              correctTex: String(ans),
+              correctRaw: String(ans),
+              correctNum: ans,
+              distractors: [k, m, k * m, ans + 1],
+              unit: '',
+            });
+            return {
+              title: 'Razón de ángulos proporcionales entre paralelas',
+              unit: '',
+              params: { angle: xVal, beta: M },
+              diagram: {
+                type: 'pdf1_par_bisect_ab',
+                data: { k, m, alphaDeg: alpha, betaDeg: beta, mLabel: 'y', xLabel: 'x' },
+              },
+              prompt: `Entre las rectas paralelas $L_1 \\parallel L_2$, los rayos desde $A \\in L_1$ y $B \\in L_2$ dividen a los ángulos en partes proporcionales: arriba $${m}\\alpha$ y $${k - m}\\alpha$, y abajo $${m}\\beta$ y $${k - m}\\beta$. Si los rayos se cortan formando los ángulos $x$ (en $Q$) e $y$ (en $P$), y $z = \\alpha + \\beta$, calcula el valor de $\\frac{x + y}{z}$.`,
+              answerNum: ans,
+              answerRaw: String(ans),
+              formulasUsed: [
+                { name: 'Regla del pico en paralelas', tex: `x = ${m}(\\alpha + \\beta),\\quad y = ${k}(\\alpha + \\beta)`, note: 'Cada vértice iguala la suma de los ángulos agudos hacia las paralelas.' },
+              ],
+              steps: [
+                { title: 'Expresar $x$ e $y$ en función de $z = \\alpha + \\beta$', text: 'Aplicando la regla del pico a ambos pares de rayos:', tex: `x = ${m}z,\\quad y = ${k}z` },
+                { title: 'Sustituir en la razón pedida', text: 'Sumamos en el numerador y simplificamos $z$:', tex: `\\frac{x + y}{z} = \\frac{${m}z + ${k}z}{z} = ${ans}` },
+                { title: 'Resultado adimensional', text: `Al cancelarse $z$, la razón pura es $${ans}$ (sin unidades).` },
+              ],
+              tip: 'Cuando piden una razón pura entre ángulos, no necesitas conocer $\\alpha$ ni $\\beta$ por separado: expresa todo como múltiplo de $\\alpha + \\beta$.',
+              hint: `(x + y)/z = (${m}z + ${k}z)/z = ${ans}.`,
+              ...opt,
+            };
+          }
+
+          const opt = buildSmartOptions({
+            correctTex: String(xVal),
+            correctRaw: String(xVal),
+            correctNum: xVal,
+            distractors: [M, sumAB, (k - m) * sumAB, xVal + 10],
+            unit: '°',
+          });
+          return {
+            title: 'Rayos proporcionales entre rectas paralelas',
+            unit: '°',
+            params: { angle: xVal, beta: M },
+            diagram: {
+              type: 'pdf1_par_bisect_ab',
+              data: { k, m, alphaDeg: alpha, betaDeg: beta, mLabel: `${M}°`, xLabel: 'x' },
+            },
+            prompt: `Entre las rectas paralelas $L_1 \\parallel L_2$, los rayos que parten de $A \\in L_1$ y $B \\in L_2$ forman las particiones indicadas ($${m}\\alpha$, $${k - m}\\alpha$ arriba; $${m}\\beta$, $${k - m}\\beta$ abajo). Si $m\\angle APB = ${M}^\\circ$, calcula $x = m\\angle AQB$.`,
+            answerNum: xVal,
+            answerRaw: String(xVal),
+            formulasUsed: [
+              { name: 'Regla del pico proporcional', tex: `m\\angle APB = ${k}(\\alpha + \\beta),\\quad x = ${m}(\\alpha + \\beta)`, note: 'Ambos picos dependen únicamente de la suma $\\alpha + \\beta$.' },
+            ],
+            steps: [
+              { title: 'Hallar $\\alpha + \\beta$ desde el punto $P$', text: 'Por la propiedad del pico para los rayos exteriores:', tex: `${k}(\\alpha + \\beta) = ${M}^\\circ \\implies \\alpha + \\beta = ${sumAB}^\\circ` },
+              { title: 'Calcular $x$ en el punto $Q$', text: 'Aplicamos la misma propiedad al pico interior:', tex: `x = ${m}(\\alpha + \\beta) = ${m}(${sumAB}^\\circ) = ${xVal}^\\circ` },
+              { title: 'Verificar', text: `Observa que $x$ es exactamente $\\frac{${m}}{${k}}$ de $${M}^\\circ$.` },
+            ],
+            tip: 'Nunca intentes despejar $\\alpha$ y $\\beta$ por separado: trabaja siempre con el bloque $(\\alpha + \\beta)$.',
+            hint: `α + β = ${M}°/${k} = ${sumAB}° → x = ${m}(${sumAB}°) = ${xVal}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'serrucho_4seg') {
+          const a1 = randInt(22, 48);
+          const phi1 = randInt(20, 44);
+          const b = randInt(20, 48);
+          const t1 = a1 + phi1;
+          const t2 = phi1 + b;
+          const opt = buildSmartOptions({
+            correctTex: String(b),
+            correctRaw: String(b),
+            correctNum: b,
+            distractors: [phi1, t2 - a1 + 6, Math.abs(t1 - t2) + 10, b + 8],
+            unit: '°',
+          });
+          return {
+            title: 'Poligonal de tres segmentos entre paralelas',
+            unit: '°',
+            params: { angle: a1, beta: b },
+            diagram: {
+              type: 'pdf1_par_serrucho',
+              data: { a1Deg: a1, phi1Deg: phi1, bDeg: b, l0: `${a1}°`, l1: `${t1}°`, l2: `${t2}°`, l3: 'x' },
+            },
+            prompt: `En la figura, $L_1 \\parallel L_2$ y una poligonal de tres segmentos forma ángulos agudos alternados de $${a1}^\\circ$, $${t1}^\\circ$, $${t2}^\\circ$ y $x$. Calcula el valor de $x$.`,
+            answerNum: b,
+            answerRaw: String(b),
+            formulasUsed: [
+              { name: 'Regla del serrucho', tex: '\\alpha_1 + \\theta_2 = \\theta_1 + x', note: 'Suma de ángulos que apuntan a la izquierda iguala la suma de los que apuntan a la derecha.' },
+            ],
+            steps: [
+              { title: 'Identificar sentidos en la poligonal', text: `Los ángulos que apuntan hacia un lado son $${a1}^\\circ$ y $${t2}^\\circ$; hacia el lado opuesto apuntan $${t1}^\\circ$ y $x$.` },
+              { title: 'Aplicar la regla del serrucho', text: 'Igualamos ambas sumas:', tex: `${a1}^\\circ + ${t2}^\\circ = ${t1}^\\circ + x` },
+              { title: 'Despejar $x$', text: 'Operamos:', tex: `${a1 + t2}^\\circ = ${t1}^\\circ + x \\implies x = ${b}^\\circ` },
+            ],
+            tip: 'Alterna mentalmente izquierda-derecha desde $L_1$ hasta $L_2$ para no confundir qué ángulos van en cada lado de la ecuación.',
+            hint: `${a1}° + ${t2}° = ${t1}° + x → x = ${b}°.`,
+            ...opt,
+          };
+        }
+
+        const alpha = randInt(22, 64);
+        const beta = randInt(22, 64);
+        const pico = alpha + beta;
+        const askPeak = Math.random() < 0.55;
+        const ans = askPeak ? pico : beta;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [askPeak ? Math.abs(alpha - beta) + 10 : pico, 180 - pico, ans + 8, Math.max(10, ans - 8)],
+          unit: '°',
+        });
+        return {
+          title: 'Regla del pico entre rectas paralelas',
+          unit: '°',
+          params: { angle: alpha, beta },
+          diagram: {
+            type: 'pdf1_par_pico',
+            data: {
+              alphaDeg: alpha,
+              betaDeg: beta,
+              topLabel: `${alpha}°`,
+              botLabel: askPeak ? `${beta}°` : 'x',
+              midLabel: askPeak ? 'x' : `${pico}°`,
+            },
+          },
+          prompt: askPeak
+            ? `Si $L_1 \\parallel L_2$ y los rayos forman ángulos agudos de $${alpha}^\\circ$ con $L_1$ y $${beta}^\\circ$ con $L_2$ apuntando hacia el vértice interior, calcula $x$.`
+            : `Si $L_1 \\parallel L_2$, el ángulo interior del pico mide $${pico}^\\circ$ y el ángulo agudo superior con $L_1$ mide $${alpha}^\\circ$, calcula $x$.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Teorema del pico', tex: '\\theta_{\\text{pico}} = \\alpha + \\beta', note: 'El ángulo en el vértice central equivale a la suma de los ángulos agudos con las paralelas.' },
+          ],
+          steps: [
+            { title: 'Aplicar la regla del pico', text: 'El ángulo interior formado por los dos segmentos entre paralelas es igual a la suma de los dos ángulos agudos orientados hacia el mismo lado:', tex: askPeak ? `x = ${alpha}^\\circ + ${beta}^\\circ` : `${pico}^\\circ = ${alpha}^\\circ + x` },
+            { title: 'Calcular la incógnita', text: 'Efectuamos la operación:', tex: `x = ${ans}^\\circ` },
+            { title: 'Verificar', text: `Comprobamos que $${alpha}^\\circ + ${beta}^\\circ = ${pico}^\\circ$.` },
+          ],
+          tip: 'Verifica siempre que ambos ángulos agudos apunten hacia el mismo lado que abre el vértice central.',
+          hint: askPeak ? `x = ${alpha}° + ${beta}° = ${pico}°.` : `x = ${pico}° − ${alpha}° = ${beta}°.`,
+          ...opt,
+        };
+      },
+    },
+
+    // ==================== PDF 1A: CAP. 2 TRIÁNGULOS Y LÍNEAS NOTABLES (4 arquetipos) ====================
+    {
+      tplId: 'pdf1_tri_existencia_perimetro',
       topic: 'Triángulos',
-      levels: ['esencial', 'intermedio', 'deco'],
-      targets: ['min_perim_pa', 'isosceles_unico'],
-      title: 'Existencia triangular y perímetro',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['pa_min_perimetro', 'isosceles_unico', 'angulos_algebraicos'],
+      title: 'Existencia triangular, perímetro y suma angular',
       graphKey: 'triangulo_oblicuo',
       unit: 'cm',
-      tex: '|a - b| < c < a + b',
-      build({ isDeco, targetId }) {
+      tex: '|b - c| < a < b + c',
+      build({ level, targetId }) {
         if (targetId === 'isosceles_unico') {
-          const a = randInt(4, 13);
-          const b = 2 * a + randInt(1, 6);
+          const a = randInt(5, 18);
+          const b = randInt(2 * a, 2 * a + 14);
           const perim = 2 * b + a;
           const opt = buildSmartOptions({
             correctTex: String(perim),
             correctRaw: String(perim),
             correctNum: perim,
-            distractors: [2 * a + b, a + b, 3 * b, perim + 2],
+            distractors: [2 * a + b, a + b, perim + a, perim - a],
             unit: 'cm',
           });
           return {
-            title: 'Perímetro único en triángulo isósceles',
+            title: level === 'deco' ? 'Estructura triangular isósceles (DECO)' : 'Perímetro único de triángulo isósceles',
+            unit: 'cm',
+            diagram: null,
             params: { a: b, b: b, c: a },
-            prompt: isDeco
-              ? `Un carpintero corta tres listones para armar un soporte triangular isósceles usando medidas enteras de $${a}\\text{ cm}$ y $${b}\\text{ cm}$. ¿Cuál es el único perímetro posible del soporte?`
-              : `Las longitudes de dos lados de un triángulo isósceles son $${a}\\text{ cm}$ y $${b}\\text{ cm}$. Determina el perímetro del triángulo.`,
+            prompt: level === 'deco'
+              ? `Para armar un soporte triangular isósceles se dispone de varillas de $${a}\\text{ cm}$ y $${b}\\text{ cm}$. Si la estructura debe existir físicamente, ¿cuál es su único perímetro posible?`
+              : `Dos lados de un triángulo isósceles miden $${a}\\text{ cm}$ y $${b}\\text{ cm}$. Calcula el único perímetro posible del triángulo.`,
             answerNum: perim,
             answerRaw: String(perim),
             formulasUsed: [
-              { name: 'Desigualdad triangular (Existencia)', tex: '|x - y| < z < x + y', note: 'Para que tres segmentos cierren un triángulo, la suma de los dos menores debe superar al mayor.' },
+              { name: 'Desigualdad triangular', tex: '|b - c| < a < b + c', note: 'Todo lado debe ser estrictamente menor que la suma de los otros dos.' },
             ],
             steps: [
-              { title: 'Probar el primer caso isósceles', text: `Si los dos lados iguales midieran $${a}\\text{ cm}$, la base sería $${b}\\text{ cm}$. Comprobamos si cumple la existencia: $${a} + ${a} = ${2 * a} < ${b}$, por lo que no puede cerrarse el triángulo.` },
-              { title: 'Validar el segundo caso isósceles', text: `Probamos con lados iguales a $${b}\\text{ cm}$ y base $${a}\\text{ cm}$: como $${b} + ${a} > ${b}$ y $${b} + ${b} > ${a}$, este triángulo sí existe.` },
-              { title: 'Calcular el perímetro único', text: 'Sumamos los tres lados válidos:', tex: `2p = ${b} + ${b} + ${a} = ${perim}\\text{ cm}` },
+              { title: `Probar el caso de lados iguales a $${a}$`, text: `Si los lados fueran $${a}, ${a}, ${b}$, tendríamos $${a} + ${a} = ${2 * a} \\le ${b}$, lo cual viola la existencia triangular.` },
+              { title: `Probar el caso de lados iguales a $${b}$`, text: `Con lados $${b}, ${b}, ${a}$, se cumple $${b} + ${a} > ${b}$ y $${b} + ${b} > ${a}$, por lo que sí existe.` },
+              { title: 'Calcular el perímetro', text: 'Sumamos los tres lados válidos:', tex: `2p = ${b} + ${b} + ${a} = ${perim}\\text{ cm}` },
             ],
-            tip: 'En triángulos isósceles con dos datos distintos, nunca asumas que hay dos respuestas: prueba ambos casos con la desigualdad triangular.',
-            hint: `Solo (${b}, ${b}, ${a}) cumple existencia → perímetro = ${perim} cm.`,
+            tip: 'En triángulos isósceles con dos medidas dadas, descarta de inmediato el caso donde el doble del lado menor no supera al mayor.',
+            hint: `Lados válidos: ${b}, ${b}, ${a} → 2p = ${perim} cm.`,
             ...opt,
           };
         }
 
-        const r = randInt(3, 14);
+        if (targetId === 'angulos_algebraicos') {
+          const p1 = randInt(1, 3);
+          const p2 = randInt(2, 4);
+          const p3 = randInt(2, 5);
+          const sumP = p1 + p2 + p3;
+          const x = randInt(10, Math.floor(155 / sumP));
+          const rem = 180 - sumP * x;
+          const c1 = Math.floor(rem / 3);
+          const c2 = Math.floor(rem / 3);
+          const c3 = rem - c1 - c2;
+          const fmt = (p, c) => (p === 1 ? 'x' : `${p}x`) + (c > 0 ? ` + ${c}` : c < 0 ? ` - ${Math.abs(c)}` : '');
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [x + 4, Math.max(4, x - 4), p2 * x + c2, Math.round(180 / sumP)],
+            unit: '°',
+          });
+          return {
+            title: 'Suma de ángulos interiores en el triángulo',
+            unit: '°',
+            diagram: null,
+            params: { a: 8, b: 9, c: 10 },
+            prompt: `Los ángulos interiores de un triángulo miden $(${fmt(p1, c1)})^\\circ$, $(${fmt(p2, c2)})^\\circ$ y $(${fmt(p3, c3)})^\\circ$. Halla el valor de $x$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Suma de ángulos interiores', tex: 'm\\angle A + m\\angle B + m\\angle C = 180^\\circ', note: 'Válida para todo triángulo plano.' },
+            ],
+            steps: [
+              { title: 'Sumar e igualar a $180^\\circ$', text: 'Reunimos los tres ángulos:', tex: `(${fmt(p1, c1)}) + (${fmt(p2, c2)}) + (${fmt(p3, c3)}) = 180` },
+              { title: 'Reducir términos semejantes', text: 'Sumamos los coeficientes de $x$ y los términos independientes:', tex: `${sumP}x + ${rem} = 180 \\implies ${sumP}x = ${sumP * x}` },
+              { title: 'Despejar $x$', text: `Dividimos entre $${sumP}$:`, tex: `x = ${x}^\\circ` },
+            ],
+            tip: 'Verifica al final que ninguno de los tres ángulos resulte negativo o cero.',
+            hint: `${sumP}x + ${rem} = 180 → x = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        const r = randInt(2, 24);
         const aMin = 2 * r + 1;
-        const l1 = aMin - r;
-        const l3 = aMin + r;
-        const perim = 3 * aMin;
+        const perimMin = 6 * r + 3;
         const opt = buildSmartOptions({
-          correctTex: String(perim),
-          correctRaw: String(perim),
-          correctNum: perim,
-          distractors: [3 * (2 * r), 3 * (aMin + 1), 3 * (r + 1), perim - 3],
+          correctTex: String(perimMin),
+          correctRaw: String(perimMin),
+          correctNum: perimMin,
+          distractors: [6 * r, 3 * r + 3, perimMin + 3, Math.max(6, perimMin - 3)],
           unit: 'cm',
         });
         return {
-          title: 'Mínimo perímetro con lados en progresión aritmética',
-          params: { a: l1, b: aMin, c: l3 },
-          prompt: `Los lados de un triángulo tienen longitudes enteras en progresión aritmética de razón $${r}\\text{ cm}$. Calcula el mínimo perímetro entero que puede tener dicho triángulo.`,
-          answerNum: perim,
-          answerRaw: String(perim),
+          title: level === 'deco' ? 'Perímetro mínimo de marco triangular (DECO)' : 'Perímetro mínimo con lados en progresión aritmética',
+          unit: 'cm',
+          diagram: null,
+          params: { a: aMin - r, b: aMin, c: aMin + r },
+          prompt: level === 'deco'
+            ? `Un carpintero corta tres listones de longitudes enteras en progresión aritmética de razón $${r}\\text{ cm}$ para formar un marco triangular cerrado. ¿Cuál es el mínimo perímetro posible del marco?`
+            : `Las longitudes enteras de los lados de un triángulo están en progresión aritmética de razón $${r}\\text{ cm}$. Calcula el mínimo perímetro posible del triángulo.`,
+          answerNum: perimMin,
+          answerRaw: String(perimMin),
           formulasUsed: [
-            { name: 'Desigualdad triangular', tex: 'l_{\\text{menor}} + l_{\\text{medio}} > l_{\\text{mayor}}', note: 'Basta garantizar que la suma de los dos lados más cortos supere al lado mayor.' },
+            { name: 'Existencia en progresión $(a-r, a, a+r)$', tex: '(a - r) + a > a + r \\implies a > 2r', note: 'El menor entero posible para el lado intermedio es $a_{\\min} = 2r + 1$.' },
           ],
           steps: [
-            { title: 'Expresar los lados en progresión aritmética', text: `Tomamos el lado intermedio como $a \\in \\mathbb{Z}^+$, de modo que los tres lados son $a - ${r}$, $a$ y $a + ${r}$.` },
-            { title: 'Aplicar la condición de existencia', text: 'Exigimos que la suma de los dos lados menores sea estrictamente mayor que el lado mayor:', tex: `(a - ${r}) + a > a + ${r} \\implies a > ${2 * r}` },
-            { title: 'Elegir el mínimo entero y sumar', text: `El menor entero mayor que $${2 * r}$ es $a_{\\min} = ${aMin}$, dando los lados $${l1}$, $${aMin}$ y $${l3}\\text{ cm}$:`, tex: `2p_{\\min} = 3(${aMin}) = ${perim}\\text{ cm}` },
+            { title: 'Expresar los tres lados', text: `Sean los lados enteros $a - ${r}$, $a$ y $a + ${r}$.` },
+            { title: 'Aplicar existencia triangular', text: 'La suma de los dos menores debe superar al mayor:', tex: `(a - ${r}) + a > a + ${r} \\implies a > ${2 * r} \\implies a_{\\min} = ${aMin}` },
+            { title: 'Calcular el perímetro mínimo', text: 'El perímetro vale $3a$:', tex: `2p_{\\min} = 3(${aMin}) = ${perimMin}\\text{ cm}` },
           ],
-          tip: 'Expresar la progresión como $(a-r, a, a+r)$ en lugar de $(a, a+r, a+2r)$ simplifica de inmediato el perímetro a $3a$.',
-          hint: `(a − ${r}) + a > a + ${r} → a > ${2 * r} → a_mín = ${aMin} → 2p_mín = ${perim} cm.`,
+          tip: 'Para lados enteros en progresión aritmética de razón $r$, el perímetro mínimo siempre es $6r + 3$.',
+          hint: `a_min = 2(${r}) + 1 = ${aMin} → 2p_min = 3(${aMin}) = ${perimMin} cm.`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_tri_lineas_notables',
+      tplId: 'pdf1_tri_boomerang_cortes',
       topic: 'Triángulos',
       levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['hm_acutangulo', 'mediatrices_rect'],
-      title: 'Líneas notables en el triángulo',
-      graphKey: 'triangulo_rect',
-      unit: 'cm',
-      tex: 'HM = \\frac{|HC - AH|}{2}',
-      build({ targetId }) {
-        if (targetId === 'mediatrices_rect') {
-          const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-          const k = randInt(1, 5);
-          const am = k * a0;
-          const nc = k * b0;
-          const mn = k * c0;
+      targets: ['boomerang_exacto', 'cuatro_angulos_cortes'],
+      title: 'Propiedad del boomerang y cuatro cortes en triángulo',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: 'x = \\alpha + \\beta + \\theta',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'cuatro_angulos_cortes') {
+          const phi = randInt(38, 86);
+          const sum4 = 180 + phi;
+          const a = randInt(48, 82);
+          const b = randInt(45, 80);
+          const c = randInt(42, Math.min(78, sum4 - a - b - 35));
+          const x = sum4 - a - b - c;
           const opt = buildSmartOptions({
-            correctTex: String(mn),
-            correctRaw: String(mn),
-            correctNum: mn,
-            distractors: [am + nc, Math.abs(nc - am), Math.round((am + nc) / 2), mn + k],
-            unit: 'cm',
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [Math.max(15, 180 - a - b), Math.max(15, 360 - a - b - c - phi), x + 10, Math.max(15, x - 10)],
+            unit: '°',
           });
           return {
-            title: 'Segmento en hipotenusa de triángulo rectángulo',
-            graphKey: 'triangulo_rect',
-            params: { a: am + 4, b: nc + 4, c: am + nc + mn },
-            prompt: `En un triángulo rectángulo isósceles $ABC$ (recto en $B$, con $AB = BC$), se ubican los puntos $M$ y $N$ sobre la hipotenusa $AC$ (en el orden $A, M, N, C$) de modo que $m\\angle MBN = 45^\\circ$. Si $AM = ${am}\\text{ cm}$ y $NC = ${nc}\\text{ cm}$, calcula $MN$.`,
-            answerNum: mn,
-            answerRaw: String(mn),
+            title: 'Cuatro ángulos por dos secantes en un triángulo',
+            unit: '°',
+            params: { a: 8, b: 8, c: 7 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_tri_boomerang_cortes',
+                data: {
+                  mode: 'cuatro_cortes',
+                  phiDeg: phi,
+                  phiLabel: `${phi}°`,
+                  alphaLabel: `${a}°`,
+                  betaLabel: `${b}°`,
+                  deltaLabel: `${c}°`,
+                  thetaLabel: 'x',
+                },
+              },
+            }),
+            prompt: `En el triángulo $ABC$ de la figura, $m\\angle B = ${phi}^\\circ$. Se trazan los segmentos $DE$ y $FG$ cortando a los lados como se muestra, formando ángulos de $${a}^\\circ$, $${b}^\\circ$, $${c}^\\circ$ y $x$. Calcula $x$.`,
+            answerNum: x,
+            answerRaw: String(x),
             formulasUsed: [
-              { name: 'Teorema de Pitágoras', tex: 'c^2 = a^2 + b^2', note: 'En todo triángulo rectángulo, el cuadrado de la hipotenusa iguala la suma de los cuadrados de los catetos.' },
-              { name: 'Congruencia por rotación de $90^\\circ$', tex: 'MN^2 = AM^2 + NC^2', note: 'Válida en un triángulo rectángulo isósceles ($AB = BC$) cuando $m\\angle MBN = 45^\\circ$.' },
+              { name: 'Propiedad de los 4 ángulos en triángulo', tex: '\\alpha + \\beta + \\delta + \\theta = 180^\\circ + \\varphi', note: 'Se deduce sumando los ángulos externos en los dos triángulos pequeños: $(180^\\circ - A)$ y $(180^\\circ - C)$.' },
             ],
             steps: [
-              { title: 'Rotar $\\triangle ABM$ alrededor de $B$', text: 'Como $AB = BC$ y $\\angle ABC = 90^\\circ$, al rotar $\\triangle ABM$ un ángulo de $90^\\circ$ en torno a $B$, el lado $BA$ coincide con $BC$ y se obtiene un triángulo congruente con cateto $NC\' = AM$.' },
-              { title: 'Verificar el ángulo recto formado', text: 'Dado que $m\\angle ABM + m\\angle NBC = 90^\\circ - 45^\\circ = 45^\\circ = m\\angle MBN$, por criterio LAL resulta $\\triangle MBN \\cong \\triangle C\'BN$ y el ángulo entre $AM$ trasladado y $NC$ es $45^\\circ + 45^\\circ = 90^\\circ$.' },
-              { title: 'Aplicar Pitágoras para hallar $MN$', text: 'Los segmentos $AM$ y $NC$ actúan como catetos cuya hipotenusa es $MN$:', tex: `MN = \\sqrt{${am}^2 + ${nc}^2} = \\sqrt{${am * am + nc * nc}} = ${mn}\\text{ cm}` },
+              { title: 'Relacionar los triángulos pequeños con $\\angle A$ y $\\angle C$', text: `En $\\triangle ADE$, $${a}^\\circ + ${b}^\\circ = 180^\\circ - m\\angle A$; en $\\triangle CFG$, $${c}^\\circ + x = 180^\\circ - m\\angle C$.` },
+              { title: 'Sumar ambas ecuaciones', text: 'Como $m\\angle A + m\\angle C = 180^\\circ - m\\angle B$, obtenemos la identidad:', tex: `${a}^\\circ + ${b}^\\circ + ${c}^\\circ + x = 180^\\circ + ${phi}^\\circ` },
+              { title: 'Despejar $x$', text: 'Restamos la suma conocida:', tex: `x = ${sum4}^\\circ - ${a + b + c}^\\circ = ${x}^\\circ` },
             ],
-            tip: 'Apenas veas $45^\\circ$ en el vértice recto de un triángulo rectángulo isósceles, los tres segmentos sobre la hipotenusa siempre forman una terna pitagórica.',
-            hint: `MN = √(${am}² + ${nc}²) = ${mn} cm.`,
+            tip: 'En un triángulo cortado en dos esquinas, la suma de los cuatro ángulos interiores en los cortes es siempre $180^\\circ$ más el tercer vértice.',
+            hint: `${a}° + ${b}° + ${c}° + x = 180° + ${phi}° → x = ${x}°.`,
             ...opt,
           };
         }
 
-        const ah = randInt(3, 14);
-        const diff = 2 * randInt(2, 11);
-        const hc = ah + diff;
-        const hm = diff / 2;
-        const ac = ah + hc;
+        const p1 = randInt(1, 3);
+        const p2 = randInt(1, 3);
+        const p3 = randInt(2, 4);
+        const sumP = p1 + p2 + p3;
+        const x = randInt(12, Math.floor(148 / sumP));
+        const K = sumP * x;
+        const b1 = p1 * x;
+        const b2 = p2 * x;
+        const b3 = p3 * x;
         const opt = buildSmartOptions({
-          correctTex: String(hm),
-          correctRaw: String(hm),
-          correctNum: hm,
-          distractors: [diff, Math.round(ac / 2), hm + 2, ah],
-          unit: 'cm',
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [x + 5, Math.max(5, x - 4), Math.round(K / 3), 180 - K],
+          unit: '°',
         });
         return {
-          title: 'Distancia entre altura y mediana',
-          graphKey: 'triangulo_oblicuo',
-          params: { a: Math.max(6, ah + 3), b: Math.max(8, hc + 2), c: ac },
-          prompt: `En un triángulo acutángulo $ABC$ se trazan la altura $BH$ y la mediana $BM$ relativas al lado $AC$. Si $AH = ${ah}\\text{ cm}$ y $HC = ${hc}\\text{ cm}$, halla la longitud del segmento $HM$.`,
-          answerNum: hm,
-          answerRaw: String(hm),
+          title: 'Propiedad del cuadrilátero cóncavo (boomerang)',
+          unit: '°',
+          params: { a: 8, b: 8, c: 9 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_tri_boomerang_cortes',
+              data: {
+                mode: 'boomerang',
+                b1Deg: Math.max(18, Math.min(42, b1)),
+                b2Deg: Math.max(18, Math.min(42, b2)),
+                b3Deg: Math.max(30, Math.min(82, b3)),
+                b1Label: p1 === 1 ? 'x' : `${p1}x`,
+                b2Label: p2 === 1 ? 'x' : `${p2}x`,
+                b3Label: p3 === 1 ? 'x' : `${p3}x`,
+                dLabel: `${K}°`,
+              },
+            },
+          }),
+          prompt: `En el cuadrilátero cóncavo $ABCD$ de la figura, las tres puntas agudas miden $${p1 === 1 ? 'x' : p1 + 'x'}$, $${p3}x$ y $${p2 === 1 ? 'x' : p2 + 'x'}$, mientras que el ángulo cóncavo en $D$ mide $${K}^\\circ$. Calcula el valor de $x$.`,
+          answerNum: x,
+          answerRaw: String(x),
           formulasUsed: [
-            { name: 'Definición de mediana', tex: 'AM = MC = \\frac{AC}{2}', note: 'El punto medio $M$ divide al lado $AC$ en dos segmentos exactamente iguales.' },
-            { name: 'Distancia entre pie de altura y punto medio', tex: 'HM = |AM - AH| = \\frac{|HC - AH|}{2}', note: 'Mide la separación entre la altura y la mediana trazadas desde el mismo vértice.' },
+            { name: 'Teorema del boomerang', tex: 'm\\angle ADC = m\\angle A + m\\angle B + m\\angle C', note: 'El ángulo exterior en el vértice entrante iguala a la suma de los tres ángulos interiores agudos.' },
           ],
           steps: [
-            { title: 'Calcular la longitud total de $AC$', text: 'Como el triángulo es acutángulo, el pie $H$ cae dentro de $AC$, así que sumamos ambos tramos:', tex: `AC = AH + HC = ${ah} + ${hc} = ${ac}\\text{ cm}` },
-            { title: 'Ubicar el punto medio $M$', text: 'La mediana $BM$ llega al punto medio $M$ de $AC$, por lo que $AM$ es la mitad de $AC$:', tex: `AM = \\frac{${ac}}{2} = ${ac / 2}\\text{ cm}` },
-            { title: 'Hallar el segmento $HM$', text: 'Restamos $AH$ de $AM$ para obtener la distancia entre ambos pies:', tex: `HM = |AM - AH| = \\left|${ac / 2} - ${ah}\\right| = ${hm}\\text{ cm}` },
+            { title: 'Aplicar la propiedad del boomerang', text: 'Sumamos las tres puntas e igualamos al ángulo en $D$:', tex: `${p1 === 1 ? 'x' : p1 + 'x'} + ${p3}x + ${p2 === 1 ? 'x' : p2 + 'x'} = ${K}^\\circ` },
+            { title: 'Despejar $x$', text: `Reducimos a $${sumP}x = ${K}^\\circ$:`, tex: `x = \\frac{${K}^\\circ}{${sumP}} = ${x}^\\circ` },
+            { title: 'Verificar', text: `Las puntas miden $${b1}^\\circ$, $${b3}^\\circ$ y $${b2}^\\circ$, sumando $${K}^\\circ$.` },
           ],
-          tip: 'Como atajo PUCP, la distancia entre altura y mediana siempre es la semidiferencia de las proyecciones: $\\frac{|HC - AH|}{2}$.',
-          hint: `AM = (${ah}+${hc})/2 = ${ac / 2} cm → HM = ${ac / 2} − ${ah} = ${hm} cm.`,
+          tip: 'En todo cuadrilátero cóncavo (boomerang), el ángulo entrante siempre es la suma de los otros tres.',
+          hint: `${sumP}x = ${K}° → x = ${x}°.`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_tri_puntos_notables',
+      tplId: 'pdf1_tri_iso_altura_mediana',
       topic: 'Triángulos',
-      levels: ['avanzado'],
-      targets: ['medianas_perp', 'ortocentro_circuncentro'],
-      title: 'Puntos notables: baricentro, ortocentro y circuncentro',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['dos_isosceles_pbq', 'altura_mediana_hm'],
+      title: 'Dos isósceles internos y altura con mediana',
       graphKey: 'triangulo_oblicuo',
-      unit: 'cm',
-      tex: 'AG = \\frac{2}{3}AM,\\; BH = 2\\cdot OM',
+      unit: '°',
+      tex: 'm\\angle PBQ = 2\\varphi - 180^\\circ',
       build({ level, targetId }) {
-        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-        if (targetId === 'ortocentro_circuncentro') {
-          const k = randInt(1, 4);
-          const om = k * a0;
-          const bh = 2 * om;
-          const cm = k * b0;
-          const ac = 2 * cm;
-          const R = k * c0;
+        const isDeco = level === 'deco';
+        if (targetId === 'altura_mediana_hm') {
+          const ah = randInt(2, 16);
+          const hm = randInt(2, 14);
+          const hc = ah + 2 * hm;
           const opt = buildSmartOptions({
-            correctTex: String(R),
-            correctRaw: String(R),
-            correctNum: R,
-            distractors: [bh, Math.round(Math.hypot(bh, cm)), cm + om, R + k],
+            correctTex: String(hm),
+            correctRaw: String(hm),
+            correctNum: hm,
+            distractors: [Math.round((ah + hc) / 2), hc - ah, hm + 2, Math.max(1, hm - 1)],
             unit: 'cm',
           });
           return {
-            title: 'Relación entre ortocentro y circuncentro',
-            params: { a: Math.max(5, R - 1), b: Math.max(6, R), c: ac },
-            prompt: `En un triángulo acutángulo $ABC$ de ortocentro $H$ y circuncentro $O$, se sabe que $BH = ${bh}\\text{ cm}$ y $AC = ${ac}\\text{ cm}$. Calcula el circunradio del triángulo $ABC$.`,
-            answerNum: R,
-            answerRaw: String(R),
+            title: 'Distancia entre el pie de la altura y el punto medio',
+            unit: 'cm',
+            params: { a: ah + hm, b: hm + 6, c: ah + hc },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_tri_iso_altura',
+                data: { mode: 'altura_mediana', ah, hc, ahLabel: `${ah} cm`, hcLabel: `${hc} cm`, xLabel: 'x' },
+              },
+            }),
+            prompt: `En un triángulo acutángulo $ABC$, se traza la altura $BH$ y la mediana $BM$ hacia el lado $AC$. Si $AH = ${ah}\\text{ cm}$ y $HC = ${hc}\\text{ cm}$, calcula $x = HM$.`,
+            answerNum: hm,
+            answerRaw: String(hm),
             formulasUsed: [
-              { name: 'Propiedad ortocentro-circuncentro (Euler)', tex: 'BH = 2\\cdot OM', note: 'La distancia del vértice $B$ al ortocentro $H$ es el doble de la distancia del circuncentro $O$ al lado opuesto $AC$.' },
-              { name: 'Teorema de Pitágoras en $\\triangle OMC$', tex: 'R^2 = OM^2 + \\left(\\frac{AC}{2}\\right)^2', note: 'Donde $R = OC$ es el circunradio y $M$ es el punto medio de $AC$.' },
+              { name: 'Distancia entre altura y mediana', tex: 'HM = \\frac{|HC - AH|}{2}', note: '$M$ es punto medio de $AC$, luego $AM = MC = \\frac{AH + HC}{2}$.' },
             ],
             steps: [
-              { title: 'Hallar la distancia $OM$', text: 'Si $M$ es el punto medio de $AC$, la mediatriz $OM$ mide exactamente la mitad del segmento $BH$:', tex: `OM = \\frac{BH}{2} = \\frac{${bh}}{2} = ${om}\\text{ cm}` },
-              { title: 'Hallar el semilado $CM$', text: `Como $OM \\perp AC$ por ser mediatriz, $M$ biseca a $AC$:`, tex: `CM = \\frac{${ac}}{2} = ${cm}\\text{ cm}` },
-              { title: 'Aplicar Pitágoras para el circunradio $R$', text: 'En el triángulo rectángulo $OMC$, la hipotenusa $OC$ es el circunradio $R$:', tex: `R = \\sqrt{${om}^2 + ${cm}^2} = ${R}\\text{ cm}` },
+              { title: 'Calcular la longitud total $AC$', text: 'Sumamos ambos segmentos sobre la base:', tex: `AC = ${ah} + ${hc} = ${ah + hc}\\text{ cm}` },
+              { title: 'Ubicar el punto medio $M$', text: `Como $BM$ es mediana, $AM = MC = \\frac{${ah + hc}}{2} = ${ah + hm}\\text{ cm}$.` },
+              { title: 'Calcular $x = HM$', text: 'Restamos $AH$ de $AM$:', tex: `x = AM - AH = ${ah + hm} - ${ah} = ${hm}\\text{ cm}` },
             ],
-            tip: 'Memoriza esta dupla clásica de admisión PUCP: $BH = 2\\cdot OM$, que conecta al instante el ortocentro con el circuncentro.',
-            hint: `OM = BH/2 = ${om} cm, CM = ${cm} cm → R = √(${om}² + ${cm}²) = ${R} cm.`,
+            tip: 'La distancia entre el pie de la altura $H$ y el pie de la mediana $M$ siempre es la semidiferencia de las proyecciones $HC$ y $AH$.',
+            hint: `HM = (${hc} − ${ah})/2 = ${hm} cm.`,
             ...opt,
           };
         }
 
-        const k = randInt(1, 4);
-        const ag = 2 * k * a0;
-        const bg = 2 * k * b0;
-        const am = 3 * k * a0;
-        const bn = 3 * k * b0;
-        const ab = 2 * k * c0;
+        const phi = 2 * randInt(48, 74);
+        const x = 2 * phi - 180;
         const opt = buildSmartOptions({
-          correctTex: String(ab),
-          correctRaw: String(ab),
-          correctNum: ab,
-          distractors: [k * c0, 3 * k * c0, ag + bg, ab + 2 * k],
-          unit: 'cm',
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [180 - phi, phi - 90, Math.round(phi / 2), x + 12],
+          unit: '°',
         });
         return {
-          title: 'Medianas perpendiculares y baricentro',
-          params: { a: ab, b: Math.max(6, am), c: Math.max(6, bn) },
-          prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB$.`,
-          answerNum: ab,
-          answerRaw: String(ab),
+          title: 'Triángulo obtusángulo con dos isósceles internos',
+          unit: '°',
+          params: { a: 8, b: 8, c: 13 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_tri_iso_altura',
+              data: { mode: 'dos_iso', phiDeg: phi, phiLabel: `${phi}°`, xLabel: 'x' },
+            },
+          }),
+          prompt: `En un triángulo obtusángulo $ABC$ ($m\\angle ABC = ${phi}^\\circ$), se ubican los puntos $P$ y $Q$ sobre $AC$ (en el orden $A-P-Q-C$) tales que $AP = PB$ y $BQ = QC$. Calcula $x = m\\angle PBQ$.`,
+          answerNum: x,
+          answerRaw: String(x),
           formulasUsed: [
-            { name: 'Propiedad del baricentro ($2:1$)', tex: 'AG = \\frac{2}{3}AM,\\quad BG = \\frac{2}{3}BN', note: 'El baricentro $G$ divide a cada mediana en razón $2:1$ medido desde el vértice hacia el punto medio.' },
-            { name: 'Teorema de Pitágoras', tex: 'AB^2 = AG^2 + BG^2', note: 'Aplicable en $\\triangle AGB$ porque las medianas se cortan formando $90^\\circ$ en $G$.' },
+            { name: 'Ángulo central con dos isósceles', tex: 'm\\angle PBQ = 2m\\angle B - 180^\\circ', note: 'Se deduce usando $\\alpha + \\gamma = 180^\\circ - m\\angle B$ y $m\\angle B = \\alpha + x + \\gamma$.' },
           ],
           steps: [
-            { title: 'Identificar el baricentro $G$', text: 'El punto de corte de las medianas $AM$ y $BN$ es el baricentro $G$, ubicado a $\\frac{2}{3}$ de cada vértice:' },
-            { title: 'Calcular los catetos $AG$ y $BG$', text: 'Tomamos los dos tercios de cada mediana conocida:', tex: `AG = \\frac{2}{3}(${am}) = ${ag}\\text{ cm},\\quad BG = \\frac{2}{3}(${bn}) = ${bg}\\text{ cm}` },
-            { title: 'Aplicar Pitágoras en $\\triangle AGB$', text: 'Como $AM \\perp BN$, $\\triangle AGB$ es rectángulo en $G$ y su hipotenusa es $AB$:', tex: `AB = \\sqrt{${ag}^2 + ${bg}^2} = ${ab}\\text{ cm}` },
+            { title: 'Igualar ángulos en los isósceles', text: 'Como $AP = PB$ y $BQ = QC$, tenemos $m\\angle PBA = m\\angle A = \\alpha$ y $m\\angle QBC = m\\angle C = \\gamma$.' },
+            { title: 'Usar la suma angular en $\\triangle ABC$', text: 'La suma de $\\alpha$ y $\\gamma$ es:', tex: `\\alpha + \\gamma = 180^\\circ - ${phi}^\\circ = ${180 - phi}^\\circ` },
+            { title: 'Despejar $x$ en el vértice $B$', text: `Como $m\\angle ABC = \\alpha + x + \\gamma = ${phi}^\\circ$, restamos:`, tex: `x = ${phi}^\\circ - ${180 - phi}^\\circ = ${x}^\\circ` },
           ],
-          tip: 'No olvides multiplicar por $\\frac{2}{3}$ antes de aplicar Pitágoras; un error clásico es usar las medianas completas $AM$ y $BN$.',
-          hint: `AG = ${ag} cm, BG = ${bg} cm → AB = √(${ag}² + ${bg}²) = ${ab} cm.`,
+          tip: 'No necesitas hallar $\\alpha$ ni $\\gamma$ por separado; en $\\triangle ABC$ obtienes su suma $\\alpha + \\gamma$ y la restas de $\\angle B$.',
+          hint: `x = 2(${phi}°) − 180° = ${x}°.`,
           ...opt,
         };
       },
     },
 
+    {
+      tplId: 'pdf1_tri_bisectrices_notables',
+      topic: 'Triángulos',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['incentro_directo', 'excentro_secante_pr', 'altura_bisectrices_apb'],
+      title: 'Ángulos con bisectrices notables (incentro, excentro y altura)',
+      graphKey: 'triangulo_oblicuo',
+      unit: '°',
+      tex: 'm\\angle AIC = 90^\\circ + \\frac{B}{2}',
+      build({ level, targetId }) {
+        const isDeco = level === 'deco';
+        if (targetId === 'altura_bisectrices_apb') {
+          const B = 2 * randInt(14, 42);
+          const x = 135 - B / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(x),
+            correctRaw: String(x),
+            correctNum: x,
+            distractors: [90 + B / 2, 90 - B / 2, 180 - B, x - 12],
+            unit: '°',
+          });
+          return {
+            title: 'Ángulo entre bisectrices con altura interior',
+            unit: '°',
+            params: { a: 8, b: 9, c: 7 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_tri_bisect_notables',
+                data: { mode: 'altura_bisect', phiDeg: B, phiLabel: `${B}°`, xLabel: 'x' },
+              },
+            }),
+            prompt: `En un triángulo acutángulo $ABC$ con $m\\angle B = ${B}^\\circ$, se traza la altura $BH$. Luego se trazan la bisectriz interior de $\\angle BAH$ y la bisectriz interior de $\\angle HBC$, las cuales se cortan en $P$. Calcula $x = m\\angle APB$.`,
+            answerNum: x,
+            answerRaw: String(x),
+            formulasUsed: [
+              { name: 'Bisectrices de $\\angle BAH$ y $\\angle HBC$', tex: 'm\\angle APB = 135^\\circ - \\frac{B}{2}', note: 'Se obtiene por ángulos internos en $\\triangle APB$ usando $m\\angle AHB = 90^\\circ$.' },
+            ],
+            steps: [
+              { title: 'Asignar mitades a las bisectrices', text: 'En el triángulo rectángulo $AHB$, $2\\alpha + \\angle ABH = 90^\\circ$. Además, $\\angle ABH + 2\\beta = m\\angle B$.' },
+              { title: 'Sumar $m\\angle PAB + m\\angle PBA$', text: 'Sumamos en $\\triangle APB$: $\\alpha + (\\angle ABH + \\beta) = \\frac{90^\\circ + B}{2} = 45^\\circ + \\frac{B}{2}$.' },
+              { title: 'Calcular $x = m\\angle APB$', text: 'Restamos de $180^\\circ$:', tex: `x = 180^\\circ - \\left(45^\\circ + ${B / 2}^\\circ\\right) = ${x}^\\circ` },
+            ],
+            tip: 'Observa que en $\\triangle APB$, el ángulo en $A$ es $\\alpha$ y el ángulo en $B$ es $\\angle ABH + \\beta$; su suma siempre es $45^\\circ + B/2$.',
+            hint: `x = 135° − ${B}°/2 = ${x}°.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'excentro_secante_pr') {
+          const CURATED = [
+            { B: 36, p: 2, q: 1 }, { B: 44, p: 1, q: 1 }, { B: 48, p: 2, q: 1 },
+            { B: 52, p: 3, q: 1 }, { B: 56, p: 1, q: 1 }, { B: 60, p: 3, q: 2 },
+            { B: 64, p: 1, q: 1 }, { B: 68, p: 2, q: 1 }, { B: 72, p: 3, q: 1 },
+            { B: 76, p: 2, q: 2 }, { B: 80, p: 3, q: 2 }, { B: 84, p: 2, q: 1 },
+            { B: 88, p: 1, q: 1 }, { B: 90, p: 3, q: 2 }, { B: 96, p: 2, q: 1 },
+          ];
+          const item = CURATED[randInt(0, CURATED.length - 1)];
+          const B = item.B;
+          const sumPR = 90 + B / 2;
+          const sumCoef = item.p + item.q;
+          const exactX = sumPR / sumCoef;
+          const askDirectSum = !Number.isInteger(exactX);
+          const ans = askDirectSum ? sumPR : exactX;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: askDirectSum ? [90 - B / 2, 180 - B, sumPR + 10, sumPR - 10] : [sumPR, ans + 5, Math.max(5, ans - 5), 90 - B / 2],
+            unit: '°',
+          });
+          return {
+            title: 'Excentro y segmento secante PR',
+            unit: '°',
+            params: { a: 7, b: 8, c: 9 },
+            ...(isDeco ? { diagram: null } : {
+              diagram: {
+                type: 'pdf1_tri_bisect_notables',
+                data: {
+                  mode: 'excentro_pr',
+                  phiDeg: B,
+                  phiLabel: `${B}°`,
+                  pLabel: askDirectSum ? 'αₚ' : (item.p === 1 ? 'x' : `${item.p}x`),
+                  rLabel: askDirectSum ? 'βᵣ' : (item.q === 1 ? 'x' : `${item.q}x`),
+                },
+              },
+            }),
+            prompt: askDirectSum
+              ? `En el triángulo $ABC$ ($m\\angle B = ${B}^\\circ$), las bisectrices exteriores desde $A$ y $C$ se cortan en el excentro $E$. Un segmento $PR$ corta a $AE$ en $P$ y a $CE$ en $R$. Calcula $m\\angle EPR + m\\angle ERP$.`
+              : `En el triángulo $ABC$ ($m\\angle B = ${B}^\\circ$), las bisectrices exteriores desde $A$ y $C$ se cortan en el excentro $E$. El segmento $PR$ ($P \\in AE$, $R \\in CE$) forma los ángulos $m\\angle EPR = ${item.p === 1 ? 'x' : item.p + 'x'}$ y $m\\angle ERP = ${item.q === 1 ? 'x' : item.q + 'x'}$. Calcula $x$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Ángulo en el excentro $E$', tex: 'm\\angle AEC = 90^\\circ - \\frac{B}{2}', note: 'En $\\triangle PRE$, la suma de $m\\angle P + m\\angle R$ es $180^\\circ - m\\angle E = 90^\\circ + B/2$.' },
+            ],
+            steps: [
+              { title: 'Hallar el ángulo en el excentro $E$', text: 'Por propiedad del excentro opuesto al vértice $B$:', tex: `m\\angle E = 90^\\circ - ${B / 2}^\\circ = ${90 - B / 2}^\\circ` },
+              { title: 'Sumar ángulos en $\\triangle PRE$', text: 'Los otros dos ángulos suman $180^\\circ - m\\angle E$:', tex: `m\\angle P + m\\angle R = 180^\\circ - ${90 - B / 2}^\\circ = ${sumPR}^\\circ` },
+              ...(askDirectSum ? [{ title: 'Respuesta', text: `Por tanto, la suma pedida es $${sumPR}^\\circ$.` }] : [{ title: 'Despejar $x$', text: `Igualamos $${sumCoef}x = ${sumPR}^\\circ$:`, tex: `x = \\frac{${sumPR}^\\circ}{${sumCoef}} = ${ans}^\\circ` }]),
+            ],
+            tip: 'En $\\triangle PRE$, la suma de los ángulos en $P$ y $R$ siempre equivale a $90^\\circ + B/2$, sin importar la inclinación de $PR$.',
+            hint: askDirectSum ? `90° + ${B}°/2 = ${sumPR}°.` : `${sumCoef}x = 90° + ${B}°/2 = ${sumPR}° → x = ${ans}°.`,
+            ...opt,
+          };
+        }
+
+        const B = 2 * randInt(16, 58);
+        const x = 90 + B / 2;
+        const opt = buildSmartOptions({
+          correctTex: String(x),
+          correctRaw: String(x),
+          correctNum: x,
+          distractors: [90 - B / 2, 180 - B, B + 45, x - 12],
+          unit: '°',
+        });
+        return {
+          title: 'Ángulo formado por dos bisectrices interiores (incentro)',
+          unit: '°',
+          params: { a: 8, b: 8, c: 9 },
+          ...(isDeco ? { diagram: null } : {
+            diagram: {
+              type: 'pdf1_tri_bisect_notables',
+              data: { mode: 'incentro', phiDeg: B, phiLabel: `${B}°`, xLabel: 'x' },
+            },
+          }),
+          prompt: `En un triángulo $ABC$, las bisectrices interiores de los ángulos $A$ y $C$ se cortan en el incentro $I$. Si $m\\angle B = ${B}^\\circ$, calcula $x = m\\angle AIC$.`,
+          answerNum: x,
+          answerRaw: String(x),
+          formulasUsed: [
+            { name: 'Propiedad del incentro', tex: 'm\\angle AIC = 90^\\circ + \\frac{m\\angle B}{2}', note: 'Válida para cualquier triángulo.' },
+          ],
+          steps: [
+            { title: 'Sumar las mitades de $A$ y $C$', text: `Como $A + C = 180^\\circ - ${B}^\\circ = ${180 - B}^\\circ$, sus mitades suman:`, tex: `\\alpha + \\beta = ${90 - B / 2}^\\circ` },
+            { title: 'Calcular $x = m\\angle AIC$', text: 'En $\\triangle AIC$, restamos de $180^\\circ$:', tex: `x = 180^\\circ - ${90 - B / 2}^\\circ = ${x}^\\circ` },
+            { title: 'Fórmula directa', text: `También directo: $90^\\circ + ${B}^\\circ / 2 = ${x}^\\circ$.` },
+          ],
+          tip: 'Dos bisectrices interiores forman $90^\\circ + B/2$; dos exteriores forman $90^\\circ - B/2$.',
+          hint: `x = 90° + ${B}°/2 = ${x}°.`,
+          ...opt,
+        };
+      },
+    },
     {
       tplId: 'pucp_tri_semejanza',
       topic: 'Triángulos',
@@ -2279,406 +2756,6 @@
 
     // ==================== PLANTILLAS GRÁFICAS PARAMÉTRICAS PUCP (16) ====================
     // 1. Segmentos y Ángulos (4 plantillas con gráfico)
-    {
-      tplId: 'pucp_graf_ang_recta_perp',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio'],
-      targets: ['main'],
-      title: 'Rectas secantes y rayo perpendicular',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'm\\alpha - n\\alpha = 90^\\circ,\\; x = 180^\\circ - n\\alpha',
-      build({ level }) {
-        const k = pickOne([3, 5, 6, 9, 10]);
-        const alpha = 90 / k;
-        const n = randInt(1, k - 1);
-        const m = n + k;
-        const x = 180 - n * alpha;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [n * alpha, 90 + n * alpha, 180 - alpha, x - 10],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulos en rectas secantes con rayo perpendicular',
-          params: { angle: n * alpha, beta: 90 },
-          prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula la medida del ángulo $x$ mostrado en la figura.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Ángulo recto entre rectas perpendiculares', tex: 'm\\alpha - n\\alpha = 90^\\circ', note: 'La diferencia entre el ángulo mayor y su opuesto agudo equivale al ángulo recto formado por el rayo perpendicular.' },
-            { name: 'Par lineal suplementario', tex: 'x + n\\alpha = 180^\\circ', note: 'Dos ángulos adyacentes sobre una misma recta suman $180^\\circ$.' },
-          ],
-          steps: [
-            { title: 'Relacionar los ángulos con el ángulo recto', text: `Como el rayo forma $90^\\circ$ con la recta oblicua, al comparar $${m}\\alpha$ con $${n}\\alpha$ su diferencia es exactamente $90^\\circ$:`, tex: `${m}\\alpha - ${n}\\alpha = 90^\\circ` },
-            { title: 'Despejar $\\alpha$', text: `Reducimos y dividimos entre $${k}$:`, tex: `${k}\\alpha = 90^\\circ \\implies \\alpha = ${alpha}^\\circ` },
-            { title: 'Calcular el suplemento $x$', text: `El ángulo $x$ y el ángulo agudo $${n}\\alpha = ${n * alpha}^\\circ$ forman un par lineal sobre la recta:`, tex: `x = 180^\\circ - ${n * alpha}^\\circ = ${x}^\\circ` },
-          ],
-          tip: 'No te detengas al hallar $\\alpha$: verifica siempre si la incógnita $x$ es el ángulo agudo o su suplemento sobre la recta.',
-          hint: `(${m} − ${n})α = 90° → α = ${alpha}° → x = 180° − ${n * alpha}° = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_par_punta_abajo',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio'],
-      targets: ['main'],
-      title: 'Paralelas con vértice inferior',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'x = \\beta + \\gamma',
-      build({ level }) {
-        const beta = randInt(50, 85);
-        const gamma = randInt(15, 45);
-        const x = beta + gamma;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [180 - x, beta - gamma, 90 + gamma, x + 8],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo exterior entre rectas paralelas',
-          params: { angle: beta, beta: gamma },
-          prompt: `Del gráfico adjunto, las rectas $L_1$ y $L_2$ son paralelas. Si los ángulos agudos superiores miden $${beta}^\\circ$ y $${gamma}^\\circ$, halla el valor del ángulo $x$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Ángulos alternos internos entre paralelas', tex: 'x = \\beta + \\gamma', note: 'Al trazar una paralela auxiliar por el vértice inferior, $x$ se descompone en la suma de ambos ángulos agudos.' },
-          ],
-          steps: [
-            { title: 'Trazar una paralela auxiliar', text: 'Por el vértice inferior de la quebrada trazamos una recta auxiliar $L_3 \\parallel L_1 \\parallel L_2$, dividiendo $x$ en dos partes.' },
-            { title: 'Trasladar por alternos internos', text: `La parte izquierda de $x$ iguala a $${beta}^\\circ$ y la parte derecha iguala a $${gamma}^\\circ$ por ser alternos internos.` },
-            { title: 'Sumar ambas partes', text: 'Reunimos ambos ángulos para hallar $x$:', tex: `x = ${beta}^\\circ + ${gamma}^\\circ = ${x}^\\circ` },
-          ],
-          tip: 'Cada vez que veas un vértice entre dos paralelas, traza mentalmente una tercera paralela por ese vértice: el problema sale en una línea.',
-          hint: `x = ${beta}° + ${gamma}° = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_par_boomerangs_escalera',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['boomerangs_razon', 'escalera_90'],
-      title: 'Paralelas: poligonal y escalera perpendicular',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'a\\alpha + b\\alpha + c\\alpha = 90^\\circ',
-      build({ level, targetId }) {
-        if (targetId === 'boomerangs_razon') {
-          const p = randInt(2, 5);
-          const q = randInt(2, 6);
-          const r = randInt(2, 5);
-          const num = p + q;
-          const g = gcd(num, r);
-          const texAns = formatFrac(num, r);
-          const rawAns = g === r ? String(num / r) : `${num / g}/${r / g}`;
-          const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: num / r,
-            distractors: [
-              { tex: formatFrac(r, num), raw: formatFracRaw(r, num), num: r / num },
-              { tex: formatFrac(p + r, q), raw: formatFracRaw(p + r, q), num: (p + r) / q },
-              { tex: formatFrac(Math.abs(p - q) || 1, r), raw: formatFracRaw(Math.abs(p - q) || 1, r), num: (Math.abs(p - q) || 1) / r },
-              { tex: formatFrac(num + 1, r), raw: formatFracRaw(num + 1, r), num: (num + 1) / r },
-              { tex: formatFrac(num, r + 1), raw: formatFracRaw(num, r + 1), num: num / (r + 1) },
-            ],
-            unit: '',
-          });
-          return {
-            title: 'Razón de ángulos en poligonales paralelas',
-            unit: '',
-            params: { angle: 30, beta: 45 },
-            prompt: `En la figura, $L_1 \\parallel L_2$ y los ángulos internos señalados $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, respectivamente. Calcula el valor exacto de $\\frac{x + y}{z}$.`,
-            answerNum: num / r,
-            answerRaw: rawAns,
-            formulasUsed: [
-              { name: 'Proporcionalidad angular', tex: '\\frac{x}{p} = \\frac{y}{q} = \\frac{z}{r} = k', note: 'Permite expresar cada ángulo en función de una sola constante $k$ que luego se cancela en la razón.' },
-            ],
-            steps: [
-              { title: 'Parametrizar con una constante $k$', text: `Como $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, los escribimos con la misma constante $k > 0$:`, tex: `x = ${p}k,\\quad y = ${q}k,\\quad z = ${r}k` },
-              { title: 'Sumar el numerador', text: 'Reemplazamos $x$ e $y$ en la suma pedida:', tex: `x + y = ${p}k + ${q}k = ${num}k` },
-              { title: 'Dividir entre $z$ y simplificar', text: 'La constante $k$ se simplifica y reducimos la fracción:', tex: `\\frac{x + y}{z} = \\frac{${num}k}{${r}k} = ${texAns}` },
-            ],
-            tip: 'En razones homogéneas como $\\frac{x+y}{z}$, nunca necesitas hallar $k$ en grados: $k$ siempre se cancela arriba y abajo.',
-            hint: `x+y = (${p}+${q})k, z = ${r}k → (x+y)/z = ${rawAns}.`,
-            ...opt,
-          };
-        }
-
-        const [a, b, c] = pickOne([
-          [1, 2, 3],
-          [1, 2, 2],
-          [2, 3, 4],
-          [2, 3, 5],
-          [3, 4, 8],
-          [4, 5, 9],
-        ]);
-        const sum = a + b + c;
-        const alpha = 90 / sum;
-        const opt = buildSmartOptions({
-          correctTex: String(alpha),
-          correctRaw: String(alpha),
-          correctNum: alpha,
-          distractors: [2 * alpha, 180 / sum, alpha + 3, Math.max(2, alpha - 3)],
-          unit: '°',
-        });
-        return {
-          title: 'Escalera perpendicular entre paralelas',
-          params: { angle: a * alpha, beta: b * alpha },
-          prompt: `En el gráfico, $L_1 \\parallel L_2$ y se muestra una quebrada con un segmento perpendicular a $L_1$. Si los ángulos agudos sucesivos miden $${a}\\alpha$, $${b}\\alpha$ y $${c}\\alpha$ completando el ángulo recto respecto a la perpendicular, halla $\\alpha$.`,
-          answerNum: alpha,
-          answerRaw: String(alpha),
-          formulasUsed: [
-            { name: 'Escalera entre paralelas perpendiculares', tex: '\\alpha_1 + \\alpha_2 + \\dots + \\alpha_n = 90^\\circ', note: 'Cuando una quebrada parte paralela a $L_1$ y termina perpendicular a ella, la suma de sus giros agudos es $90^\\circ$.' },
-          ],
-          steps: [
-            { title: 'Identificar la suma total de giros', text: 'Al trazar paralelas a $L_1$ por cada quiebre, los ángulos agudos se acumulan hasta formar el ángulo de $90^\\circ$ con la perpendicular.' },
-            { title: 'Plantear la ecuación en $\\alpha$', text: 'Sumamos los tres ángulos sucesivos e igualamos a $90^\\circ$:', tex: `${a}\\alpha + ${b}\\alpha + ${c}\\alpha = 90^\\circ \\implies ${sum}\\alpha = 90^\\circ` },
-            { title: 'Despejar $\\alpha$', text: `Dividimos $90^\\circ$ entre $${sum}$:`, tex: `\\alpha = \\frac{90^\\circ}{${sum}} = ${alpha}^\\circ` },
-          ],
-          tip: 'Si la escalera llega hasta otra paralela sumaría $180^\\circ$, pero al llegar a una perpendicular a $L_1$ la suma se detiene en $90^\\circ$.',
-          hint: `(${a} + ${b} + ${c})α = 90° → α = ${alpha}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_par_cruz_90',
-      topic: 'Segmentos y Ángulos',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Secantes perpendiculares entre paralelas',
-      graphKey: 'angulos',
-      unit: '°',
-      tex: 'ax + bx = 90^\\circ',
-      build({ level }) {
-        const pairs = [];
-        for (const sum of [2, 3, 5, 6, 9, 10, 15, 18]) {
-          for (let a = 1; a < sum; a++) {
-            const b = sum - a;
-            if (a <= 9 && b <= 9) pairs.push([a, b]);
-          }
-        }
-        const [a, b] = pickOne(pairs);
-        const sum = a + b;
-        const x = 90 / sum;
-        const askMode = pickOne(['x', 'ax', 'bx']);
-        const ans = askMode === 'ax' ? a * x : askMode === 'bx' ? b * x : x;
-        const askLabel = askMode === 'ax' ? `${a === 1 ? 'x' : a + 'x'}` : askMode === 'bx' ? `${b === 1 ? 'x' : b + 'x'}` : 'x';
-        const opt = buildSmartOptions({
-          correctTex: String(ans),
-          correctRaw: String(ans),
-          correctNum: ans,
-          distractors: [
-            180 / sum,
-            askMode === 'x' ? a * x : x,
-            askMode === 'bx' ? a * x : b * x,
-            ans + 5,
-            Math.max(2, ans - 4),
-          ],
-          unit: '°',
-        });
-        return {
-          title: 'Cruce perpendicular entre paralelas',
-          params: { angle: a * x, beta: b * x },
-          prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b === 1 ? 'x' : b + 'x'}$. Calcula $${askLabel}$.`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          formulasUsed: [
-            { name: 'Propiedad del ángulo recto entre paralelas', tex: 'ax + bx = 90^\\circ', note: 'Los dos ángulos agudos que miran hacia la izquierda suman igual que el ángulo recto central.' },
-          ],
-          steps: [
-            { title: 'Aplicar la relación entre paralelas', text: 'Por el vértice donde las secantes son perpendiculares, la suma de los ángulos hacia la izquierda iguala a $90^\\circ$:', tex: `${a === 1 ? 'x' : a + 'x'} + ${b === 1 ? 'x' : b + 'x'} = 90^\\circ` },
-            { title: 'Despejar $x$', text: `Sumamos los coeficientes (${a} + ${b} = ${sum}) y dividimos:`, tex: `${sum}x = 90^\\circ \\implies x = ${x}^\\circ` },
-            { title: 'Verificar la incógnita pedida', text: askMode === 'x' ? `La pregunta pide directamente $x = ${x}^\\circ$.` : `Multiplicamos por el coeficiente pedido para hallar $${askLabel}$:`, tex: askMode === 'x' ? `x = ${x}^\\circ` : `${askLabel} = ${ans}^\\circ` },
-          ],
-          tip: 'Lee con atención si el problema pide $x$ o uno de los ángulos múltiples ($ax$ o $bx$) antes de marcar la alternativa.',
-          hint: `(${a} + ${b})x = 90° → x = ${x}°${askMode !== 'x' ? ` → ${askLabel} = ${ans}°` : ''}.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 2. Triángulos (4 plantillas con gráfico)
-    {
-      tplId: 'pucp_graf_tri_equilatero_perp',
-      topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'Triángulo isósceles con perpendicular exterior',
-      graphKey: 'triangulo_oblicuo',
-      unit: '°',
-      tex: 'x = 2\\beta',
-      build({ level }) {
-        const beta = randInt(26, 76);
-        const x = 2 * beta;
-        const isEq = beta === 60;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [90 - beta, 180 - beta, beta, x - 15],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo exterior en triángulo con perpendicular',
-          params: { a: 8, b: 8, c: 8 },
-          prompt: isEq
-            ? `En la figura, $\\triangle ABC$ es equilátero, $CM \\perp AC$ hacia el exterior y $BM = MC$. Calcula la medida del ángulo $x = m\\angle BMC$.`
-            : `En la figura, $\\triangle ABC$ es isósceles con $AB = BC$ y $m\\angle ACB = ${beta}^\\circ$. Si se traza $CM \\perp AC$ cumpliéndose $BM = MC$, halla $x = m\\angle BMC$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Triángulo isósceles', tex: 'BM = MC \\implies m\\angle MBC = m\\angle MCB', note: 'A lados iguales se oponen ángulos iguales en $\\triangle BMC$.' },
-            { name: 'Suma de ángulos internos', tex: '\\alpha + \\beta + \\gamma = 180^\\circ', note: 'La suma de los tres ángulos interiores de todo triángulo es $180^\\circ$.' },
-          ],
-          steps: [
-            { title: 'Calcular $\\angle BCM$', text: `Como $CM \\perp AC$ ($90^\\circ$) y $m\\angle ACB = ${beta}^\\circ$, la diferencia nos da el ángulo interior del triángulo $BMC$ en $C$:`, tex: `m\\angle BCM = 90^\\circ - ${beta}^\\circ = ${90 - beta}^\\circ` },
-            { title: 'Usar la condición $BM = MC$', text: `El triángulo $BMC$ es isósceles con base $BC$, por lo que sus ángulos en la base son iguales: $m\\angle MBC = m\\angle MCB = ${90 - beta}^\\circ$.` },
-            { title: 'Hallar el ángulo en $M$', text: 'Restamos ambos ángulos iguales de $180^\\circ$:', tex: `x = 180^\\circ - 2(${90 - beta}^\\circ) = ${x}^\\circ` },
-          ],
-          tip: 'Si un ángulo del triángulo isósceles mide $90^\\circ - \\beta$, el ángulo desigual siempre vale $2\\beta$ (muy útil para ganar segundos en admisión).',
-          hint: `∠BCM = 90° − ${beta}° = ${90 - beta}° → en ΔBMC isósceles, x = 2(${beta}°) = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_tri_bisectrices_ext',
-      topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['main'],
-      title: 'División proporcional de ángulos exteriores',
-      graphKey: 'triangulo_oblicuo',
-      unit: '°',
-      tex: 'x = 135^\\circ - \\frac{Q}{4}',
-      build({ level }) {
-        const k = randInt(6, 28);
-        const Q = 4 * k;
-        const x = 135 - k;
-        const opt = buildSmartOptions({
-          correctTex: String(x),
-          correctRaw: String(x),
-          correctNum: x,
-          distractors: [90 - Q / 2, 180 - Q / 2, 90 + Q / 2, x - 9],
-          unit: '°',
-        });
-        return {
-          title: 'Ángulo entre rayos exteriores de un triángulo',
-          params: { a: 7, b: 8, c: 9 },
-          prompt: `En la figura adjunta, en el triángulo $MPQ$ se tiene $m\\angle Q = ${Q}^\\circ$. Los ángulos exteriores en $M$ y $P$ quedan divididos por rayos en partes $(2\\alpha, \\alpha, \\alpha)$ y $(2\\beta, \\beta, \\beta)$ respectivamente, cortándose los rayos internos en $R$. Calcula $x = m\\angle MRP$.`,
-          answerNum: x,
-          answerRaw: String(x),
-          formulasUsed: [
-            { name: 'Suma de dos ángulos exteriores', tex: 'E_M + E_P = 180^\\circ + m\\angle Q', note: 'La suma de dos ángulos exteriores de un triángulo equivale a $180^\\circ$ más el tercer ángulo interior.' },
-            { name: 'Suma interna en $\\triangle MRP$', tex: 'x + \\alpha + \\beta = 180^\\circ', note: 'Permite despejar $x$ en función de la suma $\\alpha + \\beta$.' },
-          ],
-          steps: [
-            { title: 'Sumar los ángulos exteriores en $M$ y $P$', text: 'Los ángulos exteriores completos miden $4\\alpha$ y $4\\beta$. Por propiedad del triángulo $MPQ$, su suma equivale a $180^\\circ + Q$:', tex: `4\\alpha + 4\\beta = 180^\\circ + ${Q}^\\circ = ${180 + Q}^\\circ` },
-            { title: 'Obtener $\\alpha + \\beta$', text: 'Dividimos toda la ecuación entre $4$ para hallar la suma de los ángulos internos en $\\triangle MRP$:', tex: `\\alpha + \\beta = \\frac{${180 + Q}^\\circ}{4} = ${45 + k}^\\circ` },
-            { title: 'Calcular $x$ en $\\triangle MRP$', text: 'Restamos $\\alpha + \\beta$ de $180^\\circ$:', tex: `x = 180^\\circ - ${45 + k}^\\circ = ${x}^\\circ` },
-          ],
-          tip: 'No necesitas hallar $\\alpha$ y $\\beta$ por separado: trabaja siempre en bloque con la suma $(\\alpha + \\beta)$.',
-          hint: `4(α+β) = 180° + ${Q}° → α+β = ${45 + k}° → x = 180° − ${45 + k}° = ${x}°.`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_tri_mariposa_bisect',
-      topic: 'Triángulos',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['hallar_x', 'hallar_alpha'],
-      title: 'Bisectrices exteriores y segmento secante',
-      graphKey: 'triangulo_oblicuo',
-      unit: '°',
-      tex: '\\angle P + \\angle R = 90^\\circ + \\frac{\\angle B}{2}',
-      build({ level, targetId }) {
-        if (targetId === 'hallar_alpha') {
-          const B = 2 * randInt(20, 44);
-          const phi = randInt(42, 78);
-          const alpha = 90 + B / 2 - phi;
-          const opt = buildSmartOptions({
-            correctTex: String(alpha),
-            correctRaw: String(alpha),
-            correctNum: alpha,
-            distractors: [180 - phi - B / 2, 90 - B / 2, phi + B / 2, alpha + 8],
-            unit: '°',
-          });
-          return {
-            title: 'Ángulo en secante a bisectrices exteriores',
-            params: { a: 7, b: 8, c: 9 },
-            prompt: `En la figura, las bisectrices exteriores de los ángulos $A$ y $C$ de un triángulo $ABC$ (con $m\\angle B = ${B}^\\circ$) son cortadas por el segmento $PR$. Si uno de los ángulos formados mide $${phi}^\\circ$, calcula el otro ángulo $\\alpha$.`,
-            answerNum: alpha,
-            answerRaw: String(alpha),
-            formulasUsed: [
-              { name: 'Ángulo entre dos bisectrices exteriores', tex: 'm\\angle E = 90^\\circ - \\frac{m\\angle B}{2}', note: 'Donde $E$ es el excentro (corte de las bisectrices exteriores de $A$ y $C$).' },
-              { name: 'Suma interna en $\\triangle PRE$', tex: '\\alpha + \\phi + m\\angle E = 180^\\circ', note: 'Conduce a la relación directa $\\alpha + \\phi = 90^\\circ + \\frac{m\\angle B}{2}$.' },
-            ],
-            steps: [
-              { title: 'Hallar el ángulo en el excentro $E$', text: 'Las bisectrices exteriores de $A$ y $C$ se cortan formando un ángulo agudo igual a $90^\\circ - \\frac{\\angle B}{2}$:', tex: `m\\angle AEC = 90^\\circ - \\frac{${B}^\\circ}{2} = ${90 - B / 2}^\\circ` },
-              { title: 'Aplicar suma de ángulos en $\\triangle PRE$', text: 'En el triángulo formado por el segmento $PR$ y las dos bisectrices, los tres ángulos suman $180^\\circ$:', tex: `\\alpha + ${phi}^\\circ + ${90 - B / 2}^\\circ = 180^\\circ` },
-              { title: 'Despejar $\\alpha$', text: `Restamos $${phi + 90 - B / 2}^\\circ$ de $180^\\circ$:`, tex: `\\alpha = ${90 + B / 2}^\\circ - ${phi}^\\circ = ${alpha}^\\circ` },
-            ],
-            tip: 'Cuidado con los signos: el ángulo en el excentro lleva $-\\frac{\\angle B}{2}$, pero la suma $\\angle P + \\angle R$ lleva $+\\frac{\\angle B}{2}$.',
-            hint: `∠P + ∠R = 90° + ${B}°/2 = ${90 + B / 2}° → α = ${alpha}°.`,
-            ...opt,
-          };
-        }
-
-        const p = randInt(2, 4);
-        const q = randInt(2, 5);
-        const sum = p + q;
-        const x = randInt(12, 22);
-        const total = sum * x;
-        const B = 2 * (total - 90);
-        // Aseguramos B válido en (16°, 120°)
-        const safeX = B >= 16 && B <= 120 ? x : Math.max(10, Math.floor(130 / sum));
-        const safeTotal = sum * safeX;
-        const safeB = 2 * (safeTotal - 90);
-        const opt = buildSmartOptions({
-          correctTex: String(safeX),
-          correctRaw: String(safeX),
-          correctNum: safeX,
-          distractors: [Math.round(180 / sum), safeX + 4, Math.max(3, safeX - 4), safeB],
-          unit: '°',
-        });
-        return {
-          title: 'Ecuación angular con bisectrices exteriores',
-          params: { a: 7, b: 8, c: 9 },
-          prompt: `Del gráfico, en el triángulo $ABC$ se cumple $m\\angle B = ${safeB}^\\circ$. Las bisectrices exteriores en $A$ y $C$ son cortadas por un segmento $PR$ determinando ángulos de $${p}x$ y $${q}x$. Halla $x$.`,
-          answerNum: safeX,
-          answerRaw: String(safeX),
-          formulasUsed: [
-            { name: 'Ángulo en el excentro', tex: 'm\\angle E = 90^\\circ - \\frac{m\\angle B}{2}', note: 'Ángulo formado al intersectarse las bisectrices exteriores de $A$ y $C$.' },
-            { name: 'Relación en $\\triangle PRE$', tex: 'm\\angle P + m\\angle R = 90^\\circ + \\frac{m\\angle B}{2}', note: 'Suma de los otros dos ángulos del triángulo que contiene al excentro $E$.' },
-          ],
-          steps: [
-            { title: 'Calcular el ángulo en el excentro $E$', text: `Con $m\\angle B = ${safeB}^\\circ$, el tercer ángulo de $\\triangle PRE$ mide $90^\\circ - \\frac{${safeB}^\\circ}{2} = ${90 - safeB / 2}^\\circ$.` },
-            { title: 'Plantear la suma en $\\triangle PRE$', text: 'La suma de los ángulos en $P$ y $R$ equivale a $180^\\circ - m\\angle E = 90^\\circ + \\frac{m\\angle B}{2}$:', tex: `${p}x + ${q}x = 90^\\circ + \\frac{${safeB}^\\circ}{2} = ${safeTotal}^\\circ` },
-            { title: 'Despejar $x$', text: `Dividimos $${safeTotal}^\\circ$ entre $${sum}$:`, tex: `${sum}x = ${safeTotal}^\\circ \\implies x = ${safeX}^\\circ` },
-          ],
-          tip: 'Si ya conoces $\\angle B$, calcula de frente $90^\\circ + \\frac{\\angle B}{2}$ e iguálalo a la suma de los ángulos en $P$ y $R$.',
-          hint: `(${p}+${q})x = 90° + ${safeB}°/2 = ${safeTotal}° → x = ${safeX}°.`,
-          ...opt,
-        };
-      },
-    },
-
     {
       tplId: 'pucp_graf_cong_base_media_notable',
       topic: 'Triángulos',
@@ -5485,105 +5562,6 @@
     },
 
     // ==================== PLANTILLA DECO: SEGMENTOS Y ÁNGULOS ====================
-    {
-      tplId: 'pucp_deco_avenida_calles',
-      topic: 'Segmentos y Ángulos',
-      levels: ['deco'],
-      targets: ['avenida_paradas', 'calles_paralelas_desvio'],
-      title: 'Avenida rectilínea y desvío urbano (DECO)',
-      graphKey: 'angulos',
-      unit: 'm',
-      tex: 'MN = \\frac{AD + BC}{2}',
-      build({ targetId }) {
-        if (targetId === 'calles_paralelas_desvio') {
-          const p = randInt(2, 4);
-          const q = randInt(2, 4);
-          const r = randInt(1, p + q - 1);
-          const maxCoef = Math.max(p, q, r, p + q - r);
-          const x = randInt(10, Math.floor(85 / maxCoef));
-          const theta = (p + q - r) * x;
-          const askObtuse = Math.random() < 0.5;
-          const targetAngle = askObtuse ? 180 - r * x : x;
-          const opt = buildSmartOptions({
-            correctTex: String(targetAngle),
-            correctRaw: String(targetAngle),
-            correctNum: targetAngle,
-            distractors: [
-              askObtuse ? r * x : theta,
-              askObtuse ? 180 - p * x : x + 4,
-              Math.max(5, targetAngle - 6),
-              Math.round(theta / (p + q)),
-            ],
-            unit: '°',
-          });
-          return {
-            title: 'Desvío peatonal entre avenidas paralelas (DECO)',
-            unit: '°',
-            params: { angle: p * x, beta: q * x },
-            prompt: `Dos avenidas rectilíneas paralelas están conectadas por una ciclovía quebrada en tres tramos. Los ángulos agudos que forma la ciclovía hacia el este miden $${p}x$ y $${q}x$, mientras que los orientados hacia el oeste miden $${r === 1 ? 'x' : r + 'x'}$ y $${theta}^\\circ$. ${askObtuse ? 'Calcula la medida del ángulo obtuso suplementario al ángulo de $' + (r === 1 ? 'x' : r + 'x') + '$.' : 'Determina el valor de $x$.'}`,
-            answerNum: targetAngle,
-            answerRaw: String(targetAngle),
-            formulasUsed: [
-              { name: 'Regla del serrucho entre paralelas', tex: '\\sum \\alpha_{\\text{este}} = \\sum \\beta_{\\text{oeste}}', note: 'En trayectorias entre avenidas paralelas, la suma de giros hacia un sentido iguala a la del sentido contrario.' },
-              ...(askObtuse ? [{ name: 'Ángulos suplementarios', tex: 'S(\\gamma) = 180^\\circ - \\gamma', note: 'El ángulo obtuso adyacente completa $180^\\circ$ con el ángulo agudo.' }] : []),
-            ],
-            steps: [
-              { title: 'Modelar el desvío entre paralelas', text: 'Igualamos la suma de los ángulos agudos hacia el este con los orientados hacia el oeste:', tex: `${p}x + ${q}x = ${r === 1 ? 'x' : r + 'x'} + ${theta}^\\circ` },
-              { title: 'Despejar la variable $x$', text: `Agrupamos los términos con $x$ (${p + q}x - ${r}x = ${p + q - r}x):`, tex: `${p + q - r}x = ${theta}^\\circ \\implies x = ${x}^\\circ` },
-              { title: 'Responder la pregunta exacta', text: askObtuse ? `Como piden el suplemento obtuso del ángulo de $${r === 1 ? 'x' : r + 'x'} = ${r * x}^\\circ$, restamos de $180^\\circ$:` : `El valor pedido es directamente $x$:`, tex: askObtuse ? `180^\\circ - ${r * x}^\\circ = ${targetAngle}^\\circ` : `x = ${x}^\\circ` },
-            ],
-            tip: 'En problemas DECO urbanos, traduce "hacia el este / oeste" a izquierda / derecha del serrucho y revisa si preguntan por $x$ o por su suplemento.',
-            hint: `(${p}+${q})x = ${r}x + ${theta}° → x = ${x}°${askObtuse ? ` → suplemento = ${targetAngle}°` : ''}.`,
-            ...opt,
-          };
-        }
-
-        const ab = 2 * randInt(12, 45);
-        const bc = randInt(15, 50);
-        const cd = 2 * randInt(10, 40);
-        const ad = ab + bc + cd;
-        const mn = ab / 2 + bc + cd / 2;
-        const askAd = Math.random() < 0.45;
-        const ans = askAd ? ad : mn;
-        const opt = buildSmartOptions({
-          correctTex: String(ans),
-          correctRaw: String(ans),
-          correctNum: ans,
-          distractors: [
-            askAd ? mn : ad,
-            askAd ? 2 * mn : Math.round(ad / 2),
-            ans + bc,
-            Math.max(10, ans - 10),
-          ],
-          unit: 'm',
-        });
-        return {
-          title: 'Paradas consecutivas en una avenida rectilínea (DECO)',
-          unit: 'm',
-          params: { angle: 45, beta: 45 },
-          prompt: askAd
-            ? `En una avenida rectilínea se ubican consecutivamente cuatro paraderos $A$, $B$, $C$ y $D$. Se instalan dos casetas de vigilancia en los puntos medios $M$ de $AB$ y $N$ de $CD$. Si la distancia entre las casetas es $MN = ${mn}\\text{ m}$ y el tramo central mide $BC = ${bc}\\text{ m}$, calcula la longitud total $AD$ entre los paraderos extremos.`
-            : `En una avenida rectilínea se encuentran cuatro paraderos consecutivos $A$, $B$, $C$ y $D$ de modo que $AD = ${ad}\\text{ m}$ y $BC = ${bc}\\text{ m}$. Si $M$ y $N$ son los puntos medios de los tramos extremos $AB$ y $CD$, ¿qué distancia separa a $M$ de $N$?`,
-          answerNum: ans,
-          answerRaw: String(ans),
-          formulasUsed: [
-            { name: 'Distancia entre puntos medios de segmentos extremos', tex: 'MN = \\frac{AB}{2} + BC + \\frac{CD}{2} = \\frac{AD + BC}{2}', note: 'Donde $M$ y $N$ son puntos medios de $AB$ y $CD$, y $BC$ es el tramo central compartido.' },
-          ],
-          steps: [
-            { title: 'Descomponer el segmento $MN$', text: 'La distancia entre las casetas $M$ y $N$ reúne la segunda mitad de $AB$, todo el tramo central $BC$ y la primera mitad de $CD$:', tex: 'MN = \\frac{AB}{2} + BC + \\frac{CD}{2}' },
-            { title: 'Expresar en función de $AD$ y $BC$', text: 'Como $AB + CD = AD - BC$, al sustituir obtenemos la relación directa:', tex: 'MN = \\frac{AD - BC}{2} + BC = \\frac{AD + BC}{2}' },
-            {
-              title: askAd ? 'Despejar $AD$' : 'Calcular $MN$',
-              text: askAd ? 'Reemplazamos $MN$ y $BC$ para hallar la distancia total entre los paraderos extremos:' : 'Sustituimos $AD$ y $BC$ directamente:',
-              tex: askAd ? `AD = 2(${mn}) - ${bc} = ${ad}\\text{ m}` : `MN = \\frac{${ad} + ${bc}}{2} = ${mn}\\text{ m}`,
-            },
-          ],
-          tip: 'No intentes adivinar cuánto miden $AB$ y $CD$ por separado: su suma siempre queda determinada por $AD - BC$.',
-          hint: `MN = (AD + BC)/2 → ${askAd ? `AD = 2(${mn}) − ${bc} = ${ad} m` : `MN = (${ad}+${bc})/2 = ${mn} m`}.`,
-          ...opt,
-        };
-      },
-    },
   ];
 
   function registerTemplates(list) {
