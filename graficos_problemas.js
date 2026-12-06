@@ -591,6 +591,10 @@
     const Y = rayPt(O, angY, R * 1.05);
 
     const sc = createScene([O, A, B, C, D, X, Y], { pad: 34 });
+    const rA1 = 24;
+    const rA2 = a2 / 2 < 26 ? 35 : 24;
+    const rG1 = 24;
+    const rG2 = g2 / 2 < 26 ? 35 : 24;
     let body =
       sc.segment(O, A) +
       sc.segment(O, B) +
@@ -598,15 +602,15 @@
       sc.segment(O, D) +
       sc.dashed(O, X, { color: PALETTE.green, width: 1.7 }) +
       sc.dashed(O, Y, { color: PALETTE.green, width: 1.7 }) +
-      sc.angleArc(A, O, X, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(X, O, B, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(C, O, Y, 'γ', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(Y, O, D, 'γ', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
+      sc.angleArc(A, O, X, 'α', { radiusPx: rA1, color: PALETTE.aux, labelOffsetPx: 11 }) +
+      sc.angleArc(X, O, B, 'α', { radiusPx: rA2, color: PALETTE.aux, labelOffsetPx: 11 }) +
+      sc.angleArc(C, O, Y, 'γ', { radiusPx: rG1, color: PALETTE.aux, labelOffsetPx: 11 }) +
+      sc.angleArc(Y, O, D, 'γ', { radiusPx: rG2, color: PALETTE.aux, labelOffsetPx: 11 }) +
       sc.angleArc(B, O, C, d.betaLabel || `${Math.round(betaDeg)}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
-      sc.angleArc(X, O, Y, d.xLabel || 'x', { radiusPx: 44, double: true, color: PALETTE.accent, labelOffsetPx: 14 });
+      sc.angleArc(X, O, Y, d.xLabel || 'x', { radiusPx: 48, double: true, color: PALETTE.accent, labelOffsetPx: 13 });
 
     if (totalDeg < 179 && d.totalLabel) {
-      body += sc.angleArc(A, O, D, d.totalLabel, { radiusPx: 62, color: PALETTE.line, labelOffsetPx: 13 });
+      body += sc.angleArc(A, O, D, d.totalLabel, { radiusPx: 66, color: PALETTE.line, labelOffsetPx: 13 });
     }
 
     body +=
@@ -813,7 +817,7 @@
         sc.angleArc(L2R, B, Q, d.bBot || `${m}β`, { radiusPx: 26, color: PALETTE.accent, labelOffsetPx: 13 }) +
         sc.angleArc(Q, B, P, d.bTop || `${k - m}β`, { radiusPx: 40, color: PALETTE.amber, labelOffsetPx: 13 }) +
         sc.angleArc(A, P, B, d.mLabel || `${Math.round(kA + kB)}°`, { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 12 }) +
-        sc.angleArc(A, Q, B, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 12 }) +
+        sc.angleArc(A, Q, B, d.xLabel || 'x', { radiusPx: 17, color: PALETTE.green, labelOffsetPx: 10 }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(P) +
@@ -977,9 +981,9 @@
   register('pdf1_tri_bisect_notables', (d = {}) => {
     if (d.mode === 'excentro_pr') {
       const phi = clamp(num(d.phiDeg, 64), 34, 96);
-      const B = pt(-2.5, 4.5);
-      const A = pt(-5.5, 0);
-      const C = pt(1.5, 0);
+      const B = pt(-2.5, 5.5);
+      const A = pt(-6.5, 0);
+      const C = pt(2.0, 0);
 
       const dirBA = norm(sub(A, B));
       const dirBC = norm(sub(C, B));
@@ -990,8 +994,8 @@
       const bisC = norm(add(dirBC, norm(sub(A, C))));
       const E = intersectLines(A, add(A, bisA), C, add(C, bisC)) || pt(5, -4);
 
-      const P = lerp(A, E, 0.52);
-      const R = lerp(C, E, 0.52);
+      const P = lerp(A, E, 0.48);
+      const R = lerp(C, E, 0.48);
 
       const sc = createScene([A, B, C, extA, extC, E, P, R], { pad: 34 });
       return sc.svg(
@@ -1002,12 +1006,12 @@
           sc.segment(C, E, { color: PALETTE.amber }) +
           sc.segment(P, R, { color: PALETTE.green }) +
           sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 20, color: PALETTE.line, labelOffsetPx: 12 }) +
-          sc.angleArc(C, A, P, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(P, A, extA, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(A, C, R, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(R, C, extC, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(E, P, R, d.pLabel || 'αₚ', { radiusPx: 18, color: PALETTE.green, labelOffsetPx: 12 }) +
-          sc.angleArc(P, R, E, d.rLabel || 'βᵣ', { radiusPx: 18, color: PALETTE.green, labelOffsetPx: 12 }) +
+          sc.angleArc(C, A, P, 'α', { radiusPx: 12, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(P, A, extA, 'α', { radiusPx: 21, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(A, C, R, 'β', { radiusPx: 12, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(R, C, extC, 'β', { radiusPx: 21, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(E, P, R, d.pLabel || 'αₚ', { radiusPx: 11, color: PALETTE.green, labelOffsetPx: 8 }) +
+          sc.angleArc(P, R, E, d.rLabel || 'βᵣ', { radiusPx: 11, color: PALETTE.green, labelOffsetPx: 8 }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
@@ -1017,8 +1021,8 @@
           sc.vertexLabel(B, 'B', mid(A, C), 13) +
           sc.vertexLabel(A, 'A', C, 13) +
           sc.vertexLabel(C, 'C', A, 13) +
-          sc.vertexLabel(P, 'P', R, 13) +
-          sc.vertexLabel(R, 'R', P, 13) +
+          sc.vertexLabel(P, 'P', R, 14) +
+          sc.vertexLabel(R, 'R', P, 14) +
           sc.vertexLabel(E, 'E', B, 13),
         'Excentro E con segmento secante PR'
       );
@@ -1049,12 +1053,12 @@
           sc.rightAngle(A, H, B, 8) +
           sc.segment(A, P, { color: PALETTE.amber }) +
           sc.segment(B, P, { color: PALETTE.amber }) +
-          sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 28, color: PALETTE.line, labelOffsetPx: 13 }) +
-          sc.angleArc(B, A, P, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(P, A, H, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(H, B, P, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(P, B, C, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(A, P, B, d.xLabel || 'x', { radiusPx: 18, color: PALETTE.green, labelOffsetPx: 12 }) +
+          sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 42, color: PALETTE.line, labelOffsetPx: 12 }) +
+          sc.angleArc(B, A, P, 'α', { radiusPx: 15, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(P, A, H, 'α', { radiusPx: 28, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(H, B, P, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(P, B, C, 'β', { radiusPx: 28, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(A, P, B, d.xLabel || 'x', { radiusPx: 14, color: PALETTE.green, labelOffsetPx: 10 }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
@@ -1064,7 +1068,7 @@
           sc.vertexLabel(B, 'B', H, 14) +
           sc.vertexLabel(C, 'C', A, 13) +
           sc.vertexLabel(H, 'H', B, 14) +
-          sc.vertexLabel(P, 'P', C, 13),
+          sc.vertexLabel(P, 'P', B, 14),
         'Altura BH y bisectrices interiores cortándose en P'
       );
     }
@@ -1176,10 +1180,10 @@
         sc.segment(P, Q, { color: PALETTE.green, width: 2.2 }) +
         sc.tickMark(A, Q, 1, { color: PALETTE.accent }) +
         sc.tickMark(Q, B, 1, { color: PALETTE.accent }) +
-        sc.angleArc(Q, P, B, d.theta1Label || `${theta1}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 13 }) +
+        sc.angleArc(Q, P, B, d.theta1Label || `${theta1}°`, { radiusPx: 17, color: PALETTE.amber, labelOffsetPx: 10 }) +
         sc.angleArc(B, C, A, d.theta2Label || `${theta2}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 13 }) +
         sc.segmentLabel(A, C, d.acLabel || 'x', -1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(P, Q, d.pqLabel || 'PQ', -1, 15, { color: PALETTE.green }) +
+        sc.segmentLabel(lerp(P, Q, 0.58), Q, d.pqLabel || 'PQ', -1, 16, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1210,10 +1214,10 @@
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
           sc.segment(B, H, { color: PALETTE.aux }) +
           sc.rightAngle(A, H, B, 9) +
-          sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 13 }) +
+          sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: 18, color: PALETTE.amber, labelOffsetPx: 11 }) +
           sc.angleArc(B, C, A, d.cLabel || 'α', { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 14 }) +
-          sc.segmentLabel(A, H, d.ahLabel || `${a}`, -1, 14, { color: PALETTE.accent }) +
-          sc.segmentLabel(H, C, d.hcLabel || `${c}`, -1, 14, { color: PALETTE.line }) +
+          sc.segmentLabel(A, H, d.ahLabel || `${a}`, 1, 21, { color: PALETTE.accent }) +
+          sc.segmentLabel(H, C, d.hcLabel || `${c}`, 1, 21, { color: PALETTE.line }) +
           sc.segmentLabel(A, B, d.xLabel || 'x', 1, 14, { color: PALETTE.green }) +
           sc.point(A) +
           sc.point(B) +
@@ -1222,7 +1226,7 @@
           sc.vertexLabel(A, 'A', C, 13) +
           sc.vertexLabel(B, 'B', H, 14) +
           sc.vertexLabel(C, 'C', A, 13) +
-          sc.vertexLabel(H, 'H', B, 14),
+          sc.vertexLabel(H, 'H', B, 11),
         'Triángulo ABC con altura BH y ángulos 2α y α'
       );
     }
@@ -1247,10 +1251,10 @@
         sc.segment(P, M, { color: PALETTE.green, width: 2.2 }) +
         sc.tickMark(B, M, 1, { color: PALETTE.accent }) +
         sc.tickMark(M, C, 1, { color: PALETTE.accent }) +
-        sc.angleArc(B, A, P, 'α', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 11 }) +
-        sc.angleArc(P, A, C, 'α', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 11 }) +
-        sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 14, { color: PALETTE.line }) +
+        sc.angleArc(B, A, P, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+        sc.angleArc(P, A, C, 'α', { radiusPx: 24, color: PALETTE.aux, labelOffsetPx: 9 }) +
+        sc.segmentLabel(lerp(A, B, 0.42), lerp(A, B, 0.74), d.abLabel || `${a}`, -1, 16, { color: PALETTE.line }) +
+        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 15, { color: PALETTE.line }) +
         sc.segmentLabel(P, M, d.xLabel || 'x', -1, 13, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
@@ -1260,7 +1264,7 @@
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
         sc.vertexLabel(C, 'C', A, 13) +
-        sc.vertexLabel(P, 'P', B, 13) +
+        sc.vertexLabel(P, 'P', M, 14) +
         sc.vertexLabel(M, 'M', A, 13),
       'Bisectriz AP perpendicular a BP y mediana PM'
     );
@@ -1283,6 +1287,12 @@
     const N = footOfPerp(B, C, add(C, bisC));
 
     const sc = createScene([A, B, C, M, N], { pad: 36 });
+    const mnPx = dist(sc.toSvg(M), sc.toSvg(N));
+    const mAway = mnPx < 18 ? pt(M.x + (M.x <= N.x ? 2 : -2), B.y) : B;
+    const nAway = mnPx < 18 ? pt(N.x + (M.x <= N.x ? -2 : 2), B.y) : B;
+    const outAB = sc.segmentLabel(A, B, d.abLabel || `${c}`, -1, 18, { color: PALETTE.line });
+    const outBC = sc.segmentLabel(B, C, d.bcLabel || `${a}`, -1, 18, { color: PALETTE.line });
+    const [mnL, mnR] = M.x <= N.x ? [M, N] : [N, M];
     return sc.svg(
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.segment(A, M, { color: PALETTE.amber }) +
@@ -1292,14 +1302,14 @@
         sc.rightAngle(A, M, B, 7) +
         sc.rightAngle(C, N, B, 7) +
         sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
-        sc.angleArc(B, A, M, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-        sc.angleArc(M, A, C, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-        sc.angleArc(B, C, N, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-        sc.angleArc(N, C, A, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 10 }) +
-        sc.segmentLabel(A, B, d.abLabel || `${c}`, 1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(B, C, d.bcLabel || `${a}`, 1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(M, N, d.mnLabel || 'x', -1, 12, { color: PALETTE.green }) +
+        sc.angleArc(B, A, M, 'α', { radiusPx: 19, color: PALETTE.aux, labelOffsetPx: 8 }) +
+        sc.angleArc(M, A, C, 'α', { radiusPx: 9, color: PALETTE.aux, labelOffsetPx: 6 }) +
+        sc.angleArc(B, C, N, 'β', { radiusPx: 19, color: PALETTE.aux, labelOffsetPx: 8 }) +
+        sc.angleArc(N, C, A, 'β', { radiusPx: 9, color: PALETTE.aux, labelOffsetPx: 6 }) +
+        outAB +
+        outBC +
+        sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 25, { color: PALETTE.line }) +
+        sc.segmentLabel(mnL, mnR, d.mnLabel || 'x', -1, 17, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1308,8 +1318,8 @@
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
         sc.vertexLabel(C, 'C', A, 13) +
-        sc.vertexLabel(M, 'M', B, 13) +
-        sc.vertexLabel(N, 'N', B, 13),
+        sc.vertexLabel(M, 'M', mAway, 14) +
+        sc.vertexLabel(N, 'N', nAway, 14),
       'Dos bisectrices con perpendiculares BM y BN y segmento MN'
     );
   });
@@ -1417,9 +1427,9 @@
         sc.segment(A, C, { color: PALETTE.amber }) +
         sc.segment(E, D, { color: PALETTE.green, width: 2.3 }) +
         sc.angleArc(C, A, D, 'θ', { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
-        sc.angleArc(E, F, C, '90°-θ', { radiusPx: 20, color: PALETTE.accent, labelOffsetPx: 16 }) +
+        sc.angleArc(E, F, C, '90°-θ', { radiusPx: 22, color: PALETTE.accent, labelOffsetPx: 16 }) +
         sc.segmentLabel(A, C, d.acLabel || `${d.ac || 12}`, 1, 13, { color: PALETTE.amber }) +
-        sc.segmentLabel(C, F, d.cfLabel || `${d.cf || 5}`, -1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(C, F, d.cfLabel || `${d.cf || 5}`, 1, 16, { color: PALETTE.accent }) +
         sc.segmentLabel(E, D, d.edLabel || 'x', 1, 13, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
@@ -1496,10 +1506,10 @@
     if (d.mode === 'bisect_concurren') {
       const a = Math.max(4, num(d.a, 8));
       const c = Math.max(4, num(d.c, 10));
-      const h = 0.68 * Math.min(a, c);
+      const h = 0.90 * Math.min(a, c);
       const dxA = Math.sqrt(Math.max(1, a * a - h * h));
       const dxD = Math.sqrt(Math.max(1, c * c - h * h));
-      const b = Math.max(2.5, a + c - dxA - dxD);
+      const b = Math.max(4.0, a + c - dxA - dxD);
 
       let A = pt(0, 0);
       let B = pt(dxA, h);
@@ -1525,25 +1535,27 @@
         body +=
           sc.segment(B, N, { color: PALETTE.amber }) +
           sc.segment(C, N, { color: PALETTE.amber }) +
-          sc.angleArc(A, B, N, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(N, B, C, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(B, C, N, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(N, C, D, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.segmentLabel(A, D, d.xLabel || 'x', 1, 15, { color: PALETTE.green });
+          sc.angleArc(A, B, N, 'α', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.segmentLabel(A, D, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
+          sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
+          sc.segmentLabel(C, D, d.cdLabel || `${c}`, 1, 16, { color: PALETTE.accent });
       } else {
         body +=
           sc.segment(B, N, { color: PALETTE.amber }) +
           sc.segment(C, N, { color: PALETTE.amber }) +
-          sc.angleArc(A, B, N, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(N, B, C, 'α', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(B, C, N, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.angleArc(N, C, D, 'β', { radiusPx: 18, color: PALETTE.aux, labelOffsetPx: 10 }) +
-          sc.segmentLabel(A, D, d.xLabel || 'x', -1, 15, { color: PALETTE.green });
+          sc.angleArc(A, B, N, 'α', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.segmentLabel(A, D, d.xLabel || 'x', 1, 15, { color: PALETTE.green }) +
+          sc.segmentLabel(A, B, d.abLabel || `${a}`, -1, 16, { color: PALETTE.accent }) +
+          sc.segmentLabel(C, D, d.cdLabel || `${c}`, -1, 16, { color: PALETTE.accent });
       }
 
       body +=
-        sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 14, { color: PALETTE.accent }) +
-        sc.segmentLabel(C, D, d.cdLabel || `${c}`, 1, 14, { color: PALETTE.accent }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1553,7 +1565,7 @@
         sc.vertexLabel(B, 'B', D, 13) +
         sc.vertexLabel(C, 'C', A, 13) +
         sc.vertexLabel(D, 'D', B, 13) +
-        sc.vertexLabel(N, 'N', d.flipVert ? C : B, 13);
+        sc.vertexLabel(N, 'N', pt(N.x, d.flipVert ? h + 5 : -5), 14);
 
       return sc.svg(body, 'Trapecio ABCD con bisectrices concurrentes en N');
     }
@@ -1582,10 +1594,10 @@
         sc.segment(A, C, { color: PALETTE.amber }) +
         sc.segment(B, D, { color: PALETTE.accent }) +
         sc.rightAngle(A, O, D, 8) +
-        sc.segmentLabel(O, C, d.d1Label || `${d1}`, 1, 13, { color: PALETTE.amber }) +
-        sc.segmentLabel(O, B, d.d2Label || `${d2}`, -1, 13, { color: PALETTE.accent }) +
-        sc.segmentLabel(B, C, d.bcLabel || `${d.b || 6}`, 1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(A, D, d.adLabel || 'x', -1, 14, { color: PALETTE.green }) +
+        sc.segmentLabel(A, lerp(A, O, 0.72), d.d1Label || `${d1}`, 1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(D, lerp(D, O, 0.72), d.d2Label || `${d2}`, -1, 14, { color: PALETTE.accent }) +
+        sc.segmentLabel(B, C, d.bcLabel || `${d.b || 6}`, -1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(A, D, d.adLabel || 'x', 1, 15, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +

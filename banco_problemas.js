@@ -2487,7 +2487,7 @@
             { title: 'Relacionar las bases', text: `Obtenemos $AD - BC = ED = ${a}\\text{ cm}$.` },
             { title: isPm ? 'Calcular el segmento entre PM de diagonales' : 'Calcular la mediana', text: 'Reemplazamos en la fórmula:', tex: isPm ? `x = \\frac{${a}}{2} = ${ans}\\text{ cm}` : `x = \\frac{(${b} + ${a}) + ${b}}{2} = ${ans}\\text{ cm}` },
           ],
-          tip: 'En todo trapecio donde un ángulo es el doble del opuesto ($\theta$ y $2\theta$), la diferencia de bases siempre es igual al lado lateral $CD$.',
+          tip: 'En todo trapecio donde un ángulo es el doble del opuesto ($\\theta$ y $2\\theta$), la diferencia de bases siempre es igual al lado lateral $CD$.',
           hint: isPm ? `AD − BC = ${a} cm → x = ${a}/2 = ${ans} cm.` : `AD = ${b} + ${a} = ${a + b} cm → mediana = ${ans} cm.`,
           ...opt,
         };
