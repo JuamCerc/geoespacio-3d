@@ -847,7 +847,8 @@
       renderInlineMath(dom.nbExPrompt, `${prob.title}: ${prob.prompt}`);
     }
     if (dom.nbExInput) {
-      dom.nbExInput.placeholder = prob.unit;
+      const unitStr = typeof prob.unit === 'string' ? prob.unit.trim() : '';
+      dom.nbExInput.placeholder = unitStr ? `Respuesta (${unitStr})` : 'Respuesta';
       if (dom.nbExInput.value !== st.exAnswer) dom.nbExInput.value = st.exAnswer;
     }
 
@@ -872,10 +873,12 @@
         } else {
           dom.nbExDiagram.classList.remove('hidden');
         }
+        dom.nbExDiagram.style.display = '';
       } else {
         dom.nbExDiagram.innerHTML = '';
         delete dom.nbExDiagram.dataset.probId;
         dom.nbExDiagram.classList.add('hidden');
+        dom.nbExDiagram.style.display = 'none';
       }
     }
 
@@ -1511,15 +1514,18 @@
         } else {
           dom.exDiagramBox.classList.remove('hidden');
         }
+        dom.exDiagramBox.style.display = '';
       } else {
         dom.exDiagramBox.innerHTML = '';
         delete dom.exDiagramBox.dataset.probId;
         dom.exDiagramBox.classList.add('hidden');
+        dom.exDiagramBox.style.display = 'none';
       }
     }
 
     if (dom.exInput) {
-      dom.exInput.placeholder = `Respuesta (${prob.unit})`;
+      const unitStr = typeof prob.unit === 'string' ? prob.unit.trim() : '';
+      dom.exInput.placeholder = unitStr ? `Respuesta (${unitStr})` : 'Respuesta';
       if (dom.exInput.value !== st.exAnswer) dom.exInput.value = st.exAnswer;
     }
 

@@ -965,14 +965,6 @@
         return {
           title: 'Medianas perpendiculares y baricentro',
           params: { a: ab, b: Math.max(6, am), c: Math.max(6, bn) },
-          ...(level !== 'deco'
-            ? {
-                diagram: {
-                  type: 'notable_baricentro_90',
-                  data: { am: `${am}`, bn: `${bn}`, ab: 'x' },
-                },
-              }
-            : {}),
           prompt: `En un triángulo $ABC$, las medianas $AM$ y $BN$ se cortan perpendicularmente. Si $AM = ${am}\\text{ cm}$ y $BN = ${bn}\\text{ cm}$, calcula la longitud del lado $AB$.`,
           answerNum: ab,
           answerRaw: String(ab),
@@ -1197,11 +1189,11 @@
             correctRaw: String(n),
             correctNum: n,
             distractors: [n + m, Math.max(4, n - m), n + 2, delta],
-            unit: 'lados',
+            unit: '',
           });
           return {
             title: 'Variación del número de diagonales',
-            unit: 'lados',
+            unit: '',
             params: { n, a: 4 },
             prompt: `Si el número de lados de un polígono convexo aumenta en $${m}$, su número total de diagonales aumenta en $${delta}$. ¿Cuántos lados tiene el polígono original?`,
             answerNum: n,
@@ -1261,11 +1253,11 @@
           correctRaw: String(d),
           correctNum: d,
           distractors: [n, n * (n - 3), ((n + 2) * (n - 1)) / 2, d + n],
-          unit: 'diagonales',
+          unit: '',
         });
         return {
           title: 'Polígono regular: ángulo interior y exterior',
-          unit: 'diagonales',
+          unit: '',
           params: { n, a: 4 },
           prompt: `En un polígono regular, la medida de un ángulo interior es $${k}$ veces la medida de un ángulo exterior. ¿Cuántas diagonales tiene en total?`,
           answerNum: d,
@@ -1752,14 +1744,6 @@
         return {
           title: 'Circunferencia en un cuadrado',
           params: { r: Math.max(3, Math.round(num / 8)) },
-          ...(level !== 'deco'
-            ? {
-                diagram: {
-                  type: 'met_cuadrado_circ',
-                  data: { a: `${a} cm`, R: 'R' },
-                },
-              }
-            : {}),
           prompt: `Una circunferencia pasa por dos vértices consecutivos de un cuadrado de lado $${a}\\text{ cm}$ y es tangente al lado opuesto. Halla el radio de la circunferencia.`,
           answerNum: num / 8,
           answerRaw: rawAns,
@@ -2320,7 +2304,6 @@
         return {
           title: 'Ángulos en rectas secantes con rayo perpendicular',
           params: { angle: n * alpha, beta: 90 },
-          ...(level !== 'deco' ? { diagram: { type: 'ang_recta_perp', data: { alpha: `${m}α`, beta: `${n}α` } } } : {}),
           prompt: `En la figura mostrada, dos rectas se cortan en $O$ y se traza un rayo perpendicular a la recta oblicua. Si los ángulos indicados miden $${m}\\alpha$ y $${n}\\alpha$, calcula la medida del ángulo $x$ mostrado en la figura.`,
           answerNum: x,
           answerRaw: String(x),
@@ -2363,7 +2346,6 @@
         return {
           title: 'Ángulo exterior entre rectas paralelas',
           params: { angle: beta, beta: gamma },
-          ...(level !== 'deco' ? { diagram: { type: 'par_punta_abajo', data: { a: `${beta}°`, b: `${gamma}°`, x: 'x' } } } : {}),
           prompt: `Del gráfico adjunto, las rectas $L_1$ y $L_2$ son paralelas. Si los ángulos agudos superiores miden $${beta}^\\circ$ y $${gamma}^\\circ$, halla el valor del ángulo $x$.`,
           answerNum: x,
           answerRaw: String(x),
@@ -2417,7 +2399,6 @@
             title: 'Razón de ángulos en poligonales paralelas',
             unit: '',
             params: { angle: 30, beta: 45 },
-            ...(level !== 'deco' ? { diagram: { type: 'par_boomerangs', data: { x: `${p}k`, y: `${q}k` } } } : {}),
             prompt: `En la figura, $L_1 \\parallel L_2$ y los ángulos internos señalados $x$, $y$, $z$ son proporcionales a $${p}$, $${q}$ y $${r}$, respectivamente. Calcula el valor exacto de $\\frac{x + y}{z}$.`,
             answerNum: num / r,
             answerRaw: rawAns,
@@ -2455,7 +2436,6 @@
         return {
           title: 'Escalera perpendicular entre paralelas',
           params: { angle: a * alpha, beta: b * alpha },
-          ...(level !== 'deco' ? { diagram: { type: 'par_escalera_90', data: { a: `${a}α`, b: `${b}α`, x: `${c}α` } } } : {}),
           prompt: `En el gráfico, $L_1 \\parallel L_2$ y se muestra una quebrada con un segmento perpendicular a $L_1$. Si los ángulos agudos sucesivos miden $${a}\\alpha$, $${b}\\alpha$ y $${c}\\alpha$ completando el ángulo recto respecto a la perpendicular, halla $\\alpha$.`,
           answerNum: alpha,
           answerRaw: String(alpha),
@@ -2513,7 +2493,6 @@
         return {
           title: 'Cruce perpendicular entre paralelas',
           params: { angle: a * x, beta: b * x },
-          ...(level !== 'deco' ? { diagram: { type: 'par_cruz_90', data: { a: a === 1 ? 'x' : `${a}x`, x: b === 1 ? 'x' : `${b}x` } } } : {}),
           prompt: `En la figura, $L_1 \\parallel L_2$, las secantes forman un ángulo de $90^\\circ$ ($\\alpha + \\theta = 90^\\circ$) y los ángulos agudos con $L_1$ y $L_2$ miden $${a === 1 ? 'x' : a + 'x'}$ y $${b === 1 ? 'x' : b + 'x'}$. Calcula $${askLabel}$.`,
           answerNum: ans,
           answerRaw: String(ans),
@@ -2556,7 +2535,6 @@
         return {
           title: 'Ángulo exterior en triángulo con perpendicular',
           params: { a: 8, b: 8, c: 8 },
-          ...(level !== 'deco' ? { diagram: { type: 'tri_equilatero_perp', data: { lado: isEq ? 'Equilátero' : `${beta}°`, x: 'x' } } } : {}),
           prompt: isEq
             ? `En la figura, $\\triangle ABC$ es equilátero, $CM \\perp AC$ hacia el exterior y $BM = MC$. Calcula la medida del ángulo $x = m\\angle BMC$.`
             : `En la figura, $\\triangle ABC$ es isósceles con $AB = BC$ y $m\\angle ACB = ${beta}^\\circ$. Si se traza $CM \\perp AC$ cumpliéndose $BM = MC$, halla $x = m\\angle BMC$.`,
@@ -2601,7 +2579,6 @@
         return {
           title: 'Ángulo entre rayos exteriores de un triángulo',
           params: { a: 7, b: 8, c: 9 },
-          ...(level !== 'deco' ? { diagram: { type: 'tri_bisectrices_ext', data: { angulo: `${Q}°`, x: 'x' } } } : {}),
           prompt: `En la figura adjunta, en el triángulo $MPQ$ se tiene $m\\angle Q = ${Q}^\\circ$. Los ángulos exteriores en $M$ y $P$ quedan divididos por rayos en partes $(2\\alpha, \\alpha, \\alpha)$ y $(2\\beta, \\beta, \\beta)$ respectivamente, cortándose los rayos internos en $R$. Calcula $x = m\\angle MRP$.`,
           answerNum: x,
           answerRaw: String(x),
@@ -2645,7 +2622,6 @@
           return {
             title: 'Ángulo en secante a bisectrices exteriores',
             params: { a: 7, b: 8, c: 9 },
-            ...(level !== 'deco' ? { diagram: { type: 'tri_mariposa_bisect', data: { a: `${phi}°`, b: `${B}°`, x: 'α' } } } : {}),
             prompt: `En la figura, las bisectrices exteriores de los ángulos $A$ y $C$ de un triángulo $ABC$ (con $m\\angle B = ${B}^\\circ$) son cortadas por el segmento $PR$. Si uno de los ángulos formados mide $${phi}^\\circ$, calcula el otro ángulo $\\alpha$.`,
             answerNum: alpha,
             answerRaw: String(alpha),
@@ -2684,7 +2660,6 @@
         return {
           title: 'Ecuación angular con bisectrices exteriores',
           params: { a: 7, b: 8, c: 9 },
-          ...(level !== 'deco' ? { diagram: { type: 'tri_mariposa_bisect', data: { a: `${p}x`, b: `${safeB}°`, x: `${q}x` } } } : {}),
           prompt: `Del gráfico, en el triángulo $ABC$ se cumple $m\\angle B = ${safeB}^\\circ$. Las bisectrices exteriores en $A$ y $C$ son cortadas por un segmento $PR$ determinando ángulos de $${p}x$ y $${q}x$. Halla $x$.`,
           answerNum: safeX,
           answerRaw: String(safeX),
@@ -2747,7 +2722,6 @@
           return {
             title: 'Base del triángulo usando punto medio y ángulos notables',
             params: { a: L, b: L + 2, c: L + 4 },
-            ...(level !== 'deco' ? { diagram: { type: 'cong_base_media_notable', data: { m: 'Q', n: `${cfg.p}°`, base: 'AC' } } } : {}),
             prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $PQ = ${pqTex}\\text{ cm}$, calcula $AC$.`,
             answerNum: L,
             answerRaw: String(L),
@@ -2786,7 +2760,6 @@
         return {
           title: 'Longitud usando punto medio y ángulos notables',
           params: { a: L, b: L + 2, c: L + 4 },
-          ...(level !== 'deco' ? { diagram: { type: 'cong_base_media_notable', data: { m: 'Q', n: `${cfg.p}°`, base: `${L} cm` } } } : {}),
           prompt: `En la figura, $Q$ es punto medio de $AB$ en el triángulo $ABC$, y $P$ se ubica en la prolongación de $CB$ tal que $m\\angle P = ${cfg.p}^\\circ$ y $m\\angle C = ${cfg.c}^\\circ$. Si $AC = ${L}\\text{ cm}$, calcula $PQ$.`,
           answerNum: pqNum,
           answerRaw: pqRaw,
@@ -2833,7 +2806,6 @@
         return {
           title: 'Distancia en rectángulo y romboide acoplados',
           params: { a: ac, b: cf, h: cf },
-          ...(level !== 'deco' ? { diagram: { type: 'cuad_rect_romboide', data: { ab: `${cf} cm`, bc: `${ac} cm`, h1: `${theta}°`, h2: 'ED' } } } : {}),
           prompt: `En la figura se acopla el rectángulo $ABCD$ al romboide $BEFC$ de modo que $m\\angle CAD = ${theta}^\\circ$ y $m\\angle EFC = ${90 - theta}^\\circ$. Si $CF = ${cf}\\text{ cm}$ y la diagonal $AC = ${ac}\\text{ cm}$, calcula $ED$.`,
           answerNum: ed,
           answerRaw: String(ed),
@@ -2884,7 +2856,6 @@
         return {
           title: 'Ángulo en trapecio rectángulo con punto medio',
           params: { B: bm + 6, b: bm, h: mh * 2 },
-          ...(level !== 'deco' ? { diagram: { type: 'cuad_trapecio_rect_pm', data: { B: 'AD', b: 'BC', h: `${mh} cm`, x: 'x' } } } : {}),
           prompt: `En el trapecio rectángulo $ABCD$ mostrado (recto en $A$ y $B$), $M$ es punto medio de $CD$ y se traza $MH \\perp AD$. Si el ángulo entre $BM$ y la vertical es complementario a $x = m\\angle CBM$ y la distancia $MH$ es ${cfg.ratio} $BM$ (con $BM = ${bm}\\text{ cm}$), determina $x$.`,
           answerNum: x,
           answerRaw: String(x),
@@ -2937,7 +2908,6 @@
             title: 'Razón de segmentos sobre la diagonal del paralelogramo',
             unit: '',
             params: { a: ad, b: 8, h: 6 },
-            ...(level !== 'deco' ? { diagram: { type: 'sem_paralelogramo_secante', data: { b: `${ad}`, h: `${be}`, L: 'BO/OD' } } } : {}),
             prompt: `En un paralelogramo $ABCD$, se ubica un punto $E$ sobre $BC$ tal que $BE = ${be}\\text{ cm}$ y $EC = ${ec}\\text{ cm}$. Si $AE$ corta a la diagonal $BD$ en $O$, halla la razón $\\frac{BO}{OD}$.`,
             answerNum: be / ad,
             answerRaw: rawAns,
@@ -2976,7 +2946,6 @@
         return {
           title: 'Secante exterior en paralelogramo',
           params: { a: ap + pf, b: ap, h: Math.max(4, pf + 2) },
-          ...(level !== 'deco' ? { diagram: { type: 'sem_paralelogramo_secante', data: { b: `${pf}`, h: `${ap}`, L: 'FG' } } } : {}),
           prompt: `En la figura, $ABCD$ es un paralelogramo y la secante $APFG$ corta a $BD$ en $P$, a $BC$ en $F$ y a la prolongación de $DC$ en $G$. Si $AP = ${ap}\\text{ cm}$ y $PF = ${pf}\\text{ cm}$, calcula $FG$.`,
           answerNum: fg,
           answerRaw: String(fg),
@@ -3018,7 +2987,6 @@
         return {
           title: 'Ángulo entre tangentes desde punto exterior',
           params: { r: 6 },
-          ...(level !== 'deco' ? { diagram: { type: 'circ_tangentes_perp', data: { r: `${beta}°`, t: 'x' } } } : {}),
           prompt: `Desde un punto exterior $P$ se trazan las tangentes $PA$ y $PB$ a una circunferencia. Se traza una perpendicular desde $A$ hacia la recta tangente en $B$, determinando con la cuerda $AB$ un ángulo de $45^\\circ - \\beta$ (tal que $m\\angle PAB = 45^\\circ + \\beta$, con $\\beta = ${beta}^\\circ$). Calcula $x = m\\angle APB$.`,
           answerNum: x,
           answerRaw: String(x),
@@ -3069,21 +3037,6 @@
             title: 'Hexágono circunscrito a una circunferencia',
             unit: 'cm',
             params: { r: 6 },
-            ...(level !== 'deco'
-              ? {
-                  diagram: {
-                    type: 'circ_hexagono_pitot',
-                    data: {
-                      l1: a === 1 ? 'x' : `${a}x`,
-                      l2: `${l2}`,
-                      l3: b === 1 ? 'x' : `${b}x`,
-                      l4: `${l4}`,
-                      l5: c === 1 ? 'x' : `${c}x`,
-                      l6: `${safeL6}`,
-                    },
-                  },
-                }
-              : {}),
             prompt: `En la figura, un hexágono convexo está circunscrito a una circunferencia. Sus lados alternos impares miden $${a === 1 ? 'x' : a + 'x'}\\text{ cm}$, $${b === 1 ? 'x' : b + 'x'}\\text{ cm}$ y $${c === 1 ? 'x' : c + 'x'}\\text{ cm}$, mientras que los lados pares miden $${l2}\\text{ cm}$, $${l4}\\text{ cm}$ y $${safeL6}\\text{ cm}$. Calcula $x$.`,
             answerNum: safeX,
             answerRaw: String(safeX),
@@ -3113,7 +3066,6 @@
         return {
           title: 'Cuerdas cruzadas en semicircunferencia',
           params: { r: 6 },
-          ...(level !== 'deco' ? { diagram: { type: 'circ_semicirc_cuerdas', data: { a: `${alpha}°`, b: '180°', x: 'x' } } } : {}),
           prompt: `En la semicircunferencia mostrada de diámetro $AB$, las cuerdas desde los extremos $A$ y $B$ se cruzan dejando un arco superior $\\widehat{CD}$ de medida $${alpha}^\\circ$. Calcula la medida del ángulo agudo $x$ formado en su intersección.`,
           answerNum: x,
           answerRaw: String(x),
@@ -3179,7 +3131,6 @@
             title: 'Tangente, secante y cuerdas secantes',
             unit: 'cm',
             params: { r: 6 },
-            ...(level !== 'deco' ? { diagram: { type: 'met_tangente_cuerdas', data: { pa: `${ab}`, ab: `${bc}`, pt: 'AT' } } } : {}),
             prompt: `En el gráfico adjunto, $AT$ es tangente a la circunferencia y la secante $ABCD$ es cortada en $C$ por la cuerda $TQ$. Si $AB = ${ab}\\text{ cm}$, $BC = ${bc}\\text{ cm}$, $TC = ${tc}\\text{ cm}$ y $CQ = ${cq}\\text{ cm}$, halla la longitud de $AT$.`,
             answerNum: sim.num,
             answerRaw: sim.raw,
@@ -3213,7 +3164,6 @@
         return {
           title: 'Ángulos exteriores con dos pares de secantes',
           params: { r: 6 },
-          ...(level !== 'deco' ? { diagram: { type: 'circ_dos_secantes', data: { alpha: `${k === 1 ? 'x' : k + 'x'}`, arco: `${arcMax}°` } } } : {}),
           prompt: `En la figura, dos pares de secantes determinan tres arcos consecutivos $\\widehat{AB} = ${arcMin}^\\circ$, $\\widehat{CD}$ y $\\widehat{EF} = ${arcMax}^\\circ$. Si el ángulo exterior entre los dos primeros arcos mide $x$ y entre los dos últimos mide $${k === 1 ? 'x' : k + 'x'}$, calcula $x$.`,
           answerNum: x,
           answerRaw: String(x),
@@ -3264,7 +3214,6 @@
             title: 'Rombo de 60° con cuatro sectores circulares',
             graphKey: 'cuadrilatero',
             params: { a: 2 * R, b: 2 * R, h: Math.round(R * Math.sqrt(3)) },
-            ...(level !== 'deco' ? { diagram: { type: 'area_rombo_4sectores', data: { L: `${2 * R} cm`, D: `${R} cm` } } } : {}),
             prompt: `En el rombo mostrado de lado $${2 * R}\\text{ cm}$ y ángulos interiores de $60^\\circ$ y $120^\\circ$, se trazan cuatro sectores circulares centrados en cada vértice de radio $${R}\\text{ cm}$. Calcula el área de la región central sombreada.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
@@ -3304,7 +3253,6 @@
             title: 'Región entre tres arcos en triángulo equilátero',
             graphKey: 'circunferencia',
             params: { r },
-            ...(level !== 'deco' ? { diagram: { type: 'area_tri_eq_sector', data: { r: `${r} cm` } } } : {}),
             prompt: `En la figura, las tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región sombreada entre ellas.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
@@ -3343,7 +3291,6 @@
         return {
           title: 'Triángulo equilátero menos sector de 60°',
           params: { r: 2 * r, r2: 0, angle: 60 },
-          ...(level !== 'deco' ? { diagram: { type: 'area_tri_eq_sector', data: { r: `${r} cm` } } } : {}),
           prompt: `En el gráfico adjunto, un triángulo equilátero tiene lado $2r = ${2 * r}\\text{ cm}$ y se recorta en uno de sus vértices un sector circular de radio $r = ${r}\\text{ cm}$ y $60^\\circ$. Calcula el área exacta de la región restante.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
@@ -3411,7 +3358,6 @@
             title: 'Semicírculo inscrito en triángulo',
             graphKey: 'triangulo_oblicuo',
             params: { a: ab, b: bc, c: ac },
-            ...(level !== 'deco' ? { diagram: { type: 'area_semicirc_tri', data: { a: `${ab} cm`, b: `${bc} cm` } } } : {}),
             prompt: `En el gráfico, un semicírculo cuyo diámetro está contenido en $AC$ es tangente a los lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$ de un triángulo $ABC$ de área $${S}\\text{ cm}^2$. Halla el área exacta del semicírculo.`,
             answerNum: (coefNum / coefDen) * Math.PI,
             answerRaw: rawAns,
@@ -3450,7 +3396,6 @@
           return {
             title: 'Círculo sombreado en sector circular de 60°',
             params: { r: R, r2: 0, angle: 60 },
-            ...(level !== 'deco' ? { diagram: { type: 'area_sector60_circ', data: { R: `${R} cm` } } } : {}),
             prompt: `En la figura, el círculo sombreado está inscrito en el sector circular de radio $R = ${R}\\text{ cm}$ y ángulo central $60^\\circ$. Calcula el área exacta del círculo.`,
             answerNum: coef * Math.PI,
             answerRaw: ansRaw,
@@ -3495,7 +3440,6 @@
         return {
           title: 'Franja en cuadrante circular con semicírculo',
           params: { r: 2 * r, r2: 0, angle: 90 },
-          ...(level !== 'deco' ? { diagram: { type: 'area_cuadrante_franja', data: { r: `${2 * r} cm` } } } : {}),
           prompt: `En el cuadrante circular $AOB$ mostrado de radio $2r = ${2 * r}\\text{ cm}$, se traza el semicírculo interior de diámetro $OB$ y la tangente horizontal superior. Calcula el área exacta de la región sombreada comprendida entre el arco mayor y el semicírculo.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
@@ -3551,7 +3495,6 @@
               unit: 'cm³',
               tex: 'S_{TOP} = \\frac{a^2\\sqrt{3}}{8},\\; V = a^3',
               params: { a },
-              ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_triangulo', data: { a: 'a' } } } : {}),
               prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, se unen los centros $T$, $O$ y $P$ de tres caras concurrentes en un mismo vértice. Si el área del triángulo $TOP$ es $${sTex}\\text{ cm}^2$, calcula el volumen del cubo.`,
               answerNum: vol,
               answerRaw: String(vol),
@@ -3592,7 +3535,6 @@
             unit: 'cm²',
             tex: 'S = \\frac{(a\\sqrt{2})^2\\sqrt{3}}{4} = \\frac{a^2\\sqrt{3}}{2}',
             params: { a },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_triangulo', data: { a: `${a} cm` } } } : {}),
             prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$ cuya arista mide $${a}\\text{ cm}$, calcula el área exacta del triángulo $\\triangle BEG$ formado al unir tres vértices no consecutivos dos a dos.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
@@ -3711,7 +3653,6 @@
             unit: 'cm²',
             tex: 'd = \\frac{a\\sqrt{6}}{2} \\implies A_T = 6a^2 = 4d^2',
             params: { a: Math.max(2, Math.round((2 * d) / Math.sqrt(6))) },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${d} cm` } } } : {}),
             prompt: `En un hexaedro regular $ABCD\\text{-}EFGH$, $O$ es el centro de la cara $CDHG$ y la distancia $AO$ mide $${d}\\text{ cm}$. Calcula el área total del hexaedro.`,
             answerNum: areaT,
             answerRaw: String(areaT),
@@ -3755,7 +3696,6 @@
             unit: 'cm³',
             tex: 'd = \\frac{a\\sqrt{6}}{2},\\; V = a^3',
             params: { a },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${k}√6 cm` } } } : {}),
             prompt: `En un cubo, la distancia desde el centro de una cara hasta un vértice de la cara opuesta mide $${dTex}\\text{ cm}$. Calcula el volumen del cubo.`,
             answerNum: vol,
             answerRaw: String(vol),
@@ -3794,7 +3734,6 @@
           unit: 'cm²',
           tex: 'd = \\frac{a\\sqrt{6}}{2},\\; A_T = 6a^2',
           params: { a },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_cubo_centro_cara', data: { a: 'a', d: `${k}√6 cm` } } } : {}),
           prompt: `En un hexaedro regular, la distancia del centro de una cara a un vértice de la cara opuesta es $${dTex}\\text{ cm}$. Halla el área total del hexaedro.`,
           answerNum: areaT,
           answerRaw: String(areaT),
@@ -3971,7 +3910,6 @@
             unit: 'cm³',
             tex: 'PQ = \\frac{a\\sqrt{2}}{2} = d \\implies V = \\frac{d^3}{3}',
             params: { a: aApprox },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_tetraedro_pq', data: { a: 'a', d: `${d} cm` } } } : {}),
             prompt: `En un tetraedro regular $A\\text{-}BCD$, $P$ y $Q$ son puntos medios de las aristas opuestas $AB$ y $CD$. Si $PQ = ${d}\\text{ cm}$, calcula el volumen exacto del tetraedro.`,
             answerNum: vol,
             answerRaw: String(vol),
@@ -4013,7 +3951,6 @@
           unit: 'cm³',
           tex: 'd = \\frac{a\\sqrt{2}}{2},\\; V = \\frac{a^3\\sqrt{2}}{12}',
           params: { a },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_tetraedro_pq', data: { a: 'a', d: `${3 * k}√2 cm` } } } : {}),
           prompt: `En un tetraedro regular $A\\text{-}BCD$, la distancia entre dos aristas opuestas (cruzadas) mide $${dTex}\\text{ cm}$. Calcula el volumen exacto del tetraedro.`,
           answerNum: coef * Math.sqrt(2),
           answerRaw: ansRaw,
@@ -4267,7 +4204,6 @@
             unit: 'cm³',
             tex: 'P_{\\text{base}} = 3a,\\; V = \\frac{a^2\\sqrt{3}}{4}\\cdot h',
             params: { n: 3, a, h },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_desarrollo', data: { h: `${h} cm`, D: `${D} cm` } } } : {}),
             prompt: `El desarrollo de la superficie lateral de un prisma triangular regular es un rectángulo de $${h}\\text{ cm}$ de altura cuya diagonal mide $${D}\\text{ cm}$. Calcula el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
@@ -4317,7 +4253,6 @@
             unit: 'cm³',
             tex: 'P_{\\text{base}} = 6a,\\; V = \\frac{3a^2\\sqrt{3}}{2}\\cdot h',
             params: { n: 6, a, h },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_desarrollo', data: { h: `${h} cm`, D: `${D} cm` } } } : {}),
             prompt: `Al desarrollar la superficie lateral de un prisma hexagonal regular se obtiene un rectángulo de $${h}\\text{ cm}$ de altura y $${D}\\text{ cm}$ de diagonal. Determina el volumen exacto del prisma.`,
             answerNum: coef * Math.sqrt(3),
             answerRaw: ansRaw,
@@ -4507,7 +4442,6 @@
             unit: 'cm³',
             tex: askPir ? 'V_{\\text{pir}} = \\frac{1}{3}abh' : 'V_{\\text{rest}} = V_{\\text{ort}} - \\frac{1}{3}V_{\\text{ort}} = \\frac{2}{3}abh',
             params: { n: 4, a: Math.round((a + b) / 2), h },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_ortoedro_piramide', data: { a: `${a} cm`, b: `${b} cm`, h: `${h} cm` } } } : {}),
             prompt: askPir
               ? `En la figura, dentro de un paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se inscribe una pirámide que comparte una base de $${a}\\times ${b}\\text{ cm}$ y tiene vértice en la cara opuesta. Calcula el volumen de la pirámide.`
               : `De un bloque paralelepípedo rectangular de dimensiones $${a}\\text{ cm} \\times ${b}\\text{ cm} \\times ${h}\\text{ cm}$ se talla y extrae la mayor pirámide posible que comparte la base de $${a}\\times ${b}\\text{ cm}$ y tiene la misma altura. ¿Qué volumen de material queda?`,
@@ -5369,7 +5303,6 @@
           unit: 'cm³',
           tex: 'AM = \\frac{L\\sqrt{5}}{2},\\; V = \\frac{AB\\cdot AC\\cdot L}{2}',
           params: { n: 3, a: L, h: L },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_prisma_punto_m', data: { h: `${L} cm`, D: `${halfL}√5 cm`, ab: `${catDado} cm` } } } : {}),
           prompt: `En un prisma triangular recto $ABC\\text{-}DEF$ ($m\\angle BAC = 90^\\circ$), la cara lateral $EBCF$ es un cuadrado de lado $L$ y $M$ es punto medio de $EF$. Si $${dadoName} = ${catDado}\\text{ cm}$ y $AM = ${amTex}\\text{ cm}$, calcula el volumen del prisma.`,
           answerNum: vol,
           answerRaw: String(vol),
@@ -5437,7 +5370,6 @@
           unit: 'cm²',
           tex: '\\left(\\frac{a}{2}\\right)^2 = n(m+n),\\; A_L = 2a(m+n)',
           params: { n: 4, a, h: hApprox },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_apotema_perp', data: { a: 'a', h: 'VO', ap: `${m}+${n}` } } } : {}),
           prompt: `En la pirámide cuadrangular regular mostrada de altura $VO$, la perpendicular trazada desde el centro $O$ de la base hacia la apotema de una cara lateral la divide en dos segmentos de longitudes $m = ${m}\\text{ cm}$ (desde el vértice $V$) y $n = ${n}\\text{ cm}$ (hacia la arista básica). Calcula el área lateral de la pirámide.`,
           answerNum: aLat,
           answerRaw: String(aLat),
@@ -5490,7 +5422,6 @@
             unit: 'cm',
             tex: 'V = \\frac{R^3\\sqrt{3}}{4}',
             params: { n: 3, a: Math.max(2, Math.round(R * Math.sqrt(3))), h: R },
-            ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_semiesfera', data: { r: 'h = R', R: 'R' } } } : {}),
             prompt: `Una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R$ (con base equilátera $\\triangle ABC$ en el círculo máximo y vértice $V$ en el polo). Si el volumen de la pirámide es $${volTex}\\text{ cm}^3$, halla el radio $R$ de la semiesfera.`,
             answerNum: R,
             answerRaw: String(R),
@@ -5534,7 +5465,6 @@
           unit: 'cm³',
           tex: 'l = R\\sqrt{3},\\; h = R,\\; V = \\frac{R^3\\sqrt{3}}{4}',
           params: { n: 3, a: Math.max(2, Math.round(R * Math.sqrt(3))), h: R },
-          ...(level !== 'deco' ? { diagram: { type: 'esp_piramide_semiesfera', data: { r: 'h = R', R: `${R} cm` } } } : {}),
           prompt: `En la figura, una pirámide triangular regular $V\\text{-}ABC$ está inscrita en una semiesfera de radio $R = ${R}\\text{ cm}$, de modo que su base equilátera $\\triangle ABC$ está inscrita en el círculo máximo y su vértice $V$ coincide con el polo de la semiesfera. Calcula el volumen exacto de la pirámide.`,
           answerNum: ansNum,
           answerRaw: ansRaw,
