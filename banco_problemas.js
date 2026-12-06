@@ -5160,190 +5160,152 @@
       },
     },
 
-    // ==================== 5. ÁREAS DE REGIONES PLANAS (4 plantillas PUCP) ====================
+    // ==================== PDF 3B: CAP. 3 Y 4 — ÁREAS DE REGIONES PLANAS (8 ARQUETIPOS MAESTROS) ====================
     {
-      tplId: 'pucp_area_razon_paralela',
+      tplId: 'pdf3_area_tri_heron_inradio',
       topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['paralela_razon', 'baricentro_ceviana'],
-      title: 'Relación de áreas por paralela y baricentro',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['heron_area', 'heron_inradio', 'rect_tangencia_mn', 'cuad_arcos_apd'],
+      title: 'Área triangular: Herón, inradio, tangencia y arcos',
       graphKey: 'triangulo_oblicuo',
-      unit: 'cm',
-      tex: '\\frac{A_1}{A_T} = \\left(\\frac{MN}{AC}\\right)^2',
+      unit: 'cm²',
+      tex: 'S = \\sqrt{p(p-a)(p-b)(p-c)},\\; r = \\frac{S}{p},\\; S = m \\cdot n',
       build({ isDeco, targetId }) {
-        if (targetId === 'baricentro_ceviana') {
-          const areaTotal = 6 * randInt(4, 20);
-          const areaBgc = areaTotal / 3;
-          const areaAgm = areaTotal / 6;
-          const askBgc = pickOne([true, false]);
-          const ans = askBgc ? areaBgc : areaAgm;
+        if (targetId === 'rect_tangencia_mn') {
+          const tuples = [];
+          for (let m = 2; m <= 10; m++) {
+            for (let n = m + 1; n <= 14; n++) {
+              if (tuples.length < 36) tuples.push({ m, n, area: m * n });
+            }
+          }
+          const { m, n, area } = pickOne(tuples);
           const opt = buildSmartOptions({
-            correctTex: String(ans),
-            correctRaw: String(ans),
-            correctNum: ans,
-            distractors: [areaTotal / 2, askBgc ? areaAgm : areaBgc, areaTotal / 4, ans + 4],
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [2 * area, Math.round(area / 2), m + n, area + m],
             unit: 'cm²',
           });
           return {
-            title: 'Reparto de áreas con el baricentro',
+            title: 'Área de triángulo rectángulo por segmentos de tangencia',
             unit: 'cm²',
-            params: { a: 7, b: 8, c: 9 },
-            prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, $G$ es el baricentro y $M$ es el punto medio de $BC$. Calcula el área de la región ${askBgc ? 'triangular $BGC$' : 'triangular $AGM$'}.`,
-            answerNum: ans,
-            answerRaw: String(ans),
+            graphKey: 'triangulo_rect',
+            params: { a: m + 2, b: n + 2, c: m + n },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_tri_heron',
+              data: { mode: 'rect_tangencia', m, n, mLabel: `${m}`, nLabel: `${n}` },
+            },
+            prompt: `La circunferencia inscrita en un triángulo rectángulo $ABC$ (recto en $B$) es tangente a la hipotenusa $AC$ en el punto $D$, determinando $AD = ${m}\\text{ cm}$ y $DC = ${n}\\text{ cm}$. Calcula el área de la región triangular $ABC$.`,
+            answerNum: area,
+            answerRaw: String(area),
             formulasUsed: [
-              { name: 'Reparto de áreas por las tres medianas', tex: 'A_{\\text{subtriángulo}} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas concurren en el baricentro $G$ y dividen al triángulo en $6$ regiones de igual área.' },
+              { name: 'Área por segmentos tangentes en la hipotenusa', tex: 'S_{\\triangle ABC} = AD \\cdot DC = m \\cdot n', note: 'Al expresar los catetos como $m + r$ y $n + r$, Pitágoras simplifica $\\frac{(m+r)(n+r)}{2}$ a $m\\cdot n$.' },
             ],
             steps: [
-              { title: 'Dividir el área total en $6$ partes iguales', text: `Al trazar las tres medianas hacia el baricentro $G$, cada una de las $6$ regiones elementales tiene área $\\frac{${areaTotal}}{6} = ${areaAgm}\\text{ cm}^2$.` },
-              { title: askBgc ? 'Reunir las regiones de $\\triangle BGC$' : 'Identificar la región $\\triangle AGM$', text: askBgc ? 'Como $GM$ es mediana de $\\triangle BGC$, este triángulo reúne $2$ de las $6$ regiones elementales (un tercio del total):' : 'El triángulo $AGM$ corresponde directamente a una sola de las $6$ regiones elementales:' },
-              { title: 'Calcular el área pedida', text: 'Evaluamos la fracción del área total:', tex: askBgc ? `A_{\\triangle BGC} = \\frac{${areaTotal}}{3} = ${ans}\\text{ cm}^2` : `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${ans}\\text{ cm}^2` },
+              { title: 'Relacionar $r$ con $m$ y $n$ por Pitágoras', text: 'Los catetos miden $m + r$ y $n + r$, y la hipotenusa es $m + n$. Al expandir $(m+r)^2 + (n+r)^2 = (m+n)^2$ se obtiene $r^2 + (m+n)r = mn$.' },
+              { title: 'Calcular el área directamente', text: `Sustituimos $m = ${m}$ y $n = ${n}$ en $S = m\\cdot n$:`, tex: `S = ${m} \\cdot ${n} = ${area}\\text{ cm}^2` },
             ],
-            tip: 'Ten siempre presente el mapa de sextos del baricentro: cada triángulo pequeño vale $S/6$ y los tres grandes ($AGB, BGC, AGC$) valen $S/3$ cada uno.',
-            hint: `Las 3 medianas dividen el área en 6 partes iguales de ${areaAgm} cm² → pedido = ${ans} cm².`,
+            tip: 'Fórmula estrella PUCP: el área de todo triángulo rectángulo equivale al producto de los dos segmentos que deja el incírculo sobre la hipotenusa ($S = m\\cdot n$).',
+            hint: `S = m · n = ${m} · ${n} = ${area} cm².`,
             ...opt,
           };
         }
 
-        const m = randInt(1, 5);
-        const n = m + randInt(1, 4);
-        const p = m * m;
-        const q = n * n - p;
-        const ac = n * randInt(2, 6);
-        const mn = (ac * m) / n;
-        const rawDistractors = [
-          Math.max(1, Math.round((ac * p) / (p + q))),
-          ac - mn,
-          Math.round((ac * n) / (m + n)),
-          mn + 2,
-          mn + 4,
-          Math.max(1, mn - 1),
-          mn + 1,
-        ].filter((v) => Number.isFinite(v) && v > 0 && v !== mn);
-        const opt = buildSmartOptions({
-          correctTex: String(mn),
-          correctRaw: String(mn),
-          correctNum: mn,
-          distractors: rawDistractors,
-          unit: 'cm',
-        });
-        return {
-          title: 'Paralela que divide un triángulo en razón de áreas',
-          params: { a: ac, b: ac + 2, c: ac + 3 },
-          prompt: isDeco
-            ? `Una lámina triangular $ABC$ de base $AC = ${ac}\\text{ cm}$ se corta mediante un segmento $MN \\parallel AC$ ($M \\in AB, N \\in BC$) de manera que el triángulo superior $MBN$ y el trapecio inferior $AMNC$ tienen áreas en relación de $${p}$ a $${q}$. ¿Cuánto mide $MN$?`
-            : `En un triángulo $ABC$ donde $AC = ${ac}\\text{ cm}$, se traza $MN \\parallel AC$ ($M \\in AB, N \\in BC$) dividiendo al triángulo en dos regiones cuyas áreas están en relación de $${p}$ a $${q}$ (de arriba hacia abajo). Calcula $MN$.`,
-          answerNum: mn,
-          answerRaw: String(mn),
-          formulasUsed: [
-            { name: 'Relación de áreas en triángulos semejantes', tex: '\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\left(\\frac{MN}{AC}\\right)^2', note: 'Cuando dos figuras son semejantes, la razón de sus áreas es el cuadrado de la razón de sus lados homólogos.' },
-          ],
-          steps: [
-            { title: 'Comparar con el área TOTAL (no con el trapecio)', text: `El triángulo superior $\\triangle MBN$ y el trapecio inferior no son semejantes; debemos comparar $\\triangle MBN$ con el triángulo completo $\\triangle ABC$, cuya área proporcional es $${p} + ${q} = ${p + q}$:`, tex: `\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\frac{${p}}{${p} + ${q}} = \\frac{${p}}{${p + q}}` },
-            { title: 'Igualar al cuadrado de la razón de lados', text: 'Como $MN \\parallel AC$, tenemos $\\triangle MBN \\sim \\triangle ABC$, por lo que tomamos raíz cuadrada a la razón de áreas:', tex: `\\left(\\frac{MN}{${ac}}\\right)^2 = \\frac{${p}}{${p + q}} \\implies \\frac{MN}{${ac}} = \\frac{${m}}{${n}}` },
-            { title: 'Despejar $MN$', text: `Multiplicamos por $${ac}$:`, tex: `MN = ${ac} \\cdot \\frac{${m}}{${n}} = ${mn}\\text{ cm}` },
-          ],
-          tip: 'Error clásico PUCP: dividir $p$ entre $q$ en vez de $p$ entre $(p+q)$. La semejanza siempre compara parte superior entre el TOTAL.',
-          hint: `(MN/${ac})² = ${p}/${p + q} → MN/${ac} = ${m}/${n} → MN = ${mn} cm.`,
-          ...opt,
-        };
-      },
-    },
+        if (targetId === 'cuad_arcos_apd') {
+          const ks = [];
+          for (let k = 2; k <= 14; k++) ks.push(k);
+          const k = pickOne(ks);
+          const a = 2 * k;
+          const coef = k * k;
+          const texAns = `${coef}\\sqrt{3}`;
+          const rawAns = `${coef}√3`;
+          const numAns = coef * Math.sqrt(3);
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: `${2 * coef}\\sqrt{3}`, raw: `${2 * coef}√3`, num: 2 * numAns },
+              { tex: `${4 * coef}\\sqrt{3}`, raw: `${4 * coef}√3`, num: 4 * numAns },
+              { tex: String(2 * coef), raw: String(2 * coef), num: 2 * coef },
+              { tex: `${coef + 2}\\sqrt{3}`, raw: `${coef + 2}√3`, num: (coef + 2) * Math.sqrt(3) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Triángulo equilátero formado por arcos en un cuadrado',
+            unit: 'cm²',
+            graphKey: 'cuadrilatero',
+            params: { a, b: a, h: a },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_tri_heron',
+              data: { mode: 'cuad_arcos', a, aLabel: `${a}` },
+            },
+            prompt: `En un cuadrado $ABCD$ de lado $a = ${a}\\text{ cm}$, se trazan dos arcos de circunferencia de radio $${a}\\text{ cm}$ con centros en $A$ y $D$, los cuales se cortan en el punto interior $P$. Calcula el área de la región triangular sombreada $APD$.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Triángulo equilátero $APD$', tex: 'AP = PD = AD = a', note: 'Como $P$ pertenece a ambos arcos de radio $a$, los tres lados miden $a$.' },
+              { name: 'Área del triángulo equilátero', tex: 'S = \\frac{a^2\\sqrt{3}}{4}', note: 'Área en función del lado $a$.' },
+            ],
+            steps: [
+              { title: 'Identificar el triángulo equilátero $APD$', text: `Por radio de ambos arcos, $AP = a$ y $DP = a$, y como $AD = a$, $\\triangle APD$ es equilátero de lado $${a}\\text{ cm}$.` },
+              { title: 'Calcular su área', text: 'Aplicamos $\\frac{a^2\\sqrt{3}}{4}$:', tex: `S = \\frac{(${a})^2\\sqrt{3}}{4} = ${texAns}\\text{ cm}^2` },
+            ],
+            tip: 'Al trazar arcos desde dos vértices adyacentes del cuadrado con radio igual al lado, el punto de corte forma un triángulo equilátero exacto.',
+            hint: `ΔAPD equilátero de lado ${a} → S = (${a}²√3)/4 = ${rawAns} cm².`,
+            ...opt,
+          };
+        }
 
-    {
-      tplId: 'pucp_area_heron_inradio',
-      topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['heron_area', 'inradio_tri', 'area_agm'],
-      title: 'Área triangular, Herón e inradio',
-      graphKey: 'triangulo_oblicuo',
-      unit: 'cm²',
-      tex: 'S = \\sqrt{p(p-a)(p-b)(p-c)},\\; r = \\frac{S}{p}',
-      build({ targetId }) {
-        const fam = pickOne([
-          { sides: [13, 14, 15], area: 84, p: 21 },
-          { sides: [9, 10, 17], area: 36, p: 18 },
-          { sides: [11, 13, 20], area: 66, p: 22 },
-          { sides: [4, 13, 15], area: 24, p: 16 },
-        ]);
+        // 'heron_area' o 'heron_inradio'
+        const herons = [
+          { s: [13, 14, 15], area: 84, p: 21 },
+          { s: [5, 12, 13], area: 30, p: 15 },
+          { s: [8, 15, 17], area: 60, p: 20 },
+          { s: [7, 24, 25], area: 84, p: 28 },
+          { s: [9, 10, 17], area: 36, p: 18 },
+          { s: [17, 25, 26], area: 204, p: 34 },
+          { s: [15, 20, 25], area: 150, p: 30 },
+        ];
+        const fam = pickOne(herons);
         const k = randInt(1, 3);
-        const a = fam.sides[0] * k;
-        const b = fam.sides[1] * k;
-        const c = fam.sides[2] * k;
+        const c = fam.s[0] * k; // AB
+        const b = fam.s[1] * k; // AC
+        const a = fam.s[2] * k; // BC
         const p = fam.p * k;
         const S = fam.area * k * k;
 
-        if (targetId === 'inradio_tri') {
-          const g = gcd(S, p);
-          const texAns = formatFrac(S, p);
-          const rawAns = g === p ? String(S / p) : `${S / g}/${p / g}`;
+        if (targetId === 'heron_inradio') {
+          const rVal = S / p;
           const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: S / p,
-            distractors: [
-              { tex: formatFrac(S, 2 * p), raw: formatFracRaw(S, 2 * p), num: S / (2 * p) },
-              { tex: formatFrac(2 * S, p), raw: formatFracRaw(2 * S, p), num: (2 * S) / p },
-              { tex: formatFrac(3 * S, p), raw: formatFracRaw(3 * S, p), num: (3 * S) / p },
-              { tex: formatFrac(S, 3 * p), raw: formatFracRaw(S, 3 * p), num: S / (3 * p) },
-              { tex: String(Math.max(1, Math.round(S / p) + 2)), raw: String(Math.max(1, Math.round(S / p) + 2)), num: Math.max(1, Math.round(S / p) + 2) },
-            ],
+            correctTex: String(rVal),
+            correctRaw: String(rVal),
+            correctNum: rVal,
+            distractors: [2 * rVal, rVal + 2, Math.max(1, rVal - 1), p],
             unit: 'cm',
           });
           return {
-            title: 'Inradio desde los lados del triángulo',
+            title: 'Inradio de un triángulo por fórmula de Herón',
             unit: 'cm',
             params: { a, b, c },
-            prompt: `Los lados de un triángulo miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$. Calcula el radio de la circunferencia inscrita en dicho triángulo.`,
-            answerNum: S / p,
-            answerRaw: rawAns,
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_tri_heron',
+              data: { mode: 'heron', showIncircle: true, a, b, c, abLabel: `${c}`, bcLabel: `${a}`, acLabel: `${b}`, rLabel: 'x' },
+            },
+            prompt: `En un triángulo $ABC$ cuyos lados miden $AB = ${c}\\text{ cm}$, $BC = ${a}\\text{ cm}$ y $AC = ${b}\\text{ cm}$, calcula el inradio $x$ de la circunferencia inscrita.`,
+            answerNum: rVal,
+            answerRaw: String(rVal),
             formulasUsed: [
-              { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Donde $p = \\frac{a + b + c}{2}$ es el semiperímetro del triángulo.' },
-              { name: 'Área en función del inradio', tex: 'S = p \\cdot r', note: 'Donde $r$ es el radio de la circunferencia inscrita (inradio).' },
+              { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Donde $p = \\frac{a+b+c}{2}$ es el semiperímetro.' },
+              { name: 'Inradio $r$', tex: 'S = p \\cdot r \\implies r = \\frac{S}{p}', note: 'Relación entre área, semiperímetro e inradio.' },
             ],
             steps: [
-              { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
-              { title: 'Hallar el área $S$ por Herón', text: 'Sustituimos $p$ y las diferencias $(p - a)$, $(p - b)$, $(p - c)$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
-              { title: 'Despejar el inradio $r$', text: 'Dividimos el área total $S$ entre el semiperímetro $p$:', tex: `r = \\frac{S}{p} = \\frac{${S}}{${p}} = ${texAns}\\text{ cm}` },
+              { title: 'Calcular $p$ y el área $S$ por Herón', text: `El semiperímetro es $p = \\frac{${c} + ${a} + ${b}}{2} = ${p}\\text{ cm}$:`, tex: `S = \\sqrt{${p}(${p - c})(${p - a})(${p - b})} = ${S}\\text{ cm}^2` },
+              { title: 'Despejar el inradio $x$', text: 'Dividimos $S$ entre $p$:', tex: `x = \\frac{${S}}{${p}} = ${rVal}\\text{ cm}` },
             ],
-            tip: 'En la fórmula $S = p\\cdot r$, usa el SEMIPERÍMETRO $p$, nunca el perímetro completo $2p$.',
-            hint: `p = ${p} cm, S = ${S} cm² → r = S/p = ${rawAns} cm.`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'area_agm') {
-          const g = gcd(S, 6);
-          const texAns = formatFrac(S, 6);
-          const rawAns = g === 6 ? String(S / 6) : `${S / g}/${6 / g}`;
-          const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: S / 6,
-            distractors: [
-              { tex: formatFrac(S, 3), raw: formatFracRaw(S, 3), num: S / 3 },
-              { tex: formatFrac(S, 2), raw: formatFracRaw(S, 2), num: S / 2 },
-              { tex: String(S), raw: String(S), num: S },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Área parcial con baricentro desde los lados',
-            params: { a, b, c },
-            prompt: `En un triángulo $ABC$ de lados $AB = ${a}\\text{ cm}$, $BC = ${b}\\text{ cm}$ y $AC = ${c}\\text{ cm}$, $G$ es el baricentro y $M$ el punto medio de $BC$. Halla el área del triángulo $AGM$.`,
-            answerNum: S / 6,
-            answerRaw: rawAns,
-            formulasUsed: [
-              { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Calcula el área total $S$ a partir de los tres lados y el semiperímetro $p$.' },
-              { name: 'Fracción de área del baricentro', tex: 'A_{\\triangle AGM} = \\frac{S}{6}', note: 'El triángulo formado por un vértice, el baricentro $G$ y el punto medio del lado opuesto equivale a un sexto del área total.' },
-            ],
-            steps: [
-              { title: 'Hallar el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
-              { title: 'Calcular el área total $\\triangle ABC$', text: 'Aplicamos Herón con los tres factores $(p - \\text{lado})$:', tex: `S = \\sqrt{${p}(${p - a})(${p - b})(${p - c})} = ${S}\\text{ cm}^2` },
-              { title: 'Tomar la sexta parte para $\\triangle AGM$', text: 'Como $AM$ es mediana y $G$ divide la mediana en razón $2:1$, $\\triangle AGM$ es $\\frac{1}{6}$ del área total:', tex: `A_{\\triangle AGM} = \\frac{${S}}{6} = ${texAns}\\text{ cm}^2` },
-            ],
-            tip: 'Combina Herón para el total con la regla de sextos del baricentro; nunca intentes hallar la longitud de la mediana $AM$ manualmente.',
-            hint: `S_total = ${S} cm² → A(ΔAGM) = ${S}/6 = ${rawAns} cm².`,
+            tip: 'En $S = p\\cdot r$, usa siempre el semiperímetro $p$ (la mitad del perímetro), nunca $2p$.',
+            hint: `p = ${p}, S = ${S} → x = ${S}/${p} = ${rVal} cm.`,
             ...opt,
           };
         }
@@ -5356,78 +5318,431 @@
           unit: 'cm²',
         });
         return {
-          title: 'Área de un triángulo dados sus tres lados',
+          title: 'Área triangular por fórmula de Herón',
+          unit: 'cm²',
           params: { a, b, c },
-          prompt: `Calcula el área de un triángulo cuyos lados miden $${a}\\text{ cm}$, $${b}\\text{ cm}$ y $${c}\\text{ cm}$.`,
+          diagram: isDeco ? null : {
+            type: 'pdf3_area_tri_heron',
+            data: { mode: 'heron', showIncircle: false, a, b, c, abLabel: `${c}`, bcLabel: `${a}`, acLabel: `${b}` },
+          },
+          prompt: `Calcula el área de la región triangular $ABC$ sombreada cuyos lados miden $AB = ${c}\\text{ cm}$, $BC = ${a}\\text{ cm}$ y $AC = ${b}\\text{ cm}$.`,
           answerNum: S,
           answerRaw: String(S),
           formulasUsed: [
-            { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Donde $a, b, c$ son los tres lados y $p = \\frac{a + b + c}{2}$ es el semiperímetro.' },
+            { name: 'Fórmula de Herón', tex: 'S = \\sqrt{p(p - a)(p - b)(p - c)}', note: 'Con $p = \\frac{a+b+c}{2}$.' },
           ],
           steps: [
-            { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${a} + ${b} + ${c}}{2} = ${p}\\text{ cm}` },
-            { title: 'Calcular los tres factores $(p - \\text{lado})$', text: `Restamos cada lado de $${p}$: $${p} - ${a} = ${p - a}$, $${p} - ${b} = ${p - b}$ y $${p} - ${c} = ${p - c}$.` },
-            { title: 'Extraer la raíz cuadrada del producto', text: 'Agrupamos los factores cuadrados antes de multiplicar:', tex: `S = \\sqrt{${p} \\cdot ${p - a} \\cdot ${p - b} \\cdot ${p - c}} = ${S}\\text{ cm}^2` },
+            { title: 'Calcular el semiperímetro $p$', text: 'Sumamos los tres lados y dividimos entre $2$:', tex: `p = \\frac{${c} + ${a} + ${b}}{2} = ${p}\\text{ cm}` },
+            { title: 'Aplicar Herón', text: 'Evaluamos la raíz cuadrada:', tex: `S = \\sqrt{${p}(${p - c})(${p - a})(${p - b})} = ${S}\\text{ cm}^2` },
           ],
-          tip: 'No multipliques los cuatro números de golpe: factorízalos en cuadrados perfectos dentro de la raíz para calcular en segundos.',
-          hint: `p = ${p} cm → S = √(${p}·${p - a}·${p - b}·${p - c}) = ${S} cm².`,
+          tip: 'Factoriza en cuadrados dentro de la raíz antes de multiplicar para ahorrar tiempo.',
+          hint: `p = ${p} → S = ${S} cm².`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_area_cuadrangulares',
+      tplId: 'pdf3_area_cuad_rombo_trap',
       topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'deco'],
-      targets: ['rect_perim_diag', 'rombo_perim_inradio'],
-      title: 'Áreas cuadrangulares',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['trapecio_notable_area', 'rombo_perim_diag', 'rombo_perim_inradio'],
+      title: 'Área de trapecio notable y rombo',
       graphKey: 'cuadrilatero',
-      unit: 'm²',
-      tex: 'S_{\\text{rect}} = \\frac{(P/2)^2 - d^2}{2}',
+      unit: 'cm²',
+      tex: 'S_{\\text{trap}} = \\frac{B + b}{2}\\cdot h,\\; S_{\\text{rombo}} = \\frac{d_1\\cdot d_2}{2} = L\\cdot 2r',
       build({ isDeco, targetId }) {
         if (targetId === 'rombo_perim_inradio') {
-          const L = randInt(5, 18);
-          const perim = 4 * L;
-          const D = randInt(4, Math.max(5, L - 1));
-          const area = L * D;
+          const tuples = [];
+          for (let L = 6; L <= 20; L += 2) {
+            for (let r = 2; r <= Math.floor((L - 1) / 2); r++) {
+              if (tuples.length < 36) tuples.push({ L, perim: 4 * L, r, area: L * 2 * r });
+            }
+          }
+          const { L, perim, r, area } = pickOne(tuples);
           const opt = buildSmartOptions({
             correctTex: String(area),
             correctRaw: String(area),
             correctNum: area,
-            distractors: [Math.round(area / 2), 2 * area, perim * D, area + L],
-            unit: 'm²',
+            distractors: [Math.round(area / 2), 2 * area, perim * r, area + L],
+            unit: 'cm²',
           });
           return {
             title: 'Área de un rombo por perímetro e inradio',
-            params: { a: L, b: L, h: D },
-            prompt: isDeco
-              ? `Un mosaico con forma de rombo tiene $${perim}\\text{ m}$ de perímetro y contiene en su interior una circunferencia tangente a sus cuatro lados de $${D}\\text{ m}$ de diámetro. ¿Cuál es el área del mosaico?`
-              : `Un rombo tiene un perímetro de $${perim}\\text{ m}$ y el diámetro de su circunferencia inscrita mide $${D}\\text{ m}$. Calcula el área del rombo.`,
+            unit: 'cm²',
+            params: { a: L, b: L, h: 2 * r },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_trap_rombo',
+              data: { mode: 'rombo', subMode: 'inradio', L, r, lLabel: `${L}`, rLabel: `${r}` },
+            },
+            prompt: `Un rombo $ABCD$ tiene un perímetro de $${perim}\\text{ cm}$ y el radio de su circunferencia inscrita mide $r = ${r}\\text{ cm}$. Calcula el área del rombo.`,
             answerNum: area,
             answerRaw: String(area),
             formulasUsed: [
-              { name: 'Perímetro del rombo', tex: '2p = 4L', note: 'Los cuatro lados del rombo tienen igual longitud $L$.' },
-              { name: 'Área del rombo (base por altura)', tex: 'S = L \\cdot h = L \\cdot D', note: 'La altura del rombo coincide con el diámetro $D = 2r$ de la circunferencia inscrita.' },
+              { name: 'Perímetro y altura del rombo', tex: 'L = \\frac{P}{4},\\; h = 2r', note: 'La altura del rombo equivale al diámetro $2r$ del incírculo.' },
+              { name: 'Área del rombo', tex: 'S = L \\cdot 2r = p \\cdot r', note: 'Base por altura.' },
             ],
             steps: [
-              { title: 'Hallar el lado $L$ del rombo', text: `Dividimos el perímetro total $${perim}\\text{ m}$ entre $4$:`, tex: `L = \\frac{${perim}}{4} = ${L}\\text{ m}` },
-              { title: 'Identificar la altura del rombo', text: `Al ser tangente a los cuatro lados paralelos dos a dos, el diámetro de la circunferencia inscrita ($D = ${D}\\text{ m}$) es exactamente la altura $h$ del rombo.` },
-              { title: 'Multiplicar base por altura', text: 'Calculamos el área como paralelogramo (base $\\times$ altura):', tex: `S = L \\cdot D = ${L} \\cdot ${D} = ${area}\\text{ m}^2` },
+              { title: 'Hallar el lado $L$ y la altura $2r$', text: `Dividimos el perímetro entre $4$: $L = \\frac{${perim}}{4} = ${L}\\text{ cm}$, y la altura es $h = 2(${r}) = ${2 * r}\\text{ cm}$.` },
+              { title: 'Calcular el área', text: 'Multiplicamos base por altura:', tex: `S = ${L} \\cdot ${2 * r} = ${area}\\text{ cm}^2` },
             ],
-            tip: 'En cualquier cuadrilátero circunscrito también se cumple $S = p\\cdot r$, que en el rombo equivale a $2L \\cdot \\frac{D}{2} = L\\cdot D$.',
-            hint: `Lado L = ${perim}/4 = ${L} m, altura = ${D} m → Área = ${area} m².`,
+            tip: 'En todo polígono circunscrito se cumple $S = p\\cdot r$. En el rombo, $p = 2L$, así que $S = 2Lr$.',
+            hint: `L = ${L}, h = ${2 * r} → S = ${area} cm².`,
             ...opt,
           };
         }
 
-        const [a0, b0, c0] = pickOne([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]);
-        const k = randInt(1, 4);
-        const a = k * a0;
-        const b = k * b0;
-        const d = k * c0;
-        const perim = 2 * (a + b);
-        const area = a * b;
+        if (targetId === 'rombo_perim_diag') {
+          const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+          const tuples = [];
+          for (const [a0, b0, c0] of triples) {
+            for (let k = 1; k <= 4; k++) {
+              const d1 = 2 * k * a0;
+              const d2 = 2 * k * b0;
+              const L = k * c0;
+              tuples.push({ d1, d2, L, perim: 4 * L, area: (d1 * d2) / 2 });
+            }
+          }
+          const { d1, d2, L, perim, area } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [2 * area, L * d1, L * d2, area + perim],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Área de un rombo por perímetro y una diagonal',
+            unit: 'cm²',
+            params: { a: L, b: L, h: d1 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_trap_rombo',
+              data: { mode: 'rombo', subMode: 'diag', d1, d2, lLabel: `${L}`, d1Label: `${d1 / 2}`, d2Label: `${d2 / 2}` },
+            },
+            prompt: `Un rombo $ABCD$ tiene un perímetro de $${perim}\\text{ cm}$ y una de sus diagonales mide $${d1}\\text{ cm}$. Calcula el área del rombo.`,
+            answerNum: area,
+            answerRaw: String(area),
+            formulasUsed: [
+              { name: 'Pitágoras en las semidiagonales', tex: '\\left(\\frac{d_1}{2}\\right)^2 + \\left(\\frac{d_2}{2}\\right)^2 = L^2', note: 'Las diagonales del rombo son perpendiculares y se bisecan.' },
+              { name: 'Área del rombo', tex: 'S = \\frac{d_1 \\cdot d_2}{2}', note: 'Semiproducto de las dos diagonales.' },
+            ],
+            steps: [
+              { title: 'Hallar el lado $L$ y la otra diagonal $d_2$', text: `El lado mide $L = \\frac{${perim}}{4} = ${L}\\text{ cm}$ y la semidiagonal dada es $${d1 / 2}\\text{ cm}$. Por Pitágoras, $\\frac{d_2}{2} = \\sqrt{${L}^2 - ${d1 / 2}^2} = ${d2 / 2}\\text{ cm} \\implies d_2 = ${d2}\\text{ cm}$.` },
+              { title: 'Calcular el área del rombo', text: 'Aplicamos el semiproducto de diagonales:', tex: `S = \\frac{${d1} \\cdot ${d2}}{2} = ${area}\\text{ cm}^2` },
+            ],
+            tip: 'Aplica Pitágoras con la MITAD de las diagonales y el lado $L$ del rombo.',
+            hint: `L = ${L}, d₂/2 = ${d2 / 2} → S = (${d1}·${d2})/2 = ${area} cm².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'trapecio_notable_area'
+        const tuples = [];
+        for (let b = 4; b <= 10; b += 2) {
+          for (let L = 4; L <= 12; L += 2) {
+            const angA = pickOne([30, 60]);
+            const proj = angA === 60 ? L / 2 : (L * Math.sqrt(3)) / 2;
+            const B = b + Math.ceil(proj) + randInt(2, 6);
+            if ((B + b) % 2 === 0 && B > b + proj + 0.5 && tuples.length < 36) {
+              const med = (B + b) / 2;
+              if (angA === 30) {
+                const h = L / 2;
+                tuples.push({ b, B, L, angA, area: med * h, texAns: String(med * h), rawAns: String(med * h), numAns: med * h });
+              } else {
+                const coef = med * (L / 2);
+                tuples.push({ b, B, L, angA, area: coef * Math.sqrt(3), texAns: `${coef}\\sqrt{3}`, rawAns: `${coef}√3`, numAns: coef * Math.sqrt(3) });
+              }
+            }
+          }
+        }
+        const { b, B, L, angA, texAns, rawAns, numAns } = pickOne(tuples);
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: numAns,
+          distractors: angA === 30
+            ? [2 * numAns, Math.max(2, numAns - L), ((B + b) * L) / 2, numAns + b]
+            : [
+                { tex: String(Math.round(numAns / Math.sqrt(3))), raw: String(Math.round(numAns / Math.sqrt(3))), num: numAns / Math.sqrt(3) },
+                { tex: `${2 * Math.round(numAns / Math.sqrt(3))}\\sqrt{3}`, raw: `${2 * Math.round(numAns / Math.sqrt(3))}√3`, num: 2 * numAns },
+                { tex: `${Math.round(numAns / Math.sqrt(3))}\\sqrt{2}`, raw: `${Math.round(numAns / Math.sqrt(3))}√2`, num: (numAns / Math.sqrt(3)) * Math.SQRT2 },
+                { tex: `${Math.round(numAns / Math.sqrt(3)) + 4}\\sqrt{3}`, raw: `${Math.round(numAns / Math.sqrt(3)) + 4}√3`, num: (numAns / Math.sqrt(3) + 4) * Math.sqrt(3) },
+              ],
+          unit: 'cm²',
+        });
+        return {
+          title: `Área de trapecio con ángulo notable de ${angA}°`,
+          unit: 'cm²',
+          graphKey: 'trapecio',
+          params: { B, b, h: Math.max(3, Math.round(L * Math.sin((angA * Math.PI) / 180))) },
+          diagram: isDeco ? null : {
+            type: 'pdf3_area_trap_rombo',
+            data: { mode: 'trapecio', b, B, L, angA, bLabel: `${b}`, BLabel: `${B}`, lLabel: `${L}` },
+          },
+          prompt: `En un trapecio $ABCD$ ($BC \\parallel AD$), las bases miden $BC = ${b}\\text{ cm}$ y $AD = ${B}\\text{ cm}$, el lado lateral mide $AB = ${L}\\text{ cm}$ y $m\\angle BAD = ${angA}^\\circ$. Calcula el área de la región trapezoidal.`,
+          answerNum: numAns,
+          answerRaw: rawAns,
+          formulasUsed: [
+            { name: 'Altura por triángulo notable', tex: `h = AB \\sin ${angA}^\\circ`, note: 'Al bajar la altura desde $B$ sobre $AD$.' },
+            { name: 'Área del trapecio', tex: 'S = \\frac{B + b}{2} \\cdot h', note: 'Semisuma de las bases por la altura.' },
+          ],
+          steps: [
+            { title: 'Hallar la altura $h$', text: `En el triángulo rectángulo formado en $A$ con ángulo $${angA}^\\circ$:`, tex: `h = ${L}\\sin ${angA}^\\circ = ${angA === 30 ? L / 2 : `${L / 2}\\sqrt{3}`}\\text{ cm}` },
+            { title: 'Calcular el área del trapecio', text: 'Multiplicamos la mediana $\\frac{B+b}{2}$ por $h$:', tex: `S = \\frac{${B} + ${b}}{2} \\cdot ${angA === 30 ? L / 2 : `${L / 2}\\sqrt{3}`} = ${texAns}\\text{ cm}^2` },
+          ],
+          tip: 'Para hallar el área de un trapecio con ángulo notable, baja la altura desde el vértice superior y usa el triángulo notable de $30^\\circ\\text{--}60^\\circ$.',
+          hint: `h = ${angA === 30 ? L / 2 : `${L / 2}√3`} → S = ${rawAns} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_area_cuadrado_sombreado',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['intermedio', 'avanzado'],
+      targets: ['cuad_equi_sombreado', 'octogono_pucp_2020', 'trapecio_rect_tri_interior'],
+      title: 'Regiones sombreadas en cuadrado, octógono y trapecio',
+      graphKey: 'cuadrilatero',
+      unit: 'cm²',
+      tex: 'S = k(3 - \\sqrt{3}),\\; S = 2R^2(\\sqrt{3} + 1),\\; S_{\\triangle PCD} = \\frac{Bp + bq}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'octogono_pucp_2020') {
+          const Rvals = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+          const R = pickOne(Rvals);
+          const coef = 2 * R * R;
+          const texAns = `${coef}(\\sqrt{3} + 1)`;
+          const rawAns = `${coef}(√3 + 1)`;
+          const numAns = coef * (Math.sqrt(3) + 1);
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: `${R * R}(\\sqrt{3} + 1)`, raw: `${R * R}(√3 + 1)`, num: R * R * (Math.sqrt(3) + 1) },
+              { tex: `${coef}(\\sqrt{3} + 2)`, raw: `${coef}(√3 + 2)`, num: coef * (Math.sqrt(3) + 2) },
+              { tex: `${2 * coef}(\\sqrt{3} + 1)`, raw: `${2 * coef}(√3 + 1)`, num: 2 * numAns },
+              { tex: `${coef}\\sqrt{3}`, raw: `${coef}√3`, num: coef * Math.sqrt(3) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Cuadrado inscrito y cuatro triángulos equiláteros exteriores',
+            unit: 'cm²',
+            graphKey: 'poligono',
+            params: { n: 8, a: R },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_cuad_somb',
+              data: { mode: 'octogono_pucp', rLabel: `${R}` },
+            },
+            prompt: `Un cuadrado está inscrito en una circunferencia de radio $R = ${R}\\text{ cm}$. Sobre cada uno de sus cuatro lados se construye hacia el exterior un triángulo equilátero. Calcula el área total de la región poligonal sombreada.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Área del cuadrado inscrito', tex: 'A_{\\square} = 2R^2', note: 'Con diagonal $2R$, el lado mide $L = R\\sqrt{2}$ y el área es $L^2 = 2R^2$.' },
+              { name: 'Área de los $4$ triángulos equiláteros', tex: '4\\cdot\\frac{L^2\\sqrt{3}}{4} = L^2\\sqrt{3} = 2R^2\\sqrt{3}', note: 'La suma de los $4$ triángulos equiláteros de lado $L$ equivale a $L^2\\sqrt{3}$.' },
+            ],
+            steps: [
+              { title: 'Calcular el área del cuadrado inscrito', text: `Con radio $R = ${R}\\text{ cm}$, el lado del cuadrado es $L = ${R}\\sqrt{2}\\text{ cm}$ y su área vale:`, tex: `A_{\\square} = (${R}\\sqrt{2})^2 = ${2 * R * R}\\text{ cm}^2` },
+              { title: 'Sumar los $4$ triángulos equiláteros exteriores', text: 'Los $4$ triángulos equiláteros suman $L^2\\sqrt{3} = 2R^2\\sqrt{3}$:', tex: `S = ${2 * R * R} + ${2 * R * R}\\sqrt{3} = ${texAns}\\text{ cm}^2` },
+            ],
+            tip: 'Atajo elegante: $4$ triángulos equiláteros de lado $L$ siempre suman $L^2\\sqrt{3}$, así que el área total es $L^2(\\sqrt{3} + 1)$ con $L^2 = 2R^2$.',
+            hint: `L² = 2R² = ${2 * R * R} → S = ${rawAns} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'trapecio_rect_tri_interior') {
+          const tuples = [];
+          for (let b = 4; b <= 10; b += 2) {
+            for (let B = b + 2; B <= 16; B += 2) {
+              for (let p = 2; p <= 8; p++) {
+                for (let q = 2; q <= 8; q++) {
+                  const num = B * p + b * q;
+                  if (num % 2 === 0 && tuples.length < 36) {
+                    tuples.push({ b, B, p, q, area: num / 2 });
+                  }
+                }
+              }
+            }
+          }
+          const { b, B, p, q, area } = pickOne(tuples);
+          const totalTrap = ((B + b) * (p + q)) / 2;
+          const opt = buildSmartOptions({
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [totalTrap, totalTrap - area, Math.round((b * p + B * q) / 2), area + 4],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Triángulo interior en trapecio rectángulo',
+            unit: 'cm²',
+            graphKey: 'trapecio',
+            params: { B, b, h: p + q },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_cuad_somb',
+              data: { mode: 'trap_rect_tri', b, B, p, q, bLabel: `${b}`, BLabel: `${B}`, pLabel: `${p}`, qLabel: `${q}` },
+            },
+            prompt: `En un trapecio rectángulo $ABCD$ (recto en $A$ y $B$), se ubica un punto $P$ sobre $AB$ tal que $BP = ${p}\\text{ cm}$ y $PA = ${q}\\text{ cm}$. Si las bases miden $BC = ${b}\\text{ cm}$ y $AD = ${B}\\text{ cm}$, calcula el área del triángulo sombreado $PCD$.`,
+            answerNum: area,
+            answerRaw: String(area),
+            formulasUsed: [
+              { name: 'Resta de áreas al trapecio rectángulo', tex: 'S_{\\triangle PCD} = S_{ABCD} - S_{\\triangle PBC} - S_{\\triangle PAD} = \\frac{B\\cdot p + b\\cdot q}{2}', note: 'Al restar los dos triángulos rectángulos laterales $\\frac{bp}{2}$ y $\\frac{Bq}{2}$ del trapecio $\\frac{(B+b)(p+q)}{2}$.' },
+            ],
+            steps: [
+              { title: 'Calcular el área del trapecio y de los triángulos laterales', text: `El trapecio tiene altura $${p + q}\\text{ cm}$ y área $\\frac{${B}+${b}}{2}(${p + q}) = ${totalTrap}\\text{ cm}^2$. Los triángulos rectángulos $PBC$ y $PAD$ tienen áreas $\\frac{${b}\\cdot${p}}{2}$ y $\\frac{${B}\\cdot${q}}{2}$.` },
+              { title: 'Restar para obtener $\\triangle PCD$', text: 'Simplificando algebraicamente resulta $\\frac{Bp + bq}{2}$:', tex: `S_{\\triangle PCD} = \\frac{${B}\\cdot${p} + ${b}\\cdot${q}}{2} = ${area}\\text{ cm}^2` },
+            ],
+            tip: 'En todo trapecio rectángulo, el área del triángulo $PCD$ con $P$ en el lado recto es simplemente $\\frac{B\\cdot BP + b\\cdot PA}{2}$ (productos cruzados).',
+            hint: `S = (${B}·${p} + ${b}·${q})/2 = ${area} cm².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'cuad_equi_sombreado'
+        const ks = [];
+        for (let k = 2; k <= 24; k++) ks.push(k);
+        const k = pickOne(ks);
+        const texAns = `${k}(3 - \\sqrt{3})`;
+        const rawAns = `${k}(3 - √3)`;
+        const numAns = k * (3 - Math.sqrt(3));
+        const opt = buildSmartOptions({
+          correctTex: texAns,
+          correctRaw: rawAns,
+          correctNum: numAns,
+          distractors: [
+            { tex: `${k}(4 - \\sqrt{3})`, raw: `${k}(4 - √3)`, num: k * (4 - Math.sqrt(3)) },
+            { tex: `${2 * k}(3 - \\sqrt{3})`, raw: `${2 * k}(3 - √3)`, num: 2 * numAns },
+            { tex: `${k}(2 - \\sqrt{3})`, raw: `${k}(2 - √3)`, num: k * (2 - Math.sqrt(3)) },
+            { tex: `${k}\\sqrt{3}`, raw: `${k}√3`, num: k * Math.sqrt(3) },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Región sombreada en cuadrado con triángulo equilátero interior',
+          unit: 'cm²',
+          params: { a: 8, b: 8, h: 8 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_area_cuad_somb',
+            data: { mode: 'cuad_eq', sLabel: `${k}` },
+          },
+          prompt: `En un cuadrado $ABCD$, se construye hacia el interior el triángulo equilátero $CDE$. Si el área de la región triangular $BCE$ es $S = ${k}\\text{ cm}^2$, calcula el área de la región sombreada $ABED$.`,
+          answerNum: numAns,
+          answerRaw: rawAns,
+          formulasUsed: [
+            { name: 'Altura de $\\triangle BCE$ respecto a $BC$', tex: 'S_{\\triangle BCE} = \\frac{a \\cdot (a/2)}{2} = \\frac{a^2}{4}', note: 'Como $E$ está en la mediatriz de $CD$, su distancia al lado $BC$ es $\\frac{a}{2}$.' },
+            { name: 'Área del cuadrado y de $\\triangle CDE$', tex: 'A_{\\square} = a^2 = 4S,\\; A_{\\triangle CDE} = \\frac{a^2\\sqrt{3}}{4} = S\\sqrt{3}', note: 'Restamos $\\triangle CDE$ y $\\triangle BCE$ del cuadrado.' },
+          ],
+          steps: [
+            { title: 'Relacionar $S = A_{\\triangle BCE}$ con el lado $a$ del cuadrado', text: `Como $\\triangle CDE$ es equilátero, la altura desde $E$ hacia $BC$ mide $\\frac{a}{2}$, por lo que $S = \\frac{a(a/2)}{2} = \\frac{a^2}{4} = ${k}\\text{ cm}^2$, es decir, el cuadrado completo mide $a^2 = ${4 * k}\\text{ cm}^2$.` },
+            { title: 'Restar $\\triangle CDE$ y $\\triangle BCE$', text: `El triángulo equilátero $\\triangle CDE$ mide $\\frac{a^2\\sqrt{3}}{4} = ${k}\\sqrt{3}\\text{ cm}^2$:`, tex: `A_{ABED} = ${4 * k} - ${k}\\sqrt{3} - ${k} = ${texAns}\\text{ cm}^2` },
+          ],
+          tip: 'Como $E$ está sobre la mediatriz de $CD$, su distancia al lado $BC$ siempre es $a/2$, lo que hace $A_{\\triangle BCE} = \\frac{a^2}{4}$ sin importar la orientación.',
+          hint: `Cuadrado = 4(${k}), ΔCDE = ${k}√3, ΔBCE = ${k} → ${rawAns} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_area_terreno_deco',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
+      targets: ['terreno_perim_diag_deco', 'talento_2020_perpend_deco', 'rect_razon_diag'],
+      title: 'Áreas de terrenos rectangulares y aplicaciones DECO',
+      graphKey: 'cuadrilatero',
+      unit: 'm²',
+      tex: 'S = \\frac{(P/2)^2 - d^2}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'talento_2020_perpend_deco') {
+          const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+          const tuples = [];
+          for (const [a0, b0, c0] of triples) {
+            for (let k = 1; k <= 4; k++) {
+              const m = k * a0;
+              const n = k * b0;
+              const diag = k * c0;
+              tuples.push({ m, n, diag, area: m * n });
+            }
+          }
+          const { m, n, diag, area } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [Math.round(area / 2), 2 * area, diag * m, area + diag],
+            unit: 'm²',
+          });
+          return {
+            title: 'Lote rectangular dividido por senderos perpendiculares (DECO)',
+            unit: 'm²',
+            params: { a: m, b: n, h: n },
+            diagram: null,
+            prompt: `Un parque rectangular $ABCD$ tiene una vereda diagonal de longitud $BD = ${diag}\\text{ m}$ y la suma de su largo y ancho es $${m + n}\\text{ m}$. Calcula el área del parque.`,
+            answerNum: area,
+            answerRaw: String(area),
+            formulasUsed: [
+              { name: 'Binomio y Pitágoras', tex: 'S = \\frac{(a + b)^2 - d^2}{2}', note: 'Permite hallar $ab$ directamente.' },
+            ],
+            steps: [
+              { title: 'Aplicar $(a+b)^2 = a^2 + b^2 + 2S$', text: `Con $a + b = ${m + n}\\text{ m}$ y $d = ${diag}\\text{ m}$:`, tex: `S = \\frac{(${m + n})^2 - ${diag}^2}{2} = \\frac{${(m + n) ** 2} - ${diag * diag}}{2} = ${area}\\text{ m}^2` },
+            ],
+            tip: 'Siempre que conozcas $a+b$ y la diagonal $d$ de un rectángulo, usa $\\frac{(a+b)^2 - d^2}{2}$.',
+            hint: `(${m + n}² − ${diag}²)/2 = ${area} m².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'rect_razon_diag') {
+          const ratios = [[3, 4, 5], [5, 12, 13], [8, 15, 17]];
+          const tuples = [];
+          for (const [p, q, r] of ratios) {
+            for (let k = 2; k <= 8; k++) {
+              tuples.push({ p, q, k, d: k * r, a: k * p, b: k * q, area: k * k * p * q });
+            }
+          }
+          const { p, q, d, area } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: String(area),
+            correctRaw: String(area),
+            correctNum: area,
+            distractors: [Math.round(area / 2), 2 * area, d * p, area + d],
+            unit: 'm²',
+          });
+          return {
+            title: 'Área rectangular por razón de lados y diagonal',
+            unit: 'm²',
+            params: { a: p * 2, b: q * 2, h: q * 2 },
+            diagram: null,
+            prompt: `Las dimensiones de una cancha rectangular están en la razón de $${p}$ a $${q}$, y su diagonal mide $${d}\\text{ m}$. Calcula el área de la cancha.`,
+            answerNum: area,
+            answerRaw: String(area),
+            formulasUsed: [
+              { name: 'Proporcionalidad y Pitágoras', tex: '(pk)^2 + (qk)^2 = d^2', note: 'Despejamos la constante de proporcionalidad $k$.' },
+            ],
+            steps: [
+              { title: 'Hallar la constante $k$', text: `Con lados ${p}k y ${q}k:`, tex: `(${p}k)^2 + (${q}k)^2 = ${d}^2 \\implies ${p * p + q * q}k^2 = ${d * d} \\implies k = ${Math.round(d / Math.hypot(p, q))}` },
+              { title: 'Calcular el área $S = pqk^2$', text: 'Multiplicamos ambos lados:', tex: `S = (${p}k)(${q}k) = ${area}\\text{ m}^2` },
+            ],
+            tip: 'Reconoce las ternas pitagóricas $(3,4,5)$, $(5,12,13)$, $(8,15,17)$ para hallar $k$ mentalmente.',
+            hint: `k = ${Math.round(d / Math.hypot(p, q))} → S = ${area} m².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'terreno_perim_diag_deco'
+        const triples = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+        const tuples = [];
+        for (const [a0, b0, c0] of triples) {
+          for (let k = 1; k <= 5; k++) {
+            const a = k * a0;
+            const b = k * b0;
+            const d = k * c0;
+            tuples.push({ a, b, d, perim: 2 * (a + b), area: a * b });
+          }
+        }
+        const { a, b, d, perim, area } = pickOne(tuples);
         const opt = buildSmartOptions({
           correctTex: String(area),
           correctRaw: String(area),
@@ -5436,163 +5751,622 @@
           unit: 'm²',
         });
         return {
-          title: 'Área rectangular desde perímetro y diagonal',
+          title: isDeco ? 'Terreno cercado con diagonal (DECO)' : 'Área rectangular desde perímetro y diagonal',
+          unit: 'm²',
           params: { a, b, h: b },
-          prompt: isDeco
-            ? `Un terreno rectangular está cercado con $${perim}\\text{ m}$ de malla y un camino diagonal lo cruza de esquina a esquina midiendo $${d}\\text{ m}$. ¿Cuál es el área del terreno?`
-            : `El perímetro de un rectángulo mide $${perim}\\text{ m}$ y su diagonal mide $${d}\\text{ m}$. Calcula el área de la región rectangular.`,
+          diagram: null,
+          prompt: `Un terreno rectangular está cercado con $${perim}\\text{ m}$ de malla y un camino diagonal lo cruza de esquina a esquina midiendo $${d}\\text{ m}$. Calcula el área del terreno.`,
           answerNum: area,
           answerRaw: String(area),
           formulasUsed: [
-            { name: 'Perímetro y Pitágoras en el rectángulo', tex: 'a + b = \\frac{P}{2},\\quad a^2 + b^2 = d^2', note: 'Donde $a, b$ son los lados del rectángulo, $P$ el perímetro y $d$ la diagonal.' },
-            { name: 'Identidad del binomio al cuadrado', tex: '(a + b)^2 = a^2 + b^2 + 2ab', note: 'Permite despejar directamente el área $S = ab$ sin hallar los lados por separado.' },
+            { name: 'Identidad del área rectangular', tex: 'S = \\frac{(P/2)^2 - d^2}{2}', note: 'Se deduce de $(a+b)^2 = a^2 + b^2 + 2ab$.' },
           ],
           steps: [
-            { title: 'Obtener el semiperímetro $a + b$ y $a^2 + b^2$', text: 'Dividimos el perímetro entre $2$ y aplicamos Pitágoras con la diagonal:', tex: `a + b = \\frac{${perim}}{2} = ${a + b},\\quad a^2 + b^2 = ${d}^2 = ${d * d}` },
-            { title: 'Elevar $(a + b)$ al cuadrado', text: 'Usamos el producto notable $(a + b)^2 = (a^2 + b^2) + 2S$ para hacer aparecer $2S = 2ab$:', tex: `${(a + b) * (a + b)} = ${d * d} + 2S` },
-            { title: 'Despejar el área $S$', text: 'Restamos y dividimos entre $2$:', tex: `S = \\frac{${(a + b) * (a + b)} - ${d * d}}{2} = ${area}\\text{ m}^2` },
+            { title: 'Obtener el semiperímetro $a + b$', text: `Dividimos el perímetro entre $2$: $a + b = \\frac{${perim}}{2} = ${a + b}\\text{ m}$.` },
+            { title: 'Despejar $S = ab$', text: 'Aplicamos la identidad del binomio:', tex: `S = \\frac{${a + b}^2 - ${d}^2}{2} = \\frac{${(a + b) ** 2} - ${d * d}}{2} = ${area}\\text{ m}^2` },
           ],
-          tip: 'No pierdas tiempo resolviendo ecuaciones cuadráticas para hallar $a$ y $b$: con $(a+b)^2 - (a^2+b^2) = 2S$ sale en 15 segundos.',
-          hint: `(a+b)² − (a²+b²) = 2S → (${a + b}² − ${d}²)/2 = ${area} m².`,
+          tip: 'No necesitas resolver ecuación cuadrática: usa directo $\\frac{(P/2)^2 - d^2}{2}$.',
+          hint: `(${a + b}² − ${d}²)/2 = ${area} m².`,
+          ...opt,
+        };
+      },
+    },
+
+    // Cap. 4: Relación de Áreas y Área de Regiones Circulares (5–8)
+    {
+      tplId: 'pdf3_rel_areas_baricentro',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['baricentro_abg_agm', 'paralela_razon_areas', 'romboide_pm_pmd'],
+      title: 'Relación de áreas: baricentro, paralela y romboide',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'cm²',
+      tex: 'A_{\\triangle AGM} = \\frac{S}{6},\\; \\frac{A_1}{A_T} = \\left(\\frac{MN}{AC}\\right)^2,\\; A_{\\triangle PMD} = \\frac{A_{ABCD}}{12}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'paralela_razon_areas') {
+          const tuples = [];
+          for (let m = 1; m <= 5; m++) {
+            for (let n = m + 1; n <= 8; n++) {
+              const p = m * m;
+              const q = n * n - p;
+              for (let k = 2; k <= 5; k++) {
+                const ac = n * k;
+                const mn = m * k;
+                if (tuples.length < 36) tuples.push({ m, n, p, q, ac, mn });
+              }
+            }
+          }
+          const { m, n, p, q, ac, mn } = pickOne(tuples);
+          const rawDistractors = [
+            Math.max(1, Math.round((ac * p) / (p + q))),
+            ac - mn,
+            Math.round((ac * n) / (m + n)),
+            mn + 3,
+          ].filter((v) => Number.isFinite(v) && v > 0 && v !== mn);
+          const opt = buildSmartOptions({
+            correctTex: String(mn),
+            correctRaw: String(mn),
+            correctNum: mn,
+            distractors: rawDistractors,
+            unit: 'cm',
+          });
+          return {
+            title: 'Paralela que divide un triángulo en razón de áreas',
+            unit: 'cm',
+            params: { a: ac, b: ac + 2, c: ac + 3 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_rel_baricentro',
+              data: { mode: 'paralela', p, q, mnLabel: 'x', acLabel: `${ac}`, topLabel: `${p}S`, botLabel: `${q}S` },
+            },
+            prompt: `En un triángulo $ABC$ donde $AC = ${ac}\\text{ cm}$, se traza $MN \\parallel AC$ ($M \\in AB, N \\in BC$) de modo que el área de $\\triangle MBN$ es $${p}S$ y el área del trapecio $AMNC$ es $${q}S$. Calcula $MN = x$.`,
+            answerNum: mn,
+            answerRaw: String(mn),
+            formulasUsed: [
+              { name: 'Relación de áreas en semejanza', tex: '\\frac{A_{\\triangle MBN}}{A_{\\triangle ABC}} = \\left(\\frac{MN}{AC}\\right)^2', note: 'Compara el triángulo superior contra el triángulo TOTAL ($pS + qS$).' },
+            ],
+            steps: [
+              { title: 'Sumar las áreas para obtener el total', text: `El área total $\\triangle ABC$ es $${p}S + ${q}S = ${p + q}S$.` },
+              { title: 'Tomar raíz cuadrada a la razón de áreas', text: 'Igualamos las razones:', tex: `\\left(\\frac{x}{${ac}}\\right)^2 = \\frac{${p}}{${p + q}} \\implies \\frac{x}{${ac}} = \\frac{${m}}{${n}} \\implies x = ${mn}\\text{ cm}` },
+            ],
+            tip: 'Error clásico: comparar contra $qS$ en vez de $(p+q)S$. Siempre divide entre el triángulo TOTAL.',
+            hint: `(x/${ac})² = ${p}/${p + q} → x = ${mn} cm.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'romboide_pm_pmd') {
+          const ks = [];
+          for (let k = 2; k <= 24; k++) ks.push(k);
+          const pmd = pickOne(ks);
+          const total = 12 * pmd;
+          const askTotal = pickOne([true, false]);
+          const ans = askTotal ? total : pmd;
+          const opt = buildSmartOptions({
+            correctTex: String(ans),
+            correctRaw: String(ans),
+            correctNum: ans,
+            distractors: [askTotal ? 6 * pmd : total / 6, askTotal ? 8 * pmd : total / 8, ans + 4, Math.max(2, ans - 2)],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Relación de áreas en romboide con punto medio',
+            unit: 'cm²',
+            graphKey: 'cuadrilatero',
+            params: { a: 10, b: 6, h: 5 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_rel_baricentro',
+              data: { mode: 'romboide_pm' },
+            },
+            prompt: askTotal
+              ? `En un paralelogramo $ABCD$, $M$ es el punto medio de $CD$ y el segmento $AM$ corta a la diagonal $BD$ en $P$. Si el área de la región triangular sombreada $PMD$ mide $${pmd}\\text{ cm}^2$, calcula el área total del paralelogramo $ABCD$.`
+              : `En un paralelogramo $ABCD$ de área $${total}\\text{ cm}^2$, $M$ es el punto medio de $CD$ y el segmento $AM$ corta a la diagonal $BD$ en $P$. Calcula el área del triángulo sombreado $PMD$.`,
+            answerNum: ans,
+            answerRaw: String(ans),
+            formulasUsed: [
+              { name: 'Baricentro de $\\triangle ACD$', tex: 'A_{\\triangle PMD} = \\frac{A_{\\triangle ACD}}{6} = \\frac{A_{ABCD}}{12}', note: 'El punto $P$ es baricentro de $\\triangle ACD$ (o por semejanza $\\triangle PMD \\sim \\triangle PBA$ en razón $1:2$).' },
+            ],
+            steps: [
+              { title: 'Identificar la fracción del paralelogramo', text: `La diagonal $BD$ divide el paralelogramo en dos mitades iguales ($A_{\\triangle ABD} = A_{\\triangle BCD} = S/2$). Por semejanza $\\triangle PMD \\sim \\triangle PBA$ de razón $1:2$, se obtiene $A_{\\triangle PMD} = \\frac{1}{12}A_{ABCD}$.` },
+              { title: 'Calcular el área pedida', text: 'Aplicamos el factor $12$:', tex: askTotal ? `A_{ABCD} = 12(${pmd}) = ${total}\\text{ cm}^2` : `A_{\\triangle PMD} = \\frac{${total}}{12} = ${pmd}\\text{ cm}^2` },
+            ],
+            tip: 'En todo paralelogramo, unir un vértice con el punto medio del lado opuesto y cortar la diagonal genera un triángulo pequeño de área $\\frac{1}{12}$ del total.',
+            hint: `A(ΔPMD) = A(ABCD)/12 → ${ans} cm².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'baricentro_abg_agm'
+        const areaTotal = 6 * randInt(4, 24);
+        const subMode = pickOne(['agm', 'abg']);
+        const ans = subMode === 'agm' ? areaTotal / 6 : areaTotal / 3;
+        const opt = buildSmartOptions({
+          correctTex: String(ans),
+          correctRaw: String(ans),
+          correctNum: ans,
+          distractors: [areaTotal / 2, subMode === 'agm' ? areaTotal / 3 : areaTotal / 6, areaTotal / 4, ans + 3],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Reparto de áreas por el baricentro',
+          unit: 'cm²',
+          params: { a: 8, b: 9, c: 10 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_rel_baricentro',
+            data: { mode: 'baricentro', subMode },
+          },
+          prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, las tres medianas concurren en el baricentro $G$ ($M$ es punto medio de $BC$). Calcula el área de la región sombreada ${subMode === 'agm' ? '$\\triangle AGM$' : '$\\triangle ABG$'}.`,
+          answerNum: ans,
+          answerRaw: String(ans),
+          formulasUsed: [
+            { name: 'Regla de sextos del baricentro', tex: 'A_{\\triangle AGM} = \\frac{S}{6},\\; A_{\\triangle ABG} = \\frac{S}{3}', note: 'Las $3$ medianas dividen el triángulo en $6$ regiones equivalentes.' },
+          ],
+          steps: [
+            { title: 'Dividir entre $6$', text: `Cada una de las $6$ regiones elementales vale $\\frac{${areaTotal}}{6} = ${areaTotal / 6}\\text{ cm}^2$.` },
+            { title: 'Evaluar la región sombreada', text: subMode === 'agm' ? '$\\triangle AGM$ es $1$ sexto del total:' : '$\\triangle ABG$ reúne $2$ sextos (un tercio del total):', tex: `S_{\\text{somb}} = ${ans}\\text{ cm}^2` },
+          ],
+          tip: 'Las $3$ medianas parten al triángulo en $6$ triángulos de igual área ($S/6$).',
+          hint: `${subMode === 'agm' ? 'S/6' : 'S/3'} = ${ans} cm².`,
           ...opt,
         };
       },
     },
 
     {
-      tplId: 'pucp_area_circulares',
+      tplId: 'pdf3_rel_terreno_deco_cevianas',
       topic: 'Áreas de Regiones Planas',
       levels: ['esencial', 'intermedio', 'avanzado', 'deco'],
-      targets: ['circ_en_sector60', 'equiv_circ_sector', 'tres_arcos_eq'],
-      title: 'Áreas de regiones circulares y sombreadas',
-      graphKey: 'sector_circular',
-      unit: 'cm²',
-      tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}',
+      targets: ['terreno_baricentro_deco', 'jardin_sector_equiv_deco', 'mediana_ceviana_razon'],
+      title: 'Relación de áreas, cevianas y equivalencias DECO',
+      graphKey: 'triangulo_oblicuo',
+      unit: 'm²',
+      tex: '\\frac{A_1}{A_2} = \\frac{b_1}{b_2},\\; \\pi r^2 = \\frac{\\pi R^2\\theta}{360^\\circ}',
       build({ isDeco, targetId }) {
-        if (targetId === 'equiv_circ_sector') {
-          const theta = pickOne([40, 45, 60, 72, 90, 120]);
-          const ratio = 360 / theta; // exact integer: 9, 8, 6, 5, 4, 3
-          const m = randInt(2, 6);
-          const sim = simplifySqrt(ratio);
-          const R = m * sim.coef;
-          // Wait: pi * r^2 = pi * R^2 / ratio -> R = r * sqrt(ratio) -> better give R and ask r, or pick r and ratio square (40°->9, 90°->4)!
-          // Let's pick theta from [40, 90] for clean integer r, or give R = k * ratio and ask r = k * sqrt(ratio) cleanly via simplifySqrt!
-          const rVal = m;
-          const sqR = rVal * rVal * ratio;
-          const simR = simplifySqrt(sqR);
-          const rRaw = simR.rad === 1 ? String(simR.coef) : (simR.coef === 1 ? `√${simR.rad}` : `${simR.coef}√${simR.rad}`);
+        if (targetId === 'mediana_ceviana_razon') {
+          const tuples = [];
+          for (let p = 1; p <= 6; p++) {
+            for (let q = 1; q <= 6; q++) {
+              if (p !== q && tuples.length < 36) tuples.push({ p, q });
+            }
+          }
+          const { p, q } = pickOne(tuples);
+          // AM mediana -> A(ABM) = S/2; BD ceviana en razón p:q -> A(ABD) = S*p/(p+q) -> razón A(ABD)/A(ABM) = 2p/(p+q)
+          const num = 2 * p;
+          const den = p + q;
+          const g = gcd(num, den);
+          const texAns = formatFrac(num, den);
+          const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
           const opt = buildSmartOptions({
-            correctTex: simR.tex,
-            correctRaw: rRaw,
-            correctNum: simR.num,
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: num / den,
             distractors: [
-              { tex: String(rVal * ratio), raw: String(rVal * ratio), num: rVal * ratio },
-              { tex: simplifySqrt(rVal * ratio).tex, raw: simplifySqrt(rVal * ratio).raw, num: Math.sqrt(rVal * ratio) },
-              { tex: String(rVal + ratio), raw: String(rVal + ratio), num: rVal + ratio },
-              { tex: simplifySqrt(rVal * rVal * (ratio + 2)).tex, raw: simplifySqrt(rVal * rVal * (ratio + 2)).raw, num: Math.sqrt(rVal * rVal * (ratio + 2)) },
-              { tex: String(rVal * (ratio + 1)), raw: String(rVal * (ratio + 1)), num: rVal * (ratio + 1) },
+              { tex: formatFrac(p, den), raw: formatFracRaw(p, den), num: p / den },
+              { tex: formatFrac(p, q), raw: formatFracRaw(p, q), num: p / q },
+              { tex: formatFrac(den, num), raw: formatFracRaw(den, num), num: den / num },
+              { tex: formatFrac(2 * q, den), raw: formatFracRaw(2 * q, den), num: (2 * q) / den },
             ],
-            unit: 'cm',
+            unit: '',
           });
           return {
-            title: 'Equivalencia entre círculo y sector circular',
-            unit: 'cm',
-            params: { r: Math.max(4, Math.round(simR.num)), r2: 0, angle: theta },
-            prompt: `Un sector circular de ángulo central $${theta}^\\circ$ tiene la misma área que un círculo de $${rVal}\\text{ cm}$ de radio. Calcula el radio $R$ del sector circular.`,
-            answerNum: simR.num,
-            answerRaw: rRaw,
+            title: 'Razón de áreas entre ceviana y mediana',
+            unit: '',
+            params: { a: 8, b: 9, c: 10 },
+            diagram: null,
+            prompt: `En un triángulo $ABC$, se traza la mediana $AM$ ($M \\in BC$) y la ceviana $BD$ ($D \\in AC$) tal que $\\frac{AD}{DC} = \\frac{${p}}{${q}}$. Calcula la razón entre el área de $\\triangle ABD$ y el área de $\\triangle ABM$.`,
+            answerNum: num / den,
+            answerRaw: rawAns,
             formulasUsed: [
-              { name: 'Área del sector circular', tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}', note: 'Donde $R$ es el radio del sector y $\\theta$ su ángulo central en grados.' },
-              { name: 'Área del círculo', tex: 'A_{\\text{círculo}} = \\pi r^2', note: 'Dos figuras son equivalentes cuando tienen exactamente la misma área.' },
+              { name: 'Relación de áreas por bases', tex: '\\frac{A_{\\triangle ABD}}{A_{\\triangle ABC}} = \\frac{AD}{AC},\\; A_{\\triangle ABM} = \\frac{A_{\\triangle ABC}}{2}', note: 'Triángulos de igual altura tienen áreas proporcionales a sus bases.' },
             ],
             steps: [
-              { title: 'Igualar ambas áreas', text: `Planteamos la equivalencia entre el área del sector de radio $R$ y el círculo de radio $r = ${rVal}\\text{ cm}$:`, tex: `\\frac{\\pi R^2 \\cdot ${theta}^\\circ}{360^\\circ} = \\pi (${rVal})^2` },
-              { title: 'Simplificar $\\pi$ y la fracción angular', text: `Como $\\frac{${theta}^\\circ}{360^\\circ} = \\frac{1}{${ratio}}$, multiplicamos por $${ratio}$ para despejar $R^2$:`, tex: `R^2 = ${ratio} \\cdot ${rVal * rVal} = ${sqR}` },
-              { title: 'Extraer y simplificar la raíz', text: 'Tomamos raíz cuadrada positiva:', tex: `R = \\sqrt{${sqR}} = ${simR.tex}\\text{ cm}` },
+              { title: 'Expresar ambas áreas en función de $S = A_{\\triangle ABC}$', text: `Como $AM$ es mediana, $A_{\\triangle ABM} = \\frac{S}{2}$. Como $\\frac{AD}{AC} = \\frac{${p}}{${p + q}}$, se tiene $A_{\\triangle ABD} = \\frac{${p}}{${p + q}}S$.` },
+              { title: 'Dividir ambas expresiones', text: 'Simplificamos $S$:', tex: `\\frac{A_{\\triangle ABD}}{A_{\\triangle ABM}} = \\frac{${p}/${p + q}}{1/2} = \\frac{${num}}{${den}}${g > 1 ? ` = ${texAns}` : ''}` },
             ],
-            tip: 'En geometría PUCP, "figuras equivalentes" significa igual ÁREA (no igual perímetro).',
-            hint: `R²/${ratio} = ${rVal}² → R = √${sqR} = ${rRaw} cm.`,
+            tip: 'Asigna un área total cómoda (como $S = 2(p+q)$) para trabajar con números enteros sin fracciones.',
+            hint: `(${p}/${p + q}) / (1/2) = ${rawAns}.`,
             ...opt,
           };
         }
 
-        if (targetId === 'tres_arcos_eq') {
-          const r = 2 * randInt(2, 8);
-          const coef = (r * r) / 2;
-          const coefR3 = r * r;
-          const ansTex = `${coef}(2\\sqrt{3} - \\pi)`;
-          const ansRaw = `${coef}(2√3 - π)`;
-          const ansNum = coefR3 * (Math.sqrt(3) - Math.PI / 2);
+        if (targetId === 'jardin_sector_equiv_deco') {
+          const thetas = [40, 45, 60, 72, 90, 120];
+          const tuples = [];
+          for (const theta of thetas) {
+            const ratio = 360 / theta;
+            for (let r = 2; r <= 7; r++) {
+              const sqR = r * r * ratio;
+              const simR = simplifySqrt(sqR);
+              tuples.push({ theta, ratio, r, sqR, simR });
+            }
+          }
+          const { theta, ratio, r, sqR, simR } = pickOne(tuples);
+          const opt = buildSmartOptions({
+            correctTex: simR.tex,
+            correctRaw: simR.raw,
+            correctNum: simR.num,
+            distractors: [
+              { tex: String(r * ratio), raw: String(r * ratio), num: r * ratio },
+              { tex: simplifySqrt(r * ratio).tex, raw: simplifySqrt(r * ratio).raw, num: Math.sqrt(r * ratio) },
+              { tex: String(r + ratio), raw: String(r + ratio), num: r + ratio },
+              { tex: String(Math.round(simR.num) + 3), raw: String(Math.round(simR.num) + 3), num: Math.round(simR.num) + 3 },
+            ],
+            unit: 'm',
+          });
+          return {
+            title: isDeco ? 'Jardín en sector circular equivalente a círculo (DECO)' : 'Equivalencia entre círculo y sector circular',
+            unit: 'm',
+            graphKey: 'sector_circular',
+            params: { r: Math.max(4, Math.round(simR.num)), r2: 0, angle: theta },
+            diagram: null,
+            prompt: `Un jardín con forma de sector circular de ángulo central $${theta}^\\circ$ tiene la misma área que una pileta circular de $${r}\\text{ m}$ de radio. Calcula el radio $R$ del jardín.`,
+            answerNum: simR.num,
+            answerRaw: simR.raw,
+            formulasUsed: [
+              { name: 'Equivalencia de áreas', tex: '\\frac{\\pi R^2\\theta}{360^\\circ} = \\pi r^2', note: 'Igualamos el área del sector con la del círculo.' },
+            ],
+            steps: [
+              { title: 'Simplificar $\\pi$ y la fracción angular', text: `Como $\\frac{${theta}^\\circ}{360^\\circ} = \\frac{1}{${ratio}}$, resulta $\\frac{R^2}{${ratio}} = ${r}^2$:` },
+              { title: 'Despejar $R$', text: 'Extraemos la raíz cuadrada:', tex: `R = \\sqrt{${sqR}} = ${simR.tex}\\text{ m}` },
+            ],
+            tip: 'En problemas DECO, "equivalente" significa misma ÁREA.',
+            hint: `R² = ${ratio}·${r}² = ${sqR} → R = ${simR.raw} m.`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'terreno_baricentro_deco'
+        const areaTotal = 6 * randInt(5, 25);
+        const areaAgm = areaTotal / 6;
+        const opt = buildSmartOptions({
+          correctTex: String(areaAgm),
+          correctRaw: String(areaAgm),
+          correctNum: areaAgm,
+          distractors: [areaTotal / 3, areaTotal / 2, areaTotal / 4, areaAgm + 5],
+          unit: 'm²',
+        });
+        return {
+          title: 'Parcela triangular dividida por medianas (DECO)',
+          unit: 'm²',
+          params: { a: 10, b: 12, c: 14 },
+          diagram: null,
+          prompt: `Un terreno agrícola triangular $ABC$ de $${areaTotal}\\text{ m}^2$ de área se divide mediante sus tres medianas que se cruzan en el centroide $G$. Si $M$ es el punto medio del lindero $BC$, ¿qué área corresponde a la subparcela $AGM$?`,
+          answerNum: areaAgm,
+          answerRaw: String(areaAgm),
+          formulasUsed: [
+            { name: 'Reparto por medianas', tex: 'A_{\\triangle AGM} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas forman $6$ regiones de igual área.' },
+          ],
+          steps: [
+            { title: 'Dividir entre $6$', text: 'Cada una de las $6$ subparcelas tiene área:', tex: `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${areaAgm}\\text{ m}^2` },
+          ],
+          tip: 'Las tres medianas siempre dividen cualquier triángulo en $6$ partes equivalentes.',
+          hint: `${areaTotal} / 6 = ${areaAgm} m².`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_area_circ_tri_rombo',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['tri_eq_tres_arcos', 'tri_eq_un_sector', 'rombo_4_sectores', 'circulo_en_sector60'],
+      title: 'Regiones circulares en triángulo equilátero, rombo y sector',
+      graphKey: 'sector_circular',
+      unit: 'cm²',
+      tex: 'S = R^2(2\\sqrt{3} - \\pi),\\; r_{\\text{sector }60^\\circ} = \\frac{R}{3}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'rombo_4_sectores') {
+          const R = randInt(2, 9);
+          const r2 = R * R;
+          const ansTex = `${r2}(2\\sqrt{3} - \\pi)`;
+          const ansRaw = `${r2}(2√3 - π)`;
+          const ansNum = r2 * (2 * Math.sqrt(3) - Math.PI);
           const opt = buildSmartOptions({
             correctTex: ansTex,
             correctRaw: ansRaw,
             correctNum: ansNum,
             distractors: [
-              { tex: `${2 * coef}(2\\sqrt{3} - \\pi)`, raw: `${2 * coef}(2√3 - π)`, num: 2 * coef * (2 * Math.sqrt(3) - Math.PI) },
-              { tex: `${coef}(3\\sqrt{3} - \\pi)`, raw: `${coef}(3√3 - π)`, num: coef * (3 * Math.sqrt(3) - Math.PI) },
-              { tex: `${coef}(4\\sqrt{3} - \\pi)`, raw: `${coef}(4√3 - π)`, num: coef * (4 * Math.sqrt(3) - Math.PI) },
+              { tex: `${2 * r2}(2\\sqrt{3} - \\pi)`, raw: `${2 * r2}(2√3 - π)`, num: 2 * ansNum },
+              { tex: `${r2}(3\\sqrt{3} - \\pi)`, raw: `${r2}(3√3 - π)`, num: r2 * (3 * Math.sqrt(3) - Math.PI) },
+              { tex: `${r2}(4\\sqrt{3} - \\pi)`, raw: `${r2}(4√3 - π)`, num: r2 * (4 * Math.sqrt(3) - Math.PI) },
             ],
             unit: 'cm²',
           });
           return {
-            title: 'Región entre tres circunferencias tangentes',
-            graphKey: 'circunferencia',
-            params: { r },
-            prompt: isDeco
-              ? `Tres monedas circulares idénticas de radio $${r}\\text{ cm}$ se colocan sobre una mesa tocándose mutuamente de dos en dos. Calcula el área exacta de la región triangular curvilínea que queda encerrada entre ellas.`
-              : `Tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región comprendida entre los tres arcos.`,
+            title: 'Rombo de 60° con cuatro sectores circulares',
+            unit: 'cm²',
+            graphKey: 'cuadrilatero',
+            params: { a: 2 * R, b: 2 * R, h: Math.round(R * Math.sqrt(3)) },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_rombo_sectores',
+              data: { rLabel: `${R}` },
+            },
+            prompt: `En un rombo $ABCD$ de lado $2R = ${2 * R}\\text{ cm}$ y ángulos interiores de $60^\\circ$ y $120^\\circ$, se trazan cuatro sectores circulares centrados en cada vértice de radio $R = ${R}\\text{ cm}$. Calcula el área de la región central sombreada.`,
             answerNum: ansNum,
             answerRaw: ansRaw,
             formulasUsed: [
-              { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{L^2\\sqrt{3}}{4}', note: 'Al unir los tres centros se forma un triángulo equilátero de lado $L = 2r$.' },
-              { name: 'Área de sectores circulares', tex: 'A_{\\text{sectores}} = 3\\cdot\\frac{\\pi r^2 \\cdot 60^\\circ}{360^\\circ} = \\frac{\\pi r^2}{2}', note: 'Los tres sectores internos de $60^\\circ$ suman juntos un semicírculo de radio $r$.' },
+              { name: 'Área del rombo y suma de $4$ sectores', tex: 'A_{\\text{rombo}} = 2R^2\\sqrt{3},\\; A_{\\text{4 sectores}} = \\pi R^2', note: 'Los $4$ ángulos interiores suman $360^\\circ$, formando un círculo completo.' },
             ],
             steps: [
-              { title: 'Unir los centros para formar el triángulo equilátero', text: `Como las circunferencias son tangentes de radio $r = ${r}\\text{ cm}$, la distancia entre cada par de centros es $L = 2r = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${coefR3}\\sqrt{3}\\text{ cm}^2` },
-              { title: 'Calcular el área de los tres sectores internos', text: 'Cada ángulo del triángulo equilátero mide $60^\\circ$, por lo que los tres sectores juntos equivalen a $180^\\circ$ (medio círculo):', tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
-              { title: 'Restar y factorizar el resultado', text: 'A la región triangular le restamos el semicírculo interior:', tex: `A = ${coefR3}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+              { title: 'Restar el círculo equivalente al área del rombo', text: `Rombo $= (${2 * R})^2\\sin 60^\\circ = ${2 * r2}\\sqrt{3}$ y los cuatro sectores suman $\\pi(${R})^2 = ${r2}\\pi$:`, tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
             ],
-            tip: 'Tres sectores de $60^\\circ$ del mismo radio siempre forman medio círculo ($\\frac{\\pi r^2}{2}$): evita calcular cada sector por separado.',
-            hint: `Δ equilátero de lado ${2 * r} menos semicírculo de radio ${r} → ${ansRaw} cm².`,
+            tip: 'Los $4$ sectores en los vértices de cualquier cuadrilátero siempre suman $360^\\circ$ (un círculo completo).',
+            hint: `${2 * r2}√3 − ${r2}π = ${ansRaw} cm².`,
             ...opt,
           };
         }
 
-        const R = 3 * randInt(2, 10);
-        const r = R / 3;
-        const coef = r * r;
-        const texAns = formatPi(coef, 1);
-        const rawAns = `${coef}π`;
+        if (targetId === 'circulo_en_sector60') {
+          const R = 3 * randInt(2, 10);
+          const r = R / 3;
+          const coef = r * r;
+          const ansTex = formatPi(coef, 1);
+          const ansRaw = `${coef}π`;
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: coef * Math.PI,
+            distractors: [
+              { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+              { tex: formatPi(4 * coef, 1), raw: `${4 * coef}π`, num: 4 * coef * Math.PI },
+              { tex: formatPi(9 * coef, 6), raw: formatFracRaw(9 * coef, 6) + 'π', num: ((9 * coef) / 6) * Math.PI },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Círculo inscrito en sector circular de 60°',
+            unit: 'cm²',
+            params: { r: R, r2: 0, angle: 60 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_sector_circ',
+              data: { rLabel: `${R}` },
+            },
+            prompt: `Calcula el área exacta del círculo sombreado inscrito en el sector circular $AOB$ de radio $R = ${R}\\text{ cm}$ y ángulo central $60^\\circ$.`,
+            answerNum: coef * Math.PI,
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Radio inscrito en sector de $60^\\circ$', tex: '\\sin 30^\\circ = \\frac{r}{R - r} \\implies r = \\frac{R}{3}', note: 'La bisectriz forma $30^\\circ$ con los radios.' },
+            ],
+            steps: [
+              { title: 'Calcular $r = R/3$', text: `El radio del círculo inscrito es $r = \\frac{${R}}{3} = ${r}\\text{ cm}$.` },
+              { title: 'Calcular el área $\\pi r^2$', text: 'Elevamos al cuadrado:', tex: `A = \\pi(${r})^2 = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'En un sector circular de $60^\\circ$, el radio del círculo inscrito siempre vale $R/3$.',
+            hint: `r = ${R}/3 = ${r} cm → A = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'tri_eq_un_sector') {
+          const r = 6 * randInt(1, 4);
+          const r2 = r * r;
+          const piCoef = r2 / 6;
+          const ansTex = `${piCoef}(6\\sqrt{3} - \\pi)`;
+          const ansRaw = `${piCoef}(6√3 - π)`;
+          const ansNum = piCoef * (6 * Math.sqrt(3) - Math.PI);
+          const opt = buildSmartOptions({
+            correctTex: ansTex,
+            correctRaw: ansRaw,
+            correctNum: ansNum,
+            distractors: [
+              { tex: `${piCoef}(3\\sqrt{3} - \\pi)`, raw: `${piCoef}(3√3 - π)`, num: piCoef * (3 * Math.sqrt(3) - Math.PI) },
+              { tex: `${piCoef}(12\\sqrt{3} - \\pi)`, raw: `${piCoef}(12√3 - π)`, num: piCoef * (12 * Math.sqrt(3) - Math.PI) },
+              { tex: `${2 * piCoef}(6\\sqrt{3} - \\pi)`, raw: `${2 * piCoef}(6√3 - π)`, num: 2 * ansNum },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: 'Triángulo equilátero menos sector circular de 60°',
+            unit: 'cm²',
+            params: { r: 2 * r, r2: 0, angle: 60 },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_circ_tri',
+              data: { mode: 'un_sector', rLabel: `${r}`, sideLabel: `${2 * r}` },
+            },
+            prompt: `En un triángulo equilátero $ABC$ de lado $2r = ${2 * r}\\text{ cm}$, se recorta en el vértice $B$ un sector circular de radio $r = ${r}\\text{ cm}$ y ángulo $60^\\circ$. Calcula el área de la región sombreada restante.`,
+            answerNum: ansNum,
+            answerRaw: ansRaw,
+            formulasUsed: [
+              { name: 'Triángulo equilátero y sector de $60^\\circ$', tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{6}', note: 'El sector de $60^\\circ$ es $\\frac{1}{6}$ del círculo.' },
+            ],
+            steps: [
+              { title: 'Restar el sector del triángulo equilátero', text: `Con $r = ${r}\\text{ cm}$:`, tex: `S = ${r2}\\sqrt{3} - \\frac{\\pi(${r})^2}{6} = ${ansTex}\\text{ cm}^2` },
+            ],
+            tip: 'Simplifica $\\frac{60^\\circ}{360^\\circ} = \\frac{1}{6}$ antes de operar.',
+            hint: `${r2}√3 − ${piCoef}π = ${ansRaw} cm².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'tri_eq_tres_arcos'
+        const r = 2 * randInt(2, 8);
+        const coef = (r * r) / 2;
+        const ansTex = `${coef}(2\\sqrt{3} - \\pi)`;
+        const ansRaw = `${coef}(2√3 - π)`;
+        const ansNum = coef * (2 * Math.sqrt(3) - Math.PI);
         const opt = buildSmartOptions({
-          correctTex: texAns,
-          correctRaw: rawAns,
-          correctNum: coef * Math.PI,
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: ansNum,
           distractors: [
-            { tex: formatPi(R * R, 6), raw: `${(R * R) / 6}π`, num: ((R * R) / 6) * Math.PI },
-            { tex: formatPi(R * R, 4), raw: `${(R * R) / 4}π`, num: ((R * R) / 4) * Math.PI },
-            { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+            { tex: `${2 * coef}(2\\sqrt{3} - \\pi)`, raw: `${2 * coef}(2√3 - π)`, num: 2 * ansNum },
+            { tex: `${coef}(3\\sqrt{3} - \\pi)`, raw: `${coef}(3√3 - π)`, num: coef * (3 * Math.sqrt(3) - Math.PI) },
+            { tex: `${coef}(4\\sqrt{3} - \\pi)`, raw: `${coef}(4√3 - π)`, num: coef * (4 * Math.sqrt(3) - Math.PI) },
           ],
           unit: 'cm²',
         });
         return {
-          title: 'Círculo inscrito en un sector circular de 60°',
-          params: { r: R, r2: 0, angle: 60 },
-          prompt: isDeco
-            ? `Un diseñador recorta el mayor círculo posible dentro de una pieza metálica con forma de sector circular de $${R}\\text{ cm}$ de radio y $60^\\circ$ de ángulo central. ¿Cuál es el área exacta del círculo recortado?`
-            : `Calcula el área exacta de un círculo inscrito en un sector circular de radio $${R}\\text{ cm}$ y ángulo central de $60^\\circ$.`,
-          answerNum: coef * Math.PI,
-          answerRaw: rawAns,
+          title: 'Región central entre tres arcos en triángulo equilátero',
+          unit: 'cm²',
+          params: { r },
+          diagram: isDeco ? null : {
+            type: 'pdf3_area_circ_tri',
+            data: { mode: 'tres_arcos', sideLabel: `${2 * r}` },
+          },
+          prompt: `En un triángulo equilátero $ABC$ de lado $2r = ${2 * r}\\text{ cm}$, se trazan tres arcos interiores de radio $r = ${r}\\text{ cm}$ centrados en cada vértice. Calcula el área exacta de la región central sombreada.`,
+          answerNum: ansNum,
+          answerRaw: ansRaw,
           formulasUsed: [
-            { name: 'Triángulo rectángulo notable de $30^\\circ$', tex: '\\sin 30^\\circ = \\frac{r}{R - r} = \\frac{1}{2} \\implies r = \\frac{R}{3}', note: 'Donde $R$ es el radio del sector de $60^\\circ$ y $r$ el radio del círculo inscrito.' },
-            { name: 'Área del círculo', tex: 'A = \\pi r^2', note: 'Área de la región circular recortada.' },
+            { name: 'Triángulo equilátero menos semicírculo', tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{2} = \\frac{r^2}{2}(2\\sqrt{3} - \\pi)', note: 'Los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo).' },
           ],
           steps: [
-            { title: 'Trazar la bisectriz de $60^\\circ$ y el radio al punto de tangencia', text: 'La bisectriz pasa por el centro del círculo inscrito (a distancia $R - r$ del vértice) y forma $30^\\circ$ con el radio del sector, generando un triángulo rectángulo con cateto opuesto $r$.' },
-            { title: 'Hallar el radio $r$ del círculo inscrito', text: 'Aplicamos la razón $\\sin 30^\\circ = \\frac{1}{2}$:', tex: `\\frac{r}{${R} - r} = \\frac{1}{2} \\implies 2r = ${R} - r \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
-            { title: 'Calcular el área del círculo', text: 'Reemplazamos $r$ en $\\pi r^2$:', tex: `A = \\pi(${r})^2 = ${texAns}\\text{ cm}^2` },
+            { title: 'Restar el semicírculo de los tres sectores', text: `Con $r = ${r}\\text{ cm}$:`, tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
           ],
-          tip: 'Memoriza este resultado clave de examen: en un sector de $60^\\circ$, el radio del círculo inscrito siempre es exactamente la TERCERA PARTE ($R/3$).',
-          hint: `sen(30°) = r/(R−r) → r = R/3 = ${r} cm → A = ${rawAns} cm².`,
+          tip: 'Tres sectores de $60^\\circ$ de igual radio siempre forman medio círculo ($\\frac{\\pi r^2}{2}$).',
+          hint: `${r * r}√3 − ${coef}π = ${ansRaw} cm².`,
+          ...opt,
+        };
+      },
+    },
+
+    {
+      tplId: 'pdf3_area_circ_arbelos_seg',
+      topic: 'Áreas de Regiones Planas',
+      levels: ['esencial', 'intermedio', 'avanzado'],
+      targets: ['arbelos_ph', 'segmento_circular_notable', 'corona_razon_radios'],
+      title: 'Arbelos, segmento circular notable y corona circular',
+      graphKey: 'sector_circular',
+      unit: 'cm²',
+      tex: 'A_{\\text{arbelos}} = \\frac{\\pi h^2}{4},\\; A_{\\text{seg}} = \\frac{\\pi R^2\\theta}{360^\\circ} - \\frac{R^2\\sin\\theta}{2}',
+      build({ isDeco, targetId }) {
+        if (targetId === 'corona_razon_radios') {
+          const ks = [3, 8, 15, 24, 35, 48, 63, 80];
+          const k = pickOne(ks);
+          const ratio = Math.round(Math.sqrt(k + 1));
+          const opt = buildSmartOptions({
+            correctTex: String(ratio),
+            correctRaw: String(ratio),
+            correctNum: ratio,
+            distractors: [k, ratio + 1, Math.max(2, ratio - 1), ratio * 2],
+            unit: '',
+          });
+          return {
+            title: 'Razón de radios en corona circular',
+            unit: '',
+            graphKey: 'circunferencia',
+            params: { r: ratio * 2, r2: 2 },
+            diagram: null,
+            prompt: `El área de una corona circular comprendida entre dos circunferencias concéntricas de radios $R > r$ es igual a $${k}$ veces el área del círculo menor. Calcula la razón $\\frac{R}{r}$.`,
+            answerNum: ratio,
+            answerRaw: String(ratio),
+            formulasUsed: [
+              { name: 'Área de la corona circular', tex: '\\pi(R^2 - r^2) = k\\cdot \\pi r^2', note: 'Diferencia entre el círculo mayor y el menor.' },
+            ],
+            steps: [
+              { title: 'Simplificar $\\pi$ y despejar $R^2 / r^2$', text: `Sumamos $r^2$ en ambos lados:`, tex: `R^2 - r^2 = ${k}r^2 \\implies R^2 = ${k + 1}r^2 \\implies \\frac{R}{r} = \\sqrt{${k + 1}} = ${ratio}` },
+            ],
+            tip: 'Si la corona es $k$ veces el círculo menor, entonces el círculo MAYOR es $(k + 1)$ veces el menor.',
+            hint: `R/r = √(${k} + 1) = ${ratio}.`,
+            ...opt,
+          };
+        }
+
+        if (targetId === 'segmento_circular_notable') {
+          const theta = pickOne([60, 90, 120]);
+          const k = randInt(1, 5);
+          const R = 6 * k;
+          const R2 = R * R;
+          let texAns, rawAns, numAns, triTex;
+          if (theta === 90) {
+            const c1 = R2 / 4;
+            const c2 = R2 / 2;
+            texAns = `${c1}\\pi - ${c2}`;
+            rawAns = `${c1}π - ${c2}`;
+            numAns = c1 * Math.PI - c2;
+            triTex = String(c2);
+          } else if (theta === 60) {
+            const c1 = R2 / 6;
+            const c2 = R2 / 4;
+            texAns = `${c1}\\pi - ${c2}\\sqrt{3}`;
+            rawAns = `${c1}π - ${c2}√3`;
+            numAns = c1 * Math.PI - c2 * Math.sqrt(3);
+            triTex = `${c2}\\sqrt{3}`;
+          } else {
+            const c1 = R2 / 3;
+            const c2 = R2 / 4;
+            texAns = `${c1}\\pi - ${c2}\\sqrt{3}`;
+            rawAns = `${c1}π - ${c2}√3`;
+            numAns = c1 * Math.PI - c2 * Math.sqrt(3);
+            triTex = `${c2}\\sqrt{3}`;
+          }
+          const opt = buildSmartOptions({
+            correctTex: texAns,
+            correctRaw: rawAns,
+            correctNum: numAns,
+            distractors: [
+              { tex: `${R2 / 2}\\pi - ${triTex}`, raw: `${R2 / 2}π - ${triTex.replace('\\sqrt{3}', '√3')}`, num: (R2 / 2) * Math.PI - (theta === 90 ? R2 / 2 : (R2 / 4) * Math.sqrt(3)) },
+              { tex: `${R2 / 6}\\pi + ${triTex}`, raw: `${R2 / 6}π + ${triTex.replace('\\sqrt{3}', '√3')}`, num: (R2 / 6) * Math.PI + (theta === 90 ? R2 / 2 : (R2 / 4) * Math.sqrt(3)) },
+              { tex: `${R2}\\pi - ${triTex}`, raw: `${R2}π - ${triTex.replace('\\sqrt{3}', '√3')}`, num: R2 * Math.PI - (theta === 90 ? R2 / 2 : (R2 / 4) * Math.sqrt(3)) },
+            ],
+            unit: 'cm²',
+          });
+          return {
+            title: `Segmento circular de ${theta}°`,
+            unit: 'cm²',
+            params: { r: R, r2: 0, angle: theta },
+            diagram: isDeco ? null : {
+              type: 'pdf3_area_arbelos_seg',
+              data: { mode: 'segmento', theta, rLabel: `${R}` },
+            },
+            prompt: `En una circunferencia de centro $O$ y radio $R = ${R}\\text{ cm}$, la cuerda $AB$ subtiende un ángulo central $m\\angle AOB = ${theta}^\\circ$. Calcula el área exacta del segmento circular sombreado.`,
+            answerNum: numAns,
+            answerRaw: rawAns,
+            formulasUsed: [
+              { name: 'Área del segmento circular', tex: 'A_{\\text{seg}} = \\frac{\\pi R^2\\theta}{360^\\circ} - \\frac{R^2\\sin\\theta}{2}', note: 'Sector circular menos triángulo $AOB$.' },
+            ],
+            steps: [
+              { title: 'Restar el triángulo $AOB$ al sector circular', text: `Con $R = ${R}\\text{ cm}$ y $\\theta = ${theta}^\\circ$:`, tex: `A_{\\text{seg}} = \\frac{\\pi(${R})^2\\cdot ${theta}^\\circ}{360^\\circ} - \\frac{(${R})^2\\sin ${theta}^\\circ}{2} = ${texAns}\\text{ cm}^2` },
+            ],
+            tip: 'Siempre es Área(sector) menos Área(triángulo $AOB$ con fórmula trigonométrica $\\frac{R^2\\sin\\theta}{2}$).',
+            hint: `Sector − triángulo = ${rawAns} cm².`,
+            ...opt,
+          };
+        }
+
+        // targetId === 'arbelos_ph'
+        const tuples = [];
+        for (let p = 1; p <= 5; p++) {
+          for (let q = p + 1; q <= 7; q++) {
+            const r1 = p * p;
+            const r2 = q * q;
+            const h = 2 * p * q;
+            const coef = p * p * q * q;
+            if (tuples.length < 30) tuples.push({ r1, r2, h, coef });
+          }
+        }
+        const { r1, r2, h, coef } = pickOne(tuples);
+        const ansTex = formatPi(coef, 1);
+        const ansRaw = `${coef}π`;
+        const opt = buildSmartOptions({
+          correctTex: ansTex,
+          correctRaw: ansRaw,
+          correctNum: coef * Math.PI,
+          distractors: [
+            { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
+            { tex: formatPi(4 * coef, 1), raw: `${4 * coef}π`, num: 4 * coef * Math.PI },
+            { tex: formatPi(coef + 4, 1), raw: `${coef + 4}π`, num: (coef + 4) * Math.PI },
+          ],
+          unit: 'cm²',
+        });
+        return {
+          title: 'Área del arbelos de Arquímedes',
+          unit: 'cm²',
+          params: { r: r1 + r2, r2: r1 },
+          diagram: isDeco ? null : {
+            type: 'pdf3_area_arbelos_seg',
+            data: { mode: 'arbelos', r1, r2, hLabel: `${h}` },
+          },
+          prompt: `En el arbelos mostrado, sobre el diámetro $AB$ se trazan dos semicircunferencias interiores tangentes en $H$ ($H \\in AB$). Si la perpendicular $PH \\perp AB$ ($P$ en el arco mayor) mide $PH = ${h}\\text{ cm}$, calcula el área de la región sombreada.`,
+          answerNum: coef * Math.PI,
+          answerRaw: ansRaw,
+          formulasUsed: [
+            { name: 'Área del arbelos (Lema de Arquímedes)', tex: 'A_{\\text{arbelos}} = \\frac{\\pi \\cdot PH^2}{4}', note: 'Equivale al área del círculo de diámetro $PH$, pues $PH^2 = AH\\cdot HB = 4r_1 r_2$.' },
+          ],
+          steps: [
+            { title: 'Aplicar la fórmula de Arquímedes', text: `Con $PH = ${h}\\text{ cm}$:`, tex: `A_{\\text{arbelos}} = \\frac{\\pi(${h})^2}{4} = ${ansTex}\\text{ cm}^2` },
+          ],
+          tip: 'Propiedad clásica de Arquímedes: el área del arbelos siempre es igual al área del círculo cuyo diámetro es la altura $PH$ ($\\frac{\\pi\\cdot PH^2}{4}$).',
+          hint: `A = π·(${h})²/4 = ${ansRaw} cm².`,
           ...opt,
         };
       },
@@ -5742,283 +6516,6 @@
           ],
           tip: 'Recuerda que $AP^2 = PF\\cdot PG$ usa el segmento completo $PG = PF + FG$, nunca $FG$ directamente.',
           hint: `PG = ${ap}²/${pf} = ${pg} → x = ${pg} − ${pf} = ${fg} cm.`,
-          ...opt,
-        };
-      },
-    },
-
-    // 5. Áreas de Regiones Planas (2 plantillas con múltiples variantes gráficas)
-    {
-      tplId: 'pucp_graf_area_eq_rombo',
-      topic: 'Áreas de Regiones Planas',
-      levels: ['esencial', 'intermedio', 'avanzado'],
-      targets: ['tri_eq_sector', 'rombo_4sectores', 'tri_3arcos'],
-      title: 'Regiones sombreadas con sectores y equiláteros',
-      graphKey: 'sector_circular',
-      unit: 'cm²',
-      tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{6},\\; S = R^2(2\\sqrt{3} - \\pi)',
-      build({ level, targetId }) {
-        if (targetId === 'rombo_4sectores') {
-          const R = randInt(2, 9);
-          const r2 = R * R;
-          const ansTex = `${r2}(2\\sqrt{3} - \\pi)`;
-          const ansRaw = `${r2}(2√3 - π)`;
-          const ansNum = r2 * (2 * Math.sqrt(3) - Math.PI);
-          const opt = buildSmartOptions({
-            correctTex: ansTex,
-            correctRaw: ansRaw,
-            correctNum: ansNum,
-            distractors: [
-              { tex: `${2 * r2}(2\\sqrt{3} - \\pi)`, raw: `${2 * r2}(2√3 - π)`, num: 2 * ansNum },
-              { tex: `${r2}(3\\sqrt{3} - \\pi)`, raw: `${r2}(3√3 - π)`, num: r2 * (3 * Math.sqrt(3) - Math.PI) },
-              { tex: `${r2}(4\\sqrt{3} - \\pi)`, raw: `${r2}(4√3 - π)`, num: r2 * (4 * Math.sqrt(3) - Math.PI) },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Rombo de 60° con cuatro sectores circulares',
-            graphKey: 'cuadrilatero',
-            params: { a: 2 * R, b: 2 * R, h: Math.round(R * Math.sqrt(3)) },
-            prompt: `En el rombo mostrado de lado $${2 * R}\\text{ cm}$ y ángulos interiores de $60^\\circ$ y $120^\\circ$, se trazan cuatro sectores circulares centrados en cada vértice de radio $${R}\\text{ cm}$. Calcula el área de la región central sombreada.`,
-            answerNum: ansNum,
-            answerRaw: ansRaw,
-            formulasUsed: [
-              { name: 'Área del rombo por ángulo interior', tex: 'A_{\\text{rombo}} = L^2 \\sin(\\theta)', note: 'Donde $L = 2R$ es el lado del rombo y $\\theta = 60^\\circ$ su ángulo agudo.' },
-              { name: 'Suma de los cuatro sectores', tex: 'A_{\\text{4 sectores}} = \\frac{\\pi R^2(60^\\circ + 120^\\circ + 60^\\circ + 120^\\circ)}{360^\\circ} = \\pi R^2', note: 'Los cuatro ángulos interiores de todo cuadrilátero suman $360^\\circ$, formando un círculo completo de radio $R$.' },
-            ],
-            steps: [
-              { title: 'Calcular el área del rombo', text: `Con lado $L = ${2 * R}\\text{ cm}$ y ángulo agudo $60^\\circ$, hallamos el área total del rombo:`, tex: `A_{\\text{rombo}} = (${2 * R})^2\\sin 60^\\circ = ${4 * r2}\\cdot\\frac{\\sqrt{3}}{2} = ${2 * r2}\\sqrt{3}\\text{ cm}^2` },
-              { title: 'Reunir los cuatro sectores circulares', text: `Como los cuatro vértices tienen radios iguales ($R = ${R}\\text{ cm}$) y sus ángulos suman $360^\\circ$, los cuatro sectores juntos forman un círculo completo:`, tex: `A_{\\text{sectores}} = \\pi(${R})^2 = ${r2}\\pi\\text{ cm}^2` },
-              { title: 'Restar para el área sombreada', text: 'Al rombo le quitamos el círculo equivalente:', tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
-            ],
-            tip: 'En cualquier cuadrilátero con 4 sectores iguales centrados en sus vértices, la suma de los 4 sectores siempre equivale a UN círculo completo ($\\pi R^2$).',
-            hint: `Rombo ${2 * r2}√3 menos círculo ${r2}π → ${ansRaw} cm².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'tri_3arcos') {
-          const r = 2 * randInt(2, 7);
-          const coef = (r * r) / 2;
-          const ansTex = `${coef}(2\\sqrt{3} - \\pi)`;
-          const ansRaw = `${coef}(2√3 - π)`;
-          const ansNum = coef * (2 * Math.sqrt(3) - Math.PI);
-          const opt = buildSmartOptions({
-            correctTex: ansTex,
-            correctRaw: ansRaw,
-            correctNum: ansNum,
-            distractors: [
-              { tex: `${2 * coef}(2\\sqrt{3} - \\pi)`, raw: `${2 * coef}(2√3 - π)`, num: 2 * ansNum },
-              { tex: `${coef}(3\\sqrt{3} - \\pi)`, raw: `${coef}(3√3 - π)`, num: coef * (3 * Math.sqrt(3) - Math.PI) },
-              { tex: `${coef}(4\\sqrt{3} - \\pi)`, raw: `${coef}(4√3 - π)`, num: coef * (4 * Math.sqrt(3) - Math.PI) },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Región entre tres arcos en triángulo equilátero',
-            graphKey: 'circunferencia',
-            params: { r },
-            prompt: `En la figura, las tres circunferencias congruentes de radio $${r}\\text{ cm}$ son tangentes exteriores dos a dos. Halla el área exacta de la región sombreada entre ellas.`,
-            answerNum: ansNum,
-            answerRaw: ansRaw,
-            formulasUsed: [
-              { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{(2r)^2\\sqrt{3}}{4} = r^2\\sqrt{3}', note: 'Los centros forman un triángulo equilátero de lado $2r$.' },
-              { name: 'Suma de tres sectores de $60^\\circ$', tex: 'A_{\\text{sectores}} = \\frac{\\pi r^2}{2}', note: 'Tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo).' },
-            ],
-            steps: [
-              { title: 'Calcular el área del triángulo de centros', text: `Al unir los centros se forma un triángulo equilátero de lado $2r = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${r * r}\\sqrt{3}\\text{ cm}^2` },
-              { title: 'Calcular el área de los tres sectores internos', text: `Los tres sectores de $60^\\circ$ equivalen a medio círculo de radio $r = ${r}\\text{ cm}$:`, tex: `A_{\\text{sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi\\text{ cm}^2` },
-              { title: 'Restar y factorizar', text: 'Restamos el semicírculo del triángulo equilátero:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
-            ],
-            tip: 'En tres círculos iguales tangentes dos a dos, el área encerrada siempre tiene la forma $\\frac{r^2}{2}(2\\sqrt{3} - \\pi)$.',
-            hint: `Δ equilátero menos semicírculo → ${ansRaw} cm².`,
-            ...opt,
-          };
-        }
-
-        const r = 6 * randInt(1, 4);
-        const r2 = r * r;
-        const piCoef = r2 / 6;
-        const ansTex = `${piCoef}(6\\sqrt{3} - \\pi)`;
-        const ansRaw = `${piCoef}(6√3 - π)`;
-        const ansNum = piCoef * (6 * Math.sqrt(3) - Math.PI);
-        const opt = buildSmartOptions({
-          correctTex: ansTex,
-          correctRaw: ansRaw,
-          correctNum: ansNum,
-          distractors: [
-            { tex: `${piCoef}(3\\sqrt{3} - \\pi)`, raw: `${piCoef}(3√3 - π)`, num: piCoef * (3 * Math.sqrt(3) - Math.PI) },
-            { tex: `${piCoef}(12\\sqrt{3} - \\pi)`, raw: `${piCoef}(12√3 - π)`, num: piCoef * (12 * Math.sqrt(3) - Math.PI) },
-            { tex: `${2 * piCoef}(6\\sqrt{3} - \\pi)`, raw: `${2 * piCoef}(6√3 - π)`, num: 2 * ansNum },
-          ],
-          unit: 'cm²',
-        });
-        return {
-          title: 'Triángulo equilátero menos sector de 60°',
-          params: { r: 2 * r, r2: 0, angle: 60 },
-          prompt: `En el gráfico adjunto, un triángulo equilátero tiene lado $2r = ${2 * r}\\text{ cm}$ y se recorta en uno de sus vértices un sector circular de radio $r = ${r}\\text{ cm}$ y $60^\\circ$. Calcula el área exacta de la región restante.`,
-          answerNum: ansNum,
-          answerRaw: ansRaw,
-          formulasUsed: [
-            { name: 'Área del triángulo equilátero', tex: 'A_{\\triangle} = \\frac{L^2\\sqrt{3}}{4}', note: 'Donde $L = 2r$ es la longitud del lado del triángulo.' },
-            { name: 'Área del sector circular de $60^\\circ$', tex: 'A_{\\text{sector}} = \\frac{\\pi r^2 \\cdot 60^\\circ}{360^\\circ} = \\frac{\\pi r^2}{6}', note: 'Un sector de $60^\\circ$ equivale exactamente a la sexta parte del círculo.' },
-          ],
-          steps: [
-            { title: 'Calcular el área del triángulo equilátero', text: `Con lado $L = ${2 * r}\\text{ cm}$:`, tex: `A_{\\triangle} = \\frac{(${2 * r})^2\\sqrt{3}}{4} = ${r2}\\sqrt{3}\\text{ cm}^2` },
-            { title: 'Calcular el área del sector recortado', text: `Un ángulo de $60^\\circ$ representa $\\frac{1}{6}$ del círculo completo de radio $r = ${r}\\text{ cm}$:`, tex: `A_{\\text{sector}} = \\frac{\\pi(${r})^2}{6} = ${piCoef}\\pi\\text{ cm}^2` },
-            { title: 'Restar el sector y factorizar', text: 'Al área del triángulo le restamos el sector circular:', tex: `S = ${r2}\\sqrt{3} - ${piCoef}\\pi = ${ansTex}\\text{ cm}^2` },
-          ],
-          tip: 'Antes de operar con grados, simplifica $\\frac{60^\\circ}{360^\\circ} = \\frac{1}{6}$ para evitar números grandes.',
-          hint: `${r2}√3 − ${piCoef}π = ${ansRaw} cm².`,
-          ...opt,
-        };
-      },
-    },
-
-    {
-      tplId: 'pucp_graf_area_cuad_semicirc',
-      topic: 'Áreas de Regiones Planas',
-      levels: ['intermedio', 'avanzado'],
-      targets: ['cuadrante_franja', 'semicirc_tri', 'sector60_circ'],
-      title: 'Regiones circulares, cuadrante y semicírculo inscrito',
-      graphKey: 'sector_circular',
-      unit: 'cm²',
-      tex: 'S = \\frac{2\\pi r^2}{3} - \\frac{r^2\\sqrt{3}}{2},\\; r = \\frac{2S}{AB + BC}',
-      build({ level, targetId }) {
-        if (targetId === 'semicirc_tri') {
-          const fam = pickOne([
-            { sides: [13, 14, 15], area: 84 },
-            { sides: [9, 10, 17], area: 36 },
-            { sides: [6, 8, 10], area: 24 },
-            { sides: [5, 12, 13], area: 30 },
-          ]);
-          const k = randInt(1, 3);
-          const ab = fam.sides[0] * k;
-          const bc = fam.sides[2] * k;
-          const ac = fam.sides[1] * k;
-          const S = fam.area * k * k;
-          const num = 2 * S;
-          const den = ab + bc;
-          const g = gcd(num, den);
-          const rNum = num / den;
-          const coefNum = (num / g) ** 2;
-          const coefDen = 2 * (den / g) ** 2;
-          const texAns = formatPi(coefNum, coefDen);
-          const g2 = gcd(coefNum, coefDen);
-          const cN = coefNum / g2;
-          const cD = coefDen / g2;
-          const rawAns = cD === 1 ? `${cN}π` : `${cN}π/${cD}`;
-          const opt = buildSmartOptions({
-            correctTex: texAns,
-            correctRaw: rawAns,
-            correctNum: (coefNum / coefDen) * Math.PI,
-            distractors: [
-              { tex: formatPi(coefNum, coefDen / 2), raw: `${cN * 2}π/${cD}`, num: ((coefNum * 2) / coefDen) * Math.PI },
-              { tex: formatPi(coefNum + 2, coefDen), raw: `${cN + 1}π/${cD}`, num: ((coefNum + 2) / coefDen) * Math.PI },
-              { tex: formatPi(coefNum, coefDen + 2), raw: `${cN}π/${cD + 1}`, num: (coefNum / (coefDen + 2)) * Math.PI },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Semicírculo inscrito en triángulo',
-            graphKey: 'triangulo_oblicuo',
-            params: { a: ab, b: bc, c: ac },
-            prompt: `En el gráfico, un semicírculo cuyo diámetro está contenido en $AC$ es tangente a los lados $AB = ${ab}\\text{ cm}$ y $BC = ${bc}\\text{ cm}$ de un triángulo $ABC$ de área $${S}\\text{ cm}^2$. Halla el área exacta del semicírculo.`,
-            answerNum: (coefNum / coefDen) * Math.PI,
-            answerRaw: rawAns,
-            formulasUsed: [
-              { name: 'Descomposición de áreas por ceviana al centro', tex: 'S = \\frac{AB\\cdot r}{2} + \\frac{BC\\cdot r}{2} \\implies r = \\frac{2S}{AB + BC}', note: 'Al unir el centro del semicírculo con $B$, el radio $r$ actúa como altura de $\\triangle ABO$ y $\\triangle BCO$.' },
-              { name: 'Área del semicírculo', tex: 'A_{\\text{semi}} = \\frac{\\pi r^2}{2}', note: 'Mitad del área del círculo de radio $r$.' },
-            ],
-            steps: [
-              { title: 'Unir el vértice $B$ con el centro $O$ del semicírculo', text: 'Al trazar $BO$, $\\triangle ABC$ queda dividido en $\\triangle ABO$ y $\\triangle BCO$, cuyas alturas relativas a $AB$ y $BC$ miden exactamente $r$ (por tangencia).' },
-              { title: 'Despejar el radio $r$', text: `Sumamos ambas áreas e igualamos al área total $S = ${S}\\text{ cm}^2$:`, tex: `\\frac{${ab}\\cdot r}{2} + \\frac{${bc}\\cdot r}{2} = ${S} \\implies r = \\frac{2(${S})}{${ab} + ${bc}} = ${formatFrac(num, den)}\\text{ cm}` },
-              { title: 'Calcular el área del semicírculo', text: 'Elevamos $r$ al cuadrado y multiplicamos por $\\frac{\\pi}{2}$:', tex: `A_{\\text{semi}} = \\frac{\\pi r^2}{2} = ${texAns}\\text{ cm}^2` },
-            ],
-            tip: 'En semicírculos inscritos tangentes a dos lados, une siempre el centro con el vértice opuesto y suma las áreas de los dos subtriángulos.',
-            hint: `r = 2(${S})/(${ab}+${bc}) → A = πr²/2 = ${rawAns} cm².`,
-            ...opt,
-          };
-        }
-
-        if (targetId === 'sector60_circ') {
-          const R = 3 * randInt(2, 9);
-          const r = R / 3;
-          const coef = r * r;
-          const ansTex = formatPi(coef, 1);
-          const ansRaw = `${coef}π`;
-          const opt = buildSmartOptions({
-            correctTex: ansTex,
-            correctRaw: ansRaw,
-            correctNum: coef * Math.PI,
-            distractors: [
-              { tex: formatPi(2 * coef, 1), raw: `${2 * coef}π`, num: 2 * coef * Math.PI },
-              { tex: formatPi(4 * coef, 1), raw: `${4 * coef}π`, num: 4 * coef * Math.PI },
-              { tex: formatPi(9 * coef, 6), raw: `${(9 * coef) / 6}π`, num: ((9 * coef) / 6) * Math.PI },
-            ],
-            unit: 'cm²',
-          });
-          return {
-            title: 'Círculo sombreado en sector circular de 60°',
-            params: { r: R, r2: 0, angle: 60 },
-            prompt: `En la figura, el círculo sombreado está inscrito en el sector circular de radio $R = ${R}\\text{ cm}$ y ángulo central $60^\\circ$. Calcula el área exacta del círculo.`,
-            answerNum: coef * Math.PI,
-            answerRaw: ansRaw,
-            formulasUsed: [
-              { name: 'Inradio en sector de $60^\\circ$', tex: '\\sin 30^\\circ = \\frac{r}{R - r} \\implies r = \\frac{R}{3}', note: 'La bisectriz del ángulo de $60^\\circ$ genera un triángulo notable de $30^\\circ$.' },
-              { name: 'Área del círculo', tex: 'A = \\pi r^2', note: 'Área de la región circular sombreada.' },
-            ],
-            steps: [
-              { title: 'Trazar la bisectriz del ángulo de $60^\\circ$', text: 'El centro del círculo inscrito está sobre la bisectriz, a distancia $R - r$ del vértice del sector, y forma $30^\\circ$ con los radios.' },
-              { title: 'Despejar $r$ con $\\sin 30^\\circ = \\frac{1}{2}$', text: `Igualamos la razón trigonométrica en el triángulo rectángulo formado:`, tex: `\\frac{r}{${R} - r} = \\frac{1}{2} \\implies r = \\frac{${R}}{3} = ${r}\\text{ cm}` },
-              { title: 'Calcular el área del círculo sombreado', text: 'Elevamos $r$ al cuadrado y multiplicamos por $\\pi$:', tex: `A = \\pi(${r})^2 = ${ansTex}\\text{ cm}^2` },
-            ],
-            tip: 'Recuerda el atajo: para un sector de $60^\\circ$, $r = R/3$; no lo confundas con un cuadrante ($90^\\circ$), donde $r = R(\\sqrt{2} - 1)$.',
-            hint: `r = R/3 = ${r} cm → A = ${ansRaw} cm².`,
-            ...opt,
-          };
-        }
-
-        const r = 2 * randInt(1, 5);
-        const r2 = r * r;
-        const cPi = (2 * r2) / 3;
-        const cR3 = r2 / 2;
-        const ansNum = (2 * Math.PI * r2) / 3 - (r2 * Math.sqrt(3)) / 2;
-        const gPi = gcd(2 * r2, 3);
-        const piTex = formatPi(2 * r2, 3);
-        const r3Tex = cR3 === 1 ? '\\sqrt{3}' : `${cR3}\\sqrt{3}`;
-        const ansTex = `${piTex} - ${r3Tex}`;
-        const piRaw = gPi === 3 ? `${(2 * r2) / 3}π` : `${2 * r2}π/3`;
-        const r3Raw = cR3 === 1 ? '√3' : `${cR3}√3`;
-        const ansRaw = `${piRaw} - ${r3Raw}`;
-        const opt = buildSmartOptions({
-          correctTex: ansTex,
-          correctRaw: ansRaw,
-          correctNum: ansNum,
-          distractors: [
-            { tex: `${formatPi(r2, 3)} - ${r3Tex}`, raw: `${r2}π/3 - ${r3Raw}`, num: (Math.PI * r2) / 3 - (r2 * Math.sqrt(3)) / 2 },
-            { tex: `${piTex} - ${r2}\\sqrt{3}`, raw: `${piRaw} - ${r2}√3`, num: (2 * Math.PI * r2) / 3 - r2 * Math.sqrt(3) },
-            { tex: `${formatPi(r2, 1)} - ${r3Tex}`, raw: `${r2}π - ${r3Raw}`, num: Math.PI * r2 - (r2 * Math.sqrt(3)) / 2 },
-          ],
-          unit: 'cm²',
-        });
-        return {
-          title: 'Franja en cuadrante circular con semicírculo',
-          params: { r: 2 * r, r2: 0, angle: 90 },
-          prompt: `En el cuadrante circular $AOB$ mostrado de radio $2r = ${2 * r}\\text{ cm}$, se traza el semicírculo interior de diámetro $OB$ y la tangente horizontal superior. Calcula el área exacta de la región sombreada comprendida entre el arco mayor y el semicírculo.`,
-          answerNum: ansNum,
-          answerRaw: ansRaw,
-          formulasUsed: [
-            { name: 'Área del sector circular', tex: 'A_{\\text{sector}} = \\frac{\\pi R^2\\theta}{360^\\circ}', note: 'Donde $R = 2r$ para el cuadrante y $\\theta$ es el ángulo central.' },
-            { name: 'Área del triángulo rectángulo notable ($30^\\circ\\text{--}60^\\circ$)', tex: 'A_{\\triangle} = \\frac{r \\cdot r\\sqrt{3}}{2} = \\frac{r^2\\sqrt{3}}{2}', note: 'Aparece al unir el origen $O$ con el punto de corte de la tangente horizontal.' },
-          ],
-          steps: [
-            { title: 'Identificar los radios y el ángulo de $60^\\circ$', text: `El cuadrante tiene radio $R = 2r = ${2 * r}\\text{ cm}$ y el semicírculo tiene radio $r = ${r}\\text{ cm}$. La tangente horizontal superior pasa a distancia $r$ de $OB$, por lo que $\\sin(\\theta) = \\frac{r}{2r} = \\frac{1}{2} \\implies \\theta = 30^\\circ$ (dejando $60^\\circ$ respecto a $OA$).` },
-            { title: 'Descomponer la región sombreada', text: 'Restando el sector/semicírculo interior y el triángulo notable de catetos $r$ y $r\\sqrt{3}$, el área pedida combina el sector de $60^\\circ$ de radio $2r$ (equivalente a $\\frac{2\\pi r^2}{3}$) menos $\\frac{r^2\\sqrt{3}}{2}$.' },
-            { title: 'Evaluar la expresión exacta', text: `Sustituimos $r = ${r}\\text{ cm}$:`, tex: `S = \\frac{2\\pi(${r})^2}{3} - \\frac{(${r})^2\\sqrt{3}}{2} = ${ansTex}\\text{ cm}^2` },
-          ],
-          tip: 'Cuando una tangente paralela al radio corta a un arco de radio $2r$ a distancia $r$, siempre aparece el triángulo notable de $30^\\circ\\text{--}60^\\circ$.',
-          hint: `S = 2πr²/3 − r²√3/2 = ${ansRaw} cm².`,
           ...opt,
         };
       },

@@ -3295,6 +3295,637 @@
     return sc.svg(body, 'Cuerdas paralelas L6 y L3 en una circunferencia');
   });
 
+  // ==========================================================================
+  // PDF 3B: Cap. 3 (Áreas Triangulares/Cuadrangulares) y Cap. 4 (Circulares)
+  // ==========================================================================
+
+  // 25. Herón, inradio, triángulo rectángulo con tangencia y cuadrado con arcos
+  register('pdf3_area_tri_heron', (d = {}) => {
+    if (d.mode === 'rect_tangencia') {
+      const m = Math.max(1, num(d.m, 4));
+      const n = Math.max(1, num(d.n, 6));
+      const r = Math.sqrt(m * n + Math.pow(m + n, 2) / 4) - (m + n) / 2;
+      const B = pt(0, 0);
+      const C = pt(n + r, 0);
+      const A = pt(0, m + r);
+      const I = pt(r, r);
+      const D = footOfPerp(I, A, C);
+
+      const sc = createScene([A, B, C], { pad: 36 });
+      const body =
+        sc.polygon([A, B, C], { fill: PALETTE.fill, stroke: PALETTE.line }) +
+        sc.circle(I, r, { stroke: PALETTE.accent }) +
+        sc.rightAngle(A, B, C, 9) +
+        sc.segmentLabel(A, D, d.mLabel || `${m}`, -1, 15, { color: PALETTE.amber }) +
+        sc.segmentLabel(D, C, d.nLabel || `${n}`, -1, 15, { color: PALETTE.green }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', B, 13);
+
+      return sc.svg(body, 'Triángulo rectángulo ABC con circunferencia inscrita tangente en D');
+    }
+
+    if (d.mode === 'cuad_arcos') {
+      const a = Math.max(2, num(d.a, 6));
+      const A = pt(0, 0);
+      const B = pt(0, a);
+      const C = pt(a, a);
+      const D = pt(a, 0);
+      const P = pt(a / 2, (a * Math.sqrt(3)) / 2);
+
+      const sc = createScene([A, B, C, D], { pad: 36 });
+      const sA = sc.toSvg(A);
+      const sB = sc.toSvg(B);
+      const sC = sc.toSvg(C);
+      const sD = sc.toSvg(D);
+      const rp = sc.rToPx(a);
+      const arc1 = `<path d="M ${f(sB.x)} ${f(sB.y)} A ${f(rp)} ${f(rp)} 0 0 1 ${f(sD.x)} ${f(sD.y)}" fill="none" stroke="${PALETTE.accent}" stroke-width="1.6"/>`;
+      const arc2 = `<path d="M ${f(sA.x)} ${f(sA.y)} A ${f(rp)} ${f(rp)} 0 0 1 ${f(sC.x)} ${f(sC.y)}" fill="none" stroke="${PALETTE.amber}" stroke-width="1.6"/>`;
+
+      const body =
+        sc.polygon([A, P, D], { fill: PALETTE.fill, stroke: PALETTE.green }) +
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        arc1 +
+        arc2 +
+        sc.segmentLabel(A, B, d.aLabel || `${a}`, 1, 15, { color: PALETTE.line }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(P) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', B, 14) +
+        sc.vertexLabel(P, 'P', mid(A, D), 14);
+
+      return sc.svg(body, 'Cuadrado ABCD con arcos de radio a y triángulo sombreado APD');
+    }
+
+    // Modo 'heron'
+    const a = Math.max(4, num(d.a, 14)); // BC
+    const b = Math.max(4, num(d.b, 15)); // AC
+    const c = Math.max(4, num(d.c, 13)); // AB
+    const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.85, 0.85);
+    const sinA = Math.sqrt(1 - cosA * cosA);
+    const A = pt(0, 0);
+    const C = pt(b, 0);
+    const B = pt(c * cosA, c * sinA);
+    const per = a + b + c;
+    const I = pt((a * A.x + b * B.x + c * C.x) / per, (a * A.y + b * B.y + c * C.y) / per);
+    const r = (b * B.y) / per;
+    const T = footOfPerp(I, A, C);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    let body = sc.polygon([A, B, C], {
+      fill: d.showIncircle ? 'none' : PALETTE.fill,
+      stroke: PALETTE.line,
+    });
+
+    if (d.showIncircle) {
+      body +=
+        sc.circle(I, r, { stroke: PALETTE.accent }) +
+        sc.segment(I, T, { color: PALETTE.green }) +
+        sc.segmentLabel(I, T, d.rLabel || 'x', -1, 13, { color: PALETTE.green }) +
+        sc.point(I) +
+        sc.vertexLabel(I, 'I', T, 13);
+    }
+
+    body +=
+      sc.segmentLabel(A, B, d.abLabel || `${c}`, -1, 16, { color: PALETTE.line }) +
+      sc.segmentLabel(B, C, d.bcLabel || `${a}`, -1, 16, { color: PALETTE.line }) +
+      sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 16, { color: PALETTE.amber }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', mid(A, C), 14) +
+      sc.vertexLabel(C, 'C', A, 14);
+
+    return sc.svg(body, 'Triángulo ABC con lados conocidos');
+  });
+
+  // 26. Trapecio notable y rombo (diagonales o inradio)
+  register('pdf3_area_trap_rombo', (d = {}) => {
+    if (d.mode === 'rombo') {
+      if (d.subMode === 'inradio') {
+        const r = Math.max(2, num(d.r, 4));
+        const L = Math.max(2 * r + 1, num(d.L, 10));
+        const ang = Math.asin(clamp((2 * r) / L, 0.28, 0.92));
+        const A = pt(0, 0);
+        const D = pt(L, 0);
+        const Bv = pt(L * Math.cos(ang), 2 * r);
+        const C = pt(L * Math.cos(ang) + L, 2 * r);
+        const O = mid(A, C);
+        const T = pt(O.x, 0);
+
+        const sc = createScene([A, Bv, C, D], { pad: 36 });
+        const body =
+          sc.polygon([A, Bv, C, D], { fill: PALETTE.fill, stroke: PALETTE.line }) +
+          sc.circle(O, r, { stroke: PALETTE.accent }) +
+          sc.segment(O, T, { color: PALETTE.green }) +
+          sc.rightAngle(D, T, O, 8) +
+          sc.tickMark(A, Bv, 1) +
+          sc.tickMark(Bv, C, 1) +
+          sc.tickMark(C, D, 1) +
+          sc.tickMark(D, A, 1) +
+          sc.segmentLabel(A, Bv, d.lLabel || `${L}`, -1, 15, { color: PALETTE.amber }) +
+          sc.segmentLabel(O, T, d.rLabel || `${r}`, -1, 13, { color: PALETTE.green }) +
+          sc.point(A) +
+          sc.point(Bv) +
+          sc.point(C) +
+          sc.point(D) +
+          sc.point(O) +
+          sc.vertexLabel(A, 'A', C, 14) +
+          sc.vertexLabel(Bv, 'B', D, 14) +
+          sc.vertexLabel(C, 'C', A, 14) +
+          sc.vertexLabel(D, 'D', Bv, 14);
+
+        return sc.svg(body, 'Rombo ABCD con circunferencia inscrita');
+      }
+
+      const d1 = Math.max(4, num(d.d1, 10));
+      const d2 = Math.max(4, num(d.d2, 14));
+      const A = pt(-d2 / 2, 0);
+      const C = pt(d2 / 2, 0);
+      const Bv = pt(0, d1 / 2);
+      const D = pt(0, -d1 / 2);
+      const O = pt(0, 0);
+
+      const sc = createScene([A, Bv, C, D], { pad: 36 });
+      const body =
+        sc.polygon([A, Bv, C, D], { fill: PALETTE.fill, stroke: PALETTE.line }) +
+        sc.dashed(A, C, { color: PALETTE.amber }) +
+        sc.dashed(Bv, D, { color: PALETTE.accent }) +
+        sc.rightAngle(Bv, O, C, 8) +
+        sc.tickMark(A, Bv, 1) +
+        sc.tickMark(Bv, C, 1) +
+        sc.tickMark(C, D, 1) +
+        sc.tickMark(D, A, 1) +
+        sc.segmentLabel(A, Bv, d.lLabel || 'L', -1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(O, C, d.d2Label || `${d2}`, 1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(O, Bv, d.d1Label || `${d1}`, -1, 14, { color: PALETTE.accent }) +
+        sc.point(A) +
+        sc.point(Bv) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(Bv, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', Bv, 14);
+
+      return sc.svg(body, 'Rombo ABCD con diagonales perpendiculares');
+    }
+
+    // Modo 'trapecio'
+    const B = Math.max(6, num(d.B, 14));
+    const b = clamp(num(d.b, 6), 2, B - 2);
+    const L = Math.max(3, num(d.L, 6));
+    const angA = clamp(num(d.angA, 60), 30, 80);
+    const A = pt(0, 0);
+    const D = pt(B, 0);
+    const Bv = rayPt(A, angA, L);
+    const C = pt(Bv.x + b, Bv.y);
+
+    const sc = createScene([A, Bv, C, D], { pad: 36 });
+    const body =
+      sc.polygon([A, Bv, C, D], { fill: PALETTE.fill, stroke: PALETTE.line }) +
+      sc.parallelMark(Bv, C, 1) +
+      sc.parallelMark(A, D, 1) +
+      sc.angleArc(D, A, Bv, `${angA}°`, { radiusPx: 20, labelOffsetPx: 13, color: PALETTE.amber }) +
+      sc.segmentLabel(Bv, C, d.bLabel || `${b}`, -1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(A, D, d.BLabel || `${B}`, 1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(A, Bv, d.lLabel || `${L}`, -1, 15, { color: PALETTE.accent }) +
+      sc.point(A) +
+      sc.point(Bv) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(Bv, 'B', D, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(D, 'D', Bv, 14);
+
+    return sc.svg(body, 'Trapecio ABCD sombreado con ángulo notable en A');
+  });
+
+  // 27. Áreas en cuadrado (equilátero interior, octógono estrellado, trapecio rectángulo)
+  register('pdf3_area_cuad_somb', (d = {}) => {
+    if (d.mode === 'octogono_pucp') {
+      const O = pt(0, 0);
+      const R = 1;
+      const P1 = rayPt(O, 135, R);
+      const P2 = rayPt(O, 45, R);
+      const P3 = rayPt(O, -45, R);
+      const P4 = rayPt(O, -135, R);
+      const rTip = (1 + Math.sqrt(3)) / Math.SQRT2;
+      const Qt = rayPt(O, 90, rTip);
+      const Qr = rayPt(O, 0, rTip);
+      const Qb = rayPt(O, -90, rTip);
+      const Ql = rayPt(O, 180, rTip);
+      const poly = [Qt, P2, Qr, P3, Qb, P4, Ql, P1];
+
+      const sc = createScene(poly, { circles: [{ c: O, r: R }], pad: 34 });
+      const body =
+        sc.polygon(poly, { fill: PALETTE.fill, stroke: PALETTE.line }) +
+        sc.polygon([P1, P2, P3, P4], { fill: 'none', stroke: PALETTE.accent }) +
+        sc.circle(O, R, { stroke: PALETTE.aux, dashed: true, width: 1.4 }) +
+        sc.segment(O, P2, { color: PALETTE.amber }) +
+        sc.segmentLabel(O, P2, d.rLabel || 'R', -1, 13, { color: PALETTE.amber }) +
+        sc.point(O) +
+        sc.vertexLabel(O, 'O', Ql, 13);
+
+      return sc.svg(body, 'Cuadrado inscrito con cuatro triángulos equiláteros exteriores');
+    }
+
+    if (d.mode === 'trap_rect_tri') {
+      const p = Math.max(2, num(d.p, 4));
+      const q = Math.max(2, num(d.q, 6));
+      const b = Math.max(3, num(d.b, 6));
+      const B = Math.max(b + 2, num(d.B, 10));
+      const A = pt(0, 0);
+      const Bv = pt(0, p + q);
+      const C = pt(b, p + q);
+      const D = pt(B, 0);
+      const P = pt(0, q);
+
+      const sc = createScene([A, Bv, C, D], { pad: 36 });
+      const body =
+        sc.polygon([P, C, D], { fill: PALETTE.fill, stroke: PALETTE.green }) +
+        sc.polygon([A, Bv, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.rightAngle(D, A, Bv, 8) +
+        sc.rightAngle(A, Bv, C, 8) +
+        sc.segmentLabel(Bv, C, d.bLabel || `${b}`, -1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(A, D, d.BLabel || `${B}`, 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(Bv, P, d.pLabel || `${p}`, 1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(P, A, d.qLabel || `${q}`, 1, 14, { color: PALETTE.accent }) +
+        sc.point(A) +
+        sc.point(Bv) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(P) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(Bv, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', Bv, 14) +
+        sc.vertexLabel(P, 'P', pt(P.x - 3, P.y), 13);
+
+      return sc.svg(body, 'Trapecio rectángulo ABCD con triángulo sombreado PCD');
+    }
+
+    // Modo 'cuad_eq'
+    const a = 10;
+    const B = pt(0, 0);
+    const C = pt(a, 0);
+    const D = pt(a, a);
+    const A = pt(0, a);
+    const E = pt(a - (a * Math.sqrt(3)) / 2, a / 2);
+    const centBCE = pt((B.x + C.x + E.x) / 3, (B.y + C.y + E.y) / 3);
+
+    const sc = createScene([A, B, C, D], { pad: 36 });
+    const body =
+      sc.polygon([A, B, E, D], { fill: PALETTE.fill, stroke: 'none' }) +
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+      sc.polygon([C, D, E], { fill: 'none', stroke: PALETTE.accent }) +
+      sc.segment(B, E, { color: PALETTE.amber }) +
+      sc.tickMark(C, D, 1) +
+      sc.tickMark(D, E, 1) +
+      sc.tickMark(C, E, 1) +
+      sc.vertexLabel(centBCE, d.sLabel || 'S', null, 0, { color: PALETTE.green, size: 12.5 }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.point(E) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', D, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(D, 'D', B, 14) +
+      sc.vertexLabel(E, 'E', C, 13);
+
+    return sc.svg(body, 'Cuadrado ABCD con triángulo equilátero interior CDE y región sombreada ABED');
+  });
+
+  // 28. Relación de áreas: baricentro, paralela y romboide con punto medio
+  register('pdf3_rel_baricentro', (d = {}) => {
+    if (d.mode === 'paralela') {
+      const p = Math.max(1, num(d.p, 4));
+      const q = Math.max(1, num(d.q, 5));
+      const t = Math.sqrt(p / (p + q));
+      const A = pt(0, 0);
+      const C = pt(10, 0);
+      const B = pt(4, 7.5);
+      const M = lerp(B, A, t);
+      const N = lerp(B, C, t);
+      const centTop = pt((B.x + M.x + N.x) / 3, (B.y + M.y + N.y) / 3);
+      const centBot = pt((A.x + M.x + N.x + C.x) / 4, (A.y + M.y + N.y + C.y) / 4);
+
+      const sc = createScene([A, B, C], { pad: 36 });
+      const body =
+        sc.polygon([M, B, N], { fill: PALETTE.fill, stroke: PALETTE.accent }) +
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.parallelMark(M, N, 1) +
+        sc.parallelMark(A, C, 1) +
+        sc.segmentLabel(M, N, d.mnLabel || 'x', 1, 13, { color: PALETTE.green }) +
+        sc.segmentLabel(A, C, d.acLabel || 'AC', 1, 15, { color: PALETTE.line }) +
+        sc.vertexLabel(centTop, d.topLabel || `${p}S`, null, 0, { color: PALETTE.amber, size: 11.5 }) +
+        sc.vertexLabel(centBot, d.botLabel || `${q}S`, null, 0, { color: PALETTE.accent, size: 11.5 }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(M) +
+        sc.point(N) +
+        sc.vertexLabel(A, 'A', B, 14) +
+        sc.vertexLabel(B, 'B', mid(A, C), 14) +
+        sc.vertexLabel(C, 'C', B, 14) +
+        sc.vertexLabel(M, 'M', C, 14) +
+        sc.vertexLabel(N, 'N', A, 14);
+
+      return sc.svg(body, 'Triángulo ABC con paralela MN y relación de áreas');
+    }
+
+    if (d.mode === 'romboide_pm') {
+      const A = pt(0, 0);
+      const D = pt(10, 0);
+      const B = pt(2.6, 5.4);
+      const C = pt(12.6, 5.4);
+      const M = mid(C, D);
+      const P = intersectLines(A, M, B, D);
+
+      const sc = createScene([A, B, C, D], { pad: 36 });
+      const body =
+        sc.polygon([P, M, D], { fill: PALETTE.fill, stroke: PALETTE.green }) +
+        sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segment(B, D, { color: PALETTE.amber }) +
+        sc.segment(A, M, { color: PALETTE.accent }) +
+        sc.tickMark(C, M, 1) +
+        sc.tickMark(M, D, 1) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.point(D) +
+        sc.point(M) +
+        sc.point(P) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', D, 14) +
+        sc.vertexLabel(C, 'C', A, 14) +
+        sc.vertexLabel(D, 'D', B, 14) +
+        sc.vertexLabel(M, 'M', A, 14) +
+        sc.vertexLabel(P, 'P', C, 13);
+
+      return sc.svg(body, 'Romboide ABCD con punto medio M y triángulo sombreado PMD');
+    }
+
+    // Modo 'baricentro'
+    const A = pt(0, 0);
+    const C = pt(10, 0);
+    const B = pt(3.5, 7.2);
+    const M = mid(B, C);
+    const N = mid(A, C);
+    const P = mid(A, B);
+    const G = pt((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
+    const shaded = d.subMode === 'agm' ? [A, G, M] : [A, B, G];
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    const body =
+      sc.polygon(shaded, { fill: PALETTE.fill, stroke: 'none' }) +
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segment(A, M, { color: PALETTE.accent }) +
+      sc.segment(B, N, { color: PALETTE.accent }) +
+      sc.segment(C, P, { color: PALETTE.accent }) +
+      sc.tickMark(A, P, 1) +
+      sc.tickMark(P, B, 1) +
+      sc.tickMark(B, M, 2) +
+      sc.tickMark(M, C, 2) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(M) +
+      sc.point(G) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', N, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(M, 'M', A, 14) +
+      sc.vertexLabel(G, 'G', P, 13);
+
+    return sc.svg(body, 'Triángulo ABC con medianas concurriendo en el baricentro G');
+  });
+
+  // 29. Área circular dentro de triángulo equilátero (3 arcos o 1 sector)
+  register('pdf3_area_circ_tri', (d = {}) => {
+    const r = 5;
+    const A = pt(0, 0);
+    const C = pt(2 * r, 0);
+    const B = pt(r, r * Math.sqrt(3));
+    const Mab = mid(A, B);
+    const Mbc = mid(B, C);
+    const Mca = mid(C, A);
+
+    const sc = createScene([A, B, C], { pad: 36 });
+    const sA = sc.toSvg(A);
+    const sC = sc.toSvg(C);
+    const sMab = sc.toSvg(Mab);
+    const sMbc = sc.toSvg(Mbc);
+    const sMca = sc.toSvg(Mca);
+    const rp = sc.rToPx(r);
+
+    if (d.mode === 'un_sector') {
+      const remPath =
+        `<path d="M ${f(sA.x)} ${f(sA.y)} L ${f(sMab.x)} ${f(sMab.y)} ` +
+        `A ${f(rp)} ${f(rp)} 0 0 0 ${f(sMbc.x)} ${f(sMbc.y)} L ${f(sC.x)} ${f(sC.y)} Z" ` +
+        `fill="${PALETTE.fill}" stroke="${PALETTE.accent}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+      const body =
+        remPath +
+        sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+        sc.segmentLabel(B, Mab, d.rLabel || 'r', -1, 15, { color: PALETTE.amber }) +
+        sc.segmentLabel(A, C, d.sideLabel || '2r', 1, 15, { color: PALETTE.line }) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.point(C) +
+        sc.vertexLabel(A, 'A', C, 14) +
+        sc.vertexLabel(B, 'B', Mca, 14) +
+        sc.vertexLabel(C, 'C', A, 14);
+
+      return sc.svg(body, 'Triángulo equilátero ABC con un sector circular interior en B');
+    }
+
+    // Modo 'tres_arcos'
+    const lensPath =
+      `<path d="M ${f(sMca.x)} ${f(sMca.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(sMab.x)} ${f(sMab.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(sMbc.x)} ${f(sMbc.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(sMca.x)} ${f(sMca.y)} Z" ` +
+      `fill="${PALETTE.fill}" stroke="${PALETTE.accent}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+    const body =
+      lensPath +
+      sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
+      sc.segmentLabel(A, C, d.sideLabel || '2r', 1, 15, { color: PALETTE.amber }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', Mca, 14) +
+      sc.vertexLabel(C, 'C', A, 14);
+
+    return sc.svg(body, 'Triángulo equilátero ABC con región central limitada por tres arcos');
+  });
+
+  // 30. Rombo 60°-120° con 4 sectores circulares tangentes
+  register('pdf3_area_rombo_sectores', (d = {}) => {
+    const R = 5;
+    const A = pt(0, 0);
+    const D = pt(2 * R, 0);
+    const B = rayPt(A, 60, 2 * R);
+    const C = add(B, pt(2 * R, 0));
+    const M1 = mid(A, B);
+    const M2 = mid(B, C);
+    const M3 = mid(C, D);
+    const M4 = mid(D, A);
+
+    const sc = createScene([A, B, C, D], { pad: 36 });
+    const s1 = sc.toSvg(M1);
+    const s2 = sc.toSvg(M2);
+    const s3 = sc.toSvg(M3);
+    const s4 = sc.toSvg(M4);
+    const rp = sc.rToPx(R);
+
+    const centerPath =
+      `<path d="M ${f(s4.x)} ${f(s4.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(s1.x)} ${f(s1.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(s2.x)} ${f(s2.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(s3.x)} ${f(s3.y)} ` +
+      `A ${f(rp)} ${f(rp)} 0 0 0 ${f(s4.x)} ${f(s4.y)} Z" ` +
+      `fill="${PALETTE.fill}" stroke="${PALETTE.accent}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+    const body =
+      centerPath +
+      sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
+      sc.angleArc(D, A, B, '60°', { radiusPx: 18, labelOffsetPx: 12, color: PALETTE.amber }) +
+      sc.segmentLabel(A, M4, d.rLabel || 'R', 1, 15, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(C) +
+      sc.point(D) +
+      sc.vertexLabel(A, 'A', C, 14) +
+      sc.vertexLabel(B, 'B', D, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
+      sc.vertexLabel(D, 'D', B, 14);
+
+    return sc.svg(body, 'Rombo de 60° con cuatro sectores circulares interiores');
+  });
+
+  // 31. Círculo inscrito en sector circular de 60°
+  register('pdf3_area_sector_circ', (d = {}) => {
+    const R = 6;
+    const O = pt(0, 0);
+    const A = rayPt(O, 30, R);
+    const B = rayPt(O, -30, R);
+    const C = pt((2 * R) / 3, 0);
+    const r = R / 3;
+
+    const sc = createScene([O, A, B, pt(R, 0)], { pad: 36 });
+    const body =
+      sc.sector(O, R, -30, 30, { fill: 'none', stroke: PALETTE.line }) +
+      sc.circle(C, r, { fill: PALETTE.fill, stroke: PALETTE.accent }) +
+      sc.angleArc(B, O, A, '60°', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+      sc.segmentLabel(O, A, d.rLabel || 'R', -1, 15, { color: PALETTE.green }) +
+      sc.point(O) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.vertexLabel(O, 'O', C, 14) +
+      sc.vertexLabel(A, 'A', O, 14) +
+      sc.vertexLabel(B, 'B', O, 14);
+
+    return sc.svg(body, 'Sector circular de 60° con círculo inscrito sombreado');
+  });
+
+  // 32. Arbelos y segmento circular notable
+  register('pdf3_area_arbelos_seg', (d = {}) => {
+    if (d.mode === 'segmento') {
+      const O = pt(0, 0);
+      const R = 1;
+      const theta = clamp(num(d.theta, 90), 60, 120);
+      const A = rayPt(O, 90 + theta / 2, R);
+      const B = rayPt(O, 90 - theta / 2, R);
+
+      const sc = createScene([O, A, B], { circles: [{ c: O, r: R }], pad: 34 });
+      const sA = sc.toSvg(A);
+      const sB = sc.toSvg(B);
+      const rp = sc.rToPx(R);
+      const segPath = `<path d="M ${f(sA.x)} ${f(sA.y)} A ${f(rp)} ${f(rp)} 0 0 1 ${f(sB.x)} ${f(sB.y)} Z" fill="${PALETTE.fill}" stroke="${PALETTE.accent}" stroke-width="1.6"/>`;
+
+      let body =
+        sc.circle(O, R, { stroke: PALETTE.line }) +
+        segPath +
+        sc.segment(O, A, { color: PALETTE.amber }) +
+        sc.segment(O, B, { color: PALETTE.amber }) +
+        sc.segmentLabel(O, A, d.rLabel || 'R', -1, 14, { color: PALETTE.green });
+
+      if (Math.round(theta) === 90) {
+        body += sc.rightAngle(B, O, A, 9);
+      } else {
+        body += sc.angleArc(B, O, A, `${theta}°`, { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber });
+      }
+
+      body +=
+        sc.point(O) +
+        sc.point(A) +
+        sc.point(B) +
+        sc.vertexLabel(O, 'O', pt(0, 1), 14) +
+        sc.vertexLabel(A, 'A', O, 14) +
+        sc.vertexLabel(B, 'B', O, 14);
+
+      return sc.svg(body, 'Segmento circular sombreado con ángulo central notable');
+    }
+
+    // Modo 'arbelos'
+    const r1 = Math.max(2, num(d.r1, 4));
+    const r2 = Math.max(2, num(d.r2, 9));
+    const R = r1 + r2;
+    const A = pt(0, 0);
+    const B = pt(2 * R, 0);
+    const H = pt(2 * r1, 0);
+    const P = pt(2 * r1, 2 * Math.sqrt(r1 * r2));
+
+    const sc = createScene([A, B, P, pt(R, R)], { pad: 34 });
+    const sA = sc.toSvg(A);
+    const sB = sc.toSvg(B);
+    const sH = sc.toSvg(H);
+    const rpBig = sc.rToPx(R);
+    const rp1 = sc.rToPx(r1);
+    const rp2 = sc.rToPx(r2);
+
+    const arbelosPath =
+      `<path d="M ${f(sA.x)} ${f(sA.y)} ` +
+      `A ${f(rpBig)} ${f(rpBig)} 0 0 1 ${f(sB.x)} ${f(sB.y)} ` +
+      `A ${f(rp2)} ${f(rp2)} 0 0 0 ${f(sH.x)} ${f(sH.y)} ` +
+      `A ${f(rp1)} ${f(rp1)} 0 0 0 ${f(sA.x)} ${f(sA.y)} Z" ` +
+      `fill="${PALETTE.fill}" stroke="${PALETTE.line}" stroke-width="1.8" stroke-linejoin="round"/>`;
+
+    const body =
+      arbelosPath +
+      sc.segment(A, B, { color: PALETTE.line }) +
+      sc.segment(P, H, { color: PALETTE.green }) +
+      sc.rightAngle(B, H, P, 8) +
+      sc.segmentLabel(P, H, d.hLabel || 'h', -1, 14, { color: PALETTE.green }) +
+      sc.point(A) +
+      sc.point(B) +
+      sc.point(H) +
+      sc.point(P) +
+      sc.vertexLabel(A, 'A', B, 14) +
+      sc.vertexLabel(B, 'B', A, 14) +
+      sc.vertexLabel(H, 'H', P, 14) +
+      sc.vertexLabel(P, 'P', H, 14);
+
+    return sc.svg(body, 'Arbelos sombreado con altura PH perpendicular al diámetro AB');
+  });
+
   function has(type) {
     return Boolean(type && Object.prototype.hasOwnProperty.call(BUILDERS, type));
   }
