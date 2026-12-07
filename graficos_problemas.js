@@ -667,26 +667,33 @@
       const C = rayPt(O, angC, R);
 
       const sc = createScene([O, A, B, C, D], { pad: 34 });
+      const sO = sc.toSvg(O);
+      const aocPos = add(sO, scale(norm(sub(sc.toSvg(rayPt(O, (180 + angB) * 0.5, 1)), sO)), 52));
+      const bodPos = add(sO, scale(norm(sub(sc.toSvg(rayPt(O, angC * 0.5, 1)), sO)), 67));
+      const xDeg = Math.abs(angB - angC);
+      const xRad = xDeg < 22 ? 54 : 36;
       return sc.svg(
         sc.line(A, D, { extendPx: 14, color: PALETTE.line }) +
           sc.segment(O, B) +
           sc.segment(O, C) +
-          sc.angleArc(A, O, C, d.aocLabel || `${a}°`, { radiusPx: 38, color: PALETTE.accent, labelOffsetPx: 14 }) +
-          sc.angleArc(B, O, D, d.bodLabel || `${b}°`, { radiusPx: 52, color: PALETTE.amber, labelOffsetPx: 15 }) +
-          sc.angleArc(B, O, C, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 12 }) +
+          sc.angleArc(A, O, C, '', { radiusPx: 38, color: PALETTE.accent }) +
+          svgText(aocPos.x, aocPos.y, d.aocLabel || `${a}°`, { color: PALETTE.accent, size: 11.5 }) +
+          sc.angleArc(B, O, D, '', { radiusPx: 52, color: PALETTE.amber }) +
+          svgText(bodPos.x, bodPos.y, d.bodLabel || `${b}°`, { color: PALETTE.amber, size: 11.5 }) +
+          sc.angleArc(B, O, C, d.xLabel || 'x', { radiusPx: xRad, color: PALETTE.green, labelOffsetPx: 14 }) +
           sc.point(O) +
           sc.vertexLabel(O, 'O', pt(0, 4), 14) +
-          sc.vertexLabel(A, 'A', O, 13) +
+          sc.vertexLabel(A, 'A', pt(A.x, A.y + 3), 13) +
           sc.vertexLabel(B, 'B', O, 13) +
           sc.vertexLabel(C, 'C', O, 13) +
-          sc.vertexLabel(D, 'D', O, 13),
+          sc.vertexLabel(D, 'D', pt(D.x, D.y + 3), 13),
         'Ángulos consecutivos solapados sobre un ángulo llano'
       );
     }
 
     const totalDeg = clamp(num(d.totalDeg, 160), 90, 180);
-    const a2 = clamp(num(d.aobDeg, totalDeg * 0.35), 24, totalDeg * 0.45);
-    const g2 = clamp(num(d.codDeg, totalDeg * 0.35), 24, totalDeg * 0.45);
+    const a2 = clamp(num(d.aobDeg, totalDeg * 0.35), 32, totalDeg * 0.45);
+    const g2 = clamp(num(d.codDeg, totalDeg * 0.35), 32, totalDeg * 0.45);
     const betaDeg = Math.max(18, totalDeg - a2 - g2);
 
     const angA = 90 + totalDeg / 2;
@@ -704,10 +711,10 @@
     const Y = rayPt(O, angY, R * 1.05);
 
     const sc = createScene([O, A, B, C, D, X, Y], { pad: 34 });
-    const rA1 = 24;
-    const rA2 = a2 / 2 < 26 ? 35 : 24;
-    const rG1 = 24;
-    const rG2 = g2 / 2 < 26 ? 35 : 24;
+    const rA1 = 36;
+    const rA2 = a2 / 2 < 28 ? 52 : 36;
+    const rG1 = 36;
+    const rG2 = g2 / 2 < 28 ? 52 : 36;
     let body =
       sc.segment(O, A) +
       sc.segment(O, B) +
@@ -715,15 +722,16 @@
       sc.segment(O, D) +
       sc.dashed(O, X, { color: PALETTE.green, width: 1.7 }) +
       sc.dashed(O, Y, { color: PALETTE.green, width: 1.7 }) +
-      sc.angleArc(A, O, X, 'α', { radiusPx: rA1, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(X, O, B, 'α', { radiusPx: rA2, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(C, O, Y, 'γ', { radiusPx: rG1, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(Y, O, D, 'γ', { radiusPx: rG2, color: PALETTE.aux, labelOffsetPx: 11 }) +
-      sc.angleArc(B, O, C, d.betaLabel || `${Math.round(betaDeg)}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
+      sc.angleArc(A, O, X, 'α', { radiusPx: rA1, color: PALETTE.aux, labelOffsetPx: 12 }) +
+      sc.angleArc(X, O, B, 'α', { radiusPx: rA2, color: PALETTE.aux, labelOffsetPx: 12 }) +
+      sc.angleArc(C, O, Y, 'γ', { radiusPx: rG1, color: PALETTE.aux, labelOffsetPx: 12 }) +
+      sc.angleArc(Y, O, D, 'γ', { radiusPx: rG2, color: PALETTE.aux, labelOffsetPx: 12 }) +
+      sc.angleArc(B, O, C, d.betaLabel || `${Math.round(betaDeg)}°`, { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 13 }) +
       sc.angleArc(X, O, Y, d.xLabel || 'x', { radiusPx: 48, double: true, color: PALETTE.accent, labelOffsetPx: 13 });
 
-    if (totalDeg < 179 && d.totalLabel) {
-      body += sc.angleArc(A, O, D, d.totalLabel, { radiusPx: 66, color: PALETTE.line, labelOffsetPx: 13 });
+    const totalLbl = d.totalLabel || (totalDeg === 180 ? '180°' : '');
+    if (totalLbl) {
+      body += sc.angleArc(A, O, D, totalLbl, { radiusPx: 66, color: PALETTE.line, labelOffsetPx: 13 });
     }
 
     body +=
@@ -755,6 +763,10 @@
       const N = rayPt(O, angN, R * 1.05);
 
       const sc = createScene([O, A, B, C, M, N], { pad: 34 });
+      const betaLblPt = rayPt(O, beta * 0.75, 1);
+      const sO = sc.toSvg(O);
+      const sBetaDir = norm(sub(sc.toSvg(betaLblPt), sO));
+      const betaPos = add(sO, scale(sBetaDir, 80));
       return sc.svg(
         sc.line(A, C, { extendPx: 14, color: PALETTE.line }) +
           sc.segment(O, B) +
@@ -763,13 +775,14 @@
           sc.rightAngle(M, O, N, 9) +
           sc.angleArc(A, O, M, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
           sc.angleArc(M, O, B, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 11 }) +
-          sc.angleArc(B, O, C, d.betaLabel || `${beta}°`, { radiusPx: 38, color: PALETTE.line, labelOffsetPx: 13 }) +
-          sc.angleArc(N, O, C, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.accent, labelOffsetPx: 12 }) +
+          sc.angleArc(B, O, C, '', { radiusPx: 64, color: PALETTE.line }) +
+          svgText(betaPos.x, betaPos.y, d.betaLabel || `${beta}°`, { color: PALETTE.line, size: 11.5 }) +
+          sc.angleArc(N, O, C, d.xLabel || 'x', { radiusPx: 50, color: PALETTE.accent, labelOffsetPx: 14 }) +
           sc.point(O) +
           sc.vertexLabel(O, 'O', pt(0, 4), 14) +
-          sc.vertexLabel(A, 'A', O, 13) +
+          sc.vertexLabel(A, 'A', pt(A.x, A.y + 3), 13) +
           sc.vertexLabel(B, 'B', O, 13) +
-          sc.vertexLabel(C, 'C', O, 13) +
+          sc.vertexLabel(C, 'C', pt(C.x, C.y + 3), 13) +
           sc.vertexLabel(M, 'M', O, 13, { color: PALETTE.green }) +
           sc.vertexLabel(N, 'N', O, 13, { color: PALETTE.amber }),
         'Bisectriz en ángulo llano con rayo perpendicular'
@@ -790,23 +803,24 @@
       sc.line(Bp, B, { extendPx: 12, color: PALETTE.line }) +
       sc.segment(O, P, { color: PALETTE.amber }) +
       sc.rightAngle(B, O, P, 9) +
-      sc.angleArc(A, O, B, d.qLabel || 'α', { radiusPx: 24, color: PALETTE.accent, labelOffsetPx: 12 }) +
+      sc.angleArc(A, O, B, d.qLabel || 'α', { radiusPx: 30, color: PALETTE.accent, labelOffsetPx: 13 }) +
       sc.angleArc(A, O, P, d.pLabel || '4α', { radiusPx: 42, color: PALETTE.amber, labelOffsetPx: 14 });
 
     if (d.target === 'POC') {
-      body += sc.angleArc(P, O, C, d.xLabel || 'x', { radiusPx: 26, color: PALETTE.green, labelOffsetPx: 12 });
+      body += sc.angleArc(P, O, C, d.xLabel || 'x', { radiusPx: 32, color: PALETTE.green, labelOffsetPx: 14 });
     } else {
       // Arco x en AOB' por debajo de la horizontal (Q3-Q4, cero colisión)
-      body += sc.angleArc(A, O, Bp, d.xLabel || 'x', { radiusPx: 30, color: PALETTE.green, labelOffsetPx: 13 });
+      body += sc.angleArc(A, O, Bp, d.xLabel || 'x', { radiusPx: 34, color: PALETTE.green, labelOffsetPx: 14 });
     }
 
+    const bPerp = perp(norm(sub(B, Bp)));
     body +=
       sc.point(O) +
       sc.vertexLabel(O, 'O', pt(-2, 3), 14) +
-      sc.vertexLabel(A, 'A', O, 13) +
-      sc.vertexLabel(C, 'C', O, 13) +
-      sc.vertexLabel(B, 'B', O, 13) +
-      sc.vertexLabel(Bp, "B'", O, 13) +
+      sc.vertexLabel(A, 'A', pt(A.x, A.y + 3), 13) +
+      sc.vertexLabel(C, 'C', pt(C.x, C.y + 3), 13) +
+      sc.vertexLabel(B, 'B', sub(B, bPerp), 13) +
+      sc.vertexLabel(Bp, "B'", add(Bp, bPerp), 13) +
       sc.vertexLabel(P, 'P', O, 13, { color: PALETTE.amber });
 
     return sc.svg(body, 'Rectas secantes y rayo perpendicular OP');
@@ -842,8 +856,8 @@
         sc.point(P0) +
         sc.point(P1) +
         sc.point(P2) +
-        sc.vertexLabel(L1L, 'L₁', pt(minX + 2, h), 12) +
-        sc.vertexLabel(L2L, 'L₂', pt(minX + 2, -h), 12),
+        sc.vertexLabel(L1L, 'L₁', pt(minX + 1, h - 2), 12) +
+        sc.vertexLabel(L2L, 'L₂', pt(minX + 1, -h + 2), 12),
       'Rectas paralelas con vértice angular'
     );
   });
@@ -877,16 +891,16 @@
         sc.segment(P0, P1, { color: PALETTE.accent }) +
         sc.segment(P1, P2, { color: PALETTE.accent }) +
         sc.segment(P2, P3, { color: PALETTE.accent }) +
-        sc.angleArc(L1R, P0, P1, d.l0 || `${a1}°`, { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 12 }) +
+        sc.angleArc(L1R, P0, P1, d.l0 || `${a1}°`, { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 14 }) +
         sc.angleArc(P0, P1, P2, d.l1 || `${a1 + phi1}°`, { radiusPx: 18, color: PALETTE.green, labelOffsetPx: 12 }) +
         sc.angleArc(P1, P2, P3, d.l2 || `${phi1 + b}°`, { radiusPx: 18, color: PALETTE.green, labelOffsetPx: 12 }) +
-        sc.angleArc(L2L, P3, P2, d.l3 || 'x', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 12 }) +
+        sc.angleArc(L2L, P3, P2, d.l3 || 'x', { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 13 }) +
         sc.point(P0) +
         sc.point(P1) +
         sc.point(P2) +
         sc.point(P3) +
-        sc.vertexLabel(L1L, 'L₁', pt(minX + 2, P0.y), 12) +
-        sc.vertexLabel(L2L, 'L₂', pt(minX + 2, P3.y), 12),
+        sc.vertexLabel(L1L, 'L₁', pt(minX + 1, P0.y - 2), 12) +
+        sc.vertexLabel(L2L, 'L₂', pt(minX + 1, P3.y + 2), 12),
       'Poligonal de tres segmentos entre rectas paralelas'
     );
   });
@@ -898,10 +912,10 @@
     const alpha = clamp(num(d.alphaDeg, 18), 8, 26);
     const beta = clamp(num(d.betaDeg, 20), 8, 26);
 
-    const kA = clamp(k * alpha, 24, 76);
-    const kB = clamp(k * beta, 24, 76);
-    const mA = clamp(m * alpha, 10, kA - 8);
-    const mB = clamp(m * beta, 10, kB - 8);
+    const kA = clamp(k * alpha, 32, 76);
+    const kB = clamp(k * beta, 32, 76);
+    const mA = clamp(m * alpha, 18, kA - 12);
+    const mB = clamp(m * beta, 18, kB - 12);
 
     const A = pt(0, 5);
     const B = pt(0, -5);
@@ -915,6 +929,7 @@
     const L2L = pt(minX, -5);
     const L2R = pt(maxX, -5);
 
+    const fmtCoef = (s) => String(s).replace(/^1([αβ])$/, '$1');
     const sc = createScene([L1L, L1R, L2L, L2R, A, B, P, Q], { pad: 32 });
     return sc.svg(
       sc.line(L1L, L1R, { extendPx: 6, color: PALETTE.line }) +
@@ -925,19 +940,19 @@
         sc.segment(B, P, { color: PALETTE.amber }) +
         sc.segment(A, Q, { color: PALETTE.accent }) +
         sc.segment(B, Q, { color: PALETTE.accent }) +
-        sc.angleArc(L1R, A, Q, d.aTop || `${m}α`, { radiusPx: 26, color: PALETTE.accent, labelOffsetPx: 13 }) +
-        sc.angleArc(Q, A, P, d.aBot || `${k - m}α`, { radiusPx: 40, color: PALETTE.amber, labelOffsetPx: 13 }) +
-        sc.angleArc(L2R, B, Q, d.bBot || `${m}β`, { radiusPx: 26, color: PALETTE.accent, labelOffsetPx: 13 }) +
-        sc.angleArc(Q, B, P, d.bTop || `${k - m}β`, { radiusPx: 40, color: PALETTE.amber, labelOffsetPx: 13 }) +
+        sc.angleArc(L1R, A, Q, fmtCoef(d.aTop || `${m === 1 ? '' : m}α`), { radiusPx: 38, color: PALETTE.accent, labelOffsetPx: 15 }) +
+        sc.angleArc(Q, A, P, fmtCoef(d.aBot || `${k - m === 1 ? '' : k - m}α`), { radiusPx: 54, color: PALETTE.amber, labelOffsetPx: 14 }) +
+        sc.angleArc(L2R, B, Q, fmtCoef(d.bBot || `${m === 1 ? '' : m}β`), { radiusPx: 38, color: PALETTE.accent, labelOffsetPx: 15 }) +
+        sc.angleArc(Q, B, P, fmtCoef(d.bTop || `${k - m === 1 ? '' : k - m}β`), { radiusPx: 54, color: PALETTE.amber, labelOffsetPx: 14 }) +
         sc.angleArc(A, P, B, d.mLabel || `${Math.round(kA + kB)}°`, { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 12 }) +
-        sc.angleArc(A, Q, B, d.xLabel || 'x', { radiusPx: 17, color: PALETTE.green, labelOffsetPx: 10 }) +
+        sc.angleArc(A, Q, B, d.xLabel || 'x', { radiusPx: 14, color: PALETTE.green, labelOffsetPx: 10 }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(P) +
         sc.point(Q) +
         sc.vertexLabel(A, 'A', pt(0, 0), 13) +
         sc.vertexLabel(B, 'B', pt(0, 0), 13) +
-        sc.vertexLabel(P, 'P', Q, 13) +
+        sc.vertexLabel(P, 'P', Q, 16) +
         sc.vertexLabel(Q, 'Q', P, 13),
       'Rayos proporcionales entre rectas paralelas'
     );
@@ -959,24 +974,28 @@
       const G = lerp(C, A, 0.35);
 
       const sc = createScene([A, B, C, D, E, F, G], { pad: 34 });
+      const aePx = dist(sc.toSvg(A), sc.toSvg(E));
+      const cgPx = dist(sc.toSvg(C), sc.toSvg(G));
+      const rDE = clamp(aePx * 0.42, 12, 20);
+      const rFG = clamp(cgPx * 0.42, 12, 20);
       return sc.svg(
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
           sc.segment(D, E, { color: PALETTE.accent }) +
           sc.segment(F, G, { color: PALETTE.amber }) +
           sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 12 }) +
-          sc.angleArc(A, D, E, d.alphaLabel || 'α', { radiusPx: 18, color: PALETTE.accent, labelOffsetPx: 11 }) +
-          sc.angleArc(D, E, A, d.betaLabel || 'β', { radiusPx: 18, color: PALETTE.accent, labelOffsetPx: 11 }) +
-          sc.angleArc(C, F, G, d.deltaLabel || 'δ', { radiusPx: 18, color: PALETTE.amber, labelOffsetPx: 11 }) +
-          sc.angleArc(F, G, C, d.thetaLabel || 'θ', { radiusPx: 18, color: PALETTE.amber, labelOffsetPx: 11 }) +
+          sc.angleArc(A, D, E, d.alphaLabel || 'α', { radiusPx: 24, color: PALETTE.accent, labelOffsetPx: 13 }) +
+          sc.angleArc(D, E, A, d.betaLabel || 'β', { radiusPx: rDE, color: PALETTE.accent, labelOffsetPx: 11 }) +
+          sc.angleArc(C, F, G, d.deltaLabel || 'δ', { radiusPx: 24, color: PALETTE.amber, labelOffsetPx: 13 }) +
+          sc.angleArc(F, G, C, d.thetaLabel || 'θ', { radiusPx: rFG, color: PALETTE.amber, labelOffsetPx: 11 }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
           sc.vertexLabel(B, 'B', mid(A, C), 14) +
           sc.vertexLabel(A, 'A', mid(B, C), 14) +
           sc.vertexLabel(C, 'C', mid(A, B), 14) +
-          sc.vertexLabel(D, 'D', E, 12) +
+          sc.vertexLabel(D, 'D', C, 14) +
           sc.vertexLabel(E, 'E', B, 12) +
-          sc.vertexLabel(F, 'F', G, 12) +
+          sc.vertexLabel(F, 'F', A, 14) +
           sc.vertexLabel(G, 'G', B, 12),
         'Triángulo con dos segmentos secantes en las esquinas inferiores'
       );
@@ -999,9 +1018,9 @@
     const sc = createScene([A, B, C, D], { pad: 34 });
     return sc.svg(
       sc.polygon([A, B, C, D], { fill: PALETTE.fill, stroke: PALETTE.line }) +
-        sc.angleArc(B, A, D, d.b1Label || `${b1}°`, { radiusPx: 24, color: PALETTE.accent, labelOffsetPx: 13 }) +
-        sc.angleArc(A, B, C, d.b3Label || `${b3}°`, { radiusPx: 22, color: PALETTE.accent, labelOffsetPx: 13 }) +
-        sc.angleArc(D, C, B, d.b2Label || `${b2}°`, { radiusPx: 24, color: PALETTE.accent, labelOffsetPx: 13 }) +
+        sc.angleArc(B, A, D, d.b1Label || `${b1}°`, { radiusPx: 28, color: PALETTE.accent, labelOffsetPx: 14 }) +
+        sc.angleArc(A, B, C, d.b3Label || `${b3}°`, { radiusPx: 24, color: PALETTE.accent, labelOffsetPx: 13 }) +
+        sc.angleArc(D, C, B, d.b2Label || `${b2}°`, { radiusPx: 28, color: PALETTE.accent, labelOffsetPx: 14 }) +
         sc.angleArc(A, D, C, d.dLabel || 'x', { radiusPx: 20, color: PALETTE.green, labelOffsetPx: 13 }) +
         sc.point(A) +
         sc.point(B) +
@@ -1010,7 +1029,7 @@
         sc.vertexLabel(A, 'A', D, 13) +
         sc.vertexLabel(B, 'B', D, 13) +
         sc.vertexLabel(C, 'C', D, 13) +
-        sc.vertexLabel(D, 'D', B, 14),
+        sc.vertexLabel(D, 'D', B, 16),
       'Cuadrilátero cóncavo (boomerang)'
     );
   });
@@ -1029,6 +1048,7 @@
       const B = pt(aVal, h);
 
       const sc = createScene([A, B, C, H, M], { pad: 36 });
+      const hmPx = dist(sc.toSvg(H), sc.toSvg(M));
       return sc.svg(
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
           sc.segment(B, H, { color: PALETTE.green }) +
@@ -1038,7 +1058,7 @@
           sc.tickMark(M, C, 1, { color: PALETTE.amber }) +
           sc.segmentLabel(A, H, d.ahLabel || `${aVal}`, -1, 14, { color: PALETTE.accent }) +
           sc.segmentLabel(H, C, d.hcLabel || `${bVal}`, -1, 26, { color: PALETTE.line }) +
-          sc.segmentLabel(H, M, d.xLabel || 'x', -1, 14, { color: PALETTE.green }) +
+          sc.segmentLabel(H, M, d.xLabel || 'x', 1, hmPx < 36 ? 28 : 14, { color: PALETTE.green }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
@@ -1066,6 +1086,9 @@
     const Q = intersectLines(A, C, B, add(B, rayPt(pt(0, 0), -2 * gamma, 1))) || lerp(A, C, 0.65);
 
     const sc = createScene([A, B, C, P, Q], { pad: 34 });
+    const sB = sc.toSvg(B), sP = sc.toSvg(P), sQ = sc.toSvg(Q);
+    const xBisDir = norm(add(norm(sub(sP, sB)), norm(sub(sQ, sB))));
+    const xPos = add(sB, scale(xBisDir, phi < 104 ? dist(sB, sP) * 0.80 : dist(sB, sP) * 0.34));
     return sc.svg(
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.segment(B, P, { color: PALETTE.accent }) +
@@ -1074,8 +1097,10 @@
         sc.tickMark(P, B, 1, { color: PALETTE.accent }) +
         sc.tickMark(B, Q, 2, { color: PALETTE.amber }) +
         sc.tickMark(Q, C, 2, { color: PALETTE.amber }) +
-        sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 26, color: PALETTE.line, labelOffsetPx: 14 }) +
-        sc.angleArc(P, B, Q, d.xLabel || 'x', { radiusPx: 42, double: true, color: PALETTE.green, labelOffsetPx: 13 }) +
+        sc.angleArc(A, B, C, '', { radiusPx: 22, color: PALETTE.line }) +
+        svgText(sB.x, sB.y - 28, d.phiLabel || `${phi}°`, { color: PALETTE.line, size: 11.5 }) +
+        sc.angleArc(P, B, Q, '', { radiusPx: 26, double: true, color: PALETTE.green }) +
+        svgText(xPos.x, xPos.y, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1083,7 +1108,7 @@
         sc.point(Q) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(P, 'P', B, 14) +
         sc.vertexLabel(Q, 'Q', B, 14),
       'Triángulo obtusángulo con dos triángulos isósceles internos'
@@ -1133,7 +1158,7 @@
           sc.point(E) +
           sc.vertexLabel(B, 'B', mid(A, C), 13) +
           sc.vertexLabel(A, 'A', C, 13) +
-          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(C, 'C', pt(C.x, C.y - 3), 14) +
           sc.vertexLabel(P, 'P', R, 14) +
           sc.vertexLabel(R, 'R', P, 14) +
           sc.vertexLabel(E, 'E', B, 13),
@@ -1142,7 +1167,7 @@
     }
 
     if (d.mode === 'altura_bisect') {
-      const phi = clamp(num(d.phiDeg, 62), 28, 86);
+      const phi = clamp(num(d.phiDeg, 62), 54, 86);
       const h = 7;
       const B = pt(0, h);
       const A = pt(-h * Math.tan(((phi * 0.45) * Math.PI) / 180), 0);
@@ -1160,26 +1185,33 @@
       const P = intersectLines(A, add(A, bisA), B, add(B, bisB)) || pt(0.5, 2.5);
 
       const sc = createScene([A, B, C, H, P], { pad: 34 });
+      const sA = sc.toSvg(A);
+      const sB = sc.toSvg(B);
+      const sP = sc.toSvg(P);
+      const xDir = norm(add(norm(sub(sA, sP)), norm(sub(sB, sP))));
+      const xPos = add(sP, scale(xDir, 13));
       return sc.svg(
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
           sc.segment(B, H, { color: PALETTE.aux }) +
           sc.rightAngle(A, H, B, 8) +
           sc.segment(A, P, { color: PALETTE.amber }) +
           sc.segment(B, P, { color: PALETTE.amber }) +
-          sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 42, color: PALETTE.line, labelOffsetPx: 12 }) +
-          sc.angleArc(B, A, P, 'α', { radiusPx: 15, color: PALETTE.aux, labelOffsetPx: 8 }) +
-          sc.angleArc(P, A, H, 'α', { radiusPx: 28, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.angleArc(H, B, P, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
-          sc.angleArc(P, B, C, 'β', { radiusPx: 28, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.angleArc(A, P, B, d.xLabel || 'x', { radiusPx: 14, color: PALETTE.green, labelOffsetPx: 10 }) +
+          sc.angleArc(A, B, C, '', { radiusPx: 46, color: PALETTE.line }) +
+          sc.vertexLabel(B, d.phiLabel || `${phi}°`, pt(B.x, B.y - 3), 24, { color: PALETTE.line }) +
+          sc.angleArc(B, A, P, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 12 }) +
+          sc.angleArc(P, A, H, 'α', { radiusPx: 40, color: PALETTE.aux, labelOffsetPx: 12 }) +
+          sc.angleArc(H, B, P, 'β', { radiusPx: 42, color: PALETTE.aux, labelOffsetPx: 12 }) +
+          sc.angleArc(P, B, C, 'β', { radiusPx: 56, color: PALETTE.aux, labelOffsetPx: 12 }) +
+          sc.angleArc(A, P, B, '', { radiusPx: 14, color: PALETTE.green }) +
+          svgText(xPos.x, xPos.y, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
           sc.point(H) +
           sc.point(P) +
           sc.vertexLabel(A, 'A', C, 13) +
-          sc.vertexLabel(B, 'B', H, 14) +
-          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(B, 'B', pt(B.x + 2, B.y - 1), 14) +
+          sc.vertexLabel(C, 'C', A, 15) +
           sc.vertexLabel(H, 'H', B, 14) +
           sc.vertexLabel(P, 'P', B, 14),
         'Altura BH y bisectrices interiores cortándose en P'
@@ -1202,10 +1234,10 @@
         sc.segment(A, I, { color: PALETTE.amber }) +
         sc.segment(C, I, { color: PALETTE.amber }) +
         sc.angleArc(A, B, C, d.phiLabel || `${phi}°`, { radiusPx: 22, color: PALETTE.line, labelOffsetPx: 13 }) +
-        sc.angleArc(B, A, I, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
-        sc.angleArc(I, A, C, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
-        sc.angleArc(B, C, I, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
-        sc.angleArc(I, C, A, 'β', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
+        sc.angleArc(B, A, I, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 12 }) +
+        sc.angleArc(I, A, C, 'α', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 12 }) +
+        sc.angleArc(B, C, I, 'β', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 12 }) +
+        sc.angleArc(I, C, A, 'β', { radiusPx: 26, color: PALETTE.aux, labelOffsetPx: 12 }) +
         sc.angleArc(A, I, C, d.xLabel || 'x', { radiusPx: 20, color: PALETTE.green, labelOffsetPx: 13 }) +
         sc.point(A) +
         sc.point(B) +
@@ -1213,7 +1245,7 @@
         sc.point(I) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', I, 14) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(I, 'I', B, 14),
       'Incentro I en triángulo ABC'
     );
@@ -1253,9 +1285,9 @@
         sc.tickMark(D, Q, 2, { color: PALETTE.amber }) +
         sc.tickMark(Q, C, 2, { color: PALETTE.amber }) +
         sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
-        sc.segmentLabel(A, M, d.amLabel || `${a}`, 1, 14, { color: PALETTE.accent }) +
-        sc.segmentLabel(N, C, d.ncLabel || `${b}`, -1, 14, { color: PALETTE.amber }) +
-        sc.segmentLabel(M, N, d.mnLabel || 'x', 1, 13, { color: PALETTE.green }) +
+        sc.segmentLabel(A, M, d.amLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
+        sc.segmentLabel(lerp(N, C, 0.55), C, d.ncLabel || `${b}`, 1, 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(M, N, d.mnLabel || 'x', 1, 14, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1264,7 +1296,7 @@
         sc.point(N) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(D, 'D', B, 13) +
         sc.vertexLabel(M, 'M', C, 13) +
         sc.vertexLabel(N, 'N', A, 13),
@@ -1295,8 +1327,8 @@
         sc.tickMark(Q, B, 1, { color: PALETTE.accent }) +
         sc.angleArc(Q, P, B, d.theta1Label || `${theta1}°`, { radiusPx: 17, color: PALETTE.amber, labelOffsetPx: 10 }) +
         sc.angleArc(B, C, A, d.theta2Label || `${theta2}°`, { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 13 }) +
-        sc.segmentLabel(A, C, d.acLabel || 'x', -1, 14, { color: PALETTE.line }) +
-        sc.segmentLabel(lerp(P, Q, 0.58), Q, d.pqLabel || 'PQ', -1, 16, { color: PALETTE.green }) +
+        sc.segmentLabel(A, C, d.acLabel || 'x', 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(lerp(P, Q, 0.58), Q, d.pqLabel || 'PQ', 1, 16, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1304,7 +1336,7 @@
         sc.point(Q) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', A, 13) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(P, 'P', A, 13) +
         sc.vertexLabel(Q, 'Q', C, 13),
       'Triángulo ABC con prolongación BP y segmento PQ'
@@ -1323,22 +1355,25 @@
       const B = pt(a, h);
 
       const sc = createScene([A, B, C, H], { pad: 36 });
+      const ahPx = sc.toSvg(H).x - sc.toSvg(A).x;
+      const r2a = ahPx < 48 ? 12 : 26;
+      const off2a = ahPx < 48 ? 9 : 15;
       return sc.svg(
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
           sc.segment(B, H, { color: PALETTE.aux }) +
           sc.rightAngle(A, H, B, 9) +
-          sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: 18, color: PALETTE.amber, labelOffsetPx: 11 }) +
-          sc.angleArc(B, C, A, d.cLabel || 'α', { radiusPx: 26, color: PALETTE.amber, labelOffsetPx: 14 }) +
+          sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: r2a, color: PALETTE.amber, labelOffsetPx: off2a }) +
+          sc.angleArc(B, C, A, d.cLabel || 'α', { radiusPx: 28, color: PALETTE.amber, labelOffsetPx: 14 }) +
           sc.segmentLabel(A, H, d.ahLabel || `${a}`, 1, 21, { color: PALETTE.accent }) +
           sc.segmentLabel(H, C, d.hcLabel || `${c}`, 1, 21, { color: PALETTE.line }) +
-          sc.segmentLabel(A, B, d.xLabel || 'x', 1, 14, { color: PALETTE.green }) +
+          sc.segmentLabel(A, B, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
           sc.point(H) +
           sc.vertexLabel(A, 'A', C, 13) +
           sc.vertexLabel(B, 'B', H, 14) +
-          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(C, 'C', A, 15) +
           sc.vertexLabel(H, 'H', B, 11),
         'Triángulo ABC con altura BH y ángulos 2α y α'
       );
@@ -1364,11 +1399,11 @@
         sc.segment(P, M, { color: PALETTE.green, width: 2.2 }) +
         sc.tickMark(B, M, 1, { color: PALETTE.accent }) +
         sc.tickMark(M, C, 1, { color: PALETTE.accent }) +
-        sc.angleArc(B, A, P, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
-        sc.angleArc(P, A, C, 'α', { radiusPx: 24, color: PALETTE.aux, labelOffsetPx: 9 }) +
+        sc.angleArc(B, A, P, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
+        sc.angleArc(P, A, C, 'α', { radiusPx: 30, color: PALETTE.aux, labelOffsetPx: 11 }) +
         sc.segmentLabel(lerp(A, B, 0.42), lerp(A, B, 0.74), d.abLabel || `${a}`, -1, 16, { color: PALETTE.line }) +
-        sc.segmentLabel(A, C, d.acLabel || `${b}`, -1, 15, { color: PALETTE.line }) +
-        sc.segmentLabel(P, M, d.xLabel || 'x', -1, 13, { color: PALETTE.green }) +
+        sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(lerp(P, M, 0.30), lerp(P, M, 0.70), d.xLabel || 'x', 1, 16, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1376,18 +1411,21 @@
         sc.point(M) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
-        sc.vertexLabel(C, 'C', A, 13) +
-        sc.vertexLabel(P, 'P', M, 14) +
-        sc.vertexLabel(M, 'M', A, 13),
+        sc.vertexLabel(C, 'C', A, 15) +
+        sc.vertexLabel(P, 'P', pt(P.x - 1, P.y - 3), 14) +
+        sc.vertexLabel(M, 'M', pt(M.x - 2, M.y - 2), 14),
       'Bisectriz AP perpendicular a BP y mediana PM'
     );
   });
 
   // 12. Dos bisectrices interiores con pies perpendiculares M y N desde B
   register('pdf1_cong_dos_bisect_mn', (d = {}) => {
-    const c = Math.max(3, num(d.ab, 10));
-    const a = Math.max(3, num(d.bc, 12));
-    const b = Math.max(3, num(d.ac, 14));
+    const cRaw = Math.max(3, num(d.ab, 10));
+    const aRaw = Math.max(3, num(d.bc, 12));
+    const bRaw = Math.max(3, num(d.ac, 14));
+    const c = Math.max(cRaw, aRaw * 0.72);
+    const a = Math.max(aRaw, cRaw * 0.72);
+    const b = Math.min((c + a) * 0.72, Math.max(bRaw, Math.hypot(a, c) * 0.92));
     const A = pt(0, 0);
     const C = pt(b, 0);
     const cosA = clamp((b * b + c * c - a * a) / (2 * b * c), -0.92, 0.92);
@@ -1400,12 +1438,19 @@
     const N = footOfPerp(B, C, add(C, bisC));
 
     const sc = createScene([A, B, C, M, N], { pad: 36 });
-    const mnPx = dist(sc.toSvg(M), sc.toSvg(N));
-    const mAway = mnPx < 18 ? pt(M.x + (M.x <= N.x ? 2 : -2), B.y) : B;
-    const nAway = mnPx < 18 ? pt(N.x + (M.x <= N.x ? -2 : 2), B.y) : B;
-    const outAB = sc.segmentLabel(A, B, d.abLabel || `${c}`, -1, 18, { color: PALETTE.line });
-    const outBC = sc.segmentLabel(B, C, d.bcLabel || `${a}`, -1, 18, { color: PALETTE.line });
+    const sA = sc.toSvg(A), sB = sc.toSvg(B), sC = sc.toSvg(C), sM = sc.toSvg(M), sN = sc.toSvg(N);
+    const angA = Math.abs(Math.atan2(cross(sub(sB, sA), sub(sM, sA)), dot(sub(sB, sA), sub(sM, sA))));
+    const angC = Math.abs(Math.atan2(cross(sub(sB, sC), sub(sN, sC)), dot(sub(sB, sC), sub(sN, sC))));
+    const rA1 = 41, rA2 = 54;
+    const rC1 = 41, rC2 = 54;
+    const outAB = sc.segmentLabel(lerp(A, B, 0.25), lerp(A, B, 0.55), d.abLabel || `${cRaw}`, -1, 20, { color: PALETTE.line });
+    const outBC = sc.segmentLabel(lerp(B, C, 0.45), lerp(B, C, 0.75), d.bcLabel || `${aRaw}`, -1, 20, { color: PALETTE.line });
     const [mnL, mnR] = M.x <= N.x ? [M, N] : [N, M];
+    const mnPx = dist(sM, sN);
+    const mDir = norm(add(norm(sub(sB, sM)), norm(sub(sN, sM))));
+    const nDir = norm(add(norm(sub(sB, sN)), norm(sub(sM, sN))));
+    const mPos = mnPx < 36 ? add(sM, pt(14, -10)) : add(sM, scale(mDir, 14));
+    const nPos = mnPx < 36 ? add(sN, pt(-14, -10)) : add(sN, scale(nDir, 14));
     return sc.svg(
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.segment(A, M, { color: PALETTE.amber }) +
@@ -1415,14 +1460,14 @@
         sc.rightAngle(A, M, B, 7) +
         sc.rightAngle(C, N, B, 7) +
         sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
-        sc.angleArc(B, A, M, 'α', { radiusPx: 19, color: PALETTE.aux, labelOffsetPx: 8 }) +
-        sc.angleArc(M, A, C, 'α', { radiusPx: 9, color: PALETTE.aux, labelOffsetPx: 6 }) +
-        sc.angleArc(B, C, N, 'β', { radiusPx: 19, color: PALETTE.aux, labelOffsetPx: 8 }) +
-        sc.angleArc(N, C, A, 'β', { radiusPx: 9, color: PALETTE.aux, labelOffsetPx: 6 }) +
+        sc.angleArc(B, A, M, 'α', { radiusPx: rA1, color: PALETTE.aux, labelOffsetPx: 13 }) +
+        sc.angleArc(M, A, C, 'α', { radiusPx: rA2, color: PALETTE.aux, labelOffsetPx: 13 }) +
+        sc.angleArc(B, C, N, 'β', { radiusPx: rC1, color: PALETTE.aux, labelOffsetPx: 13 }) +
+        sc.angleArc(N, C, A, 'β', { radiusPx: rC2, color: PALETTE.aux, labelOffsetPx: 13 }) +
         outAB +
         outBC +
-        sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 25, { color: PALETTE.line }) +
-        sc.segmentLabel(mnL, mnR, d.mnLabel || 'x', -1, 17, { color: PALETTE.green }) +
+        sc.segmentLabel(A, C, d.acLabel || `${bRaw}`, 1, 25, { color: PALETTE.line }) +
+        sc.segmentLabel(mnL, mnR, d.mnLabel || 'x', -1, 15, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -1430,9 +1475,9 @@
         sc.point(N) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
-        sc.vertexLabel(C, 'C', A, 13) +
-        sc.vertexLabel(M, 'M', mAway, 14) +
-        sc.vertexLabel(N, 'N', nAway, 14),
+        sc.vertexLabel(C, 'C', A, 15) +
+        svgText(mPos.x, mPos.y, 'M', { color: PALETTE.text, size: 12, weight: 'bold' }) +
+        svgText(nPos.x, nPos.y, 'N', { color: PALETTE.text, size: 12, weight: 'bold' }),
       'Dos bisectrices con perpendiculares BM y BN y segmento MN'
     );
   });
@@ -1467,8 +1512,12 @@
         sc.segmentLabel(H, D, d.hdLabel || '2k', -1, 14, { color: PALETTE.amber });
     }
 
+    if (d.askObtuse) {
+      body += sc.angleArc(A, B, C, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 13 });
+    } else {
+      body += sc.angleArc(B, A, D, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 13 });
+    }
     body +=
-      sc.angleArc(B, A, D, d.xLabel || 'x', { radiusPx: 22, color: PALETTE.green, labelOffsetPx: 13 }) +
       sc.point(A) +
       sc.point(B) +
       sc.point(C) +
@@ -1511,7 +1560,7 @@
           sc.point(F) +
           sc.vertexLabel(A, 'A', C, 13) +
           sc.vertexLabel(B, 'B', D, 13) +
-          sc.vertexLabel(C, 'C', A, 13) +
+          sc.vertexLabel(C, 'C', A, 15) +
           sc.vertexLabel(D, 'D', B, 13) +
           sc.vertexLabel(F, 'F', B, 14),
         'Romboide ABCD con bisectriz BF'
@@ -1552,7 +1601,7 @@
         sc.point(F) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', D, 13) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(D, 'D', B, 13) +
         sc.vertexLabel(E, 'E', A, 13) +
         sc.vertexLabel(F, 'F', A, 13),
@@ -1573,26 +1622,36 @@
     const D = pt(b + a, 0);
 
     const sc = createScene([A, B, C, D], { pad: 36 });
+    const sA = sc.toSvg(A), sB = sc.toSvg(B), sC = sc.toSvg(C), sD = sc.toSvg(D);
+    const thDir = d.mode === 'pm_diag'
+      ? norm(add(scale(norm(sub(sB, sA)), 0.17), scale(norm(sub(sD, sA)), 0.83)))
+      : norm(add(norm(sub(sB, sA)), norm(sub(sD, sA))));
+    const thPos = add(sA, scale(thDir, d.mode === 'pm_diag' ? 52 : 34));
+    const th2Dir = norm(add(scale(norm(sub(sD, sC)), 0.75), scale(norm(sub(sB, sC)), 0.25)));
+    const th2Pos = add(sC, scale(th2Dir, 28));
     let body =
       sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
       sc.parallelMark(B, C, 1) +
       sc.parallelMark(A, D, 1) +
-      sc.angleArc(B, A, D, 'θ', { radiusPx: 22, color: PALETTE.amber, labelOffsetPx: 12 }) +
-      sc.angleArc(B, C, D, '2θ', { radiusPx: 20, color: PALETTE.amber, labelOffsetPx: 13 }) +
-      sc.segmentLabel(C, D, d.cdLabel || `${a}`, 1, 14, { color: PALETTE.accent });
+      sc.angleArc(B, A, D, '', { radiusPx: 22, color: PALETTE.amber }) +
+      svgText(thPos.x, thPos.y, 'θ', { color: PALETTE.amber, size: 11.5 }) +
+      sc.angleArc(B, C, D, '', { radiusPx: 20, color: PALETTE.amber }) +
+      svgText(th2Pos.x, th2Pos.y, '2θ', { color: PALETTE.amber, size: 11.5 }) +
+      sc.segmentLabel(lerp(C, D, 0.52), D, d.cdLabel || `${a}`, -1, 18, { color: PALETTE.accent });
 
     if (d.bcLabel) {
-      body += sc.segmentLabel(B, C, d.bcLabel, 1, 14, { color: PALETTE.line });
+      body += sc.segmentLabel(B, C, d.bcLabel, 1, 16, { color: PALETTE.line });
     }
 
     if (d.mode === 'pm_diag') {
       const M = mid(A, C);
       const N = mid(B, D);
+      const sM = sc.toSvg(M), sN = sc.toSvg(N);
       body +=
         sc.dashed(A, C, { color: PALETTE.aux }) +
         sc.dashed(B, D, { color: PALETTE.aux }) +
         sc.segment(M, N, { color: PALETTE.green, width: 2.2 }) +
-        sc.segmentLabel(M, N, d.xLabel || 'x', -1, 13, { color: PALETTE.green });
+        svgText(mid(sM, sN).x, mid(sM, sN).y + 16, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 });
     } else {
       const M = mid(A, B);
       const N = mid(C, D);
@@ -1652,7 +1711,7 @@
           sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.segmentLabel(A, D, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
+          sc.segmentLabel(lerp(N, D, 0.55), D, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
           sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
           sc.segmentLabel(C, D, d.cdLabel || `${c}`, 1, 16, { color: PALETTE.accent });
       } else {
@@ -1663,7 +1722,7 @@
           sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.segmentLabel(A, D, d.xLabel || 'x', 1, 15, { color: PALETTE.green }) +
+          sc.segmentLabel(A, N, d.xLabel || 'x', 1, 15, { color: PALETTE.green }) +
           sc.segmentLabel(A, B, d.abLabel || `${a}`, -1, 16, { color: PALETTE.accent }) +
           sc.segmentLabel(C, D, d.cdLabel || `${c}`, -1, 16, { color: PALETTE.accent });
       }
@@ -1676,9 +1735,9 @@
         sc.point(N) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', D, 13) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(D, 'D', B, 13) +
-        sc.vertexLabel(N, 'N', pt(N.x, d.flipVert ? h + 5 : -5), 14);
+        sc.vertexLabel(N, 'N', pt(N.x, d.flipVert ? h - 5 : 5), 16);
 
       return sc.svg(body, 'Trapecio ABCD con bisectrices concurrentes en N');
     }
@@ -1707,8 +1766,10 @@
         sc.segment(A, C, { color: PALETTE.amber }) +
         sc.segment(B, D, { color: PALETTE.accent }) +
         sc.rightAngle(A, O, D, 8) +
-        sc.segmentLabel(A, lerp(A, O, 0.72), d.d1Label || `${d1}`, 1, 14, { color: PALETTE.amber }) +
-        sc.segmentLabel(D, lerp(D, O, 0.72), d.d2Label || `${d2}`, -1, 14, { color: PALETTE.accent }) +
+        (d1 <= d2
+          ? sc.segmentLabel(lerp(O, A, 0.30), lerp(O, A, 0.70), d.d1Label || `${d1}`, 1, 14, { color: PALETTE.amber })
+          : sc.segmentLabel(O, C, d.d1Label || `${d1}`, 1, 15, { color: PALETTE.amber })) +
+        sc.segmentLabel(lerp(O, D, 0.35), lerp(O, D, 0.75), d.d2Label || `${d2}`, 1, 13, { color: PALETTE.accent }) +
         sc.segmentLabel(B, C, d.bcLabel || `${d.b || 6}`, -1, 15, { color: PALETTE.line }) +
         sc.segmentLabel(A, D, d.adLabel || 'x', 1, 15, { color: PALETTE.green }) +
         sc.point(A) +
@@ -1718,7 +1779,7 @@
         sc.point(O) +
         sc.vertexLabel(A, 'A', C, 13) +
         sc.vertexLabel(B, 'B', D, 13) +
-        sc.vertexLabel(C, 'C', A, 13) +
+        sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(D, 'D', B, 13),
       'Trapecio ABCD con diagonales perpendiculares'
     );
@@ -1817,14 +1878,11 @@
       body += sc.segmentLabel(O, H, d.dLabel, 1, 15, { color: PALETTE.accent });
     }
     if (showFlecha && d.flechaLabel) {
-      body += sc.segmentLabel(H, M, d.flechaLabel, 1, 15, { color: PALETTE.green });
+      const sM = sc.toSvg(M);
+      body += svgText(sM.x + 15, sM.y - 10, d.flechaLabel, { color: PALETTE.green, size: 11.5 });
     }
     if (d.cuerdaLabel) {
-      if (showFlecha) {
-        body += sc.segmentLabel(H, B, d.cuerdaLabel, 1, 15, { color: PALETTE.green });
-      } else {
-        body += sc.segmentLabel(H, B, d.cuerdaLabel, -1, 14, { color: PALETTE.green });
-      }
+      body += sc.segmentLabel(H, B, d.cuerdaLabel, 1, 15, { color: PALETTE.green });
     }
 
     body +=
@@ -1835,7 +1893,7 @@
       sc.vertexLabel(O, 'O', M, 14) +
       sc.vertexLabel(A, 'A', B, 14) +
       sc.vertexLabel(B, 'B', A, 14) +
-      sc.vertexLabel(H, 'H', pt(1.5, dVal - 1), 14);
+      sc.vertexLabel(H, 'H', pt(H.x + 1, H.y + 1), 15);
 
     if (showFlecha) {
       body += sc.point(M) + sc.vertexLabel(M, 'M', O, 14);
@@ -1888,8 +1946,10 @@
     }
 
     // Modo 'poncelet'
-    const a = Math.max(3, num(d.a, 8));
-    const b = Math.max(3, num(d.b, 6));
+    const aRaw = Math.max(3, num(d.a, 8));
+    const bRaw = Math.max(3, num(d.b, 6));
+    const a = Math.max(aRaw, bRaw * 0.55);
+    const b = Math.max(bRaw, aRaw * 0.55);
     const c = Math.hypot(a, b);
     const r = (a + b - c) / 2;
     const B = pt(0, 0);
@@ -1898,17 +1958,21 @@
     const I = pt(r, r);
     const T = pt(r, 0);
 
-    const sc = createScene([A, B, C, I], { circles: [{ c: I, r }], pad: 36 });
+    const sc = createScene([A, B, C, I], { circles: [{ c: I, r }], pad: 42 });
+    const sI = sc.toSvg(I);
+    const sT = sc.toSvg(T);
     let body =
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
       sc.rightAngle(A, B, C, 9) +
       sc.circle(I, r, { stroke: PALETTE.accent }) +
       sc.segment(I, T, { color: PALETTE.green }) +
-      sc.segmentLabel(I, T, d.rLabel || 'r', 1, 12, { color: PALETTE.green }) +
-      sc.segmentLabel(A, B, d.abLabel || `${b}`, 1, 15, { color: PALETTE.line }) +
-      sc.segmentLabel(B, C, d.bcLabel || `${a}`, 1, 15, { color: PALETTE.line }) +
-      sc.segmentLabel(A, C, d.acLabel || `${f(c)}`, -1, 15, { color: PALETTE.amber });
+      svgText(sT.x, sT.y + 14, d.rLabel || 'r', { color: PALETTE.green, size: 11.5 }) +
+      sc.segmentLabel(A, B, d.abLabel || `${bRaw}`, 1, 15, { color: PALETTE.line }) +
+      sc.segmentLabel(lerp(B, C, 0.50), lerp(B, C, 0.78), d.bcLabel || `${aRaw}`, 1, 27, { color: PALETTE.line }) +
+      sc.segmentLabel(A, C, d.acLabel || `${f(Math.hypot(aRaw, bRaw))}`, -1, 15, { color: PALETTE.amber });
 
+    const rPx = sc.rToPx(r);
+    const iOff = Math.max(7.2, Math.min(10, rPx * 0.42));
     body +=
       sc.point(A) +
       sc.point(B) +
@@ -1917,7 +1981,7 @@
       sc.vertexLabel(A, 'A', C, 14) +
       sc.vertexLabel(B, 'B', mid(A, C), 14) +
       sc.vertexLabel(C, 'C', A, 14) +
-      sc.vertexLabel(I, 'I', T, 13);
+      svgText(sI.x - iOff, sI.y - iOff * 0.5, 'I', { color: PALETTE.text, size: 12, weight: 'bold' });
 
     return sc.svg(body, 'Triángulo rectángulo ABC con circunferencia inscrita (Poncelet)');
   });
@@ -1989,7 +2053,7 @@
       sc.segmentLabel(A, B, d.abLabel || `${c}`, -1, 17, { color: PALETTE.line }) +
       sc.segmentLabel(B, C, d.bcLabel || `${a}`, -1, 16, { color: PALETTE.line }) +
       sc.segmentLabel(A, C, d.acLabel || `${b}`, 1, 16, { color: PALETTE.line }) +
-      sc.segmentLabel(A, P, d.xLabel || 'x', 1, 12, { color: PALETTE.green }) +
+      sc.segmentLabel(A, P, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
       sc.point(A) +
       sc.point(B) +
       sc.point(C) +
@@ -2010,37 +2074,38 @@
   register('pdf2_circ_dos_tangentes', (d = {}) => {
     const R = Math.max(2, num(d.R, 9));
     const r = clamp(num(d.r, 4), 1, R * 0.85);
-    const distAB = 2 * Math.sqrt(R * r);
+    const rVis = Math.max(r, 0.30 * R);
+    const distAB = 2 * Math.sqrt(R * rVis);
     const O1 = pt(0, R);
-    const O2 = pt(distAB, r);
+    const O2 = pt(distAB, rVis);
     const A = pt(0, 0);
     const B = pt(distAB, 0);
 
     const sc = createScene([O1, O2, A, B], {
       circles: [
         { c: O1, r: R },
-        { c: O2, r },
+        { c: O2, r: rVis },
       ],
       pad: 34,
     });
 
     const body =
       sc.circle(O1, R, { stroke: PALETTE.line }) +
-      sc.circle(O2, r, { stroke: PALETTE.accent }) +
+      sc.circle(O2, rVis, { stroke: PALETTE.accent }) +
       sc.segment(A, B, { color: PALETTE.amber }) +
       sc.segment(O1, A, { color: PALETTE.line }) +
       sc.segment(O2, B, { color: PALETTE.accent }) +
       sc.rightAngle(B, A, O1, 8) +
       sc.rightAngle(A, B, O2, 8) +
       sc.segmentLabel(O1, A, d.RLabel || 'R', 1, 13, { color: PALETTE.line }) +
-      sc.segmentLabel(O2, B, d.rLabel || 'r', -1, 15, { color: PALETTE.accent }) +
+      sc.segmentLabel(O2, B, d.rLabel || 'r', -1, 10, { color: PALETTE.accent }) +
       sc.segmentLabel(A, B, d.xLabel || 'x', 1, 16, { color: PALETTE.green }) +
       sc.point(O1) +
       sc.point(O2) +
       sc.point(A) +
       sc.point(B) +
       sc.vertexLabel(O1, 'O₁', A, 13) +
-      sc.vertexLabel(O2, 'O₂', B, 14) +
+      sc.vertexLabel(O2, 'O₂', pt(O2.x - 1, O2.y - 1), 14) +
       sc.vertexLabel(A, 'A', O1, 14) +
       sc.vertexLabel(B, 'B', O2, 14);
 
@@ -2236,6 +2301,7 @@
       const K = intersectLines(A, D, F, C) || O;
 
       const sc = createScene([A, B, C, D, E, F], { circles: [{ c: O, r: R }], pad: 34 });
+      const sK = sc.toSvg(K);
       const body =
         sc.circle(O, R, { stroke: PALETTE.line }) +
         sc.segment(A, B, { color: PALETTE.line }) +
@@ -2246,7 +2312,7 @@
         sc.segment(F, C, { color: PALETTE.accent }) +
         sc.angleArc(C, B, A, d.alphaLabel || `${alpha}°`, { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.amber }) +
         sc.angleArc(F, E, D, d.betaLabel || `${beta}°`, { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.amber }) +
-        sc.angleArc(A, K, F, d.xLabel || 'x', { radiusPx: 18, labelOffsetPx: 14, color: PALETTE.green }) +
+        sc.angleArc(A, K, F, d.xLabel || 'x', { radiusPx: 26, labelOffsetPx: 14, color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -2260,7 +2326,7 @@
         sc.vertexLabel(D, 'D', O, 14) +
         sc.vertexLabel(E, 'E', O, 14) +
         sc.vertexLabel(F, 'F', O, 14) +
-        sc.vertexLabel(K, 'K', mid(C, D), 13);
+        svgText(sK.x - 16, sK.y, 'K', { color: PALETTE.text, size: 12, weight: 'bold' });
 
       return sc.svg(body, 'Seis puntos en la circunferencia con cuerdas secantes AD y FC');
     }
@@ -2316,7 +2382,7 @@
         sc.segment(B, M, { color: PALETTE.accent }) +
         sc.tickMark(A, M, 1) +
         sc.tickMark(M, C, 1) +
-        sc.segmentLabel(A, C, d.acLabel || 'AC', -1, 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(lerp(A, M, 0.55), A, d.acLabel || 'AC', -1, 16, { color: PALETTE.amber }) +
         sc.segmentLabel(B, G, d.bgLabel || 'BG', 1, 14, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
@@ -2326,15 +2392,17 @@
         sc.vertexLabel(A, 'A', C, 14) +
         sc.vertexLabel(B, 'B', M, 14) +
         sc.vertexLabel(C, 'C', A, 14) +
-        sc.vertexLabel(M, 'M', add(M, sub(M, B)), 13) +
+        sc.vertexLabel(M, 'M', B, 14) +
         sc.vertexLabel(G, 'G', C, 13);
 
       return sc.svg(body, 'Triángulo rectángulo ABC con mediana BM y baricentro G');
     }
 
     // Modo 'medianas_perp'
-    const g1 = Math.max(2, num(d.ag, 6));
-    const g2 = Math.max(2, num(d.bg, 8));
+    const g1Raw = Math.max(2, num(d.ag, 6));
+    const g2Raw = Math.max(2, num(d.bg, 8));
+    const g1 = Math.max(g1Raw, g2Raw * 0.80);
+    const g2 = Math.max(g2Raw, g1Raw * 0.55);
     const G = pt(0, 0);
     const A = pt(-g1, 0);
     const B = pt(0, g2);
@@ -2352,8 +2420,8 @@
       sc.tickMark(M, C, 1) +
       sc.tickMark(A, N, 2) +
       sc.tickMark(N, C, 2) +
-      sc.segmentLabel(A, G, d.amLabel || 'AM', 1, 14, { color: PALETTE.amber }) +
-      sc.segmentLabel(B, G, d.bnLabel || 'BN', -1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(G, M, d.amLabel || 'AM', 1, 13, { color: PALETTE.amber }) +
+      sc.segmentLabel(lerp(B, G, 0.35), G, d.bnLabel || 'BN', -1, 11, { color: PALETTE.amber }) +
       sc.segmentLabel(A, B, d.xLabel || 'x', -1, 16, { color: PALETTE.green }) +
       sc.point(A) +
       sc.point(B) +
@@ -2366,7 +2434,7 @@
       sc.vertexLabel(C, 'C', A, 14) +
       sc.vertexLabel(M, 'M', A, 14) +
       sc.vertexLabel(N, 'N', B, 14) +
-      sc.vertexLabel(G, 'G', pt(-1, 1), 13);
+      sc.vertexLabel(G, 'G', pt(G.x + 2, G.y - 2), 15);
 
     return sc.svg(body, 'Triángulo ABC con medianas perpendiculares AM y BN en G');
   });
@@ -2384,6 +2452,14 @@
       const H = pt(0, Math.tan(halfRad));
 
       const sc = createScene([A, B, C], { pad: 34 });
+      const sA = sc.toSvg(A), sI = sc.toSvg(I), sH = sc.toSvg(H);
+      const uI = norm(sub(sI, sA)), uH = norm(sub(sH, sA));
+      const angIH = Math.abs(Math.atan2(cross(uI, uH), dot(uI, uH)));
+      const xBis = norm(add(uI, uH));
+      const ahPx = dist(sA, sH);
+      const xPos = angIH < 0.36
+        ? add(add(sA, scale(uH, 48)), pt(0, 8))
+        : (ahPx < 65 ? add(add(sA, scale(uI, 32)), pt(10, 2)) : add(sA, scale(xBis, Math.min(56, ahPx * 0.65))));
       const body =
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.tickMark(A, B, 1) +
@@ -2391,7 +2467,8 @@
         sc.segment(A, I, { color: PALETTE.accent }) +
         sc.segment(A, H, { color: PALETTE.amber }) +
         sc.angleArc(A, B, C, d.bLabel || `${beta}°`, { radiusPx: 22, labelOffsetPx: 14, color: PALETTE.amber }) +
-        sc.angleArc(H, A, I, d.xLabel || 'x', { radiusPx: 14, labelOffsetPx: 8, color: PALETTE.green }) +
+        sc.angleArc(H, A, I, '', { radiusPx: 42, color: PALETTE.green }) +
+        svgText(xPos.x, xPos.y, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -2401,14 +2478,15 @@
         sc.vertexLabel(B, 'B', pt(0, 0), 14) +
         sc.vertexLabel(C, 'C', A, 14) +
         sc.vertexLabel(I, 'I', pt(-1, I.y - 1), 15) +
-        sc.vertexLabel(H, 'H', pt(-1, H.y + 1), 15);
+        sc.vertexLabel(H, 'H', A, 15);
 
       return sc.svg(body, 'Triángulo isósceles ABC con incentro I y ortocentro H');
     }
 
     // Modo 'bh_ac_r'
     const R = Math.max(4, num(d.R, 10));
-    const dVal = clamp(num(d.d, 5), 1.5, R * 0.82);
+    const dDefault = d.angleDeg ? R * Math.cos((num(d.angleDeg, 60) * Math.PI) / 180) : 5;
+    const dVal = clamp(num(d.d, dDefault), 1.5, R * 0.90);
     const m = Math.sqrt(R * R - dVal * dVal);
     const O = pt(0, 0);
     const A = pt(-m, -dVal);
@@ -2416,25 +2494,40 @@
     const B = rayPt(O, 68, R);
     const H = add(add(A, B), C);
 
-    const sc = createScene([O, A, B, C, H], { circles: [{ c: O, r: R }], pad: 34 });
+    const sc = createScene([O, A, B, C, H], { circles: [{ c: O, r: R }], pad: 36 });
     let body =
       sc.circle(O, R, { stroke: PALETTE.aux, dashed: true, width: 1.4 }) +
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
       sc.segment(B, H, { color: PALETTE.accent });
 
     if (d.rLabel) {
-      body += sc.dashed(O, A, { color: PALETTE.amber }) + sc.segmentLabel(O, A, d.rLabel, 1, 13, { color: PALETTE.amber });
+      const rSide = dVal > 0.35 * R ? -1 : 1;
+      body += sc.dashed(O, A, { color: PALETTE.amber }) + sc.segmentLabel(lerp(O, A, 0.15), lerp(O, A, 0.45), d.rLabel, rSide, 12, { color: PALETTE.amber });
     }
+    const bhPx = dist(sc.toSvg(B), sc.toSvg(H));
     if (d.bhLabel) {
-      body += sc.segmentLabel(B, H, d.bhLabel, -1, 14, { color: PALETTE.accent });
+      const pBh = sc.toSvg(lerp(B, H, d.bLabel ? 0.68 : (dVal > 0.65 * R ? 0.72 : 0.60)));
+      body += svgText(pBh.x - 14, pBh.y, d.bhLabel, { color: PALETTE.accent, size: 11.5 });
     }
     if (d.acLabel) {
-      body += sc.segmentLabel(A, C, d.acLabel, 1, 15, { color: PALETTE.green });
+      if (dVal > 0.65 * R) {
+        body += sc.segmentLabel(lerp(A, C, 0.15), lerp(A, C, 0.40), d.acLabel, -1, 13, { color: PALETTE.green });
+      } else {
+        body += sc.segmentLabel(lerp(A, C, 0.58), lerp(A, C, 0.85), d.acLabel, 1, 15, { color: PALETTE.green });
+      }
     }
     if (d.bLabel) {
-      body += sc.angleArc(A, B, C, d.bLabel, { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber });
+      body += sc.angleArc(A, B, C, d.bLabel, { radiusPx: 23, labelOffsetPx: 13, color: PALETTE.amber });
     }
 
+    const sH = sc.toSvg(H);
+    const sO = sc.toSvg(O);
+    const sACy = sc.toSvg(A).y;
+    let hY = sH.y + (H.y > -dVal ? -10 : 12);
+    if (Math.abs(sH.y - sACy) < 16 || Math.abs(hY - sACy) < 12) hY = sACy - 14;
+    if (H.y > 0.25 * R) hY = sH.y + 14;
+    const oX = dVal > 0.65 * R ? sO.x + 12 : sO.x;
+    const oY = dVal > 0.65 * R ? sO.y - 11 : sO.y - 13;
     body +=
       sc.point(A) +
       sc.point(B) +
@@ -2444,8 +2537,8 @@
       sc.vertexLabel(A, 'A', B, 14) +
       sc.vertexLabel(B, 'B', O, 14) +
       sc.vertexLabel(C, 'C', B, 14) +
-      sc.vertexLabel(H, 'H', pt(H.x - 2, H.y), 14) +
-      sc.vertexLabel(O, 'O', pt(O.x + 2, O.y), 14);
+      svgText(sH.x - 14, hY, 'H', { color: PALETTE.text, size: 12, weight: 'bold' }) +
+      svgText(oX, oY, 'O', { color: PALETTE.text, size: 12, weight: 'bold' });
 
     return sc.svg(body, 'Triángulo ABC inscrito con ortocentro H y circuncentro O');
   });
@@ -2522,16 +2615,42 @@
       sc.segment(B, I, { color: PALETTE.accent }) +
       sc.tickMark(A, O, 1) +
       sc.tickMark(O, C, 1) +
-      sc.angleArc(B, C, A, d.cLabel || `${gamma}°`, { radiusPx: 14, labelOffsetPx: 9, color: PALETTE.amber });
+      sc.angleArc(B, C, A, d.cLabel || `${gamma}°`, { radiusPx: gamma >= 60 ? 12 : 26, labelOffsetPx: gamma >= 60 ? 9 : 14, color: PALETTE.amber });
 
+    const sB = sc.toSvg(B), sA = sc.toSvg(A), sO = sc.toSvg(O), sI = sc.toSvg(I);
     if (d.mode === 'iao') {
+      const uO = norm(sub(sO, sA)), uI = norm(sub(sI, sA));
+      const angDiff = Math.abs(Math.atan2(cross(uO, uI), dot(uO, uI)));
+      const xDir = norm(add(uO, uI));
+      const sideSign = dot(perp(uO), uI) > 0 ? -1 : 1;
+      const rUse = Math.min(52, dist(sA, sO) * 0.58);
+      const xPos = angDiff < 0.28
+        ? add(add(sA, scale(uO, rUse)), scale(perp(uO), sideSign * 13))
+        : add(sA, scale(xDir, 60));
       body +=
         sc.segment(A, I, { color: PALETTE.green }) +
-        sc.angleArc(O, A, I, d.xLabel || 'x', { radiusPx: 16, labelOffsetPx: 9, color: PALETTE.green });
+        sc.angleArc(O, A, I, '', { radiusPx: 38, color: PALETTE.green }) +
+        svgText(xPos.x, xPos.y, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 });
     } else {
-      body += sc.angleArc(O, B, I, d.xLabel || 'x', { radiusPx: 16, labelOffsetPx: 9, color: PALETTE.green });
+      const uO = norm(sub(sO, sB)), uI = norm(sub(sI, sB));
+      const angDiff = Math.abs(Math.atan2(cross(uO, uI), dot(uO, uI)));
+      const xDir = norm(add(uO, uI));
+      const sideSign = dot(perp(uO), uI) > 0 ? -1 : 1;
+      const rUse = Math.min(48, dist(sB, sO) * 0.54);
+      const xPos = angDiff < 0.28
+        ? add(add(sB, scale(uO, rUse)), scale(perp(uO), sideSign * 13))
+        : add(sB, scale(xDir, rUse));
+      body +=
+        sc.angleArc(O, B, I, '', { radiusPx: 40, color: PALETTE.green }) +
+        svgText(xPos.x, xPos.y, d.xLabel || 'x', { color: PALETTE.green, size: 11.5 });
     }
 
+    const iX = gamma >= 64
+      ? sI.x + 12
+      : (d.mode === 'iao' ? (b >= a ? sI.x + 9 : sI.x + 2) : (b > a ? sI.x + 9 : sI.x - 9));
+    const iY = gamma >= 64
+      ? sI.y - 4
+      : (d.mode === 'iao' ? (b >= a ? sI.y + 9 : sI.y - 14) : (b > a ? sI.y + 9 : sI.y - 9));
     body +=
       sc.point(A) +
       sc.point(B) +
@@ -2542,7 +2661,7 @@
       sc.vertexLabel(B, 'B', O, 14) +
       sc.vertexLabel(C, 'C', A, 14) +
       sc.vertexLabel(O, 'O', B, 14) +
-      sc.vertexLabel(I, 'I', d.mode === 'iao' ? pt(I.x + 3, I.y) : pt(I.x, -3), 14);
+      svgText(iX, iY, 'I', { color: PALETTE.text, size: 12, weight: 'bold' });
 
     return sc.svg(body, 'Triángulo rectángulo ABC con circuncentro O e incentro I');
   });
@@ -2552,23 +2671,27 @@
     if (d.mode === 'bisect_armonica') {
       const p = Math.max(3, num(d.p, 6));
       const q = clamp(num(d.q, 4), 1, p * 0.78);
+      const qVis = Math.min(q, p * 0.52);
       const A = pt(0, 0);
       const I = pt(p, 0);
-      const C = pt(p + q, 0);
-      const cf = (q * (p + q)) / (p - q);
-      const F = pt(p + q + cf, 0);
+      const C = pt(p + qVis, 0);
+      const cf = (qVis * (p + qVis)) / (p - qVis);
+      const F = pt(p + qVis + cf, 0);
       const Oap = mid(I, F);
       const rap = (F.x - I.x) / 2;
       const B = pt(Oap.x + rap * Math.cos((115 * Math.PI) / 180), rap * Math.sin((115 * Math.PI) / 180));
 
       const sc = createScene([A, B, C, F], { pad: 36 });
+      const bLenPx = Math.min(dist(sc.toSvg(B), sc.toSvg(I)), dist(sc.toSvg(B), sc.toSvg(C)));
+      const rA1 = clamp(bLenPx * 0.45, 18, 26);
+      const rA2 = clamp(bLenPx * 0.60, 22, 34);
       const body =
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.dashed(C, F, { color: PALETTE.aux }) +
         sc.segment(B, I, { color: PALETTE.accent }) +
         sc.segment(B, F, { color: PALETTE.amber }) +
-        sc.angleArc(A, B, I, 'α', { radiusPx: 16, labelOffsetPx: 10, color: PALETTE.aux }) +
-        sc.angleArc(I, B, C, 'α', { radiusPx: 28, labelOffsetPx: 12, color: PALETTE.aux }) +
+        sc.angleArc(A, B, I, 'α', { radiusPx: rA1, labelOffsetPx: 14, color: PALETTE.aux }) +
+        sc.angleArc(I, B, C, 'α', { radiusPx: rA2, labelOffsetPx: 14, color: PALETTE.aux }) +
         sc.segmentLabel(A, I, d.aiLabel || `${p}`, 1, 15, { color: PALETTE.line }) +
         sc.segmentLabel(I, C, d.icLabel || `${q}`, 1, 15, { color: PALETTE.accent }) +
         sc.segmentLabel(C, F, d.cfLabel || 'x', 1, 15, { color: PALETTE.green }) +
@@ -2579,7 +2702,7 @@
         sc.point(F) +
         sc.vertexLabel(A, 'A', B, 14) +
         sc.vertexLabel(B, 'B', I, 14) +
-        sc.vertexLabel(C, 'C', pt(C.x - 1.5, -2), 13) +
+        sc.vertexLabel(C, 'C', pt(C.x, C.y + 3), 14) +
         sc.vertexLabel(I, 'I', pt(I.x + 1.5, -2), 13) +
         sc.vertexLabel(F, 'F', pt(F.x - 1.5, -2), 13);
 
@@ -2599,7 +2722,7 @@
     const E = lerp(B, C, tE);
     const R = lerp(B, A, tF);
 
-    const sc = createScene([A, B, C], { pad: 36 });
+    const sc = createScene([A, B, C], { pad: 42 });
     const body =
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
       sc.segment(A, F, { color: PALETTE.accent }) +
@@ -2609,9 +2732,9 @@
       sc.parallelMark(A, C, 1) +
       sc.parallelMark(E, R, 2) +
       sc.parallelMark(A, F, 2) +
-      sc.segmentLabel(B, E, d.beLabel || `${be}`, -1, 15, { color: PALETTE.line }) +
-      sc.segmentLabel(E, F, d.efLabel || `${ef}`, -1, 15, { color: PALETTE.amber }) +
-      sc.segmentLabel(F, C, d.fcLabel || 'x', -1, 15, { color: PALETTE.green }) +
+      sc.segmentLabel(B, E, d.beLabel || `${be}`, -1, 28, { color: PALETTE.line }) +
+      sc.segmentLabel(E, F, d.efLabel || `${ef}`, -1, 28, { color: PALETTE.amber }) +
+      sc.segmentLabel(F, C, d.fcLabel || 'x', -1, 28, { color: PALETTE.green }) +
       sc.point(A) +
       sc.point(B) +
       sc.point(C) +
@@ -2622,8 +2745,8 @@
       sc.vertexLabel(B, 'B', pt(B.x, 0), 16) +
       sc.vertexLabel(C, 'C', B, 14) +
       sc.vertexLabel(R, 'R', C, 14) +
-      sc.vertexLabel(E, 'E', pt(E.x + 3, E.y + 1), 13) +
-      sc.vertexLabel(F, 'F', pt(F.x + 3, F.y + 1), 13);
+      sc.vertexLabel(E, 'E', pt(A.x, A.y - 2), 13) +
+      sc.vertexLabel(F, 'F', pt(A.x, A.y - 2), 13);
 
     return sc.svg(body, 'Triángulo ABC con paralelas RF y ER');
   });
@@ -2639,14 +2762,17 @@
       const A = rayPt(B, 64, Math.sqrt(a * c));
 
       const sc = createScene([A, B, C], { pad: 36 });
+      const sE = sc.toSvg(E);
+      const abPx = dist(sc.toSvg(A), sc.toSvg(B));
+      const rBAE = clamp(abPx * 0.68, 37, 42);
       const body =
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.segment(A, E, { color: PALETTE.accent }) +
-        sc.angleArc(B, A, E, 'α', { radiusPx: 16, labelOffsetPx: 10, color: PALETTE.amber }) +
-        sc.angleArc(A, C, B, 'α', { radiusPx: 22, labelOffsetPx: 13, color: PALETTE.amber }) +
-        sc.segmentLabel(B, E, d.beLabel || `${a}`, 1, 15, { color: PALETTE.line }) +
-        sc.segmentLabel(E, C, d.ecLabel || `${c - a}`, 1, 15, { color: PALETTE.accent }) +
-        sc.segmentLabel(A, B, d.xLabel || 'x', -1, 16, { color: PALETTE.green }) +
+        sc.angleArc(B, A, E, 'α', { radiusPx: rBAE, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, C, B, 'α', { radiusPx: 48, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.segmentLabel(B, E, d.beLabel || `${a}`, 1, 26, { color: PALETTE.line }) +
+        sc.segmentLabel(E, C, d.ecLabel || `${c - a}`, 1, 26, { color: PALETTE.accent }) +
+        sc.segmentLabel(A, B, d.xLabel || 'x', 1, 16, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
         sc.point(C) +
@@ -2654,7 +2780,7 @@
         sc.vertexLabel(A, 'A', B, 14) +
         sc.vertexLabel(B, 'B', C, 14) +
         sc.vertexLabel(C, 'C', B, 14) +
-        sc.vertexLabel(E, 'E', pt(a - 1, -2), 14);
+        svgText(sE.x, sE.y + 15, 'E', { color: PALETTE.text, size: 12, weight: 'bold' });
 
       return sc.svg(body, 'Triángulo ABC con ceviana antiparalela AE');
     }
@@ -2673,15 +2799,25 @@
     const S3 = pt(x0 + L, L);
     const S4 = pt(x0, L);
 
-    const sc = createScene([A, B, C], { pad: 36 });
+    const xCota = -0.14 * b;
+    const cotaBot = pt(xCota, 0);
+    const cotaTop = pt(xCota, h);
+    const cap = 0.03 * b;
+
+    const sc = createScene([A, B, C, cotaBot, cotaTop], { pad: 36 });
     const body =
       sc.polygon([S1, S2, S3, S4], { fill: PALETTE.fill, stroke: PALETTE.accent }) +
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
       sc.dashed(B, H, { color: PALETTE.amber }) +
       sc.rightAngle(B, H, C, 8) +
-      sc.segmentLabel(B, pt(0.4 * b, L), d.hLabel || `${h}`, 1, 14, { color: PALETTE.amber }) +
+      sc.dashed(A, cotaBot, { color: PALETTE.aux, width: 1.1 }) +
+      sc.dashed(B, cotaTop, { color: PALETTE.aux, width: 1.1 }) +
+      sc.segment(cotaBot, cotaTop, { color: PALETTE.amber, width: 1.5 }) +
+      sc.segment(pt(xCota - cap, 0), pt(xCota + cap, 0), { color: PALETTE.amber, width: 1.5 }) +
+      sc.segment(pt(xCota - cap, h), pt(xCota + cap, h), { color: PALETTE.amber, width: 1.5 }) +
+      sc.segmentLabel(cotaBot, cotaTop, d.hLabel || `${h}`, -1, 14, { color: PALETTE.amber }) +
       sc.segmentLabel(A, C, d.bLabel || `${b}`, 1, 16, { color: PALETTE.line }) +
-      sc.vertexLabel(mid(S1, S3), d.xLabel || 'x', null, 0, { color: PALETTE.green, size: 12 }) +
+      sc.segmentLabel(S2, S3, d.xLabel || 'x', -1, 13, { color: PALETTE.green }) +
       sc.point(A) +
       sc.point(B) +
       sc.point(C) +
@@ -2698,8 +2834,8 @@
     const A = pt(0, 0);
     const C = pt(L, 0);
     const B = pt(0.35 * L, 0.72 * L);
-    const tP = clamp(num(d.tP, 0.62), 0.45, 0.75);
-    const tQ = clamp(num(d.tQ, 0.42), 0.25, tP - 0.14);
+    const tP = 0.62;
+    const tQ = 0.56;
     const P = lerp(A, B, tP);
     const Q = lerp(B, C, tQ);
     const R = intersectLines(P, Q, A, C) || pt(L * 1.4, 0);
@@ -2709,8 +2845,8 @@
       sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
       sc.dashed(C, R, { color: PALETTE.aux }) +
       sc.segment(P, R, { color: PALETTE.accent }) +
-      sc.segmentLabel(A, P, d.apLabel || 'AP', -1, 15, { color: PALETTE.line }) +
-      sc.segmentLabel(P, B, d.pbLabel || 'PB', -1, 15, { color: PALETTE.amber }) +
+      sc.segmentLabel(A, lerp(A, P, 0.50), d.apLabel || 'AP', -1, 16, { color: PALETTE.line }) +
+      sc.segmentLabel(lerp(P, B, 0.50), B, d.pbLabel || 'PB', -1, 16, { color: PALETTE.amber }) +
       sc.segmentLabel(A, C, d.acLabel || 'AC', 1, 15, { color: PALETTE.line }) +
       sc.segmentLabel(C, R, d.crLabel || 'x', 1, 15, { color: PALETTE.green });
 
@@ -2718,10 +2854,11 @@
       body += sc.tickMark(B, Q, 1) + sc.tickMark(Q, C, 1);
     } else if (d.bqLabel && d.qcLabel) {
       body +=
-        sc.segmentLabel(B, Q, d.bqLabel, -1, 14, { color: PALETTE.amber }) +
-        sc.segmentLabel(Q, C, d.qcLabel, -1, 14, { color: PALETTE.amber });
+        sc.segmentLabel(lerp(B, Q, 0.10), lerp(B, Q, 0.40), d.bqLabel, -1, 14, { color: PALETTE.amber }) +
+        sc.segmentLabel(lerp(Q, C, 0.25), lerp(Q, C, 0.55), d.qcLabel, 1, 14, { color: PALETTE.amber });
     }
 
+    const nBC = perp(norm(sub(C, B)));
     body +=
       sc.point(A) +
       sc.point(B) +
@@ -2732,8 +2869,8 @@
       sc.vertexLabel(A, 'A', B, 14) +
       sc.vertexLabel(B, 'B', pt(B.x, 0), 16) +
       sc.vertexLabel(C, 'C', B, 14) +
-      sc.vertexLabel(P, 'P', B, 13) +
-      sc.vertexLabel(Q, 'Q', B, 13) +
+      sc.vertexLabel(P, 'P', pt(P.x + 2, P.y - 1), 16) +
+      sc.vertexLabel(Q, 'Q', sub(Q, nBC), 14) +
       sc.vertexLabel(R, 'R', B, 14);
 
     return sc.svg(body, 'Teorema de Menelao en el triángulo ABC con secante PQR');
@@ -2772,7 +2909,7 @@
         sc.vertexLabel(C, 'C', A, 14) +
         sc.vertexLabel(D, 'D', B, 14) +
         sc.vertexLabel(E, 'E', A, 14) +
-        sc.vertexLabel(O, 'O', C, 14);
+        sc.vertexLabel(O, 'O', pt(O.x, O.y + 3), 14);
 
       return sc.svg(body, 'Paralelogramo ABCD con AE cortando a la diagonal BD en O');
     }
@@ -2818,7 +2955,7 @@
       sc.segment(B, D, { color: PALETTE.amber }) +
       sc.segment(A, G, { color: PALETTE.accent }) +
       sc.segmentLabel(A, P, d.apLabel || 'AP', 1, 14, { color: PALETTE.accent }) +
-      sc.segmentLabel(P, F, d.pfLabel || 'PF', -1, 14, { color: PALETTE.amber }) +
+      sc.segmentLabel(P, F, d.pfLabel || 'PF', 1, 14, { color: PALETTE.amber }) +
       sc.segmentLabel(F, G, d.fgLabel || 'x', -1, 14, { color: PALETTE.green }) +
       sc.point(A) +
       sc.point(B) +
@@ -2832,7 +2969,7 @@
       sc.vertexLabel(C, 'C', A, 14) +
       sc.vertexLabel(D, 'D', B, 14) +
       sc.vertexLabel(P, 'P', C, 13) +
-      sc.vertexLabel(F, 'F', A, 14) +
+      sc.vertexLabel(F, 'F', pt(F.x, F.y - 3), 14) +
       sc.vertexLabel(G, 'G', A, 14);
 
     return sc.svg(body, 'Paralelogramo ABCD con secante exterior APFG');
