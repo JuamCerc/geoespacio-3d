@@ -2997,7 +2997,8 @@
             { name: 'Tangente común exterior', tex: 'x = \\sqrt{d^2 - (R - r)^2}', note: 'Donde $d$ es la distancia entre centros.' },
           ],
           steps: [
-            { title: 'Aplicar Pitágoras con la diferencia de radios', text: `La diferencia de radios es $R - r = ${R} - ${r} = ${diffR}\\text{ cm}$:`, tex: `x = \\sqrt{${d}^2 - ${diffR}^2} = \\sqrt{${d * d - diffR * diffR}} = ${t}\\text{ cm}` },
+            { title: 'Calcular la diferencia de radios', text: 'Al trazar la paralela a $T_1T_2$ por $O_2$ se forma un triángulo rectángulo de cateto $R - r$:', tex: `R - r = ${R} - ${r} = ${diffR}\\text{ cm}` },
+            { title: 'Aplicar Pitágoras con la distancia entre centros', text: `Con hipotenusa $O_1O_2 = ${d}\\text{ cm}$ y cateto $${diffR}\\text{ cm}$:`, tex: `x = \\sqrt{${d}^2 - ${diffR}^2} = \\sqrt{${d * d - diffR * diffR}} = ${t}\\text{ cm}` },
           ],
           tip: 'Usa $(R - r)$ en tangente común EXTERIOR y $(R + r)$ solo en tangente común INTERIOR.',
           hint: `x = √(${d}² − (${R}−${r})²) = ${t} cm.`,
@@ -3140,6 +3141,7 @@
           distractors: [
             { tex: formatFrac(ae + eb, 2), raw: formatFracRaw(ae + eb, 2), num: (ae + eb) / 2 },
             { tex: formatFrac(ce * eb, ae), raw: formatFracRaw(ce * eb, ae), num: (ce * eb) / ae },
+            { tex: formatFrac(num + ce, ce), raw: formatFracRaw(num + ce, ce), num: (num + ce) / ce },
             { tex: String(ae + eb - ce > 0 ? ae + eb - ce : ae + eb), raw: String(ae + eb - ce > 0 ? ae + eb - ce : ae + eb), num: ae + eb - ce > 0 ? ae + eb - ce : ae + eb },
             { tex: String(Math.round(val) + 3), raw: String(Math.round(val) + 3), num: Math.round(val) + 3 },
           ],
@@ -3160,7 +3162,8 @@
             { name: 'Teorema de las cuerdas', tex: 'AE \\cdot EB = CE \\cdot ED', note: 'El producto de los segmentos determinados en cada cuerda es igual.' },
           ],
           steps: [
-            { title: 'Igualar los productos de segmentos', text: 'Aplicamos $AE \\cdot EB = CE \\cdot ED$:', tex: `${ae} \\cdot ${eb} = ${ce} \\cdot x \\implies x = \\frac{${num}}{${ce}} = ${texAns}\\text{ cm}` },
+            { title: 'Plantear el teorema de las cuerdas', text: 'Igualamos el producto de segmentos de $AB$ con el de $CD$:', tex: `${ae} \\cdot ${eb} = ${ce} \\cdot x` },
+            { title: 'Despejar $x$', text: `Dividimos el producto $${num}$ entre $${ce}$:`, tex: `x = \\frac{${num}}{${ce}} = ${texAns}\\text{ cm}` },
           ],
           tip: 'Multiplica siempre los dos tramos de una misma cuerda e iguala al producto de los dos tramos de la otra.',
           hint: `x = (${ae}·${eb})/${ce} = ${rawAns} cm.`,
@@ -3340,7 +3343,8 @@
               { name: 'Total de diagonales', tex: '\\frac{n(n - 3)}{2} = k \\cdot n', note: 'Al cancelar $n$, queda una ecuación lineal inmediata.' },
             ],
             steps: [
-              { title: 'Despejar $n$', text: `Simplificamos $n$ en ambos lados:`, tex: `\\frac{n - 3}{2} = ${k} \\implies n = ${n}` },
+              { title: 'Igualar diagonales con $k\\cdot n$', text: 'Sustituimos $D = \\frac{n(n-3)}{2} = ' + k + 'n$ y cancelamos $n > 0$:', tex: `\\frac{n(n - 3)}{2} = ${k}n` },
+              { title: 'Despejar $n$', text: 'Multiplicamos por $2$ y sumamos $3$:', tex: `n - 3 = ${2 * k} \\implies n = ${n}` },
             ],
             tip: 'Cuando $D = k\\cdot n$, nunca multipliques por $n$ para hacer cuadrática: simplifica $n$ directo.',
             hint: `(n−3)/2 = ${k} → n = ${n}.`,
@@ -3495,6 +3499,8 @@
             }
           }
           const { a, k, c, ad, leg1, leg2 } = pickOne(tuples);
+          const bcTex = k === 1 ? '\\sqrt{2}' : `${k}\\sqrt{2}`;
+          const bcRaw = k === 1 ? '√2' : `${k}√2`;
           const opt = buildSmartOptions({
             correctTex: String(ad),
             correctRaw: String(ad),
@@ -3508,16 +3514,16 @@
             params: { n: 8, a },
             diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_poli_equiangulo',
-              data: { mode: 'octogono', a, k, c, abLabel: `${a}`, bcLabel: `${k}√2`, cdLabel: `${c}`, xLabel: 'x' },
+              data: { mode: 'octogono', a, k, c, abLabel: `${a}`, bcLabel: bcRaw, cdLabel: `${c}`, xLabel: 'x' },
             },
-            prompt: `En un octógono equiángulo $ABCDEFGH$, tres lados consecutivos miden $AB = ${a}\\text{ cm}$, $BC = ${k}\\sqrt{2}\\text{ cm}$ y $CD = ${c}\\text{ cm}$. Calcula $AD = x$.`,
+            prompt: `En un octógono equiángulo $ABCDEFGH$, tres lados consecutivos miden $AB = ${a}\\text{ cm}$, $BC = ${bcTex}\\text{ cm}$ y $CD = ${c}\\text{ cm}$. Calcula $AD = x$.`,
             answerNum: ad,
             answerRaw: String(ad),
             formulasUsed: [
               { name: 'Ángulos de $135^\\circ$ y proyección a $45^\\circ$', tex: 'AD = \\sqrt{(a + k)^2 + (c + k)^2}', note: 'Al prolongar $AB$ y $DC$ forman $90^\\circ$, dejando un triángulo rectángulo isósceles de hipotenusa $k\\sqrt{2}$ y catetos $k$.' },
             ],
             steps: [
-              { title: 'Prolongar $AB$ y $DC$ hasta cortarse en $P$', text: `Como los ángulos exteriores del octógono equiángulo miden $45^\\circ$, $\\triangle BPC$ es rectángulo isósceles de hipotenusa $BC = ${k}\\sqrt{2}\\text{ cm}$, luego $BP = PC = ${k}\\text{ cm}$.` },
+              { title: 'Prolongar $AB$ y $DC$ hasta cortarse en $P$', text: `Como los ángulos exteriores del octógono equiángulo miden $45^\\circ$, $\\triangle BPC$ es rectángulo isósceles de hipotenusa $BC = ${bcTex}\\text{ cm}$, luego $BP = PC = ${k}\\text{ cm}$.` },
               { title: 'Aplicar Pitágoras en $\\triangle APD$', text: `Los catetos miden $AP = ${a} + ${k} = ${leg1}\\text{ cm}$ y $PD = ${c} + ${k} = ${leg2}\\text{ cm}$:`, tex: `x = AD = \\sqrt{${leg1}^2 + ${leg2}^2} = ${ad}\\text{ cm}` },
             ],
             tip: 'En todo octógono equiángulo, prolongar dos lados separados por un lado $k\\sqrt{2}$ forma un triángulo rectángulo de catetos $k$ y $k$.',
@@ -3668,7 +3674,8 @@
               { name: 'Lados notables en función del circunradio $R$', tex: 'L_3 = R\\sqrt{3},\\; L_4 = R\\sqrt{2},\\; L_6 = R', note: 'Relaciones fundamentales de polígonos regulares inscritos.' },
             ],
             steps: [
-              { title: `Aplicar la fórmula de $L_{${c.n}}$`, text: `Para un ${c.name} inscrito en una circunferencia de radio $R = ${R}\\text{ cm}$:`, tex: `L_{${c.n}} = ${texAns}\\text{ cm}` },
+              { title: `Identificar la relación con $R$`, text: `Un ${c.name} inscrito subtiende un arco de $\\frac{360^\\circ}{${c.n}}$, relacionando su lado con el circunradio $R$:`, tex: c.tex },
+              { title: `Evaluar $L_{${c.n}}$ para $R = ${R}\\text{ cm}$`, text: 'Sustituimos el radio dado:', tex: `L_{${c.n}} = ${texAns}\\text{ cm}` },
             ],
             tip: 'Memoriza la tríada de oro: $L_3 = R\\sqrt{3}$, $L_4 = R\\sqrt{2}$, $L_6 = R$.',
             hint: `L_${c.n} = ${rawAns} cm.`,
@@ -3744,6 +3751,8 @@
         const oppRaw = sameSide ? `${k}(√3 + 1)` : `${k}(√3 - 1)`;
         const oppNum = sameSide ? k * (Math.sqrt(3) + 1) : k * (Math.sqrt(3) - 1);
 
+        const isPlaza = targetId === 'plaza_poligonal_deco' || isDeco;
+        const unitStr = isPlaza ? 'm' : 'cm';
         const opt = buildSmartOptions({
           correctTex: texAns,
           correctRaw: rawAns,
@@ -3754,17 +3763,16 @@
             { tex: `${k}\\sqrt{3}`, raw: `${k}√3`, num: k * Math.sqrt(3) },
             { tex: String(k), raw: String(k), num: k },
           ],
-          unit: 'cm',
+          unit: unitStr,
         });
 
-        const isPlaza = targetId === 'plaza_poligonal_deco' || isDeco;
         return {
           title: isPlaza ? 'Senderos paralelos en plaza circular (DECO)' : 'Distancia entre cuerdas paralelas $L_6$ y $L_3$',
-          unit: 'cm',
+          unit: unitStr,
           params: { r: R },
           diagram: isDeco ? null : {
             type: 'pdf3_poli_paralelas_circ',
-            data: { sameSide, pqLabel: 'L₆', rsLabel: 'L₃', xLabel: 'x' },
+            data: { sameSide, pqLabel: 'L₆', rsLabel: 'L₃', xLabel: 'x', rLabel: `${R} ${unitStr}` },
           },
           prompt: isPlaza
             ? `En una plaza circular de radio $R = ${R}\\text{ m}$, se trazan dos senderos rectos paralelos $PQ$ y $RS$ ${sameSide ? 'a un mismo lado del centro $O$' : 'a lados opuestos del centro $O$'}. Si $PQ$ equivale al lado de un hexágono regular inscrito ($L_6$) y $RS$ al lado de un triángulo equilátero inscrito ($L_3$), calcula la distancia perpendicular $x$ entre ambos senderos.`
@@ -5441,7 +5449,7 @@
             params: { a: L, b: L, h: d1 },
             diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_area_trap_rombo',
-              data: { mode: 'rombo', subMode: 'diag', d1, d2, lLabel: `${L}`, d1Label: `${d1 / 2}`, d2Label: `${d2 / 2}` },
+              data: { mode: 'rombo', subMode: 'diag', d1, d2, d1Label: `${d1}`, perimLabel: `2p = ${perim}` },
             },
             prompt: `Un rombo $ABCD$ tiene un perímetro de $${perim}\\text{ cm}$ y una de sus diagonales mide $${d1}\\text{ cm}$. Calcula el área del rombo.`,
             answerNum: area,
@@ -5710,7 +5718,8 @@
               { name: 'Binomio y Pitágoras', tex: 'S = \\frac{(a + b)^2 - d^2}{2}', note: 'Permite hallar $ab$ directamente.' },
             ],
             steps: [
-              { title: 'Aplicar $(a+b)^2 = a^2 + b^2 + 2S$', text: `Con $a + b = ${m + n}\\text{ m}$ y $d = ${diag}\\text{ m}$:`, tex: `S = \\frac{(${m + n})^2 - ${diag}^2}{2} = \\frac{${(m + n) ** 2} - ${diag * diag}}{2} = ${area}\\text{ m}^2` },
+              { title: 'Plantear la identidad del rectángulo', text: `Conocemos la suma $a + b = ${m + n}\\text{ m}$ y la diagonal $d = ${diag}\\text{ m}$:`, tex: `(a + b)^2 = a^2 + b^2 + 2ab \\implies S = \\frac{(a + b)^2 - d^2}{2}` },
+              { title: 'Calcular el área $S$', text: 'Sustituimos y operamos:', tex: `S = \\frac{(${m + n})^2 - ${diag}^2}{2} = \\frac{${(m + n) ** 2} - ${diag * diag}}{2} = ${area}\\text{ m}^2` },
             ],
             tip: 'Siempre que conozcas $a+b$ y la diagonal $d$ de un rectángulo, usa $\\frac{(a+b)^2 - d^2}{2}$.',
             hint: `(${m + n}² − ${diag}²)/2 = ${area} m².`,
@@ -5879,7 +5888,7 @@
             params: { a: 10, b: 6, h: 5 },
             diagram: (isDeco || level === 'deco') ? null : {
               type: 'pdf3_rel_baricentro',
-              data: { mode: 'romboide_pm' },
+              data: { mode: 'romboide_pm', sLabel: askTotal ? `${pmd} cm²` : 'x' },
             },
             prompt: askTotal
               ? `En un paralelogramo $ABCD$, $M$ es el punto medio de $CD$ y el segmento $AM$ corta a la diagonal $BD$ en $P$. Si el área de la región triangular sombreada $PMD$ mide $${pmd}\\text{ cm}^2$, calcula el área total del paralelogramo $ABCD$.`
@@ -6060,7 +6069,8 @@
             { name: 'Reparto por medianas', tex: 'A_{\\triangle AGM} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas forman $6$ regiones de igual área.' },
           ],
           steps: [
-            { title: 'Dividir entre $6$', text: 'Cada una de las $6$ subparcelas tiene área:', tex: `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${areaAgm}\\text{ m}^2` },
+            { title: 'Identificar los $6$ triángulos equivalentes', text: 'Las tres medianas que concurren en el baricentro $G$ dividen el terreno $ABC$ en $6$ subparcelas de igual área.', tex: `A_{\\triangle AGM} = \\frac{A_{\\triangle ABC}}{6}` },
+            { title: 'Dividir el área total entre $6$', text: `Para $A_{\\triangle ABC} = ${areaTotal}\\text{ m}^2$:`, tex: `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${areaAgm}\\text{ m}^2` },
           ],
           tip: 'Las tres medianas siempre dividen cualquier triángulo en $6$ partes equivalentes.',
           hint: `${areaTotal} / 6 = ${areaAgm} m².`,
@@ -6112,7 +6122,8 @@
               { name: 'Área del rombo y suma de $4$ sectores', tex: 'A_{\\text{rombo}} = 2R^2\\sqrt{3},\\; A_{\\text{4 sectores}} = \\pi R^2', note: 'Los $4$ ángulos interiores suman $360^\\circ$, formando un círculo completo.' },
             ],
             steps: [
-              { title: 'Restar el círculo equivalente al área del rombo', text: `Rombo $= (${2 * R})^2\\sin 60^\\circ = ${2 * r2}\\sqrt{3}$ y los cuatro sectores suman $\\pi(${R})^2 = ${r2}\\pi$:`, tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
+              { title: 'Calcular el área del rombo y los 4 sectores', text: `El rombo de lado $2R = ${2 * R}\\text{ cm}$ y ángulo $60^\\circ$ mide $(${2 * R})^2\\sin 60^\\circ = ${2 * r2}\\sqrt{3}\\text{ cm}^2$, y los 4 sectores suman $360^\\circ$ (un círculo de radio $R = ${R}\\text{ cm}$):`, tex: `A_{\\text{rombo}} = ${2 * r2}\\sqrt{3},\\quad A_{\\text{4 sectores}} = \\pi(${R})^2 = ${r2}\\pi` },
+              { title: 'Restar las áreas', text: 'Restamos el círculo al área del rombo y factorizamos:', tex: `S = ${2 * r2}\\sqrt{3} - ${r2}\\pi = ${ansTex}\\text{ cm}^2` },
             ],
             tip: 'Los $4$ sectores en los vértices de cualquier cuadrilátero siempre suman $360^\\circ$ (un círculo completo).',
             hint: `${2 * r2}√3 − ${r2}π = ${ansRaw} cm².`,
@@ -6194,7 +6205,8 @@
               { name: 'Triángulo equilátero y sector de $60^\\circ$', tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{6}', note: 'El sector de $60^\\circ$ es $\\frac{1}{6}$ del círculo.' },
             ],
             steps: [
-              { title: 'Restar el sector del triángulo equilátero', text: `Con $r = ${r}\\text{ cm}$:`, tex: `S = ${r2}\\sqrt{3} - \\frac{\\pi(${r})^2}{6} = ${ansTex}\\text{ cm}^2` },
+              { title: 'Calcular el área del triángulo equilátero y del sector', text: `El triángulo de lado $2r = ${2 * r}\\text{ cm}$ mide $\\frac{(${2 * r})^2\\sqrt{3}}{4} = ${r2}\\sqrt{3}\\text{ cm}^2$, y el sector de $60^\\circ$ es $\\frac{1}{6}$ del círculo:`, tex: `A_{\\triangle} = ${r2}\\sqrt{3},\\quad A_{\\text{sector}} = \\frac{\\pi(${r})^2}{6}` },
+              { title: 'Restar el sector al triángulo', text: 'Simplificamos y factorizamos:', tex: `S = ${r2}\\sqrt{3} - \\frac{\\pi(${r})^2}{6} = ${ansTex}\\text{ cm}^2` },
             ],
             tip: 'Simplifica $\\frac{60^\\circ}{360^\\circ} = \\frac{1}{6}$ antes de operar.',
             hint: `${r2}√3 − ${piCoef}π = ${ansRaw} cm².`,
@@ -6234,7 +6246,8 @@
             { name: 'Triángulo equilátero menos semicírculo', tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{2} = \\frac{r^2}{2}(2\\sqrt{3} - \\pi)', note: 'Los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo).' },
           ],
           steps: [
-            { title: 'Restar el semicírculo de los tres sectores', text: `Con $r = ${r}\\text{ cm}$:`, tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
+            { title: 'Calcular el triángulo equilátero y los 3 sectores', text: `Con lado $2r = ${2 * r}\\text{ cm}$, el triángulo mide ${r * r}\\sqrt{3}\\text{ cm}^2$, y los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo de radio $r = ${r}\\text{ cm}$):`, tex: `A_{\\triangle} = ${r * r}\\sqrt{3},\\quad A_{\\text{3 sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi` },
+            { title: 'Restar el semicírculo', text: 'Restamos para hallar la región central:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
           ],
           tip: 'Tres sectores de $60^\\circ$ de igual radio siempre forman medio círculo ($\\frac{\\pi r^2}{2}$).',
           hint: `${r * r}√3 − ${coef}π = ${ansRaw} cm².`,
@@ -6277,7 +6290,8 @@
               { name: 'Área de la corona circular', tex: '\\pi(R^2 - r^2) = k\\cdot \\pi r^2', note: 'Diferencia entre el círculo mayor y el menor.' },
             ],
             steps: [
-              { title: 'Simplificar $\\pi$ y despejar $R^2 / r^2$', text: `Sumamos $r^2$ en ambos lados:`, tex: `R^2 - r^2 = ${k}r^2 \\implies R^2 = ${k + 1}r^2 \\implies \\frac{R}{r} = \\sqrt{${k + 1}} = ${ratio}` },
+              { title: 'Plantear la ecuación de la corona circular', text: `Igualamos $\\pi(R^2 - r^2)$ con $${k}$ veces $\\pi r^2$ y cancelamos $\\pi$:`, tex: `R^2 - r^2 = ${k}r^2 \\implies R^2 = ${k + 1}r^2` },
+              { title: 'Despejar la razón $R / r$', text: 'Dividimos entre $r^2$ y extraemos la raíz cuadrada positiva:', tex: `\\frac{R}{r} = \\sqrt{${k + 1}} = ${ratio}` },
             ],
             tip: 'Si la corona es $k$ veces el círculo menor, entonces el círculo MAYOR es $(k + 1)$ veces el menor.',
             hint: `R/r = √(${k} + 1) = ${ratio}.`,
@@ -6339,7 +6353,8 @@
               { name: 'Área del segmento circular', tex: 'A_{\\text{seg}} = \\frac{\\pi R^2\\theta}{360^\\circ} - \\frac{R^2\\sin\\theta}{2}', note: 'Sector circular menos triángulo $AOB$.' },
             ],
             steps: [
-              { title: 'Restar el triángulo $AOB$ al sector circular', text: `Con $R = ${R}\\text{ cm}$ y $\\theta = ${theta}^\\circ$:`, tex: `A_{\\text{seg}} = \\frac{\\pi(${R})^2\\cdot ${theta}^\\circ}{360^\\circ} - \\frac{(${R})^2\\sin ${theta}^\\circ}{2} = ${texAns}\\text{ cm}^2` },
+              { title: 'Calcular el sector circular y el triángulo $AOB$', text: `Con $R = ${R}\\text{ cm}$ y $\\theta = ${theta}^\\circ$:`, tex: `A_{\\text{sector}} = \\frac{\\pi(${R})^2\\cdot ${theta}^\\circ}{360^\\circ},\\quad A_{\\triangle AOB} = \\frac{(${R})^2\\sin ${theta}^\\circ}{2}` },
+              { title: 'Restar para obtener el segmento circular', text: 'Evaluamos la diferencia:', tex: `A_{\\text{seg}} = \\frac{\\pi(${R})^2\\cdot ${theta}^\\circ}{360^\\circ} - \\frac{(${R})^2\\sin ${theta}^\\circ}{2} = ${texAns}\\text{ cm}^2` },
             ],
             tip: 'Siempre es Área(sector) menos Área(triángulo $AOB$ con fórmula trigonométrica $\\frac{R^2\\sin\\theta}{2}$).',
             hint: `Sector − triángulo = ${rawAns} cm².`,
@@ -6387,7 +6402,8 @@
             { name: 'Área del arbelos (Lema de Arquímedes)', tex: 'A_{\\text{arbelos}} = \\frac{\\pi \\cdot PH^2}{4}', note: 'Equivale al área del círculo de diámetro $PH$, pues $PH^2 = AH\\cdot HB = 4r_1 r_2$.' },
           ],
           steps: [
-            { title: 'Aplicar la fórmula de Arquímedes', text: `Con $PH = ${h}\\text{ cm}$:`, tex: `A_{\\text{arbelos}} = \\frac{\\pi(${h})^2}{4} = ${ansTex}\\text{ cm}^2` },
+            { title: 'Aplicar el lema de Arquímedes', text: 'El área del arbelos equivale al área del círculo cuyo diámetro es la perpendicular $PH$:', tex: `A_{\\text{arbelos}} = \\frac{\\pi \\cdot PH^2}{4}` },
+            { title: 'Evaluar con $PH = ' + h + '\\text{ cm}$', text: 'Sustituimos el valor dado:', tex: `A_{\\text{arbelos}} = \\frac{\\pi(${h})^2}{4} = ${ansTex}\\text{ cm}^2` },
           ],
           tip: 'Propiedad clásica de Arquímedes: el área del arbelos siempre es igual al área del círculo cuyo diámetro es la altura $PH$ ($\\frac{\\pi\\cdot PH^2}{4}$).',
           hint: `A = π·(${h})²/4 = ${ansRaw} cm².`,
@@ -6934,7 +6950,7 @@
             unit: 'cm³',
             tex: 'V = \\frac{a^3\\sqrt{2}}{3}',
             params: { a },
-            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'diag', dLabel: 'D', aLabel: `${a} cm` } },
+            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'diag', dLabel: '', aLabel: `${a} cm` } },
             prompt: `Calcula el volumen exacto de un octaedro regular cuya arista mide $a = ${a}\\text{ cm}$.`,
             answerNum: coef * Math.sqrt(2),
             answerRaw: ansRaw,
@@ -6942,7 +6958,8 @@
               { name: 'Volumen del octaedro regular', tex: 'V = \\frac{a^3\\sqrt{2}}{3}', note: 'Donde $a$ es la longitud de la arista.' },
             ],
             steps: [
-              { title: 'Sustituir la arista en la fórmula', text: `Para $a = ${a}\\text{ cm}$:`, tex: `V = \\frac{${a}^3\\sqrt{2}}{3} = ${ansTex}\\text{ cm}^3` },
+              { title: 'Plantear el volumen del octaedro regular', text: 'Un octaedro regular equivale a dos pirámides cuadrangulares de base $a^2$ y altura $a\\sqrt{2}/2$:', tex: `V = \\frac{a^3\\sqrt{2}}{3}` },
+              { title: 'Sustituir la arista $a = ' + a + '\\text{ cm}$', text: 'Elevamos al cubo y simplificamos:', tex: `V = \\frac{${a}^3\\sqrt{2}}{3} = ${ansTex}\\text{ cm}^3` },
             ],
             tip: 'El volumen del octaedro regular es exactamente 4 veces el volumen del tetraedro regular de igual arista.',
             hint: `V = a³√2/3 = ${a}³√2/3 = ${ansRaw} cm³.`,
@@ -6972,7 +6989,7 @@
             unit: 'cm',
             tex: 'd = \\frac{a\\sqrt{6}}{6}',
             params: { a },
-            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'centro_cara', dLabel: 'x' } },
+            diagram: { type: 'pdf4_esp_octaedro', data: { mode: 'centro_cara', dLabel: 'x', aLabel: `${a} cm` } },
             prompt: `En un octaedro regular de arista $a = ${a}\\text{ cm}$, calcula la distancia $OK$ desde su centro $O$ hasta el baricentro $K$ de una de sus caras.`,
             answerNum: k * Math.sqrt(6),
             answerRaw: ansRaw,
@@ -7092,10 +7109,10 @@
           const A = (3 * f3 + 4 * f4 + 5 * f5 + 6 * f6) / 2;
           const V = A + 2 - C;
           const parts = [];
-          if (f3) parts.push(`${f3}$ regiones triangulares`);
-          if (f4) parts.push(`${f4}$ cuadrangulares`);
-          if (f5) parts.push(`${f5}$ pentagonales`);
-          if (f6) parts.push(`${f6}$ hexagonales`);
+          if (f3) parts.push(`$${f3}$ regiones triangulares`);
+          if (f4) parts.push(`$${f4}$ cuadrangulares`);
+          if (f5) parts.push(`$${f5}$ pentagonales`);
+          if (f6) parts.push(`$${f6}$ hexagonales`);
           const desc = parts.join(', ').replace(/, ([^,]+)$/, ' y $1');
           const opt = buildSmartOptions({
             correctTex: String(V),
@@ -7115,7 +7132,7 @@
             tex: '2A = \\sum kF_k,\\; C + V = A + 2',
             params: { C, A, V },
             diagram: null,
-            prompt: `Un poliedro convexo está limitado por $${desc}. Calcula el número de vértices del poliedro.`,
+            prompt: `Un poliedro convexo está limitado por ${desc}. Calcula el número de vértices del poliedro.`,
             answerNum: V,
             answerRaw: String(V),
             formulasUsed: [
@@ -7781,7 +7798,8 @@
             { name: 'Volumen de cisterna prismática', tex: 'V = \\frac{a\\cdot b}{2}\\cdot h', note: 'Área de la base triangular rectángula por la profundidad.' },
           ],
           steps: [
-            { title: 'Calcular el volumen', text: 'Multiplicamos el área de la base por la profundidad:', tex: `V = \\frac{${a}\\cdot${b}}{2}\\cdot ${h} = ${vol}\\text{ m}^3` },
+            { title: 'Calcular el área de la base triangular rectángula', text: `Con catetos de $${a}\\text{ m}$ y $${b}\\text{ m}$:`, tex: `B = \\frac{${a}\\cdot${b}}{2} = ${(a * b) / 2}\\text{ m}^2` },
+            { title: 'Multiplicar por la profundidad', text: `Con profundidad $h = ${h}\\text{ m}$:`, tex: `V = ${(a * b) / 2}\\cdot ${h} = ${vol}\\text{ m}^3` },
           ],
           tip: 'Verifica que todas las dimensiones estén en metros antes de multiplicar.',
           hint: `V = (${a}·${b}/2)·${h} = ${vol} m³.`,
@@ -8052,7 +8070,8 @@
             { name: 'Volumen de la pirámide', tex: 'V_{\\text{pir}} = \\frac{1}{3}B\\cdot c = \\frac{abc}{6}', note: 'Sexta parte del ortoedro.' },
           ],
           steps: [
-            { title: 'Calcular el volumen directamente', text: 'Aplicamos $V = abc / 6$:', tex: `V_{\\text{pir}} = \\frac{${a}\\cdot${b}\\cdot${c}}{6} = ${vPir}\\text{ cm}^3` },
+            { title: 'Calcular el área de la base triangular $EFG$', text: `La cara inferior mide $${a}\\text{ cm} \\times ${b}\\text{ cm}$, por lo que su mitad triangular tiene área:`, tex: `B = \\frac{${a}\\cdot${b}}{2} = ${(a * b) / 2}\\text{ cm}^2` },
+            { title: 'Calcular el volumen de la pirámide', text: `Con altura $h = ${c}\\text{ cm}$ aplicamos $V = \\frac{1}{3}Bh$:`, tex: `V_{\\text{pir}} = \\frac{1}{3}\\cdot${(a * b) / 2}\\cdot${c} = ${vPir}\\text{ cm}^3` },
           ],
           tip: 'Si la base es la mitad de la cara del ortoedro, el volumen de la pirámide baja de 1/3 a 1/6.',
           hint: `V_pir = ${vBox}/6 = ${vPir} cm³.`,
@@ -8288,7 +8307,8 @@
             { name: 'Volumen en función de $R$', tex: 'V = \\frac{R^3\\sqrt{3}}{4}', note: 'Base $3R^2\\sqrt{3}/4$ y altura $R$.' },
           ],
           steps: [
-            { title: 'Despejar $R$', text: `Igualamos con $${vTex}$:`, tex: `\\frac{R^3\\sqrt{3}}{4} = ${vTex} \\implies R^3 = ${R * R * R} \\implies R = ${R}\\text{ cm}` },
+            { title: 'Expresar el volumen en función de $R$', text: 'La base equilátera inscrita tiene área $B = \\frac{3R^2\\sqrt{3}}{4}$ y altura $h = R$:', tex: `V = \\frac{1}{3}\\left(\\frac{3R^2\\sqrt{3}}{4}\\right)R = \\frac{R^3\\sqrt{3}}{4}` },
+            { title: 'Igualar y despejar $R$', text: `Igualamos con $${vTex}$:`, tex: `\\frac{R^3\\sqrt{3}}{4} = ${vTex} \\implies R^3 = ${R * R * R} \\implies R = ${R}\\text{ cm}` },
           ],
           tip: 'Multiplica el coeficiente de $\\sqrt{3}$ por 4 y extrae la raíz cúbica.',
           hint: `R³ = 4·${coef} = ${R * R * R} → R = ${R} cm.`,
@@ -8338,7 +8358,8 @@
               { name: 'Cociente $V / A_T$', tex: '\\frac{V}{A_T} = \\frac{\\pi R^2 h}{2\\pi R(R+h)} = \\frac{1}{4}\\left(\\frac{2Rh}{R+h}\\right) = \\frac{H}{4}', note: 'Relación directa sin hallar $R$ ni $h$ por separado.' },
             ],
             steps: [
-              { title: 'Relacionar $V$, $A_T$ y $H$', text: 'Dividimos $V = \\pi R^2 h$ entre $A_T = 2\\pi R(R+h)$:', tex: `V = \\frac{A_T\\cdot H}{4} = \\frac{${atCoef}\\pi\\cdot ${H}}{4} = ${vCoef}\\pi\\text{ cm}^3` },
+              { title: 'Relacionar $V$ y $A_T$ mediante la media armónica $H$', text: 'Al dividir $V = \\pi R^2 h$ entre $A_T = 2\\pi R(R + h)$ aparece $\\frac{2Rh}{R+h} = H$:', tex: `\\frac{V}{A_T} = \\frac{Rh}{2(R + h)} = \\frac{H}{4}` },
+              { title: 'Calcular el volumen', text: `Con $A_T = ${atCoef}\\pi\\text{ cm}^2$ y $H = ${H}\\text{ cm}$:`, tex: `V = \\frac{${atCoef}\\pi\\cdot ${H}}{4} = ${vCoef}\\pi\\text{ cm}^3` },
             ],
             tip: 'La relación $V = A_T\\cdot H/4$ es un clásico PUCP para evitar sistemas de ecuaciones.',
             hint: `V = A_T·H/4 = ${atCoef}π·${H}/4 = ${vCoef}π cm³.`,
@@ -8419,7 +8440,8 @@
             { name: 'Razón de volúmenes', tex: '\\frac{V_{\\text{insc}}}{V_{\\text{circ}}} = \\frac{\\pi r^2 h}{\\pi R^2 h} = \\left(\\frac{r}{R}\\right)^2', note: 'Magnitud adimensional.' },
           ],
           steps: [
-            { title: 'Calcular la razón $(r/R)^2$', text: `Para $n = ${n}$:`, tex: `\\frac{V_{\\text{insc}}}{V_{\\text{circ}}} = \\cos^2\\!\\left(\\frac{180^\\circ}{${n}}\\right) = ${ansTex}` },
+            { title: 'Relacionar el inradio $r$ y circunradio $R$ de la base', text: `Para el polígono regular de $n = ${n}$ lados, el inradio es la apotema:`, tex: `\\frac{r}{R} = \\cos\\!\\left(\\frac{180^\\circ}{${n}}\\right)` },
+            { title: 'Calcular la razón de volúmenes', text: 'Como ambos cilindros tienen igual altura, la razón de volúmenes es $(r/R)^2$:', tex: `\\frac{V_{\\text{insc}}}{V_{\\text{circ}}} = \\cos^2\\!\\left(\\frac{180^\\circ}{${n}}\\right) = ${ansTex}` },
           ],
           tip: 'Recuerda los valores exactos: $1/4$ (triángulo), $1/2$ (cuadrado) y $3/4$ (hexágono).',
           hint: `cos²(180°/${n}) = ${ansRaw}.`,
@@ -8469,7 +8491,8 @@
               { name: 'Área cubierta por una vuelta', tex: 'A_{\\text{vuelta}} = 2\\pi r w', note: 'Área lateral del cilindro rodillo.' },
             ],
             steps: [
-              { title: 'Dividir el área total entre el área de una vuelta', text: 'Calculamos $N$:', tex: `N = \\frac{${areaCoef}\\pi}{2\\pi(${r})(${w})} = ${vueltas}` },
+              { title: 'Calcular el área cubierta en una vuelta', text: `Cada vuelta barre el área lateral $2\\pi r w$ con $r = ${r}\\text{ cm}$ y $w = ${w}\\text{ cm}$:`, tex: `A_{\\text{vuelta}} = 2\\pi(${r})(${w}) = ${2 * r * w}\\pi\\text{ cm}^2` },
+              { title: 'Dividir el área total entre el área por vuelta', text: 'Calculamos el número de vueltas $N$:', tex: `N = \\frac{${areaCoef}\\pi}{${2 * r * w}\\pi} = ${vueltas}` },
             ],
             tip: 'En una vuelta completa, un rodillo cilíndrico barre exactamente su área lateral $2\\pi r w$.',
             hint: `N = ${areaCoef}π / (2π·${r}·${w}) = ${vueltas}.`,
@@ -8506,7 +8529,8 @@
               { name: 'Principio de Arquímedes', tex: '\\pi R^2\\cdot \\Delta h = V_{\\text{sólido}}', note: 'El volumen desplazado equivale a un cilindro de radio $R$ y altura $\\Delta h$.' },
             ],
             steps: [
-              { title: 'Despejar $\\Delta h$', text: 'Dividimos entre $\\pi R^2$:', tex: `\\Delta h = \\frac{${vCoef}\\pi}{\\pi(${R})^2} = ${dh}\\text{ cm}` },
+              { title: 'Igualar el volumen desplazado con el sólido', text: `El ascenso $\\Delta h$ del agua forma un cilindro de radio $R = ${R}\\text{ cm}$:`, tex: `\\pi(${R})^2 \\cdot \\Delta h = ${vCoef}\\pi` },
+              { title: 'Despejar $\\Delta h$', text: 'Cancelamos $\\pi$ y dividimos entre $R^2$:', tex: `\\Delta h = \\frac{${vCoef}\\pi}{\\pi(${R})^2} = ${dh}\\text{ cm}` },
             ],
             tip: 'La variación de altura depende del volumen sumergido, no de la forma del objeto.',
             hint: `Δh = ${vCoef}π / (${R}²π) = ${dh} cm.`,
@@ -8546,7 +8570,8 @@
             { name: 'Volumen de $k$ esferas y desplazamiento', tex: '\\pi R^2\\cdot \\Delta h = k\\cdot\\frac{4}{3}\\pi r^3', note: 'Se cancela $\\pi$ en ambos miembros.' },
           ],
           steps: [
-            { title: 'Calcular $\\Delta h$', text: 'Sustituimos $R$, $r$ y $k$:', tex: `\\Delta h = \\frac{4(${k})(${r})^3}{3(${R})^2} = ${dhStr}\\text{ cm}` },
+            { title: 'Calcular el volumen total de las $k$ esferas', text: `Sumamos el volumen de $${k}$ esferas de radio $r = ${r}\\text{ cm}$:`, tex: `V_{\\text{esf}} = ${k}\\cdot\\frac{4}{3}\\pi(${r})^3` },
+            { title: 'Igualar con el cilindro desplazado $\\pi R^2 \\Delta h$', text: `Con $R = ${R}\\text{ cm}$, cancelamos $\\pi$ y despejamos:`, tex: `\\Delta h = \\frac{4(${k})(${r})^3}{3(${R})^2} = ${dhStr}\\text{ cm}` },
           ],
           tip: 'Cancela siempre $\\pi$ antes de operar numéricamente.',
           hint: `Δh = 4·${k}·${r}³ / (3·${R}²) = ${dhStr} cm.`,
@@ -8683,7 +8708,7 @@
             unit: 'cm',
             tex: 'd = \\frac{r\\cdot h}{g}',
             params: { r, h },
-            diagram: { type: 'pdf4_esp_cono', data: { mode: 'dist_gen', dLabel: 'x' } },
+            diagram: { type: 'pdf4_esp_cono', data: { mode: 'dist_gen', dLabel: 'x', rLabel: `${r} cm`, hLabel: `${h} cm` } },
             prompt: `Un cono circular recto tiene radio básico $r = ${r}\\text{ cm}$ y altura $h = ${h}\\text{ cm}$. Calcula la distancia $OK$ desde el centro $O$ de la base hacia una generatriz.`,
             answerNum: dNum / g,
             answerRaw: dRaw,
@@ -8732,7 +8757,8 @@
               { name: 'Semejanza de conos', tex: '\\frac{V_{\\text{sup}}}{V_{\\text{tot}}} = \\left(\\frac{p}{p+q}\\right)^3', note: 'Magnitud adimensional.' },
             ],
             steps: [
-              { title: 'Expresar volúmenes proporcionales', text: `Con altura total $${H}k$:`, tex: `\\frac{V_{\\text{sup}}}{V_{\\text{tronco}}} = \\frac{${p}^3}{${H}^3 - ${p}^3} = \\frac{${vTop}}{${vTronco}} = ${ansTex}` },
+              { title: 'Calcular la razón entre el cono superior y el cono total', text: `La altura total es $${p}k + ${q}k = ${H}k$, luego por semejanza:`, tex: `\\frac{V_{\\text{sup}}}{V_{\\text{tot}}} = \\left(\\frac{${p}}{${H}}\\right)^3 = \\frac{${vTop}}{${H * H * H}}` },
+              { title: 'Restar para obtener el tronco inferior', text: `El tronco equivale a $${H * H * H} - ${vTop} = ${vTronco}$ partes:`, tex: `\\frac{V_{\\text{sup}}}{V_{\\text{tronco}}} = \\frac{${vTop}}{${vTronco}} = ${ansTex}` },
             ],
             tip: 'La razón entre el cono superior y el tronco es $p^3 / ((p+q)^3 - p^3)$, no $p^3 / q^3$.',
             hint: `${p}³ / (${H}³ − ${p}³) = ${ansRaw}.`,
@@ -8833,7 +8859,8 @@
               { name: 'Conservación del volumen', tex: 'N\\cdot\\frac{\\theta}{360^\\circ}\\left(\\frac{4}{3}\\pi r^3\\right) = \\frac{4}{3}\\pi R^3', note: 'Se simplifica $\\frac{4}{3}\\pi$ en ambos lados.' },
             ],
             steps: [
-              { title: 'Igualar volúmenes y despejar $R^3$', text: 'Cancelamos $\\frac{4}{3}\\pi$:', tex: `R^3 = ${nC}\\cdot\\frac{${degC}}{360}\\cdot ${rC}^3 = ${RC * RC * RC} \\implies R = ${RC}\\text{ cm}` },
+              { title: 'Igualar la suma de volúmenes de cuñas con la esfera', text: `Las $${nC}$ cuñas de $${degC}^\\circ$ y radio $r = ${rC}\\text{ cm}$ conservan su volumen total:`, tex: `${nC}\\cdot\\frac{${degC}}{360}\\cdot\\frac{4}{3}\\pi(${rC})^3 = \\frac{4}{3}\\pi R^3` },
+              { title: 'Despejar $R$', text: 'Cancelamos $\\frac{4}{3}\\pi$ y extraemos la raíz cúbica:', tex: `R^3 = ${RC * RC * RC} \\implies R = ${RC}\\text{ cm}` },
             ],
             tip: 'Al fundir cuñas esféricas en una esfera, basta multiplicar $r^3$ por la fracción total $N\\cdot\\theta / 360^\\circ$.',
             hint: `R³ = ${nC}·(${degC}/360)·${rC}³ = ${RC ** 3} → R = ${RC} cm.`,
@@ -8874,7 +8901,8 @@
               { name: 'Volumen de la cuña esférica', tex: 'V_{\\text{cuña}} = \\frac{\\theta}{270^\\circ}\\pi R^3', note: 'Fracción $\\theta / 360^\\circ$ del volumen total $\\frac{4}{3}\\pi R^3$.' },
             ],
             steps: [
-              { title: 'Sustituir $R$ y $\\theta$', text: `Con $R = ${R}\\text{ cm}$ y $\\theta = ${deg}^\\circ$:`, tex: `V_{\\text{cuña}} = \\frac{${deg}}{270}\\pi(${R})^3 = ${ansTex}\\text{ cm}^3` },
+              { title: 'Plantear la fracción de esfera', text: `Una cuña de ángulo diedro $\\theta = ${deg}^\\circ$ representa $\\frac{${deg}}{360}$ del volumen de la esfera $\\frac{4}{3}\\pi R^3$:`, tex: `V_{\\text{cuña}} = \\frac{${deg}}{270}\\pi R^3` },
+              { title: 'Sustituir $R = ' + R + '\\text{ cm}$', text: 'Evaluamos la expresión:', tex: `V_{\\text{cuña}} = \\frac{${deg}}{270}\\pi(${R})^3 = ${ansTex}\\text{ cm}^3` },
             ],
             tip: 'No confundas el área del huso esférico ($\\frac{\\theta}{90}\\pi R^2$) con el volumen de la cuña ($\\frac{\\theta}{270}\\pi R^3$).',
             hint: `V = (${deg}/270)π·${R}³ = ${ansRaw} cm³.`,
@@ -8905,7 +8933,7 @@
             unit: 'cm²',
             tex: 'R^2 = r_1^2 + d_1^2 = r_2^2 + d_2^2,\\; A_{\\text{esf}} = 4\\pi R^2',
             params: { r1, r2, delta },
-            diagram: level === 'deco' ? null : { type: 'pdf4_esp_esfera_tronco', data: { mode: 'secciones', deltaLabel: `${delta} cm` } },
+            diagram: level === 'deco' ? null : { type: 'pdf4_esp_esfera_tronco', data: { mode: 'secciones', deltaLabel: `${delta} cm`, oppositeSides: true, a1Label: `${r1 * r1}π`, a2Label: `${r2 * r2}π` } },
             prompt: `Dos planos paralelos ubicados a lados opuestos del centro de una esfera determinan secciones circulares de áreas $${r1 * r1}\\pi\\text{ cm}^2$ y $${r2 * r2}\\pi\\text{ cm}^2$. Si la distancia entre los planos es $${delta}\\text{ cm}$, calcula el área de la superficie esférica.`,
             answerNum: areaCoef * Math.PI,
             answerRaw: `${areaCoef}π`,
