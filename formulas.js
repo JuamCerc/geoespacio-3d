@@ -556,12 +556,23 @@
     return idx >= 12 ? 'espacio' : 'plana';
   }
 
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getFormulaKind(f) {
     if (f && f.kind) {
       const k = normalizeFormulaText(f.kind);
       if (k.startsWith('teo')) return 'Teorema';
       if (k.startsWith('prop')) return 'Propiedad';
       if (k.startsWith('form')) return 'Fórmula';
+      if (k.startsWith('postul')) return 'Postulado';
+      if (k.startsWith('criter')) return 'Criterio';
     }
     const name = normalizeFormulaText(f && f.name);
     if (/teorema|pitagoras|thales|menelao|ceva|stewart|ptolomeo|poncelet|pitot|heron|euler|pappus/.test(name)) {
@@ -919,6 +930,7 @@
     btnGraph.addEventListener('click', () => {
       if (GeoApp.motor3d && typeof GeoApp.motor3d.jumpToFormula === 'function') {
         GeoApp.motor3d.jumpToFormula({
+          id: f.id,
           graphKey: f.graphKey || 'triangulo_oblicuo',
           sceneMode: f.sceneMode || null,
           params: f.params || {},
@@ -1058,7 +1070,7 @@
         const folderIdx = getFormulaFolderIndex(cat);
         const block = getFormulaBlock(cat);
         const isSpace = block === 'espacio';
-        const cleanTitle = cleanFormulaCat(cat);
+        const cleanTitle = escapeHtml(cleanFormulaCat(cat));
 
         const allInCat = FORMULAS.filter((f) => f.cat === cat);
         const filteredInCat = allInCat.filter((f) => {
@@ -1141,7 +1153,7 @@
     // MODO 3: Vista Interna de Carpeta (con navegación < > y agrupación por nivel)
     const activeCat = st.formulaCat;
     const folderIdx = getFormulaFolderIndex(activeCat);
-    const cleanTitle = cleanFormulaCat(activeCat);
+    const cleanTitle = escapeHtml(cleanFormulaCat(activeCat));
     const isSpace = getFormulaBlock(activeCat) === 'espacio';
 
     const navList = visibleFolders.includes(activeCat) ? visibleFolders : FORMULA_FOLDERS;
@@ -1182,10 +1194,10 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="btn-fg-prev" title="Carpeta anterior: ${cleanFormulaCat(prevCat)}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
+        <button type="button" id="btn-fg-prev" title="Carpeta anterior: ${escapeHtml(cleanFormulaCat(prevCat))}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="btn-fg-next" title="Carpeta siguiente: ${cleanFormulaCat(nextCat)}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
+        <button type="button" id="btn-fg-next" title="Carpeta siguiente: ${escapeHtml(cleanFormulaCat(nextCat))}" class="fg-pill w-8 h-8 rounded-xl inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 hover:border-sky-400/60 transition">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1212,6 +1224,13 @@
   }
 
 
+  function isFormulasGridVisible() {
+    const grid = dom.formulasGrid;
+    if (!grid) return false;
+    if (typeof grid.getClientRects === 'function' && grid.getClientRects().length === 0) return false;
+    return true;
+  }
+
   function init() {
     if (initialized) return;
     initialized = true;
@@ -1222,14 +1241,14 @@
     mountFormulaCategories();
 
     window.addEventListener('load', () => {
-      if (GeoApp.state?.activeTab === 'formulas') renderFormulasUI();
+      if (GeoApp.state?.activeTab === 'formulas' && isFormulasGridVisible()) renderFormulasUI();
     });
 
     GeoApp.on?.('tabChange', ({ tab }) => {
-      if (tab === 'formulas') renderFormulasUI();
+      if (tab === 'formulas' && isFormulasGridVisible()) renderFormulasUI();
     });
 
-    renderFormulasUI();
+    if (isFormulasGridVisible()) renderFormulasUI();
   }
 
   GeoApp.formulas = {

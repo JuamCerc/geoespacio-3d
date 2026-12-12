@@ -34,7 +34,7 @@
 
 
   <!-- Tailwind CSS (Modo oscuro por clase) -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -50,14 +50,14 @@
   </script>
 
   <!-- KaTeX (Estilos y motor matemático) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 
   <!-- Three.js r128 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
 
   <style>
     html, body {
@@ -1547,6 +1547,16 @@
           for (let i = 0; i < str.length; i++) {
             const ch = str[i];
             if (ch === '\\') {
+              if (braceDepth === 0 && parenDepth === 0 && leftRightDepth === 0) {
+                const mSep = str.slice(i).match(sepRegex);
+                if (mSep && mSep.index === 0) {
+                  const chunk = str.slice(start, i).trim();
+                  if (chunk) parts.push(chunk);
+                  i += mSep[0].length - 1;
+                  start = i + 1;
+                  continue;
+                }
+              }
               if (str.startsWith('\\left', i)) leftRightDepth++;
               else if (str.startsWith('\\right', i) && leftRightDepth > 0) leftRightDepth--;
               i++;
@@ -1693,7 +1703,11 @@
             } catch {}
           }
         }
-        el.innerHTML = `<span class="font-mono text-sm">${tex || ''}</span>`;
+        el.textContent = '';
+        const fallbackSpan = document.createElement('span');
+        fallbackSpan.className = 'font-mono text-sm';
+        fallbackSpan.textContent = tex || '';
+        el.appendChild(fallbackSpan);
       };
 
       const refreshIcons = () => {
@@ -1702,7 +1716,9 @@
         }
       };
 
-            function updateLayout() {
+      let lastEmittedTab = null;
+
+      function updateLayout() {
         const viewHome = document.getElementById('view-home');
         const viewWorkspace = document.getElementById('view-workspace');
         const viewExercises = document.getElementById('view-exercises');
@@ -1761,6 +1777,10 @@
         });
 
         emit('layoutChange', { ...state });
+        if (state.activeTab !== lastEmittedTab) {
+          lastEmittedTab = state.activeTab;
+          emit('tabChange', { tab: state.activeTab, ...state });
+        }
       }
 
       function setTab(tabId) {

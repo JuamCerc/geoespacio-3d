@@ -47,9 +47,9 @@
   ];
 
   const VIEWER_PRESETS = [
-    { label: 'Cubo', query: 'cubo' },
-    { label: 'Poncelet', query: 'poncelet' },
-    { label: 'Cono', query: 'cono' }
+    { label: 'Cubo', query: 'cubo', id: 'viewer-preset-cubo', graphKey: 'cubo', sceneMode: 'base', formulaName: 'Hexaedro regular (cubo): diagonal, área y volumen' },
+    { label: 'Poncelet', query: 'poncelet', id: 'viewer-preset-poncelet', graphKey: 'triangulo_rect', sceneMode: 'poncelet', formulaName: 'Teorema de Poncelet' },
+    { label: 'Cono', query: 'cono', id: 'viewer-preset-cono', graphKey: 'cono', sceneMode: 'base', formulaName: 'Áreas y volumen del cono circular recto' }
   ];
 
   const GUIDE_TABS = {
@@ -215,21 +215,24 @@
 
   function resolveFormulaTarget(presetQuery) {
     const app = getApp();
-    const formulas = Array.isArray(app.ejercicios?.FORMULAS) ? app.ejercicios.FORMULAS : [];
-    const needle = String(presetQuery || '').toLowerCase();
+    const preset = VIEWER_PRESETS.find((p) => p.query === presetQuery);
+    if (!preset) return presetQuery;
 
-    if (formulas.length > 0) {
-      const exactId = formulas.find((f) => String(f?.id || '').toLowerCase() === needle);
-      if (exactId && exactId.id) return exactId.id;
+    const formulas = Array.isArray(app.formulas?.FORMULAS) ? app.formulas.FORMULAS : [];
+    const f = formulas.find((it) => it && it.name === preset.formulaName) || null;
 
-      const byTitle = formulas.find((f) => {
-        const hay = `${f?.id || ''} ${f?.title || ''} ${f?.name || ''} ${f?.nombre || ''}`.toLowerCase();
-        return hay.includes(needle);
-      });
-      if (byTitle) return byTitle.id || byTitle.key || byTitle.name || byTitle.title || presetQuery;
-    }
-
-    return presetQuery;
+    return {
+      id: (f && f.id) || preset.id,
+      graphKey: (f && f.graphKey) || preset.graphKey,
+      sceneMode: preset.sceneMode,
+      params: (f && f.params) || {},
+      title: (f && f.name) || preset.formulaName,
+      tex: (f && f.tex) || '',
+      cat: (f && f.cat) || '',
+      explanation: (f && f.explanation) || '',
+      proof: (f && f.proof) || '',
+      tips: (f && f.tips) || ''
+    };
   }
 
   function jumpToViewerPreset(presetQuery) {
@@ -2623,6 +2626,7 @@
         if (tabId === 'home') {
           const container = document.getElementById('view-home');
           if (container && !container.querySelector('#geo-home-root')) {
+            initialized = false;
             init();
             return;
           }
@@ -2633,9 +2637,13 @@
     }
   }
 
+  let initialized = false;
+
   function init() {
     const container = document.getElementById('view-home');
     if (!container) return;
+    if (initialized) return;
+    initialized = true;
 
     injectStyles();
     container.innerHTML = buildMarkup();
@@ -2666,6 +2674,9 @@
     MAIN_FOLDERS,
     mapFormulaToMainFolder,
     renderFormulas: renderFormulasV2,
+    VIEWER_PRESETS,
+    resolveFormulaTarget,
+    jumpToViewerPreset,
   };
 
   if (document.readyState === 'loading') {
