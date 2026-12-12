@@ -291,7 +291,7 @@
           : preferredLevel && tpl.levels.includes(preferredLevel)
           ? preferredLevel
           : pickOne(tpl.levels);
-      const isDeco = assignedLevel === 'deco' ? true : assignedLevel === 'esencial' ? false : Math.random() < 0.35;
+      const isDeco = assignedLevel === 'deco';
       const combo = pickCombo(tpl);
       if (attempt === 0) bank.rememberKey?.(combo.key);
 
@@ -308,7 +308,7 @@
         level: assignedLevel,
         title: built.title || tpl.title,
         graphKey: built.graphKey || tpl.graphKey,
-        unit: built.unit || tpl.unit,
+        unit: typeof built.unit === 'string' ? built.unit : tpl.unit,
         tex: built.tex || tpl.tex,
         params: built.params,
         diagram: assignedLevel === 'deco' ? null : built.diagram || null,
@@ -393,7 +393,6 @@
   }
 
   function generateBatch(count = 12, topic = st.exTopic, level = st.exLevel) {
-    nextProblemUid = 1;
     const batch = generateVariedBatch({ count, topic, level });
     EXERCISES.splice(0, EXERCISES.length, ...batch);
     return batch;
@@ -447,7 +446,7 @@
     if (!s) return '';
     s = s.replace(/,/g, '.');
     s = s.replace(/^s\/\s*/i, '');
-    s = s.replace(/\s*(?:cm²|cm³|cm2|cm3|cm|dm²|dm³|dm|m²|m³|m2|m3|m|u²|u³|u|°)\s*$/i, '');
+    s = s.replace(/\s*(?:cm\^2|cm\^3|cm²|cm³|cm2|cm3|cm|dm\^2|dm\^3|dm²|dm³|dm2|dm3|dm|m\^2|m\^3|m²|m³|m2|m3|m|u\^2|u\^3|u²|u³|u2|u3|u|°)\s*$/i, '');
     s = s.replace(/(?:sqrt|ra[ií]z)\s*\(/g, '√(');
     s = s.replace(/(?:sqrt|ra[ií]z)\s+(\d+(?:\.\d+)?)/g, '√$1');
     s = s.replace(/(?<![a-z])pi(?![a-z])/g, 'π');
@@ -577,7 +576,7 @@
     if (!ok) {
       const numVal = parseStrictMathAnswer(raw);
       if (numVal !== null && Number.isFinite(numVal) && Number.isFinite(st.activeEx.answerNum)) {
-        const tol = Math.max(0.08, Math.abs(st.activeEx.answerNum) * 0.02);
+        const tol = Math.min(0.05, Math.max(0.005, Math.abs(st.activeEx.answerNum) * 0.015));
         ok = Math.abs(numVal - st.activeEx.answerNum) <= tol;
       }
     }
@@ -760,6 +759,8 @@
 
       bar._clampNbExPos = () => {
         if (!nbExCardPos || bar.classList.contains('hidden')) return;
+        const hRect = host ? host.getBoundingClientRect() : null;
+        if (!hRect || !hRect.width || !hRect.height) return;
         const clamped = clampBarPos(nbExCardPos.left, nbExCardPos.top);
         nbExCardPos = clamped;
         bar.style.left = `${clamped.left.toFixed(1)}px`;
@@ -786,6 +787,8 @@
 
       if (typeof ResizeObserver !== 'undefined' && host) {
         const ro = new ResizeObserver(() => {
+          const rect = host.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           if (!dragCtrl.isDragging()) bar._clampNbExPos();
         });
         ro.observe(host);
@@ -823,7 +826,8 @@
     } else {
       const tb = host ? host.querySelector('#nb-toolbar-wrap') : null;
       const tbBottom = tb && tb.dataset.dock === 'top' ? tb.offsetTop + tb.offsetHeight + 10 : 58;
-      bar.style.left = '12px';
+      const initLeft = tb && tb.dataset.dock === 'left' ? Math.max(72, tb.offsetLeft + tb.offsetWidth + 12) : 12;
+      bar.style.left = `${initLeft}px`;
       bar.style.top = `${Math.max(12, tbBottom)}px`;
       bar.style.bottom = 'auto';
       bar.style.right = 'auto';

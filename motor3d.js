@@ -178,9 +178,9 @@
       return null;
     };
 
-    const aVal = num('a', 'arista', 'lado', 'base', 'B', 'baseMayor', 'base_mayor', 'cateto1', 'catetoA', 'ab', 'seg1', 'D', 'diagMayor', 'diag1');
+    const aVal = num('a', 'a1', 'arista', 'lado', 'base', 'B', 'baseMayor', 'base_mayor', 'cateto1', 'catetoA', 'ab', 'seg1', 'D', 'diagMayor', 'diag1');
     const a2Val = num('a2', 'b', 'baseMenor', 'base_menor', 'arista2', 'bc', 'seg2', 'd', 'diagMenor', 'diag2');
-    const hVal = num('h', 'altura', 'cateto2', 'catetoB');
+    const hVal = num('h', 'H', 'altura', 'cateto2', 'catetoB');
     const hasBigR = rawParams.R !== undefined && rawParams.R !== null && rawParams.R !== '';
     const hasSmallR = rawParams.r !== undefined && rawParams.r !== null && rawParams.r !== '';
     const rVal = num('R', 'radioMayor', 'radio_mayor', 'r1', 'r', 'radio');
@@ -193,8 +193,16 @@
     const nVal = num('n', 'lados', 'numLados');
     const angVal = num('angle', 'angulo', 'theta', 'alfa', 'alpha');
     const tiltVal = rawParams.tilt ?? rawParams.inclinacion;
+    const gVal = num('g', 'generatriz');
+    const mVal = num('m', 'apotema');
+    const alVal = num('al', 'aristaLateral', 'arista_lateral');
+    const acVal = num('ac');
+    const kVal = num('k');
+    const pVal = num('P');
+    const dDiagVal = num('d', 'D');
+    const explicitAVal = num('a', 'a1', 'arista', 'lado');
 
-        if (aVal !== null) base.a = aVal;
+    if (aVal !== null) base.a = aVal;
     if (a2Val !== null) base.a2 = a2Val;
     if (hVal !== null) base.h = hVal;
     if (rVal !== null) base.r = rVal;
@@ -205,6 +213,64 @@
     if (nVal !== null) base.n = Math.max(3, Math.min(20, Math.round(nVal)));
     if (angVal !== null) base.angle = Math.max(5, Math.min(355, angVal));
     if (Number.isFinite(Number(tiltVal))) base.tilt = Math.max(0, Math.min(45, Number(tiltVal)));
+
+    // Cubo y octaedro: si llega diagonal d sin arista a explícita
+    if (targetType === 'cube' && explicitAVal === null && dDiagVal !== null) {
+      base.a = dDiagVal / Math.sqrt(3);
+      if (rawParams.a2 === undefined && rawParams.b === undefined) base.a2 = DEFAULT_PARAMS.a2;
+    } else if (targetType === 'octahedron' && explicitAVal === null && dDiagVal !== null) {
+      base.a = dDiagVal / Math.sqrt(2);
+      if (rawParams.a2 === undefined && rawParams.b === undefined) base.a2 = DEFAULT_PARAMS.a2;
+    }
+
+    // Tronco de pirámide: a1/a2 asegurando base mayor >= menor
+    if (targetType === 'pyramid_frustum') {
+      const a1Explicit = num('a1', 'a', 'B', 'baseMayor', 'base_mayor');
+      const a2Explicit = num('a2', 'b', 'baseMenor', 'base_menor');
+      if (a1Explicit !== null) base.a = a1Explicit;
+      if (a2Explicit !== null) base.a2 = a2Explicit;
+      if (base.a2 > base.a) {
+        const tmp = base.a;
+        base.a = base.a2;
+        base.a2 = tmp;
+      }
+    }
+
+    // Prisma / rectoedro: mapear a, b, c / al / P sin colisiones
+    if (targetType === 'prism') {
+      if (hVal === null && cVal !== null) base.h = cVal;
+      else if (hVal === null && alVal !== null) base.h = alVal;
+      if (aVal === null && pVal !== null && base.n >= 3) base.a = pVal / base.n;
+    }
+
+    // Pirámide: si llega apotema m sin altura h explícita
+    if (targetType === 'pyramid' && hVal === null && mVal !== null) {
+      const halfA = (base.a || 3) * 0.5;
+      base.h = mVal > halfA ? Math.sqrt(mVal * mVal - halfA * halfA) : mVal;
+    }
+
+    // Cono / tronco de cono: si llega generatriz g o ángulo de desarrollo ac sin altura h explícita
+    if ((targetType === 'cone' || targetType === 'cone_frustum') && hVal === null) {
+      const dr = targetType === 'cone_frustum' ? Math.abs((base.r || 3) - (base.r2 || 1.5)) : (base.r || 3);
+      if (gVal !== null && gVal > dr) {
+        base.h = Math.sqrt(gVal * gVal - dr * dr);
+      } else if (acVal !== null && acVal > 5 && acVal < 360 && base.r > 0) {
+        const gFromAng = (360 * base.r) / acVal;
+        if (gFromAng > dr) base.h = Math.sqrt(gFromAng * gFromAng - dr * dr);
+      }
+    }
+
+    // Cilindro: si llega relación k sin altura h explícita
+    if (targetType === 'cylinder' && hVal === null && kVal !== null && base.r > 0) {
+      base.h = Math.max(0.5, base.r * kVal);
+    }
+
+    if (gVal !== null) base.g = gVal;
+    if (mVal !== null) base.m = mVal;
+    if (alVal !== null) base.al = alVal;
+    if (acVal !== null) base.ac = acVal;
+    if (kVal !== null) base.k = kVal;
+    if (pVal !== null) base.P = pVal;
 
     // Segmentos: { a, b } o { a, b, c }
     if (targetType === 'xy_segmentos') {
@@ -8242,21 +8308,31 @@
 
   function triggerCamera(view) {
     if (vertexDrag || !controls.enabled) return;
+    let cx = 0;
     let cy = Math.max(1.2, (st.params.h || st.params.a || 3) * 0.46);
+    let cz = 0;
     let baseDist = 8.6;
-    if (THREE && solidsGroup && solidsGroup.visible) {
-      const box = new THREE.Box3().setFromObject(solidsGroup);
+    if (THREE) {
+      const box = new THREE.Box3();
+      if (solidsGroup && solidsGroup.visible) box.expandByObject(solidsGroup);
+      if (formulaExtrasGroup && formulaExtrasGroup.visible && formulaExtrasGroup.children.length > 0) {
+        box.expandByObject(formulaExtrasGroup);
+      }
       if (!box.isEmpty()) {
         const sph = box.getBoundingSphere(new THREE.Sphere());
+        cx = sph.center.x;
         cy = sph.center.y;
+        cz = sph.center.z;
         baseDist = Math.max(8.6, sph.radius * 2.8);
       }
     }
     syncCameraBounds(baseDist * 4);
-    orbit.desiredTarget = { x: 0, y: cy, z: 0 };
+    orbit.desiredTarget = { x: cx, y: cy, z: cz };
+    const isPlanar = Boolean(formulaSceneIsPlanar || XY_PLANE_TYPES.has(st.solidType));
     if (view === 'front') orbit.desiredSpherical = { radius: baseDist, theta: 0, phi: Math.PI / 2 };
     else if (view === 'top') orbit.desiredSpherical = { radius: baseDist * 1.05, theta: 0, phi: 0.04 };
     else if (view === 'side') orbit.desiredSpherical = { radius: baseDist, theta: Math.PI / 2, phi: Math.PI / 2 };
+    else if (isPlanar && (view === 'reset' || !view)) orbit.desiredSpherical = { radius: baseDist, theta: 0, phi: Math.PI / 2 };
     else orbit.desiredSpherical = { radius: baseDist, theta: Math.PI / 4, phi: Math.PI / 3 };
   }
 
@@ -13511,6 +13587,14 @@
 
 
     try {
+    const intersect2D = (p1, p2, p3, p4) => {
+      const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
+      const x3 = p3[0], y3 = p3[1], x4 = p4[0], y4 = p4[1];
+      const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      if (Math.abs(den) < 1e-7) return null;
+      const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+      return [x1 + t * (x2 - x1), y1 + t * (y2 - y1), 0];
+    };
     const p = st.params;
     const raw = (st.formulaRawParams && typeof st.formulaRawParams === 'object') ? st.formulaRawParams : {};
     const titleLow = String(st.formulaTitle || cfg.title || '')
@@ -15111,14 +15195,6 @@
         const u = u2d(V, P), v = u2d(V, Q);
         return (Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1)) * 180) / PI;
       };
-      const intersect2D = (p1, p2, p3, p4) => {
-        const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
-        const x3 = p3[0], y3 = p3[1], x4 = p4[0], y4 = p4[1];
-        const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-        if (Math.abs(den) < 1e-7) return null;
-        const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
-        return [x1 + t * (x2 - x1), y1 + t * (y2 - y1), 0];
-      };
       const addArcTick = (V, P1, P2, rad = 0.52, count = 1, col = COL.amber) => {
         const u = u2d(V, P1), v = u2d(V, P2);
         const a1 = Math.atan2(u[1], u[0]), a2 = Math.atan2(v[1], v[0]);
@@ -15749,12 +15825,6 @@
       const fKey = resolveFolder07Key(cfgObj);
       if (!fKey) return false;
 
-      const intersect2D = (p1, p2, p3, p4) => {
-        const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
-        if (Math.abs(d) < 1e-6) return null;
-        const t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / d;
-        return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1]), 0];
-      };
 
       const u2d = (A, B) => {
         const dx = B[0] - A[0], dy = B[1] - A[1];
@@ -16243,12 +16313,6 @@
       const fKey = resolveFolder08Key(cfgObj);
       if (!fKey) return false;
 
-      const intersect2D = (p1, p2, p3, p4) => {
-        const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
-        if (Math.abs(d) < 1e-6) return null;
-        const t = ((p1[0] - p3[0]) * (p3[1] - p4[1]) - (p1[1] - p3[1]) * (p3[0] - p4[0])) / d;
-        return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1]), 0];
-      };
 
       const u2d = (A, B) => {
         const dx = B[0] - A[0], dy = B[1] - A[1];
@@ -25994,14 +26058,6 @@
         const L = Math.hypot(dx, dy) || 1;
         return [dx / L, dy / L];
       };
-      const intersect2D = (p1, p2, p3, p4) => {
-        const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
-        const x3 = p3[0], y3 = p3[1], x4 = p4[0], y4 = p4[1];
-        const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-        if (Math.abs(den) < 1e-6) return [(x1 + x3) / 2, (y1 + y3) / 2, 0];
-        const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
-        return [x1 + t * (x2 - x1), y1 + t * (y2 - y1), 0];
-      };
 
       const isAltBis = /altura.*bisectri|bisectri.*altura/.test(titleLow);
 
@@ -26389,14 +26445,6 @@
         const L = Math.hypot(dx, dy) || 1;
         return [dx / L, dy / L];
       };
-      const intersect2D = (p1, p2, p3, p4) => {
-        const x1 = p1[0], y1 = p1[1], x2 = p2[0], y2 = p2[1];
-        const x3 = p3[0], y3 = p3[1], x4 = p4[0], y4 = p4[1];
-        const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-        if (Math.abs(den) < 1e-6) return [(x1 + x3) / 2, (y1 + y3) / 2, 0];
-        const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
-        return [x1 + t * (x2 - x1), y1 + t * (y2 - y1), 0];
-      };
       const mid2D = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, 0];
       const segL = (u, v) => Math.hypot(v[0] - u[0], v[1] - u[1]);
 
@@ -26717,6 +26765,19 @@
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      updateSceneBackground();
+      rebuildHelpers();
+      rebuildSolids();
+      rebuildGeoGroup();
+      rebuildSizeLabels();
+      resizeRenderer();
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    });
+
     if (dom.threeLoading) dom.threeLoading.classList.add('hidden');
     if (dom.threeError) dom.threeError.classList.add('hidden');
 
@@ -26886,7 +26947,11 @@
     syncRenderLoop();
   }
 
+  let initialized = false;
+
   function init() {
+    if (initialized) return;
+    initialized = true;
     dom.panel = document.getElementById('viewer-3d-panel');
     dom.stage = document.getElementById('viewer-3d-stage');
     dom.threeContainer = document.getElementById('three-container');
@@ -26996,7 +27061,13 @@
 
 
     // Menús principales
-    dom.btnMenuCatalog?.addEventListener('click', () => toggleMenu('catalog'));
+    dom.btnMenuCatalog?.addEventListener('click', () => {
+      toggleMenu('catalog');
+      if (st.openMenu === 'catalog') {
+        catalogTab = getCatalogCategoryOf(st.solidType);
+        renderCatalogMenu();
+      }
+    });
     dom.btnMenuBuilder?.addEventListener('click', () => toggleMenu('builder'));
     dom.btnMenuDims?.addEventListener('click', () => toggleMenu('dims'));
     dom.btnMenuView?.addEventListener('click', () => toggleMenu('view'));
@@ -27024,12 +27095,6 @@
     });
 
     // Catálogo dinámico (Planas, Clásicos, Platónicos y Avanzados)
-    dom.btnMenuCatalog?.addEventListener('click', () => {
-      if (st.openMenu === 'catalog') {
-        catalogTab = getCatalogCategoryOf(st.solidType);
-        renderCatalogMenu();
-      }
-    });
     renderCatalogMenu();
 
     // Constructor 3D

@@ -25,15 +25,31 @@
   }
 
   function isValidHistoryRecord(r) {
-    return (
-      r &&
-      typeof r === 'object' &&
-      typeof r.id === 'string' &&
-      r.id.length > 0 &&
-      Number.isFinite(Number(r.total)) &&
-      Number.isFinite(Number(r.correct)) &&
-      Number.isFinite(Number(r.pct))
-    );
+    if (!r || typeof r !== 'object' || typeof r.id !== 'string' || r.id.length === 0) {
+      return false;
+    }
+    const total = Number(r.total);
+    const correct = Number(r.correct);
+    const pct = Number(r.pct);
+    if (!Number.isFinite(total) || !Number.isFinite(correct) || !Number.isFinite(pct)) {
+      return false;
+    }
+    r.total = total;
+    r.correct = correct;
+    r.pct = pct;
+    if (r.incorrect !== undefined) {
+      const inc = Number(r.incorrect);
+      if (Number.isFinite(inc)) r.incorrect = inc;
+    }
+    if (r.blank !== undefined) {
+      const blk = Number(r.blank);
+      if (Number.isFinite(blk)) r.blank = blk;
+    }
+    if (r.elapsedSec !== undefined) {
+      const elap = Number(r.elapsedSec);
+      if (Number.isFinite(elap)) r.elapsedSec = elap;
+    }
+    return true;
   }
 
   function loadHistory() {
@@ -552,16 +568,24 @@
     };
   }
 
+  let endTimeMs = 0;
+
+  function syncTimerFromClock() {
+    if (state.phase !== 'active' || state.paused || !endTimeMs) return;
+    const rem = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+    state.remainingSeconds = rem;
+    updateTimerDisplay();
+    if (state.remainingSeconds <= 0) {
+      finishExam(true);
+    }
+  }
+
   function startTimer() {
     stopTimer();
+    endTimeMs = Date.now() + Math.max(0, state.remainingSeconds) * 1000;
     timerId = setInterval(() => {
-      if (state.phase !== 'active' || state.paused) return;
-      state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
-      updateTimerDisplay();
-      if (state.remainingSeconds <= 0) {
-        finishExam(true);
-      }
-    }, 1000);
+      syncTimerFromClock();
+    }, 500);
   }
 
   function updateTimerDisplay() {
@@ -641,7 +665,11 @@
 
   function pause() {
     if (state.phase !== 'active') return;
+    if (!state.paused && endTimeMs) {
+      state.remainingSeconds = Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+    }
     state.paused = true;
+    endTimeMs = 0;
     stopTimer();
   }
 
@@ -1433,7 +1461,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-xs font-bold opacity-70">#${i + 1}</span>
               ${statusBadge}
-              <span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-200/60 dark:bg-slate-800/70">${q.topic}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-200/60 dark:bg-slate-800/70">${escHtml(q.topic)}</span>
               <span data-sim-rev-title class="text-xs sm:text-sm font-bold break-words"></span>
             </div>
           </div>
@@ -1626,7 +1654,20 @@
       }
     });
 
-    window.addEventListener('beforeunload', stopTimer);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.phase === 'active' && !state.paused) {
+        syncTimerFromClock();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.phase === 'active') {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+      stopTimer();
+    });
   }
 
   GeoApp.simulacro = {
