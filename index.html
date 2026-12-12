@@ -1377,10 +1377,10 @@
             <!-- Escritorio de la hoja (Doble Canvas) -->
             <div id="nb-desk" class="flex-1 overflow-auto flex justify-center items-start px-4 pt-3 pb-8">
               <div id="nb-sheet-wrap"
-                   class="relative rounded-xl overflow-hidden shrink-0 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200 dark:shadow-2xl dark:shadow-black/60 dark:ring-slate-700/60"
+                   class="relative rounded-xl overflow-visible shrink-0 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200 dark:shadow-2xl dark:shadow-black/60 dark:ring-slate-700/60"
                    style="width: 600px; height: 848px;">
-                <canvas id="canvas-base" class="block w-full h-full pointer-events-none"></canvas>
-                <canvas id="canvas-live" class="absolute inset-0 block w-full h-full cursor-crosshair touch-none-strict no-select"></canvas>
+                <canvas id="canvas-base" class="block w-full h-full rounded-xl pointer-events-none"></canvas>
+                <canvas id="canvas-live" class="absolute inset-0 block w-full h-full rounded-xl cursor-crosshair touch-none-strict no-select"></canvas>
               </div>
             </div>
 

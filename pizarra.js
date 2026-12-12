@@ -500,7 +500,7 @@
     return next.length > MAX_HISTORY ? next.slice(next.length - MAX_HISTORY) : next;
   }
 
-  const TEMPLATE_CYCLE = ['blank', 'grid', 'dots'];
+  const TEMPLATE_CYCLE = ['blank', 'grid', 'dots', 'ruled', 'plain'];
 
   const TEMPLATE_META = {
     blank: {
@@ -510,6 +510,14 @@
     grid: {
       label: 'Cuadrícula matemática',
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+    },
+    ruled: {
+      label: 'Rayado',
+      icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/></svg>',
+    },
+    plain: {
+      label: 'Liso',
+      icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/></svg>',
     },
     dots: {
       label: 'Puntos (Dotted)',
@@ -578,6 +586,8 @@
 
 
   let activePointerId = null;
+  let lastPenActivityTs = 0;
+  const PEN_PALM_GUARD_MS = 500;
   let activePointerType = null;
   let emaPoint = null;
   let smoothPressure = 0.5;
@@ -758,12 +768,14 @@
     const json = JSON.stringify(serializeNotebook());
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-     const a = document.createElement('a');
-    a.download = `GeoEspacio_Hoja_${st.currentPageIdx + 1}_4K.png`;
-    a.href = out.toDataURL('image/png');
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.download = `GeoEspacio_Cuaderno_${stamp}.json`;
+    a.href = url;
     document.body.appendChild(a);
     a.click();
     a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
 
@@ -1461,6 +1473,7 @@
   }
 
   function tryStartSnapInteraction(e) {
+    if (e.pointerType === 'touch' && (st.penOnly || (activePointerId !== null && activePointerType === 'pen'))) return false;
     const snaps = getPageSnapshots(currentPage());
     if (!snaps.length) return false;
     let hasEditable = false;
@@ -2518,19 +2531,22 @@
 
     
     function buildPageBackgroundSvg(pw, ph, tpl, darkMode) {
-      const bg = darkMode ? '#151b26' : '#fdfdfb';
+      const sheetTheme = GeoApp.themes?.getCurrent?.()?.sheet;
+      const useCustom = Boolean(sheetTheme && GeoApp.state.themeId && GeoApp.state.themeId !== 'default');
+      const bg = useCustom && sheetTheme.bg ? sheetTheme.bg : (darkMode ? '#151b26' : '#fdfdfb');
+      const themedGrid = useCustom && sheetTheme.grid ? sheetTheme.grid : null;
       let out = `<rect x="0" y="0" width="${pw}" height="${ph}" fill="${bg}"/>`;
       const step = 28;
             if (tpl === 'grid') {
-        const col = darkMode ? '#94a3b8' : '#64748b';
-        const op = darkMode ? '0.08' : '0.13';
+        const col = themedGrid || (darkMode ? '#94a3b8' : '#64748b');
+        const op = themedGrid ? '1' : (darkMode ? '0.08' : '0.13');
         let d = '';
         for (let x = step; x < pw; x += step) d += `M${x} 0V${ph}`;
         for (let y = step; y < ph; y += step) d += `M0 ${y}H${pw}`;
         out += `<path d="${d}" stroke="${col}" stroke-opacity="${op}" stroke-width="1" fill="none"/>`;
       } else if (tpl === 'dots') {
-        const col = darkMode ? '#94a3b8' : '#64748b';
-        const op = darkMode ? '0.22' : '0.28';
+        const col = themedGrid || (darkMode ? '#94a3b8' : '#64748b');
+        const op = themedGrid ? '1' : (darkMode ? '0.22' : '0.28');
         let dots = '';
         for (let x = step; x < pw; x += step) {
           for (let y = step; y < ph; y += step) {
@@ -2539,8 +2555,8 @@
         }
         out += `<g fill="${col}" fill-opacity="${op}">${dots}</g>`;
       } else if (tpl === 'ruled') {
-        const col = darkMode ? '#94a3b8' : '#64748b';
-        const op = darkMode ? '0.11' : '0.18';
+        const col = themedGrid || (darkMode ? '#94a3b8' : '#64748b');
+        const op = themedGrid ? '1' : (darkMode ? '0.11' : '0.18');
         const mOp = darkMode ? '0.22' : '0.26';
         let d = '';
         for (let y = 72; y < ph - 32; y += 32) d += `M32 ${y}H${pw - 32}`;
@@ -2707,7 +2723,6 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   function buildMultiPagePdfBlob(jpegPages) {
@@ -3147,6 +3162,23 @@
       }
       #nb-toolbar-wrap .nb-tools-track > * {
         flex-shrink: 0 !important;
+      }
+      #nb-toolbar-wrap .nb-tools-fixed {
+        display: flex !important;
+        flex-direction: row;
+        align-items: center;
+        gap: 2px;
+        flex: 0 0 auto !important;
+      }
+      #nb-toolbar-wrap[data-dock="left"] .nb-tools-fixed,
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-fixed {
+        flex-direction: column;
+      }
+      #nb-toolbar-wrap[data-dock="left"] .nb-tools-fixed .nb-dock-sep,
+      #nb-toolbar-wrap[data-dock="right"] .nb-tools-fixed .nb-dock-sep {
+        width: 18px !important;
+        height: 1px !important;
+        margin: 2px 0 !important;
       }
       #nb-toolbar-wrap .nb-tools-track::-webkit-scrollbar,
       #nb-toolbar-wrap .nb-tools-bar::-webkit-scrollbar {
@@ -3619,9 +3651,7 @@
     }
     updateUnlockFloatBtn();
 
-    st.currentPageIdx = 0;
-
-
+    st.currentPageIdx = Math.max(0, Math.min(st.currentPageIdx || 0, Math.max(0, st.pages.length - 1)));
 
         if (dom.liveCanvas) {
       dom.liveCanvas.classList.remove('cursor-not-allowed', 'cursor-cell', 'cursor-crosshair');
@@ -4089,7 +4119,8 @@
       oneFingerPan = null;
       isPinching = false;
       if (wasPinching && (!gesture || gesture.moved)) scheduleInkZoomRender();
-      if (gesture && !gesture.moved && (performance.now() - gesture.startTime) < 220) {
+      const penRecent = activePointerId !== null || (performance.now() - lastPenActivityTs) < PEN_PALM_GUARD_MS;
+      if (gesture && !gesture.moved && !penRecent && (performance.now() - gesture.startTime) < 220) {
         if (gesture.maxFingers === 2) handleUndo();
         else if (gesture.maxFingers === 3) handleRedo();
       }
@@ -4102,6 +4133,8 @@
 
       function onPointerDown(e) {
     const isPen = e.pointerType === 'pen';
+    if (isPen) lastPenActivityTs = performance.now();
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
     if (e.pointerType === 'touch' && (isPinching || touchPts.size >= 2)) return;
 
     if (st.tool === 'lasso' && allowDraw(e.pointerType) && !(e.pointerType === 'mouse' && e.button !== 0)) {
@@ -4352,6 +4385,7 @@
 
     }
     if (activePointerId !== e.pointerId) return;
+    if (e.pointerType === 'pen') lastPenActivityTs = performance.now();
 
     const batchState = { needsRedraw: false, lassoDirty: false, ctx: null };
     if (e.pointerType === 'pen' && typeof e.getCoalescedEvents === 'function') {
@@ -4450,6 +4484,16 @@
       const finished = activeStroke;
       activeStroke = null;
       delete finished.snapEdit;
+      if (e && e.type === 'pointerup') {
+        if (e.pointerType === 'pen') lastPenActivityTs = performance.now();
+        if (finished.kind === 'freehand' && finished.tool !== 'area_eraser' && finished.points.length) {
+          const endPt = toPageCoords(e.clientX, e.clientY);
+          const lastP = finished.points[finished.points.length - 1];
+          if (endPt && Number.isFinite(endPt.x) && Number.isFinite(endPt.y) && Math.hypot(endPt.x - lastP.x, endPt.y - lastP.y) > 0.4) {
+            finished.points.push({ x: endPt.x, y: endPt.y, pScale: lastP.pScale !== undefined ? lastP.pScale : 1 });
+          }
+        }
+      }
       if (finished.kind === 'freehand' && !finished.straightened) {
         finished.points = smoothStrokePoints(
           finished.points,
@@ -5714,7 +5758,14 @@
         btnHide.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.18s ease;"><polyline points="18 15 12 9 6 15"/></svg>';
         btnHide.addEventListener('click', () => toggleToolbarCollapsed(true));
 
-        (dom.toolsTrack || toolsParent).append(dockSep, btnHide);
+        const fixedActions = document.createElement('div');
+        fixedActions.className = 'nb-tools-fixed';
+        fixedActions.appendChild(dockSep);
+        const expandBtn = document.getElementById('btn-expand-notebook');
+        if (expandBtn) fixedActions.appendChild(expandBtn);
+        fixedActions.appendChild(btnHide);
+        (dom.toolsBar || toolsParent).appendChild(fixedActions);
+        dom.toolsFixed = fixedActions;
         dom.btnToolbarCollapse = btnHide;
       }
 
@@ -5932,7 +5983,18 @@
       dom.liveCanvas.addEventListener('pointermove', onPointerMove);
       dom.liveCanvas.addEventListener('pointerup', finishStroke);
       dom.liveCanvas.addEventListener('pointercancel', finishStroke);
-      dom.liveCanvas.addEventListener('pointerleave', finishStroke);
+      dom.liveCanvas.addEventListener('pointerleave', (e) => {
+        if (
+          activePointerId !== null &&
+          e.pointerId === activePointerId &&
+          e.buttons > 0 &&
+          typeof dom.liveCanvas.hasPointerCapture === 'function' &&
+          dom.liveCanvas.hasPointerCapture(e.pointerId)
+        ) {
+          return;
+        }
+        finishStroke(e);
+      });
       dom.liveCanvas.addEventListener('lostpointercapture', finishStroke);
         dom.liveCanvas.addEventListener('dblclick', (e) => {
         const snaps = getPageSnapshots(currentPage());
@@ -5966,12 +6028,24 @@
 
     let lastThemeSyncKey = null;
     const handleThemeSync = () => {
-      const key = `${GeoApp.state.themeId || 'default'}|${Boolean(GeoApp.state.darkMode)}`;
+      const sheetNow = GeoApp.themes?.getCurrent?.()?.sheet;
+      const key = `${GeoApp.state.themeId || 'default'}|${Boolean(GeoApp.state.darkMode)}|${sheetNow?.bg || ''}|${sheetNow?.grid || ''}`;
       if (key === lastThemeSyncKey) return;
       lastThemeSyncKey = key;
       renderBaseSheet();
       updateToolbarUI();
     };
+    const resetTransientInput = () => {
+      touchPts.clear();
+      isPinching = false;
+      pinchPrev = null;
+      tapGesture = null;
+      oneFingerPan = null;
+    };
+    window.addEventListener('blur', resetTransientInput);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) resetTransientInput();
+    });
     GeoApp.on('themeChange', handleThemeSync);
     GeoApp.on('themePaletteChange', handleThemeSync);
     GeoApp.on('layoutChange', () => {
