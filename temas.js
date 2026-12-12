@@ -223,10 +223,10 @@
       name: 'Sepia Pergamino',
       group: 'Clásicos y Estudio',
       isDark: false,
-      swatches: ['#EDE4D3', '#FBF7EE', '#C2410C'],
+      swatches: ['#EDE4D3', '#FBF7EE', '#A83608'],
       vars: {
         '--geo-bg': '#EDE4D3',
-        '--geo-bg-ambient': 'radial-gradient(640px 420px at 15% 10%, rgba(194, 65, 12, 0.08), transparent 72%), radial-gradient(560px 380px at 85% 20%, rgba(161, 120, 80, 0.12), transparent 72%)',
+        '--geo-bg-ambient': 'radial-gradient(640px 420px at 15% 10%, rgba(168, 54, 8, 0.08), transparent 72%), radial-gradient(560px 380px at 85% 20%, rgba(161, 120, 80, 0.12), transparent 72%)',
         '--geo-glass-bg': 'rgba(251, 247, 238, 0.66)',
         '--geo-glass-bg-elevated': 'rgba(255, 252, 245, 0.82)',
         '--geo-glass-bg-subtle': 'rgba(237, 228, 211, 0.58)',
@@ -236,9 +236,9 @@
         '--geo-glass-shadow': '0 12px 30px -14px rgba(44, 34, 30, 0.14)',
         '--geo-text': '#2C221E',
         '--geo-text-muted': 'rgba(44, 34, 30, 0.68)',
-        '--geo-accent': '#C2410C',
-        '--geo-accent-soft': 'rgba(194, 65, 12, 0.12)',
-        '--geo-accent-border': 'rgba(194, 65, 12, 0.36)',
+        '--geo-accent': '#A83608',
+        '--geo-accent-soft': 'rgba(168, 54, 8, 0.12)',
+        '--geo-accent-border': 'rgba(168, 54, 8, 0.36)',
         '--geo-accent-contrast': '#FFFFFF',
         '--hud-bg': 'rgba(251, 247, 238, 0.78)',
         '--hud-border': 'rgba(44, 34, 30, 0.14)',
@@ -339,23 +339,23 @@
       name: 'Tinta & Carmesí',
       group: 'Artísticos y Mezclas',
       isDark: true,
-      swatches: ['#0A0A0C', '#18181D', '#E11D48'],
+      swatches: ['#0A0A0C', '#18181D', '#F43F5E'],
       vars: {
         '--geo-bg': '#0A0A0C',
-        '--geo-bg-ambient': 'radial-gradient(640px 420px at 18% 8%, rgba(225, 29, 72, 0.10), transparent 72%), radial-gradient(540px 380px at 84% 24%, rgba(159, 18, 57, 0.08), transparent 74%)',
+        '--geo-bg-ambient': 'radial-gradient(640px 420px at 18% 8%, rgba(244, 63, 94, 0.10), transparent 72%), radial-gradient(540px 380px at 84% 24%, rgba(159, 18, 57, 0.08), transparent 74%)',
         '--geo-glass-bg': 'rgba(20, 20, 25, 0.64)',
         '--geo-glass-bg-elevated': 'rgba(30, 30, 38, 0.78)',
         '--geo-glass-bg-subtle': 'rgba(20, 20, 25, 0.46)',
         '--geo-glass-border': 'rgba(255, 255, 255, 0.12)',
-        '--geo-glass-border-strong': 'rgba(225, 29, 72, 0.36)',
+        '--geo-glass-border-strong': 'rgba(244, 63, 94, 0.36)',
         '--geo-glass-specular': 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
         '--geo-glass-shadow': '0 16px 38px -14px rgba(0, 0, 0, 0.72)',
         '--geo-text': '#FAFAFA',
         '--geo-text-muted': 'rgba(228, 228, 231, 0.68)',
-        '--geo-accent': '#E11D48',
-        '--geo-accent-soft': 'rgba(225, 29, 72, 0.16)',
-        '--geo-accent-border': 'rgba(225, 29, 72, 0.45)',
-        '--geo-accent-contrast': '#FFFFFF',
+        '--geo-accent': '#F43F5E',
+        '--geo-accent-soft': 'rgba(244, 63, 94, 0.16)',
+        '--geo-accent-border': 'rgba(244, 63, 94, 0.45)',
+        '--geo-accent-contrast': '#0F172A',
         '--hud-bg': 'rgba(20, 20, 25, 0.78)',
         '--hud-border': 'rgba(255, 255, 255, 0.16)',
         '--hud-shadow': '0 10px 26px -6px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.10)',
@@ -453,22 +453,22 @@
       name: 'Sakura Niebla',
       group: 'Artísticos y Mezclas',
       isDark: false,
-      swatches: ['#FAF5F7', '#FFFFFF', '#DB2777'],
+      swatches: ['#FAF5F7', '#FFFFFF', '#C41E68'],
       vars: {
         '--geo-bg': '#FAF5F7',
-        '--geo-bg-ambient': 'radial-gradient(640px 420px at 14% 10%, rgba(219, 39, 119, 0.08), transparent 72%), radial-gradient(560px 380px at 86% 20%, rgba(167, 139, 250, 0.10), transparent 72%)',
+        '--geo-bg-ambient': 'radial-gradient(640px 420px at 14% 10%, rgba(196, 30, 104, 0.08), transparent 72%), radial-gradient(560px 380px at 86% 20%, rgba(167, 139, 250, 0.10), transparent 72%)',
         '--geo-glass-bg': 'rgba(255, 255, 255, 0.68)',
         '--geo-glass-bg-elevated': 'rgba(255, 255, 255, 0.84)',
         '--geo-glass-bg-subtle': 'rgba(250, 245, 247, 0.62)',
         '--geo-glass-border': 'rgba(74, 29, 55, 0.10)',
-        '--geo-glass-border-strong': 'rgba(219, 39, 119, 0.28)',
+        '--geo-glass-border-strong': 'rgba(196, 30, 104, 0.28)',
         '--geo-glass-specular': 'inset 0 1px 0 rgba(255, 255, 255, 0.90)',
         '--geo-glass-shadow': '0 12px 30px -14px rgba(74, 29, 55, 0.12)',
         '--geo-text': '#3B1D2E',
         '--geo-text-muted': 'rgba(59, 29, 46, 0.66)',
-        '--geo-accent': '#DB2777',
-        '--geo-accent-soft': 'rgba(219, 39, 119, 0.11)',
-        '--geo-accent-border': 'rgba(219, 39, 119, 0.34)',
+        '--geo-accent': '#C41E68',
+        '--geo-accent-soft': 'rgba(196, 30, 104, 0.11)',
+        '--geo-accent-border': 'rgba(196, 30, 104, 0.34)',
         '--geo-accent-contrast': '#FFFFFF',
         '--hud-bg': 'rgba(255, 255, 255, 0.80)',
         '--hud-border': 'rgba(74, 29, 55, 0.12)',
@@ -503,10 +503,10 @@
         '--geo-glass-specular': 'inset 0 1px 0 rgba(255, 255, 255, 0.88)',
         '--geo-glass-shadow': '0 12px 30px -14px rgba(36, 51, 24, 0.12)',
         '--geo-text': '#243318',
-        '--geo-text-muted': 'rgba(36, 51, 24, 0.66)',
-        '--geo-accent': '#4D7C0F',
-        '--geo-accent-soft': 'rgba(77, 124, 15, 0.12)',
-        '--geo-accent-border': 'rgba(77, 124, 15, 0.34)',
+        '--geo-text-muted': 'rgba(36, 51, 24, 0.72)',
+        '--geo-accent': '#46730D',
+        '--geo-accent-soft': 'rgba(70, 115, 13, 0.12)',
+        '--geo-accent-border': 'rgba(70, 115, 13, 0.34)',
         '--geo-accent-contrast': '#FFFFFF',
         '--hud-bg': 'rgba(252, 253, 249, 0.80)',
         '--hud-border': 'rgba(36, 51, 24, 0.12)',
@@ -545,14 +545,121 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  function getAccentContrast(hex) {
-    const { r, g, b } = hexToRgb(hex);
+  function getRelativeLuminance(rgb) {
     const toLin = (v) => {
       const s = v / 255;
       return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
     };
-    const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
-    return lum > 0.42 ? '#0f172a' : '#ffffff';
+    return 0.2126 * toLin(rgb.r) + 0.7152 * toLin(rgb.g) + 0.0722 * toLin(rgb.b);
+  }
+
+  function getContrastRatioRgb(rgbA, rgbB) {
+    const l1 = getRelativeLuminance(rgbA);
+    const l2 = getRelativeLuminance(rgbB);
+    const hi = Math.max(l1, l2);
+    const lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function compositeCssOverHex(cssColor, baseHex) {
+    const base = hexToRgb(baseHex);
+    const s = String(cssColor || '').trim();
+    if (s.startsWith('#')) return hexToRgb(s);
+    const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return base;
+    const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+    const a = m[4] !== undefined ? Math.max(0, Math.min(1, Number(m[4]))) : 1;
+    return {
+      r: Math.round(r * a + base.r * (1 - a)),
+      g: Math.round(g * a + base.g * (1 - a)),
+      b: Math.round(b * a + base.b * (1 - a)),
+    };
+  }
+
+  function rgbToHsl({ r, g, b }) {
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h /= 6;
+    }
+    return { h, s, l };
+  }
+
+  function hslToHex(h, s, l) {
+    const hue2rgb = (p, q, t) => {
+      let tt = t;
+      if (tt < 0) tt += 1;
+      if (tt > 1) tt -= 1;
+      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+      if (tt < 1 / 2) return q;
+      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+      return p;
+    };
+    let r, g, b;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    const toHex = (x) => Math.max(0, Math.min(255, Math.round(x * 255))).toString(16).padStart(2, '0').toUpperCase();
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }
+
+  function ensureContrast(accentHex, bgHex, minRatio = 4.5, extraBgRgb = null) {
+    const bgRgb = hexToRgb(bgHex);
+    const secondRgb = extraBgRgb || bgRgb;
+    const accRgb = hexToRgb(accentHex);
+    const curBtnRgb = hexToRgb(getAccentContrast(accentHex));
+    const curMin = Math.min(
+      getContrastRatioRgb(accRgb, bgRgb),
+      getContrastRatioRgb(accRgb, secondRgb),
+      getContrastRatioRgb(curBtnRgb, accRgb)
+    );
+    if (curMin >= minRatio) return accentHex;
+
+    const { h, s, l } = rgbToHsl(accRgb);
+    const avgBgLum = (getRelativeLuminance(bgRgb) + getRelativeLuminance(secondRgb)) * 0.5;
+    const goLighter = avgBgLum < 0.5;
+    let lo = goLighter ? l : 0;
+    let hi = goLighter ? 0.98 : l;
+    let bestHex = hslToHex(h, s, goLighter ? 0.96 : 0.06);
+
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) * 0.5;
+      const candHex = hslToHex(h, s, mid);
+      const candRgb = hexToRgb(candHex);
+      const btnRgb = hexToRgb(getAccentContrast(candHex));
+      const ratio = Math.min(
+        getContrastRatioRgb(candRgb, bgRgb),
+        getContrastRatioRgb(candRgb, secondRgb),
+        getContrastRatioRgb(btnRgb, candRgb)
+      );
+      if (ratio >= minRatio) {
+        bestHex = candHex;
+        if (goLighter) hi = mid;
+        else lo = mid;
+      } else {
+        if (goLighter) lo = mid;
+        else hi = mid;
+      }
+    }
+    return bestHex;
+  }
+
+  function getAccentContrast(hex) {
+    const lum = getRelativeLuminance(hexToRgb(hex));
+    return lum > 0.194 ? '#0f172a' : '#ffffff';
   }
 
   function validateCustomConfig(raw) {
@@ -606,7 +713,10 @@
     const glassTheme = fixed.find((t) => t.id === valid.glassId) || bgTheme;
     const accentTheme = fixed.find((t) => t.id === valid.accentId) || fixed[0];
 
-    const accentHex = accentTheme.vars['--geo-accent'];
+    const rawAccentHex = accentTheme.vars['--geo-accent'];
+    const bgHex = bgTheme.vars['--geo-bg'];
+    const glassCompositeRgb = compositeCssOverHex(glassTheme.vars['--geo-glass-bg'], bgHex);
+    const accentHex = ensureContrast(rawAccentHex, bgHex, 4.52, glassCompositeRgb);
     const accentContrast = getAccentContrast(accentHex);
     const accentSoft = hexToRgba(accentHex, bgTheme.isDark ? 0.16 : 0.12);
     const accentBorder = hexToRgba(accentHex, bgTheme.isDark ? 0.42 : 0.36);
@@ -716,7 +826,10 @@
       ${varBlocks}
 
       /* Reglas globales encapsuladas: NO alteran el tema Predeterminado ("default") */
-      html[data-theme]:not([data-theme="default"]) body {
+      html[data-theme]:not([data-theme="default"]) body,
+      html[data-theme]:not([data-theme="default"]) #pane-notebook,
+      html[data-theme]:not([data-theme="default"]) #pane-notebook > div,
+      html[data-theme]:not([data-theme="default"]) #view-exercises {
         background-color: var(--geo-bg) !important;
         background-image: var(--geo-bg-ambient) !important;
         color: var(--geo-text) !important;
@@ -799,7 +912,7 @@
 
       html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-tile,
       html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-hero,
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-waybar {
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-guide-card {
         background: var(--geo-glass-bg) !important;
         backdrop-filter: blur(18px) saturate(145%) !important;
         -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
@@ -838,14 +951,16 @@
         border-color: var(--geo-accent-border) !important;
       }
 
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-ws-btn.is-active,
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-module-icon,
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-arrow,
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-stat-num {
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-tab-btn.is-active,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-mod-icon,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-mod-arrow,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-metric-val,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-guide-badge {
         color: var(--geo-accent) !important;
       }
 
-      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-module-icon {
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-mod-icon,
+      html[data-theme]:not([data-theme="default"]) #geo-home-root .gh-guide-badge {
         background: var(--geo-accent-soft) !important;
         border-color: var(--geo-accent-border) !important;
       }
@@ -1287,6 +1402,15 @@
         applyTheme(btn.dataset.themeId);
         closeMenu();
       });
+
+      menu.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const customItem = e.target?.closest?.('[data-theme-id="custom"]');
+        if (!customItem || e.target !== customItem) return;
+        e.preventDefault();
+        applyTheme('custom');
+        closeMenu();
+      });
     }
 
     const defTheme = THEMES[0];
@@ -1313,7 +1437,7 @@
       </div>
       <div class="geo-theme-group-title">Tu Creación (Tema 14)</div>
       <div style="display:flex;flex-direction:column;gap:6px;">
-        <div class="geo-theme-item" data-theme-id="custom" data-active="${currentThemeId === 'custom' ? 'true' : 'false'}" role="menuitemradio" aria-checked="${currentThemeId === 'custom' ? 'true' : 'false'}">
+        <div class="geo-theme-item" data-theme-id="custom" tabindex="0" data-active="${currentThemeId === 'custom' ? 'true' : 'false'}" role="menuitemradio" aria-checked="${currentThemeId === 'custom' ? 'true' : 'false'}">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span class="geo-theme-name">${customTheme.name}</span>
             <div style="display:flex;align-items:center;gap:6px;">

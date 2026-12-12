@@ -166,27 +166,318 @@
     ];
   }
 
+  function decodeSvgEntities(s) {
+    return String(s || '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&');
+  }
+
+  function estimateTextHalfExtents(rawText, fontSize) {
+    const plain = String(rawText ?? '');
+    const sz = Math.max(8, num(fontSize, 12));
+    const halfW = Math.max(6, plain.length * (sz * 0.305) + 0.6);
+    const halfH = Math.max(6, sz * 0.55 + 0.4);
+    return { halfW, halfH };
+  }
+
+  function clampTextBoxCenter(cx, cy, halfW, halfH) {
+    const minCx = 12 + halfW;
+    const maxCx = VIEW_W - 12 - halfW;
+    const minCy = 12 + halfH;
+    const maxCy = VIEW_H - 12 - halfH;
+    return {
+      cx: minCx <= maxCx ? clamp(cx, minCx, maxCx) : VIEW_W / 2,
+      cy: minCy <= maxCy ? clamp(cy, minCy, maxCy) : VIEW_H / 2,
+    };
+  }
+
+  function anchorFromCenter(cx, halfW, anchor) {
+    if (anchor === 'start') return cx - halfW;
+    if (anchor === 'end') return cx + halfW;
+    return cx;
+  }
+
+  function centerFromAnchor(x, halfW, anchor) {
+    if (anchor === 'start') return x + halfW;
+    if (anchor === 'end') return x - halfW;
+    return x;
+  }
+
+  function ptSegClosest(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 < 1e-9) return { x: x1, y: y1, d: Math.hypot(px - x1, py - y1) };
+    const t = clamp(((px - x1) * dx + (py - y1) * dy) / l2, 0, 1);
+    const qx = x1 + t * dx;
+    const qy = y1 + t * dy;
+    return { x: qx, y: qy, d: Math.hypot(px - qx, py - qy) };
+  }
+
+  function segIntersectsBox(x1, y1, x2, y2, bx0, by0, bx1, by1) {
+    const cl = clipSegmentToBox({ x: x1, y: y1 }, { x: x2, y: y2 }, bx0, by0, bx1, by1);
+    return Boolean(cl);
+  }
+
+  function boxSegDistance(cx, cy, halfW, halfH, s) {
+    const bx0 = cx - halfW, bx1 = cx + halfW, by0 = cy - halfH, by1 = cy + halfH;
+    if (segIntersectsBox(s.x1, s.y1, s.x2, s.y2, bx0, by0, bx1, by1)) return 0;
+    const corners = [
+      [bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1],
+    ];
+    let best = Infinity;
+    for (const [px, py] of corners) {
+      const d = ptSegClosest(px, py, s.x1, s.y1, s.x2, s.y2).d;
+      if (d < best) best = d;
+    }
+    const checkEnd = (ex, ey) => {
+      const dx = ex < bx0 ? bx0 - ex : ex > bx1 ? ex - bx1 : 0;
+      const dy = ey < by0 ? by0 - ey : ey > by1 ? ey - by1 : 0;
+      const d = Math.hypot(dx, dy);
+      if (d < best) best = d;
+    };
+    checkEnd(s.x1, s.y1);
+    checkEnd(s.x2, s.y2);
+    return best;
+  }
+
+  function boxBoxDistance(a, b) {
+    const gx = Math.abs(a.cx - b.cx) - (a.halfW + b.halfW);
+    const gy = Math.abs(a.cy - b.cy) - (a.halfH + b.halfH);
+    if (gx < 0 && gy < 0) return -Math.min(-gx, -gy);
+    return Math.hypot(Math.max(0, gx), Math.max(0, gy));
+  }
+
+  function relaxSvgLabels(body) {
+    if (!body || !body.includes('<text ')) return body;
+
+    const segs = [];
+    const lineRe = /<line\b[^>]*\bx1="([^"]+)"[^>]*\by1="([^"]+)"[^>]*\bx2="([^"]+)"[^>]*\by2="([^"]+)"[^>]*>/g;
+    let m;
+    while ((m = lineRe.exec(body)) !== null) {
+      const x1 = Number(m[1]), y1 = Number(m[2]), x2 = Number(m[3]), y2 = Number(m[4]);
+      if (Number.isFinite(x1) && Math.hypot(x2 - x1, y2 - y1) >= 8) {
+        segs.push({ x1, y1, x2, y2 });
+      }
+    }
+    const polyRe = /<(polygon|polyline)\b[^>]*\bpoints="([^"]+)"[^>]*>/g;
+    while ((m = polyRe.exec(body)) !== null) {
+      const isClosed = m[1] === 'polygon';
+      const coords = m[2].trim().split(/\s+/).map((pair) => {
+        const [px, py] = pair.split(',').map(Number);
+        return { x: px, y: py };
+      }).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p1 = coords[i], p2 = coords[i + 1];
+        if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 8) {
+          segs.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
+        }
+      }
+      if (isClosed && coords.length >= 3) {
+        const p1 = coords[coords.length - 1], p2 = coords[0];
+        if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 8) {
+          segs.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
+        }
+      }
+    }
+
+    const items = [];
+    const textRe = /<text\b([^>]*)>([\s\S]*?)<\/text>/g;
+    while ((m = textRe.exec(body)) !== null) {
+      const attrs = m[1];
+      const inner = m[2];
+      const xm = attrs.match(/\bx="([^"]+)"/);
+      const ym = attrs.match(/\by="([^"]+)"/);
+      if (!xm || !ym) continue;
+      const x = Number(xm[1]);
+      const y = Number(ym[1]);
+      const sm = attrs.match(/\bfont-size="([^"]+)"/);
+      const am = attrs.match(/\btext-anchor="([^"]+)"/);
+      const size = sm ? Number(sm[1]) : 12;
+      const anchor = am ? am[1] : 'middle';
+      const plain = decodeSvgEntities(inner.replace(/<[^>]*>/g, ''));
+      const { halfW, halfH } = estimateTextHalfExtents(plain, size);
+      const rawCx = centerFromAnchor(x, halfW, anchor);
+      const cl = clampTextBoxCenter(rawCx, y, halfW, halfH);
+      items.push({
+        full: m[0],
+        index: m.index,
+        len: m[0].length,
+        attrs,
+        inner,
+        anchor,
+        halfW,
+        halfH,
+        cx: cl.cx,
+        cy: cl.cy,
+        origCx: cl.cx,
+        origCy: cl.cy,
+      });
+    }
+
+    if (!items.length) return body;
+
+    const MIN_TEXT_GAP = 12.2;
+    const MIN_SEG_GAP = 4.2;
+
+    for (let iter = 0; iter < 24; iter++) {
+      const forces = items.map(() => ({ dx: 0, dy: 0 }));
+
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i], b = items[j];
+          const d = boxBoxDistance(a, b);
+          if (d < MIN_TEXT_GAP) {
+            let vx = a.cx - b.cx;
+            let vy = a.cy - b.cy;
+            const vLen = Math.hypot(vx, vy);
+            if (vLen < 0.5) {
+              vx = (i % 2 === 0 ? 1 : -1);
+              vy = (j % 2 === 0 ? -1 : 1);
+            } else {
+              vx /= vLen;
+              vy /= vLen;
+            }
+            const push = d <= 0 ? (-d + 6.5) * 0.62 : (MIN_TEXT_GAP - d) * 0.42;
+            forces[i].dx += vx * push;
+            forces[i].dy += vy * push;
+            forces[j].dx -= vx * push;
+            forces[j].dy -= vy * push;
+          }
+        }
+      }
+
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i];
+        for (let k = 0; k < segs.length; k++) {
+          const s = segs[k];
+          const d = boxSegDistance(a.cx, a.cy, a.halfW, a.halfH, s);
+          if (d < MIN_SEG_GAP) {
+            const q = ptSegClosest(a.cx, a.cy, s.x1, s.y1, s.x2, s.y2);
+            let nx = a.cx - q.x;
+            let ny = a.cy - q.y;
+            const nLen = Math.hypot(nx, ny);
+            if (nLen < 0.4) {
+              const sdx = s.x2 - s.x1, sdy = s.y2 - s.y1;
+              const sl = Math.hypot(sdx, sdy) || 1;
+              nx = -sdy / sl;
+              ny = sdx / sl;
+              if (nx * (a.origCx - VIEW_W / 2) + ny * (a.origCy - VIEW_H / 2) < 0) {
+                nx = -nx;
+                ny = -ny;
+              }
+            } else {
+              nx /= nLen;
+              ny /= nLen;
+            }
+            const push = (MIN_SEG_GAP - d) * 0.36;
+            forces[i].dx += nx * push;
+            forces[i].dy += ny * push;
+          }
+        }
+      }
+
+      let moved = false;
+      for (let i = 0; i < items.length; i++) {
+        const fx = clamp(forces[i].dx, -9, 9);
+        const fy = clamp(forces[i].dy, -9, 9);
+        if (Math.abs(fx) > 0.05 || Math.abs(fy) > 0.05) {
+          const cl = clampTextBoxCenter(items[i].cx + fx, items[i].cy + fy, items[i].halfW, items[i].halfH);
+          items[i].cx = cl.cx;
+          items[i].cy = cl.cy;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+
+    // Seguridad final contra cualquier solapamiento directo residual (<= 0.5 px)
+    for (let i = 0; i < items.length; i++) {
+      let minOther = Infinity;
+      for (let j = 0; j < items.length; j++) {
+        if (i === j) continue;
+        minOther = Math.min(minOther, boxBoxDistance(items[i], items[j]));
+      }
+      if (minOther <= 0.5) {
+        let bestCand = { cx: items[i].cx, cy: items[i].cy };
+        let bestScore = minOther;
+        const radii = [12, 18, 24, 30, 38];
+        for (const rad of radii) {
+          for (let angIdx = 0; angIdx < 16; angIdx++) {
+            const ang = (angIdx * Math.PI * 2) / 16;
+            const cand = clampTextBoxCenter(
+              items[i].origCx + Math.cos(ang) * rad,
+              items[i].origCy + Math.sin(ang) * rad,
+              items[i].halfW,
+              items[i].halfH
+            );
+            const probe = { cx: cand.cx, cy: cand.cy, halfW: items[i].halfW, halfH: items[i].halfH };
+            let mTxt = Infinity;
+            for (let j = 0; j < items.length; j++) {
+              if (i === j) continue;
+              mTxt = Math.min(mTxt, boxBoxDistance(probe, items[j]));
+            }
+            let mSeg = 8;
+            for (let k = 0; k < segs.length; k++) {
+              mSeg = Math.min(mSeg, boxSegDistance(probe.cx, probe.cy, probe.halfW, probe.halfH, segs[k]));
+            }
+            const score = Math.min(mTxt, 13) * 2 + Math.min(mSeg, 5) - Math.hypot(cand.cx - items[i].origCx, cand.cy - items[i].origCy) * 0.03;
+            if (mTxt > 1.5 && score > bestScore) {
+              bestScore = score;
+              bestCand = cand;
+            }
+          }
+        }
+        items[i].cx = bestCand.cx;
+        items[i].cy = bestCand.cy;
+      }
+    }
+
+    let out = '';
+    let cursor = 0;
+    for (const it of items) {
+      out += body.slice(cursor, it.index);
+      const finalX = anchorFromCenter(it.cx, it.halfW, it.anchor);
+      const finalY = it.cy;
+      const newAttrs = it.attrs
+        .replace(/\bx="[^"]+"/, `x="${f(finalX)}"`)
+        .replace(/\by="[^"]+"/, `y="${f(finalY)}"`);
+      out += `<text${newAttrs}>${it.inner}</text>`;
+      cursor = it.index + it.len;
+    }
+    out += body.slice(cursor);
+    return out;
+  }
+
   function wrapSvg(body, ariaLabel = 'Diagrama geométrico') {
     const safeAria = esc(ariaLabel);
+    const relaxed = relaxSvgLabels(body);
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_W} ${VIEW_H}" ` +
       `role="img" aria-label="${safeAria}" ` +
       `class="w-full h-auto rounded-xl border select-none block" ` +
       `style="background:${PALETTE.bg};border-color:${PALETTE.border};">` +
-      body +
+      relaxed +
       `</svg>`
     );
   }
 
   function svgText(x, y, text, opts = {}) {
-    const txt = esc(text);
+    const rawStr = String(text ?? '');
+    const txt = esc(rawStr);
     if (!txt) return '';
-    const cx = clamp(num(x, VIEW_W / 2), 14, VIEW_W - 14);
-    const cy = clamp(num(y, VIEW_H / 2), 14, VIEW_H - 14);
     const color = opts.color || PALETTE.text;
     const size = num(opts.size, 12);
     const anchor = opts.anchor || 'middle';
     const weight = opts.weight || '600';
+    const { halfW, halfH } = estimateTextHalfExtents(rawStr, size);
+    const rawCx = centerFromAnchor(num(x, VIEW_W / 2), halfW, anchor);
+    const clamped = clampTextBoxCenter(rawCx, num(y, VIEW_H / 2), halfW, halfH);
+    const cx = anchorFromCenter(clamped.cx, halfW, anchor);
+    const cy = clamped.cy;
     return (
       `<text x="${f(cx)}" y="${f(cy)}" fill="${color}" font-size="${f(size)}" font-weight="${esc(weight)}" ` +
       `font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="${esc(anchor)}" dominant-baseline="central" ` +
@@ -1286,7 +1577,7 @@
         sc.tickMark(Q, C, 2, { color: PALETTE.amber }) +
         sc.segment(M, N, { color: PALETTE.green, width: 2.3 }) +
         sc.segmentLabel(A, M, d.amLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
-        sc.segmentLabel(lerp(N, C, 0.55), C, d.ncLabel || `${b}`, 1, 16, { color: PALETTE.amber }) +
+        sc.segmentLabel(lerp(N, C, 0.45), C, d.ncLabel || `${b}`, 1, 17, { color: PALETTE.amber }) +
         sc.segmentLabel(M, N, d.mnLabel || 'x', 1, 14, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
@@ -1294,12 +1585,12 @@
         sc.point(D) +
         sc.point(M) +
         sc.point(N) +
-        sc.vertexLabel(A, 'A', C, 13) +
+        sc.vertexLabel(A, 'A', C, 14) +
         sc.vertexLabel(B, 'B', mid(A, C), 14) +
-        sc.vertexLabel(C, 'C', A, 15) +
+        sc.vertexLabel(C, 'C', pt(A.x, B.y), 16) +
         sc.vertexLabel(D, 'D', B, 13) +
         sc.vertexLabel(M, 'M', C, 13) +
-        sc.vertexLabel(N, 'N', A, 13),
+        sc.vertexLabel(N, 'N', B, 14),
       'Triángulo rectángulo con dos mediatrices y segmento MN'
     );
   });
@@ -1364,8 +1655,8 @@
           sc.rightAngle(A, H, B, 9) +
           sc.angleArc(B, A, C, d.aLabel || '2α', { radiusPx: r2a, color: PALETTE.amber, labelOffsetPx: off2a }) +
           sc.angleArc(B, C, A, d.cLabel || 'α', { radiusPx: 28, color: PALETTE.amber, labelOffsetPx: 14 }) +
-          sc.segmentLabel(A, H, d.ahLabel || `${a}`, 1, 21, { color: PALETTE.accent }) +
-          sc.segmentLabel(H, C, d.hcLabel || `${c}`, 1, 21, { color: PALETTE.line }) +
+          sc.segmentLabel(A, H, d.ahLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
+          sc.segmentLabel(lerp(H, C, 0.25), C, d.hcLabel || `${c}`, 1, 16, { color: PALETTE.line }) +
           sc.segmentLabel(A, B, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
           sc.point(A) +
           sc.point(B) +
@@ -1374,7 +1665,7 @@
           sc.vertexLabel(A, 'A', C, 13) +
           sc.vertexLabel(B, 'B', H, 14) +
           sc.vertexLabel(C, 'C', A, 15) +
-          sc.vertexLabel(H, 'H', B, 11),
+          sc.vertexLabel(H, 'H', pt(H.x - 0.6 * a, H.y + 0.8 * a), 14),
         'Triángulo ABC con altura BH y ángulos 2α y α'
       );
     }
@@ -2478,7 +2769,7 @@
         sc.vertexLabel(B, 'B', pt(0, 0), 14) +
         sc.vertexLabel(C, 'C', A, 14) +
         sc.vertexLabel(I, 'I', pt(-1, I.y - 1), 15) +
-        sc.vertexLabel(H, 'H', A, 15);
+        sc.vertexLabel(H, 'H', pt(H.x - 1, H.y), 15);
 
       return sc.svg(body, 'Triángulo isósceles ABC con incentro I y ortocentro H');
     }
@@ -2565,19 +2856,24 @@
     if (d.mode === 'ie_diff') {
       const uCint = add(pt(-1, 0), norm(sub(B, C)));
       const I = intersectLines(A, add(A, uA), C, add(C, uCint));
+      const bTxt = d.bLabel || 'B';
+      const bOff = String(bTxt).length > 4 ? 26 : 14;
       body +=
         sc.segment(C, I, { color: PALETTE.amber }) +
         sc.rightAngle(I, C, E, 8) +
-        sc.angleArc(A, B, C, d.bLabel || 'B', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, B, C, String(bTxt).length > 4 ? '' : bTxt, { radiusPx: 20, labelOffsetPx: bOff, color: PALETTE.amber }) +
+        (String(bTxt).length > 4 ? sc.vertexLabel(B, bTxt, mid(A, C), 24, { color: PALETTE.amber, size: 11 }) : '') +
         sc.point(I) +
         sc.vertexLabel(I, 'I', C, 13);
     } else {
+      const bTxt = d.bLabel || 'B';
       body +=
         sc.angleArc(B, A, E, 'α', { radiusPx: 22, labelOffsetPx: 12, color: PALETTE.aux }) +
         sc.angleArc(E, A, C, 'α', { radiusPx: 14, labelOffsetPx: 10, color: PALETTE.aux }) +
         sc.angleArc(B, C, E, 'θ', { radiusPx: 18, labelOffsetPx: 12, color: PALETTE.aux }) +
         sc.angleArc(E, C, Pext, 'θ', { radiusPx: 12, labelOffsetPx: 10, color: PALETTE.aux }) +
-        sc.angleArc(A, B, C, d.bLabel || 'B', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+        sc.angleArc(A, B, C, String(bTxt).length > 4 ? '' : bTxt, { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.amber }) +
+        (String(bTxt).length > 4 ? sc.vertexLabel(B, bTxt, mid(A, C), 24, { color: PALETTE.amber, size: 11 }) : '') +
         sc.angleArc(A, E, C, d.eLabel || 'x', { radiusPx: 20, labelOffsetPx: 14, color: PALETTE.green });
     }
 
@@ -3445,7 +3741,7 @@
       sc.vertexLabel(B, 'B', center, 14) +
       sc.vertexLabel(C, 'C', pt(C.x, C.y - 3), 14) +
       sc.vertexLabel(D, 'D', center, 14) +
-      sc.vertexLabel(E, 'E', center, 22) +
+      sc.vertexLabel(E, 'E', pt(E.x + 1, E.y + 0.35), 15) +
       sc.vertexLabel(F, 'F', center, 14);
 
     return sc.svg(body, 'Hexágono equiángulo ABCDEF con diagonal BF');
@@ -4184,13 +4480,13 @@
 
     const cubeLabels =
       sc.vertexLabel(A, 'A', CTR, 14) +
-      sc.vertexLabel(B, 'B', pt(B.x - 1, B.y), 16) +
+      sc.vertexLabel(B, 'B', F, 15) +
       sc.vertexLabel(C, 'C', CTR, 14) +
       sc.vertexLabel(D, 'D', CTR, 14) +
       sc.vertexLabel(E, 'E', CTR, 14) +
       sc.vertexLabel(F, 'F', CTR, 14) +
       sc.vertexLabel(G, 'G', CTR, 14) +
-      sc.vertexLabel(H, 'H', G, 16);
+      sc.vertexLabel(H, 'H', C, 16);
 
     if (mode === 'triangulo_beg') {
       body += sc.polygon([B, E, G], { fill: PALETTE.fill, stroke: PALETTE.accent, width: 2.1 });
@@ -4209,7 +4505,7 @@
         sc.segmentLabel(A, O, d.dLabel || 'x', -1, 24, { color: PALETTE.accent }) +
         sc.point(A) + sc.point(O, { color: PALETTE.amber }) +
         cubeLabels +
-        sc.vertexLabel(O, 'O', A, 22, { color: PALETTE.amber });
+        sc.vertexLabel(O, 'O', E, 20, { color: PALETTE.amber });
       return sc.svg(body, 'Hexaedro regular con segmento AO al centro de la cara CDHG');
     }
 
@@ -4226,13 +4522,13 @@
         sc.point(T, { color: PALETTE.accent }) +
         sc.point(O, { color: PALETTE.accent }) +
         sc.point(P, { color: PALETTE.accent }) +
-        sc.vertexLabel(T, 'T', triC, 14, { color: PALETTE.accent }) +
-        sc.vertexLabel(O, 'O', pt(O.x + 1, O.y - 0.5), 14, { color: PALETTE.accent }) +
-        sc.vertexLabel(P, 'P', triC, 14, { color: PALETTE.accent }) +
+        sc.vertexLabel(T, 'T', triC, 15, { color: PALETTE.accent }) +
+        sc.vertexLabel(O, 'O', T, 15, { color: PALETTE.accent }) +
+        sc.vertexLabel(P, 'P', O, 15, { color: PALETTE.accent }) +
         cubeLabels;
       if (d.sLabel) {
-        const sPos = sc.toSvg(triC);
-        body += svgText(sPos.x, sPos.y, d.sLabel, { color: PALETTE.amber, size: 11, weight: '700' });
+        const sPos = sc.toSvg(P);
+        body += svgText(sPos.x + 36, sPos.y + 18, d.sLabel, { color: PALETTE.amber, size: 11, weight: '700' });
       }
       return sc.svg(body, 'Hexaedro regular con triángulo TOP de centros de tres caras');
     }
@@ -4477,8 +4773,8 @@
         sc.segmentLabel(A, M, d.amLabel || 'AM', 1, 12, { color: PALETTE.accent }) +
         sc.point(A) +
         sc.point(M, { color: PALETTE.amber }) +
-        sc.vertexLabel(A, 'A', CTR, 14) +
-        sc.vertexLabel(B, 'B', CTR, 13) +
+        sc.vertexLabel(A, 'A', B, 15) +
+        sc.vertexLabel(B, 'B', F, 15) +
         sc.vertexLabel(C, 'C', CTR, 13) +
         sc.vertexLabel(D, 'D', A, 16) +
         sc.vertexLabel(E, 'E', CTR, 13) +
@@ -4486,8 +4782,8 @@
         sc.vertexLabel(M, 'M', A, 13, { color: PALETTE.amber });
 
       // Cero spoilers en CF/BE: solo rotular el cateto conocido
-      if (d.abLabel) body += sc.segmentLabel(A, B, d.abLabel, -1, 14, { color: PALETTE.amber });
-      if (d.acLabel) body += sc.segmentLabel(A, C, d.acLabel, 1, 14, { color: PALETTE.amber });
+      if (d.abLabel) body += sc.segmentLabel(lerp(A, B, 0.38), B, d.abLabel, -1, 17, { color: PALETTE.amber });
+      if (d.acLabel) body += sc.segmentLabel(A, C, d.acLabel, 1, 15, { color: PALETTE.amber });
       return sc.svg(body, 'Prisma triangular recto con cara cuadrada EBCF y punto medio M');
     }
 
@@ -4534,23 +4830,23 @@
 
     if (mode === 'recto') {
       body += sc.rightAngle(A, B, C, 9, { color: PALETTE.green });
-      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, 1, 24, { color: PALETTE.amber });
-      if (d.bLabel) body += sc.segmentLabel(B, C, d.bLabel, 1, 15, { color: PALETTE.amber });
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 18, { color: PALETTE.amber });
+      if (d.bLabel) body += sc.segmentLabel(B, C, d.bLabel, 1, 16, { color: PALETTE.amber });
     } else {
-      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, 1, 15, { color: PALETTE.amber });
+      if (d.aLabel) body += sc.segmentLabel(A, B, d.aLabel, -1, 18, { color: PALETTE.amber });
     }
 
     if (d.dLabel) {
       body +=
         sc.segment(B, F, { color: PALETTE.accent, width: 2.1 }) +
-        sc.segmentLabel(B, F, d.dLabel, 1, 13, { color: PALETTE.accent });
+        sc.segmentLabel(B, F, d.dLabel, 1, 14, { color: PALETTE.accent });
     } else if (d.hLabel) {
       body += sc.segmentLabel(C, F, d.hLabel, -1, 16, { color: PALETTE.accent });
     }
 
     body +=
-      sc.vertexLabel(A, 'A', CTR, 13) +
-      sc.vertexLabel(B, 'B', CTR, 14) +
+      sc.vertexLabel(A, 'A', C, 15) +
+      sc.vertexLabel(B, 'B', E, 15) +
       sc.vertexLabel(C, 'C', CTR, 14) +
       sc.vertexLabel(D, 'D', CTR, 14) +
       sc.vertexLabel(E, 'E', F, 16) +

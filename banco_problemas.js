@@ -856,7 +856,7 @@
               correctTex: String(ans),
               correctRaw: String(ans),
               correctNum: ans,
-              distractors: [k, m, k * m, ans + 1],
+              distractors: [k, m, k * m, ans + 1, ans + 2, 2 * ans],
               unit: '',
             });
             return {
@@ -888,7 +888,7 @@
             correctTex: String(xVal),
             correctRaw: String(xVal),
             correctNum: xVal,
-            distractors: [M, sumAB, (k - m) * sumAB, xVal + 10],
+            distractors: [M, sumAB, (k - m) * sumAB, xVal + 10, xVal + 5, 2 * xVal + 15],
             unit: '°',
           });
           return {
@@ -1825,7 +1825,7 @@
             ],
             steps: [
               { title: 'Calcular $S = AB + AH$', text: 'Sumamos los segmentos conocidos:', tex: `S = ${ab} + ${ah} = ${S}\\text{ cm}` },
-              { title: 'Aplicar Pitágoras con $HF = ${d}\\text{ cm}$', text: 'La hipotenusa equivalente mide:', tex: `H_{\\text{eq}} = \\sqrt{${S}^2 + ${d}^2} = ${hbf}\\text{ cm}` },
+              { title: `Aplicar Pitágoras con $HF = ${d}\\text{ cm}$`, text: 'La hipotenusa equivalente mide:', tex: `H_{\\text{eq}} = \\sqrt{${S}^2 + ${d}^2} = ${hbf}\\text{ cm}` },
               { title: 'Despejar $BH$', text: 'Restamos $HF$:', tex: `BH = ${hbf} - ${d} = ${bh}\\text{ cm}` },
             ],
             tip: 'En configuraciones de bisectriz exterior con altura, identifica el cateto suma $AB + AH$ para armar un triángulo rectángulo auxiliar.',
@@ -5604,7 +5604,7 @@
             correctTex: String(area),
             correctRaw: String(area),
             correctNum: area,
-            distractors: [totalTrap, totalTrap - area, Math.round((b * p + B * q) / 2), area + 4],
+            distractors: [totalTrap, totalTrap - area, Math.round((b * p + B * q) / 2), area + 4, area + 2, Math.max(1, area - 2)],
             unit: 'cm²',
           });
           return {
@@ -5958,13 +5958,17 @@
           const tuples = [];
           for (let p = 1; p <= 6; p++) {
             for (let q = 1; q <= 6; q++) {
-              if (p !== q && tuples.length < 36) tuples.push({ p, q });
+              if (p !== q && gcd(p, q) === 1 && tuples.length < 36) tuples.push({ p, q });
             }
           }
           const { p, q } = pickOne(tuples);
+          const gpq = gcd(p, q);
+          const pSimp = p / gpq;
+          const qSimp = q / gpq;
+          const ratioPromptTex = qSimp === 1 ? String(pSimp) : `\\frac{${pSimp}}{${qSimp}}`;
           // AM mediana -> A(ABM) = S/2; BD ceviana en razón p:q -> A(ABD) = S*p/(p+q) -> razón A(ABD)/A(ABM) = 2p/(p+q)
-          const num = 2 * p;
-          const den = p + q;
+          const num = 2 * pSimp;
+          const den = pSimp + qSimp;
           const g = gcd(num, den);
           const texAns = formatFrac(num, den);
           const rawAns = g === den ? String(num / den) : `${num / g}/${den / g}`;
@@ -5973,10 +5977,10 @@
             correctRaw: rawAns,
             correctNum: num / den,
             distractors: [
-              { tex: formatFrac(p, den), raw: formatFracRaw(p, den), num: p / den },
-              { tex: formatFrac(p, q), raw: formatFracRaw(p, q), num: p / q },
+              { tex: formatFrac(pSimp, den), raw: formatFracRaw(pSimp, den), num: pSimp / den },
+              { tex: formatFrac(pSimp, qSimp), raw: formatFracRaw(pSimp, qSimp), num: pSimp / qSimp },
               { tex: formatFrac(den, num), raw: formatFracRaw(den, num), num: den / num },
-              { tex: formatFrac(2 * q, den), raw: formatFracRaw(2 * q, den), num: (2 * q) / den },
+              { tex: formatFrac(2 * qSimp, den), raw: formatFracRaw(2 * qSimp, den), num: (2 * qSimp) / den },
             ],
             unit: '',
           });
@@ -5985,7 +5989,7 @@
             unit: '',
             params: { a: 8, b: 9, c: 10 },
             diagram: null,
-            prompt: `En un triángulo $ABC$, se traza la mediana $AM$ ($M \\in BC$) y la ceviana $BD$ ($D \\in AC$) tal que $\\frac{AD}{DC} = \\frac{${p}}{${q}}$. Calcula la razón entre el área de $\\triangle ABD$ y el área de $\\triangle ABM$.`,
+            prompt: `En un triángulo $ABC$, se traza la mediana $AM$ ($M \\in BC$) y la ceviana $BD$ ($D \\in AC$) tal que $\\frac{AD}{DC} = ${ratioPromptTex}$. Calcula la razón entre el área de $\\triangle ABD$ y el área de $\\triangle ABM$.`,
             answerNum: num / den,
             answerRaw: rawAns,
             formulasUsed: [
@@ -6246,7 +6250,7 @@
             { name: 'Triángulo equilátero menos semicírculo', tex: 'S = r^2\\sqrt{3} - \\frac{\\pi r^2}{2} = \\frac{r^2}{2}(2\\sqrt{3} - \\pi)', note: 'Los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo).' },
           ],
           steps: [
-            { title: 'Calcular el triángulo equilátero y los 3 sectores', text: `Con lado $2r = ${2 * r}\\text{ cm}$, el triángulo mide ${r * r}\\sqrt{3}\\text{ cm}^2$, y los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo de radio $r = ${r}\\text{ cm}$):`, tex: `A_{\\triangle} = ${r * r}\\sqrt{3},\\quad A_{\\text{3 sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi` },
+            { title: 'Calcular el triángulo equilátero y los 3 sectores', text: `Con lado $2r = ${2 * r}\\text{ cm}$, el triángulo mide $${r * r}\\sqrt{3}\\text{ cm}^2$, y los tres sectores de $60^\\circ$ suman $180^\\circ$ (un semicírculo de radio $r = ${r}\\text{ cm}$):`, tex: `A_{\\triangle} = ${r * r}\\sqrt{3},\\quad A_{\\text{3 sectores}} = \\frac{\\pi(${r})^2}{2} = ${coef}\\pi` },
             { title: 'Restar el semicírculo', text: 'Restamos para hallar la región central:', tex: `S = ${r * r}\\sqrt{3} - ${coef}\\pi = ${ansTex}\\text{ cm}^2` },
           ],
           tip: 'Tres sectores de $60^\\circ$ de igual radio siempre forman medio círculo ($\\frac{\\pi r^2}{2}$).',
@@ -6716,6 +6720,7 @@
             { tex: String(6 * a * a), raw: String(6 * a * a), num: 6 * a * a },
             { tex: String(3 * a * a), raw: String(3 * a * a), num: 3 * a * a },
             { tex: String(vol + 6 * a), raw: String(vol + 6 * a), num: vol + 6 * a },
+            { tex: String(3 * vol), raw: String(3 * vol), num: 3 * vol },
           ],
           unit: 'cm³',
         });
@@ -6767,6 +6772,7 @@
               { tex: String(pq * pq * pq), raw: String(pq * pq * pq), num: pq * pq * pq },
               { tex: String(Math.round(vol * 2)), raw: String(Math.round(vol * 2)), num: Math.round(vol * 2) },
               { tex: String(3 * pq * pq), raw: String(3 * pq * pq), num: 3 * pq * pq },
+              { tex: String(pq * pq), raw: String(pq * pq), num: pq * pq },
             ],
             unit: 'cm³',
           });
@@ -6901,6 +6907,7 @@
                 { tex: String(vol * 2), raw: String(vol * 2), num: vol * 2 },
                 { tex: String(Math.max(1, Math.round(vol / 2))), raw: String(Math.max(1, Math.round(vol / 2))), num: Math.max(1, Math.round(vol / 2)) },
                 { tex: String(D * D), raw: String(D * D), num: D * D },
+                { tex: String(vol * 3), raw: String(vol * 3), num: vol * 3 },
               ],
               unit: 'cm³',
             });
@@ -7501,7 +7508,8 @@
           distractors: [
             { tex: String(a * b * c), raw: String(a * b * c), num: a * b * c },
             { tex: String(6 * m * m), raw: String(6 * m * m), num: 6 * m * m },
-            { tex: String(at + 2 * r * r), raw: String(at + 2 * r * r), num: at + 2 * r * r },
+            { tex: String(at + 4 * r * r), raw: String(at + 4 * r * r), num: at + 4 * r * r },
+            { tex: String(Math.round(at / 2)), raw: String(Math.round(at / 2)), num: Math.round(at / 2) },
           ],
           unit: 'cm²',
         });
@@ -7699,6 +7707,7 @@
               { tex: String(d1), raw: String(d1), num: d1 },
               { tex: String(d2), raw: String(d2), num: d2 },
               { tex: String(d3), raw: String(d3), num: d3 },
+              { tex: String(freeH + 2), raw: String(freeH + 2), num: freeH + 2 },
             ],
             unit: 'cm',
           });
@@ -8105,8 +8114,10 @@
             correctNum: vMid,
             distractors: [
               { tex: String(k * Math.pow(p, 3)), raw: String(k * Math.pow(p, 3)), num: k * Math.pow(p, 3) },
-              { tex: String(k * Math.pow(q, 3)), raw: String(k * Math.pow(q, 3)), num: k * Math.pow(q, 3) },
+              { tex: String(k * Math.pow(p + q, 3)), raw: String(k * Math.pow(p + q, 3)), num: k * Math.pow(p + q, 3) },
               { tex: String(vTot - vMid), raw: String(vTot - vMid), num: vTot - vMid },
+              { tex: String(k * Math.pow(q, 3)), raw: String(k * Math.pow(q, 3)), num: k * Math.pow(q, 3) },
+              { tex: String(vTot - k * Math.pow(p + q, 3)), raw: String(vTot - k * Math.pow(p + q, 3)), num: vTot - k * Math.pow(p + q, 3) },
             ],
             unit: 'cm³',
           });
@@ -8380,6 +8391,7 @@
               { tex: String(R + d), raw: String(R + d), num: R + d },
               { tex: String(Math.max(1, R - h)), raw: String(Math.max(1, R - h)), num: Math.max(1, R - h) },
               { tex: String(R * 2), raw: String(R * 2), num: R * 2 },
+              { tex: String(R + h), raw: String(R + h), num: R + h },
             ],
             unit: 'cm',
           });
@@ -8512,6 +8524,7 @@
               { tex: String(dh * 2), raw: String(dh * 2), num: dh * 2 },
               { tex: String(dh + 3), raw: String(dh + 3), num: dh + 3 },
               { tex: String(Math.max(1, dh - 1)), raw: String(Math.max(1, dh - 1)), num: Math.max(1, dh - 1) },
+              { tex: String(dh + 1), raw: String(dh + 1), num: dh + 1 },
             ],
             unit: 'cm',
           });
@@ -8779,6 +8792,7 @@
             { tex: `${vCoef * 3}\\pi`, raw: `${vCoef * 3}π`, num: vCoef * 3 * Math.PI },
             { tex: `${Math.max(1, Math.round(vCoef / 2))}\\pi`, raw: `${Math.max(1, Math.round(vCoef / 2))}π`, num: Math.max(1, Math.round(vCoef / 2)) * Math.PI },
             { tex: `${h * ac}\\pi`, raw: `${h * ac}π`, num: h * ac * Math.PI },
+            { tex: `${vCoef * 2}\\pi`, raw: `${vCoef * 2}π`, num: vCoef * 2 * Math.PI },
           ],
           unit: 'cm³',
         });
@@ -8842,6 +8856,7 @@
               { tex: String(RC * 2), raw: String(RC * 2), num: RC * 2 },
               { tex: String(RC + 2), raw: String(RC + 2), num: RC + 2 },
               { tex: String(Math.max(1, RC - 1)), raw: String(Math.max(1, RC - 1)), num: Math.max(1, RC - 1) },
+              { tex: String(RC * 3), raw: String(RC * 3), num: RC * 3 },
             ],
             unit: 'cm',
           });
@@ -8922,8 +8937,9 @@
             correctNum: areaCoef * Math.PI,
             distractors: [
               { tex: `${R * R}\\pi`, raw: `${R * R}π`, num: R * R * Math.PI },
+              { tex: `${2 * R * R}\\pi`, raw: `${2 * R * R}π`, num: 2 * R * R * Math.PI },
               { tex: `${areaCoef * 2}\\pi`, raw: `${areaCoef * 2}π`, num: areaCoef * 2 * Math.PI },
-              { tex: `${(r1 * r1 + r2 * r2) * 4}\\pi`, raw: `${(r1 * r1 + r2 * r2) * 4}π`, num: (r1 * r1 + r2 * r2) * 4 * Math.PI },
+              { tex: `${(r1 + r2) * (r1 + r2)}\\pi`, raw: `${(r1 + r2) * (r1 + r2)}π`, num: (r1 + r2) * (r1 + r2) * Math.PI },
             ],
             unit: 'cm²',
           });
