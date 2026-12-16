@@ -1174,7 +1174,6 @@
     if (document.getElementById('ex-active-footer')) {
       dom.exDiagramBox = document.getElementById('ex-diagram-box');
       dom.exOptionsBox = document.getElementById('ex-options-box');
-      dom.btnExGraph = document.getElementById('btn-ex-graph');
       dom.btnExStepsToggle = document.getElementById('btn-ex-steps-toggle');
       dom.exStepsPanel = document.getElementById('ex-steps-panel');
       return;
@@ -1253,28 +1252,17 @@
       'flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-200/40 dark:border-slate-700/40';
 
     const leftBtns = document.createElement('div');
-    leftBtns.className = 'ex-actions-group flex flex-wrap items-center gap-2';
-
-    const btnGraph = document.createElement('button');
-    btnGraph.type = 'button';
-    btnGraph.id = 'btn-ex-graph';
-    btnGraph.className = 'ex-btn-neutral';
-    btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5 shrink-0"></i><span>Graficar problema</span>';
-    btnGraph.addEventListener('click', () => {
-      if (st.activeEx) syncExerciseTo3D(st.activeEx);
-    });
-    dom.btnExGraph = btnGraph;
-    leftBtns.appendChild(btnGraph);
+    leftBtns.className = 'ex-actions-group grid grid-cols-2 gap-2 w-full';
 
     if (dom.btnExSolveNb) {
-      dom.btnExSolveNb.className = 'ex-btn-neutral';
+      dom.btnExSolveNb.className = 'ex-btn-neutral col-span-2 justify-center text-center whitespace-nowrap';
       dom.btnExSolveNb.innerHTML =
         '<i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i><span>Resolver en Cuaderno + 3D</span>';
       leftBtns.appendChild(dom.btnExSolveNb);
     }
 
     if (dom.btnExRegen) {
-      dom.btnExRegen.className = 'ex-btn-neutral';
+      dom.btnExRegen.className = 'ex-btn-neutral justify-center text-center';
       dom.btnExRegen.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i><span>Nuevo problema</span>';
       leftBtns.appendChild(dom.btnExRegen);
     }
@@ -1282,7 +1270,7 @@
     const btnSteps = document.createElement('button');
     btnSteps.type = 'button';
     btnSteps.id = 'btn-ex-steps-toggle';
-    btnSteps.className = 'ex-btn-neutral';
+    btnSteps.className = 'ex-btn-neutral justify-center text-center';
     btnSteps.innerHTML = '<i data-lucide="list-ordered" class="w-3.5 h-3.5 shrink-0"></i><span>Ver resolución paso a paso</span>';
     btnSteps.addEventListener('click', () => {
       st.showSteps = !st.showSteps;
@@ -1748,7 +1736,7 @@
     const initialBatch = generateBatch(12, 'todos', 'todos');
     st.activeEx = initialBatch[0] || null;
 
-    // Montar controles de alternativas, botón "Graficar problema" y barra de filtros
+    // Montar controles de alternativas, botonera de acciones y barra de filtros
     mountActiveProblemControls();
     mountExerciseFilterBar();
 

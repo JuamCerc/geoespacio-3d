@@ -903,6 +903,13 @@
         text-align: center;
         padding: 6px 10px;
       }
+      #view-exercises #ex-active-footer .ex-actions-group #btn-ex-solve-nb {
+        grid-column: 1 / -1;
+        white-space: nowrap;
+      }
+      #view-exercises #ex-active-footer .ex-actions-group #btn-ex-regen:has(+ #btn-ex-steps-toggle.hidden) {
+        grid-column: 1 / -1;
+      }
     }
   </style>
 </head>
