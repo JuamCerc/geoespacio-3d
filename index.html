@@ -819,6 +819,91 @@
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.6;
     }
+
+    /* ===== PESTAÑA EJERCICIOS: LAYOUT 2 COLUMNAS EN HORIZONTAL (TABLET/ESCRITORIO) ===== */
+    @media (min-width: 900px) and (orientation: landscape) {
+      #view-exercises #ex-subtabs-bar {
+        padding-top: 0.75rem;
+      }
+      #view-exercises #ex-practica-libre-panel {
+        padding-top: 0.75rem;
+      }
+      #view-exercises #ex-active-card {
+        padding: 1rem 1.25rem;
+        gap: 0.75rem;
+      }
+      #view-exercises #ex-active-header {
+        padding-bottom: 0.5rem;
+      }
+      #view-exercises #ex-active-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.25rem;
+        align-items: start;
+      }
+      #view-exercises #ex-col-left,
+      #view-exercises #ex-col-right {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      #view-exercises #ex-prompt {
+        line-height: 1.45;
+      }
+      #view-exercises #ex-diagram-box:not(.hidden) {
+        width: 100%;
+        aspect-ratio: 360 / 220;
+        max-height: clamp(230px, 48vh, 360px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem;
+      }
+      #view-exercises #ex-diagram-box > svg {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+      }
+      #view-exercises #ex-options-box {
+        gap: 0.5rem;
+      }
+      #view-exercises #ex-active-footer {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 0.625rem;
+        padding-top: 0.625rem;
+      }
+      #view-exercises #ex-active-footer .ex-answer-group {
+        order: 1;
+        margin-left: 0;
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      #view-exercises #ex-active-footer .ex-answer-group .ex-input {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+      }
+      #view-exercises #ex-active-footer .ex-actions-group {
+        order: 2;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      #view-exercises #ex-active-footer .ex-actions-group .ex-btn-neutral {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        padding: 6px 10px;
+      }
+    }
   </style>
 </head>
 <body class="flex flex-col w-full h-[100dvh] overflow-hidden font-sans transition-colors duration-200 bg-[#eef1f5] text-slate-900 dark:bg-[#0c1017] dark:text-slate-100">

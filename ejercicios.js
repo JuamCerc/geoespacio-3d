@@ -1228,16 +1228,24 @@
     body.className = 'flex flex-col gap-3';
     dom.exPrompt.className = 'text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words';
 
+    const colLeft = document.createElement('div');
+    colLeft.id = 'ex-col-left';
+    colLeft.className = 'flex flex-col gap-3';
+
     const diagramBox = document.createElement('div');
     diagramBox.id = 'ex-diagram-box';
     diagramBox.className = 'hidden py-1';
     dom.exDiagramBox = diagramBox;
+    colLeft.append(dom.exPrompt, diagramBox);
+
+    const colRight = document.createElement('div');
+    colRight.id = 'ex-col-right';
+    colRight.className = 'flex flex-col gap-3';
 
     const optBox = document.createElement('div');
     optBox.id = 'ex-options-box';
     optBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
     dom.exOptionsBox = optBox;
-    body.append(dom.exPrompt, diagramBox, optBox);
 
     const footer = document.createElement('div');
     footer.id = 'ex-active-footer';
@@ -1245,7 +1253,7 @@
       'flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-200/40 dark:border-slate-700/40';
 
     const leftBtns = document.createElement('div');
-    leftBtns.className = 'flex flex-wrap items-center gap-2';
+    leftBtns.className = 'ex-actions-group flex flex-wrap items-center gap-2';
 
     const btnGraph = document.createElement('button');
     btnGraph.type = 'button';
@@ -1284,7 +1292,7 @@
     leftBtns.appendChild(btnSteps);
 
     const rightCheck = document.createElement('div');
-    rightCheck.className = 'flex flex-wrap items-center gap-2 ml-auto';
+    rightCheck.className = 'ex-answer-group flex flex-wrap items-center gap-2 ml-auto';
     if (dom.exInput) {
       dom.exInput.className = 'ex-input w-32 sm:w-36 px-3 py-1.5';
       rightCheck.appendChild(dom.exInput);
@@ -1295,6 +1303,8 @@
     }
 
     footer.append(leftBtns, rightCheck);
+    colRight.append(optBox, footer);
+    body.append(colLeft, colRight);
 
     const stepsPanel = document.createElement('div');
     stepsPanel.id = 'ex-steps-panel';
@@ -1302,7 +1312,7 @@
       'hidden rounded-xl px-3.5 py-2.5 text-xs bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/60 space-y-2';
     dom.exStepsPanel = stepsPanel;
 
-    const nodes = [header, body, footer];
+    const nodes = [header, body];
     if (dom.exFeedback) {
       dom.exFeedback.classList.add('rounded-xl', 'px-3', 'py-2', 'text-xs');
       nodes.push(dom.exFeedback);
@@ -1312,10 +1322,12 @@
     if (dom.exercisesGrid && card.contains(dom.exercisesGrid)) {
       const anchor = document.getElementById('ex-filter-bar') || dom.exercisesGrid;
       const wrap = document.createElement('div');
+      wrap.id = 'ex-active-card';
       wrap.className = 'ex-glass-surface rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 mb-4';
       wrap.append(...nodes);
       card.insertBefore(wrap, anchor);
     } else {
+      card.id = 'ex-active-card';
       card.classList.remove(
         'bg-white',
         'bg-slate-50',
