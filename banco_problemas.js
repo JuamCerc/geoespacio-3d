@@ -1795,41 +1795,41 @@
         }
 
         if (targetId === 'bisect_ext_altura_bh') {
-          const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
-          const [t0, t1, t2] = TRIPLES[randInt(0, TRIPLES.length - 1)];
+          // Ternas pitagóricas (ah impar, bh par, ab impar) para garantizar △ABH exacto y PH = (AB + AH)/2 entero
+          const TRIPLES = [[3, 4, 5], [5, 12, 13], [15, 8, 17], [7, 24, 25]];
+          const [ah0, bh0, ab0] = TRIPLES[randInt(0, TRIPLES.length - 1)];
           const k = randInt(1, 2);
-          const swap = Math.random() < 0.5;
-          const S = (swap ? t1 : t0) * k;
-          const d = (swap ? t0 : t1) * k;
-          const hbf = t2 * k;
-          const bh = hbf - d;
-          const ah = randInt(2, Math.max(2, Math.floor(S / 2)));
-          const ab = S - ah;
+          const ah = ah0 * k;
+          const bh = bh0 * k;
+          const ab = ab0 * k;
+          const dh = ab + ah;
+          const ph = dh / 2;
           const opt = buildSmartOptions({
             correctTex: String(bh),
             correctRaw: String(bh),
             correctNum: bh,
-            distractors: [hbf, S, bh + 3, Math.max(2, bh - 2)],
+            distractors: [ab, ph, bh + 2, Math.max(2, bh - 2)],
             unit: 'cm',
           });
           return {
             title: 'Bisectriz exterior y altura en triángulo',
             unit: 'cm',
             diagram: null,
-            params: { a: ab, b: bh + 2, c: S + d },
-            prompt: `En un triángulo $ABC$, se traza la altura $BH$ ($H \\in AC$) y la bisectriz exterior del ángulo en $A$, sobre la cual se traza la perpendicular $BF$ desde $B$ hasta dicha bisectriz. Si $AB = ${ab}\\text{ cm}$, $AH = ${ah}\\text{ cm}$ y $HF = ${d}\\text{ cm}$ (con $F$ alineado perpendicularmente a $BH$ formando $BF = AB + AH$), calcula $BH$.`,
+            params: { a: ab, b: bh, c: ah + 4 },
+            prompt: `En un triángulo $ABC$, se traza la altura $BH$ ($H \\in AC$) y la perpendicular $BF$ desde $B$ hacia la bisectriz exterior del ángulo en $A$ ($F$ en dicha bisectriz). Si la proyección ortogonal de $F$ sobre la recta $AC$ es $P$ con $PH = ${ph}\\text{ cm}$ y $AH = ${ah}\\text{ cm}$, calcula la altura $BH$.`,
             answerNum: bh,
             answerRaw: String(bh),
             formulasUsed: [
-              { name: 'Congruencia por bisectriz exterior', tex: 'BF = AB + AH,\\quad (BH + HF)^2 = BF^2 + HF^2', note: 'La proyección ortogonal traslada $AB$ sobre la prolongación de $CA$.' },
+              { name: 'Congruencia por bisectriz exterior', tex: 'AD = AB,\\quad BF = FD', note: 'Al prolongar $BF$ hasta cortar la prolongación de $CA$ en $D$, $\\triangle DAF \\cong \\triangle BAF$ (ALA).' },
+              { name: 'Base media en $\\triangle BHD$ y Pitágoras', tex: 'PH = \\frac{AB + AH}{2},\\quad BH = \\sqrt{AB^2 - AH^2}', note: 'Como $F$ es punto medio de $BD$ y $FP \\parallel BH$, $P$ es punto medio de $DH = AB + AH$.' },
             ],
             steps: [
-              { title: 'Calcular $S = AB + AH$', text: 'Sumamos los segmentos conocidos:', tex: `S = ${ab} + ${ah} = ${S}\\text{ cm}` },
-              { title: `Aplicar Pitágoras con $HF = ${d}\\text{ cm}$`, text: 'La hipotenusa equivalente mide:', tex: `H_{\\text{eq}} = \\sqrt{${S}^2 + ${d}^2} = ${hbf}\\text{ cm}` },
-              { title: 'Despejar $BH$', text: 'Restamos $HF$:', tex: `BH = ${hbf} - ${d} = ${bh}\\text{ cm}` },
+              { title: 'Prolongar $BF$ hasta $D$ en la prolongación de $CA$', text: 'Como $AF$ es bisectriz exterior y $AF \\perp BD$, los triángulos $\\triangle DAF$ y $\\triangle BAF$ son congruentes (ALA); luego $AD = AB$ y $F$ es punto medio de $BD$.' },
+              { title: 'Hallar $AB$ usando la base media en $\\triangle BHD$', text: `Al ser $FP \\perp AC$ y $BH \\perp AC$, $P$ es punto medio de $DH = AD + AH = AB + AH$, luego $DH = 2\\cdot PH = ${dh}\\text{ cm}$:`, tex: `AB = ${dh} - ${ah} = ${ab}\\text{ cm}` },
+              { title: 'Aplicar Pitágoras en el triángulo rectángulo $\\triangle ABH$', text: `Con hipotenusa $AB = ${ab}\\text{ cm}$ y cateto $AH = ${ah}\\text{ cm}$:`, tex: `BH = \\sqrt{${ab}^2 - ${ah}^2} = \\sqrt{${ab * ab - ah * ah}} = ${bh}\\text{ cm}` },
             ],
-            tip: 'En configuraciones de bisectriz exterior con altura, identifica el cateto suma $AB + AH$ para armar un triángulo rectángulo auxiliar.',
-            hint: `BH = √(${S}² + ${d}²) − ${d} = ${bh} cm.`,
+            tip: 'Prolonga siempre la perpendicular a una bisectriz hasta cortar al lado opuesto (o su prolongación): así aparece un triángulo isósceles y un punto medio listo para base media.',
+            hint: `AB = 2(${ph}) − ${ah} = ${ab} cm → BH = √(${ab}² − ${ah}²) = ${bh} cm.`,
             ...opt,
           };
         }
@@ -2680,11 +2680,14 @@
         const tuples = [];
         for (let ap = 4; ap <= 10; ap++) {
           for (let pb = 2; pb <= 6; pb++) {
+            const ab = ap + pb;
             for (let bq = 3; bq <= 8; bq++) {
               for (let qc = 2; qc <= 6; qc++) {
+                const bc = bq + qc;
                 const denom = ap * bq - pb * qc;
                 if (denom > 0) {
                   for (let ac = 4; ac <= 14; ac += 2) {
+                    if (!(ab + bc > ac && ab + ac > bc && bc + ac > ab)) continue;
                     const num = pb * qc * ac;
                     if (num % denom === 0) {
                       const cr = num / denom;
@@ -3641,9 +3644,9 @@
         if (targetId === 'circunradio_tri_ln') {
           const Rvals = [2, 3, 4, 5, 6, 8, 9, 10, 12];
           const cases = [
-            { n: 3, mult: '√3', numMult: Math.sqrt(3), name: 'triángulo equilátero' },
-            { n: 4, mult: '√2', numMult: Math.SQRT2, name: 'cuadrado' },
-            { n: 6, mult: '', numMult: 1, name: 'hexágono regular' },
+            { n: 3, mult: '√3', numMult: Math.sqrt(3), name: 'triángulo equilátero', tex: 'L_3 = R\\sqrt{3}' },
+            { n: 4, mult: '√2', numMult: Math.SQRT2, name: 'cuadrado', tex: 'L_4 = R\\sqrt{2}' },
+            { n: 6, mult: '', numMult: 1, name: 'hexágono regular', tex: 'L_6 = R' },
           ];
           const R = pickOne(Rvals);
           const c = pickOne(cases);
@@ -3925,7 +3928,7 @@
             ...(isDeco ? { diagram: null } : {
               diagram: {
                 type: 'pdf1_cuad_rect_romboide',
-                data: { mode: 'romboide_bisect', a, b, aLabel: `${a} cm`, fdLabel: `${d} cm`, bcLabel: `${b} cm` },
+                data: { mode: 'romboide_bisect', a, b, aLabel: `${a} cm`, fdLabel: `${d} cm`, bcLabel: '' },
               },
             }),
             prompt: isPmDiag
@@ -4003,14 +4006,10 @@
         if (level === 'deco' || targetId === 'paloma_arbol_deco') {
           const p = randInt(1, 3);
           const q = randInt(1, 3);
-          const h1 = randInt(2, 6);
-          const hm = h1 + randInt(2, 5);
-          const baseTree = 2 * hm - h1;
-          const exactH = ((p + q) * baseTree) / p;
-          // Ensure clean integer by scaling if needed
-          const mult = p === 1 ? 1 : p;
-          const hmClean = h1 + mult * randInt(1, 4);
-          const hTree = ((p + q) * (2 * hmClean - h1)) / p;
+          const h1 = p === 1 ? randInt(2, 6) : p * randInt(1, 3);
+          const hmClean = h1 + p * randInt(1, 4);
+          const baseTree = 2 * hmClean - h1; // siempre múltiplo exacto de p
+          const hTree = ((p + q) * baseTree) / p;
           const opt = buildSmartOptions({
             correctTex: String(hTree),
             correctRaw: String(hTree),
@@ -5927,15 +5926,15 @@
             type: 'pdf3_rel_baricentro',
             data: { mode: 'baricentro', subMode },
           },
-          prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, las tres medianas concurren en el baricentro $G$ ($M$ es punto medio de $BC$). Calcula el área de la región sombreada ${subMode === 'agm' ? '$\\triangle AGM$' : '$\\triangle ABG$'}.`,
+          prompt: `En un triángulo $ABC$ de área $${areaTotal}\\text{ cm}^2$, las tres medianas concurren en el baricentro $G$ ($M$ es punto medio de $BC$). Calcula el área de la región sombreada ${subMode === 'agm' ? '$\\triangle BGM$' : '$\\triangle ABG$'}.`,
           answerNum: ans,
           answerRaw: String(ans),
           formulasUsed: [
-            { name: 'Regla de sextos del baricentro', tex: 'A_{\\triangle AGM} = \\frac{S}{6},\\; A_{\\triangle ABG} = \\frac{S}{3}', note: 'Las $3$ medianas dividen el triángulo en $6$ regiones equivalentes.' },
+            { name: 'Regla de sextos del baricentro', tex: 'A_{\\triangle BGM} = \\frac{S}{6},\\; A_{\\triangle ABG} = \\frac{S}{3}', note: 'Las $3$ medianas dividen el triángulo en $6$ regiones equivalentes.' },
           ],
           steps: [
             { title: 'Dividir entre $6$', text: `Cada una de las $6$ regiones elementales vale $\\frac{${areaTotal}}{6} = ${areaTotal / 6}\\text{ cm}^2$.` },
-            { title: 'Evaluar la región sombreada', text: subMode === 'agm' ? '$\\triangle AGM$ es $1$ sexto del total:' : '$\\triangle ABG$ reúne $2$ sextos (un tercio del total):', tex: `S_{\\text{somb}} = ${ans}\\text{ cm}^2` },
+            { title: 'Evaluar la región sombreada', text: subMode === 'agm' ? '$\\triangle BGM$ es $1$ sexto del total (mitad de $\\triangle BGC = S/3$):' : '$\\triangle ABG$ reúne $2$ sextos (un tercio del total):', tex: `S_{\\text{somb}} = ${ans}\\text{ cm}^2` },
           ],
           tip: 'Las $3$ medianas parten al triángulo en $6$ triángulos de igual área ($S/6$).',
           hint: `${subMode === 'agm' ? 'S/6' : 'S/3'} = ${ans} cm².`,
@@ -6066,15 +6065,15 @@
           unit: 'm²',
           params: { a: 10, b: 12, c: 14 },
           diagram: null,
-          prompt: `Un terreno agrícola triangular $ABC$ de $${areaTotal}\\text{ m}^2$ de área se divide mediante sus tres medianas que se cruzan en el centroide $G$. Si $M$ es el punto medio del lindero $BC$, ¿qué área corresponde a la subparcela $AGM$?`,
+          prompt: `Un terreno agrícola triangular $ABC$ de $${areaTotal}\\text{ m}^2$ de área se divide mediante sus tres medianas que se cruzan en el centroide $G$. Si $M$ es el punto medio del lindero $BC$, ¿qué área corresponde a la subparcela $BGM$?`,
           answerNum: areaAgm,
           answerRaw: String(areaAgm),
           formulasUsed: [
-            { name: 'Reparto por medianas', tex: 'A_{\\triangle AGM} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas forman $6$ regiones de igual área.' },
+            { name: 'Reparto por medianas', tex: 'A_{\\triangle BGM} = \\frac{A_{\\triangle ABC}}{6}', note: 'Las tres medianas forman $6$ regiones de igual área.' },
           ],
           steps: [
-            { title: 'Identificar los $6$ triángulos equivalentes', text: 'Las tres medianas que concurren en el baricentro $G$ dividen el terreno $ABC$ en $6$ subparcelas de igual área.', tex: `A_{\\triangle AGM} = \\frac{A_{\\triangle ABC}}{6}` },
-            { title: 'Dividir el área total entre $6$', text: `Para $A_{\\triangle ABC} = ${areaTotal}\\text{ m}^2$:`, tex: `A_{\\triangle AGM} = \\frac{${areaTotal}}{6} = ${areaAgm}\\text{ m}^2` },
+            { title: 'Identificar los $6$ triángulos equivalentes', text: 'Las tres medianas que concurren en el baricentro $G$ dividen el terreno $ABC$ en $6$ subparcelas de igual área (en particular, $\\triangle BGM$ es la mitad de $\\triangle BGC = S/3$).', tex: `A_{\\triangle BGM} = \\frac{A_{\\triangle ABC}}{6}` },
+            { title: 'Dividir el área total entre $6$', text: `Para $A_{\\triangle ABC} = ${areaTotal}\\text{ m}^2$:`, tex: `A_{\\triangle BGM} = \\frac{${areaTotal}}{6} = ${areaAgm}\\text{ m}^2` },
           ],
           tip: 'Las tres medianas siempre dividen cualquier triángulo en $6$ partes equivalentes.',
           hint: `${areaTotal} / 6 = ${areaAgm} m².`,
@@ -6476,14 +6475,23 @@
         }
 
         if (targetId === 'romboide_alturas_pucp') {
+          const SIN_RATIOS = [
+            [1, 2],
+            [3, 5],
+            [4, 5],
+            [5, 13],
+            [12, 13],
+          ];
           const tuples = [];
-          for (let a = 6; a <= 18; a += 2) {
-            for (let b = 4; b <= 14; b += 2) {
-              if (a === b) continue;
-              for (let k = 2; k <= 6; k++) {
-                const h1 = b * k;
-                const h2 = a * k;
-                if (h1 <= 36 && h2 <= 36 && tuples.length < 36) {
+          for (const [p, q] of SIN_RATIOS) {
+            for (let m1 = 1; m1 <= 6; m1++) {
+              for (let m2 = 1; m2 <= 6; m2++) {
+                if (m1 === m2) continue;
+                const a = m1 * q;
+                const b = m2 * q;
+                const h1 = m2 * p;
+                const h2 = m1 * p;
+                if (a >= 6 && a <= 30 && b >= 4 && b <= 30 && h1 >= 3 && h2 >= 3) {
                   tuples.push({ a, b, h1, h2 });
                 }
               }

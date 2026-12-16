@@ -1838,8 +1838,8 @@
           sc.angleArc(A, B, F, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
           sc.angleArc(F, B, C, 'α', { radiusPx: 20, color: PALETTE.aux, labelOffsetPx: 11 }) +
           sc.segmentLabel(C, D, d.aLabel || `${a}`, -1, 14, { color: PALETTE.accent }) +
-          sc.segmentLabel(F, D, d.fdLabel || `${b - a}`, -1, 14, { color: PALETTE.amber }) +
-          sc.segmentLabel(B, C, d.bcLabel || 'x', 1, 14, { color: PALETTE.green }) +
+          sc.segmentLabel(F, D, d.fdLabel || `${b - a}`, 1, 14, { color: PALETTE.amber }) +
+          (d.bcLabel ? sc.segmentLabel(B, C, d.bcLabel, -1, 14, { color: PALETTE.green }) : '') +
           sc.point(A) +
           sc.point(B) +
           sc.point(C) +
@@ -1927,7 +1927,7 @@
       sc.segmentLabel(lerp(C, D, 0.52), D, d.cdLabel || `${a}`, -1, 18, { color: PALETTE.accent });
 
     if (d.bcLabel) {
-      body += sc.segmentLabel(B, C, d.bcLabel, 1, 16, { color: PALETTE.line });
+      body += sc.segmentLabel(B, C, d.bcLabel, -1, 16, { color: PALETTE.line });
     }
 
     if (d.mode === 'pm_diag') {
@@ -1965,43 +1965,64 @@
     if (d.mode === 'bisect_concurren') {
       const a = Math.max(4, num(d.a, 8));
       const c = Math.max(4, num(d.c, 10));
-      const h = 0.90 * Math.min(a, c);
-      const dxA = Math.sqrt(Math.max(1, a * a - h * h));
-      const dxD = Math.sqrt(Math.max(1, c * c - h * h));
-      const b = Math.max(4.0, a + c - dxA - dxD);
+      const h = 0.88 * Math.min(a, c);
+      const dxA = Math.sqrt(Math.max(0.25, a * a - h * h));
+      const dxD = Math.sqrt(Math.max(0.25, c * c - h * h));
+      const isMenor = Boolean(d.flipVert);
 
-      let A = pt(0, 0);
-      let B = pt(dxA, h);
-      let C = pt(dxA + b, h);
-      let D = pt(dxA + b + dxD, 0);
-      let N = pt(a, 0);
-
-      if (d.flipVert) {
-        A = pt(0, h);
-        B = pt(dxA, 0);
-        C = pt(dxA + b, 0);
-        D = pt(dxA + b + dxD, h);
+      let A, B, C, D, N, extraPts;
+      if (isMenor) {
+        // Trapecio ABCD (BC || AD) con BC base menor = a + c arriba y AD base mayor abajo
+        B = pt(0, h);
         N = pt(a, h);
+        C = pt(a + c, h);
+        A = pt(-dxA, 0);
+        D = pt(a + c + dxD, 0);
+        extraPts = [pt((a + c) / 2, h + h * 0.35)];
+      } else {
+        // Trapecio ABCD (BC || AD) con AD base mayor = a + c abajo y BC base menor arriba (sin clamp artificial)
+        const b = a + c - dxA - dxD;
+        A = pt(0, 0);
+        N = pt(a, 0);
+        D = pt(a + c, 0);
+        B = pt(dxA, h);
+        C = pt(dxA + b, h);
+        extraPts = [pt((a + c) / 2, -h * 0.35)];
       }
 
-      const sc = createScene([A, B, C, D, N], { pad: 36 });
+      const sc = createScene([A, B, C, D, N, ...extraPts], { pad: 34 });
+      const sA = sc.toSvg(A), sB = sc.toSvg(B), sC = sc.toSvg(C), sD = sc.toSvg(D);
       let body =
         sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
         sc.parallelMark(B, C, 1) +
         sc.parallelMark(A, D, 1);
 
-      if (d.flipVert) {
+      if (isMenor) {
+        const dimY = sB.y - 24;
+        const bcDim =
+          `<line x1="${f(sB.x)}" y1="${f(sB.y - 6)}" x2="${f(sB.x)}" y2="${f(dimY - 4)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+          `<line x1="${f(sC.x)}" y1="${f(sC.y - 6)}" x2="${f(sC.x)}" y2="${f(dimY - 4)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+          `<line x1="${f(sB.x)}" y1="${f(dimY)}" x2="${f(sC.x)}" y2="${f(dimY)}" stroke="${PALETTE.green}" stroke-width="1.5" stroke-dasharray="4 3"/>` +
+          svgText((sB.x + sC.x) / 2, dimY - 10, d.xLabel || 'x', { color: PALETTE.green, size: 11.5, weight: '700' });
+
         body +=
-          sc.segment(B, N, { color: PALETTE.amber }) +
-          sc.segment(C, N, { color: PALETTE.amber }) +
-          sc.angleArc(A, B, N, 'α', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
-          sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
-          sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.segmentLabel(lerp(N, D, 0.55), D, d.xLabel || 'x', -1, 15, { color: PALETTE.green }) +
-          sc.segmentLabel(A, B, d.abLabel || `${a}`, 1, 16, { color: PALETTE.accent }) +
-          sc.segmentLabel(C, D, d.cdLabel || `${c}`, 1, 16, { color: PALETTE.accent });
+          sc.segment(A, N, { color: PALETTE.amber }) +
+          sc.segment(D, N, { color: PALETTE.amber }) +
+          sc.angleArc(B, A, N, 'α', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(N, A, D, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          sc.angleArc(C, D, N, 'β', { radiusPx: 22, color: PALETTE.aux, labelOffsetPx: 9 }) +
+          sc.angleArc(N, D, A, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
+          bcDim +
+          sc.segmentLabel(A, B, d.abLabel || `${a}`, -1, 16, { color: PALETTE.accent }) +
+          sc.segmentLabel(C, D, d.cdLabel || `${c}`, -1, 16, { color: PALETTE.accent });
       } else {
+        const dimY = sA.y + 24;
+        const adDim =
+          `<line x1="${f(sA.x)}" y1="${f(sA.y + 6)}" x2="${f(sA.x)}" y2="${f(dimY + 4)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+          `<line x1="${f(sD.x)}" y1="${f(sD.y + 6)}" x2="${f(sD.x)}" y2="${f(dimY + 4)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+          `<line x1="${f(sA.x)}" y1="${f(dimY)}" x2="${f(sD.x)}" y2="${f(dimY)}" stroke="${PALETTE.green}" stroke-width="1.5" stroke-dasharray="4 3"/>` +
+          svgText((sA.x + sD.x) / 2, dimY + 11, d.xLabel || 'x', { color: PALETTE.green, size: 11.5, weight: '700' });
+
         body +=
           sc.segment(B, N, { color: PALETTE.amber }) +
           sc.segment(C, N, { color: PALETTE.amber }) +
@@ -2009,7 +2030,7 @@
           sc.angleArc(N, B, C, 'α', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(B, C, N, 'β', { radiusPx: 14, color: PALETTE.aux, labelOffsetPx: 8 }) +
           sc.angleArc(N, C, D, 'β', { radiusPx: 23, color: PALETTE.aux, labelOffsetPx: 9 }) +
-          sc.segmentLabel(A, N, d.xLabel || 'x', 1, 15, { color: PALETTE.green }) +
+          adDim +
           sc.segmentLabel(A, B, d.abLabel || `${a}`, -1, 16, { color: PALETTE.accent }) +
           sc.segmentLabel(C, D, d.cdLabel || `${c}`, -1, 16, { color: PALETTE.accent });
       }
@@ -2024,7 +2045,7 @@
         sc.vertexLabel(B, 'B', D, 13) +
         sc.vertexLabel(C, 'C', A, 15) +
         sc.vertexLabel(D, 'D', B, 13) +
-        sc.vertexLabel(N, 'N', pt(N.x, d.flipVert ? h - 5 : 5), 16);
+        sc.vertexLabel(N, 'N', pt(N.x, isMenor ? 0 : h), 12);
 
       return sc.svg(body, 'Trapecio ABCD con bisectrices concurrentes en N');
     }
@@ -3291,7 +3312,7 @@
         sc.rightAngle(B, H1, D, 8) +
         sc.rightAngle(B, H2, D, 8) +
         sc.segmentLabel(A, D, d.adLabel || 'a', 1, 15, { color: PALETTE.line }) +
-        sc.segmentLabel(C, D, d.cdLabel || 'b', 1, 15, { color: PALETTE.line }) +
+        sc.segmentLabel(C, D, d.cdLabel || 'b', -1, 15, { color: PALETTE.line }) +
         sc.segmentLabel(B, H1, d.h1Label || 'h₁', 1, 14, { color: PALETTE.accent }) +
         sc.segmentLabel(B, H2, d.h2Label || 'x', -1, 14, { color: PALETTE.green }) +
         sc.point(A) +
@@ -3604,20 +3625,15 @@
       const O = pt(B / 2, r);
       const M = pt(B / 2, 0);
 
-      const sc = createScene([A, Bv, C, D, pt(B + r * 0.6, 0)], { pad: 36 });
-      const sC = sc.toSvg(C), sD = sc.toSvg(D);
-      const hX = Math.max(sC.x, sD.x) + 14;
+      const sc = createScene([A, Bv, C, D], { pad: 36 });
       const body =
         sc.polygon([A, Bv, C, D], { fill: 'none', stroke: PALETTE.line }) +
         sc.circle(O, r, { stroke: PALETTE.accent }) +
         sc.segment(O, M, { color: PALETTE.green }) +
         sc.rightAngle(D, M, O, 8) +
+        sc.segmentLabel(O, M, d.xLabel || 'x', 1, 13, { color: PALETTE.green, weight: '700' }) +
         sc.segmentLabel(Bv, C, d.bLabel || `${b}`, -1, 15, { color: PALETTE.amber }) +
         sc.segmentLabel(A, D, d.BLabel || `${B}`, 1, 15, { color: PALETTE.line }) +
-        `<line x1="${f(sC.x + 2)}" y1="${f(sC.y)}" x2="${f(hX + 4)}" y2="${f(sC.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
-        `<line x1="${f(sD.x + 2)}" y1="${f(sD.y)}" x2="${f(hX + 4)}" y2="${f(sD.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
-        `<line x1="${f(hX)}" y1="${f(sC.y)}" x2="${f(hX)}" y2="${f(sD.y)}" stroke="${PALETTE.green}" stroke-width="1.6" stroke-dasharray="4 3"/>` +
-        svgText(hX + 12, (sC.y + sD.y) / 2, d.xLabel || 'x', { color: PALETTE.green, size: 11.5, weight: '700' }) +
         sc.point(A) +
         sc.point(Bv) +
         sc.point(C) +
@@ -3847,7 +3863,7 @@
         sc.dashed(D, P, { color: PALETTE.aux }) +
         sc.segment(B, P, { color: PALETTE.accent }) +
         sc.segment(A, B, { color: PALETTE.amber }) +
-        svgText(sP.x + 15, sP.y - 11, d.xLabel || 'x', { color: PALETTE.green, size: 11.5, weight: '700' }) +
+        sc.angleArc(C, P, D, d.xLabel || 'x', { radiusPx: 26, color: PALETTE.green, labelOffsetPx: 14 }) +
         svgText(56, 22, `AB = ${d.abLabel || `L${n1}`}`, { color: PALETTE.amber, size: 11.5, weight: '700' }) +
         svgText(56, 38, `BC = ${d.bcLabel || `L${n2}`}`, { color: PALETTE.accent, size: 11.5, weight: '700' }) +
         sc.point(A) +
@@ -3859,7 +3875,7 @@
         sc.vertexLabel(B, 'B', O, 11) +
         sc.vertexLabel(C, 'C', O, 11) +
         sc.vertexLabel(D, 'D', pt(D.x, D.y + 1), 15) +
-        sc.vertexLabel(P, 'P', pt(P.x, P.y - 1), 14);
+        sc.vertexLabel(P, 'P', C, 14);
 
       return sc.svg(body, 'Semicircunferencia de diámetro AD con cuerdas regulares AB y BC');
     }
@@ -4357,7 +4373,7 @@
     const N = mid(A, C);
     const P = mid(A, B);
     const G = pt((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
-    const shaded = d.subMode === 'agm' ? [A, G, M] : [A, B, G];
+    const shaded = (d.subMode === 'agm' || d.subMode === 'bgm') ? [B, G, M] : [A, B, G];
 
     const sc = createScene([A, B, C], { pad: 36 });
     const sG = sc.toSvg(G);
