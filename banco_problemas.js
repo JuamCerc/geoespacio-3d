@@ -7201,13 +7201,12 @@
           };
         }
 
-        // balon_futbol_deco
+        // balon_futbol_deco (poliedros convexos trivalentes de pentágonos y hexágonos: P = 12 siempre)
         const [P, H] = pickOne([
-          [12, 20], [12, 10], [12, 8], [12, 14], [12, 16],
-          [12, 22], [12, 24], [12, 26], [12, 30], [12, 12],
-          [12, 6], [12, 4], [12, 18], [12, 28], [12, 32],
-          [10, 15], [8, 12], [6, 8], [14, 21], [16, 24],
-          [12, 34], [12, 36], [12, 38], [12, 40], [12, 42],
+          [12, 2], [12, 4], [12, 6], [12, 8], [12, 10],
+          [12, 12], [12, 14], [12, 16], [12, 18], [12, 20],
+          [12, 22], [12, 24], [12, 26], [12, 28], [12, 30],
+          [12, 32], [12, 34], [12, 36], [12, 38], [12, 40], [12, 42],
         ]);
         const C = P + H;
         const A = (5 * P + 6 * H) / 2;
@@ -7230,7 +7229,7 @@
           tex: 'C = P + H,\\; 2A = 5P + 6H,\\; V = A + 2 - C',
           params: { P, H },
           diagram: null,
-          prompt: `Un diseñador fabrica un balón geodésico poliédrico cociendo $${P}$ paneles pentagonales regulares y $${H}$ paneles hexagonales regulares. ¿Cuántos vértices (nudos de costura) tiene el balón?`,
+          prompt: `Un diseñador fabrica un balón geodésico poliédrico cosiendo $${P}$ paneles pentagonales regulares y $${H}$ paneles hexagonales regulares. ¿Cuántos vértices (nudos de costura) tiene el balón?`,
           answerNum: V,
           answerRaw: String(V),
           formulasUsed: [
@@ -7958,9 +7957,9 @@
           };
         }
 
-        // pir_apotema_perp_o
+        // pir_apotema_perp_o (sq0 = sqrt(n0 * (m0 + n0)))
         const [m0, n0, sq0] = pickOne([
-          [3, 1, 2], [8, 1, 3], [15, 1, 4], [5, 4, 3], [12, 4, 4], [21, 4, 5], [7, 9, 4], [16, 9, 5],
+          [3, 1, 2], [8, 1, 3], [15, 1, 4], [5, 4, 6], [12, 4, 8], [21, 4, 10], [7, 9, 12], [16, 9, 15],
         ]);
         const k = randInt(1, 3);
         const m = m0 * k, n = n0 * k;
@@ -8348,8 +8347,9 @@
       tex: 'H = \\frac{2Rh}{R+h} \\implies V = \\frac{A_T\\cdot H}{4},\\; \\frac{V_{\\text{insc}}}{V_{\\text{circ}}} = \\cos^2\\!\\left(\\frac{\\pi}{n}\\right)',
       build({ level, targetId }) {
         if (targetId === 'cilindro_armonica') {
-          const k = randInt(2, 16);
-          const H = randInt(2, 10);
+          const k = randInt(4, 30);
+          const maxH = Math.min(10, Math.floor(Math.sqrt((32 * k) / 27)));
+          const H = randInt(2, Math.max(2, maxH));
           const atCoef = 4 * k;
           const vCoef = k * H;
           const opt = buildSmartOptions({
@@ -8451,7 +8451,7 @@
           unit: '',
           tex: '\\frac{V_{\\text{insc}}}{V_{\\text{circ}}} = \\left(\\frac{r}{R}\\right)^2 = \\cos^2\\!\\left(\\frac{180^\\circ}{n}\\right)',
           params: { n },
-          diagram: { type: 'pdf4_esp_cilindro', data: { mode: 'inscrito_hex', n: n === 4 ? 4 : 6, rLabel: 'r', RLabel: 'R' } },
+          diagram: { type: 'pdf4_esp_cilindro', data: { mode: 'inscrito_hex', n, rLabel: 'r', RLabel: 'R' } },
           prompt: `Un prisma ${nombre} está inscrito en un cilindro y circunscrito a otro cilindro de igual altura. Calcula la razón entre el volumen del cilindro inscrito y el volumen del cilindro circunscrito.`,
           answerNum: numR / denR,
           answerRaw: ansRaw,
@@ -8562,7 +8562,7 @@
         // arquimedes_esferas_deco
         const [R, r, k, dh] = pickOne([
           [6, 3, 2, 2], [6, 3, 3, 3], [6, 3, 4, 4], [10, 5, 3, 5],
-          [8, 4, 3, 4], [8, 4, 6, 8], [12, 3, 4, 1], [12, 6, 2, 2],
+          [8, 4, 3, 4], [8, 4, 6, 8], [12, 3, 4, 1], [12, 6, 2, 4],
           [10, 3, 2, 0.72], [5, 3, 2, 2.88], [10, 6, 5, 14.4], [5, 2, 3, 1.28],
         ]);
         const dhStr = String(dh);
@@ -8840,22 +8840,14 @@
       tex: 'V_{\\text{cuña}} = \\frac{\\theta}{270^\\circ}\\pi R^3,\\; h = \\frac{2Rr}{R+r},\\; V_{\\text{tronco}} = \\frac{\\pi h}{3}(R^2+Rr+r^2)',
       build({ level, targetId }) {
         if (targetId === 'cuna_fundicion_deco') {
-          const [N, deg, r, R] = pickOne([
-            [6, 45, 2, 2], [9, 30, 2, 2], [12, 45, 2, 2], // wait: check N*deg/270 * r^3 = R^3
-          ].filter(([n0, d0, r0, R0]) => Math.abs((n0 * d0) / 270 * Math.pow(r0, 3) - Math.pow(R0, 3)) < 1e-9).concat([
-            [6, 45, 3, 3], [9, 30, 3, 3], [3, 90, 4, 4], [12, 60, 3, 6], // 12*60/270*27=72 != 216
-          ]).filter(([n0, d0, r0, R0]) => Math.abs((n0 * d0) / 270 * Math.pow(r0, 3) - Math.pow(R0, 3)) < 1e-9));
-          // Curated exact tuples where N * (deg/270) * r^3 = R^3:
+          // Tuplas exactas que cumplen N * (deg / 360) * r^3 === R^3
           const [nC, degC, rC, RC] = pickOne([
-            [6, 45, 2, 2], [9, 30, 2, 2], [3, 90, 2, 2], [6, 45, 3, 3], [9, 30, 3, 3],
-            [3, 90, 3, 3], [6, 45, 4, 4], [9, 30, 5, 5], [12, 45, 3, 6], // wait: 12*45/270 = 2, 2*27=54 != 216!
-          ].filter(([n0, d0, r0, R0]) => Math.abs((n0 * d0) / 270 * Math.pow(r0, 3) - Math.pow(R0, 3)) < 1e-9).concat([
-            [24, 90, 3, 6], [12, 45, 4, 8], // 24*90/270 = 8, 8*27=216=6^3!
-            [36, 60, 2, 4], // 36*60/270 = 8, 8*8=64=4^3!
-            [18, 120, 2, 4], // 18*120/270 = 8!
-            [54, 40, 2, 4], // 54*40/270 = 8!
-            [81, 90, 2, 6], // 81*90/270 = 27, 27*8=216=6^3!
-          ]));
+            [8, 45, 2, 2], [12, 30, 2, 2], [4, 90, 2, 2], [6, 60, 3, 3],
+            [8, 45, 3, 3], [4, 90, 4, 4], [12, 30, 5, 5],
+            [32, 90, 3, 6], [48, 60, 2, 4], [24, 120, 2, 4],
+            [64, 45, 2, 4], [72, 40, 2, 4], [32, 90, 2, 4],
+            [108, 90, 2, 6], [81, 120, 2, 6],
+          ]);
           const opt = buildSmartOptions({
             correctTex: String(RC),
             correctRaw: String(RC),

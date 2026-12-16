@@ -5300,17 +5300,18 @@
   register('pdf4_esp_cilindro', (d = {}) => {
     const mode = d.mode || 'estandar';
     if (mode === 'inscrito_hex') {
-      const n = d.n === 4 ? 4 : 6;
+      const n = d.n === 3 ? 3 : d.n === 4 ? 4 : 6;
       const R = 1;
       const r = R * Math.cos(Math.PI / n);
       const O = pt(0, 0);
+      const offsetDeg = n === 3 ? 90 : n === 4 ? 45 : 0;
       const verts = [];
       for (let i = 0; i < n; i++) {
-        const ang = ((i * 360) / n + (n === 4 ? 45 : 0)) * (Math.PI / 180);
+        const ang = ((i * 360) / n + offsetDeg) * (Math.PI / 180);
         verts.push(pt(R * Math.cos(ang), R * Math.sin(ang)));
       }
       const sc = createScene(verts, { pad: 34, circles: [{ c: O, r: R }] });
-      const P_r = pt(0, r);
+      const P_r = mid(verts[0], verts[1]);
       const P_R = verts[0];
       let body =
         sc.circle(O, R, { stroke: PALETTE.accent, width: 1.9 }) +
@@ -5545,8 +5546,8 @@
       sc.dashed(pt(0, -R), pt(0, R), { color: PALETTE.aux, width: 1.3 }) +
       `<path d="M ${f(cSvg.x)} ${f(cSvg.y - rp)} A ${f(rxW * 0.55)} ${f(rp)} 0 0 0 ${f(cSvg.x)} ${f(cSvg.y + rp)}" fill="none" stroke="${PALETTE.aux}" stroke-width="1.3" stroke-dasharray="4 3"/>` +
       wedge +
-      sc.segment(pt(0, 0), pt(-R * 0.78, R * 0.42), { color: PALETTE.amber, width: 1.9 }) +
-      sc.segmentLabel(pt(0, 0), pt(-R * 0.78, R * 0.42), d.rLabel || 'R', 1, 14, { color: PALETTE.amber }) +
+      sc.segment(pt(0, 0), rayPt(pt(0, 0), 152, R), { color: PALETTE.amber, width: 1.9 }) +
+      sc.segmentLabel(pt(0, 0), rayPt(pt(0, 0), 152, R), d.rLabel || 'R', 1, 14, { color: PALETTE.amber }) +
       svgText(cSvg.x + rxW * 0.52, cSvg.y - 16, d.thetaLabel || 'θ', { color: PALETTE.accent, size: 12, weight: '700' }) +
       sc.point(pt(0, 0), { color: PALETTE.aux, r: 2.6 }) +
       sc.vertexLabel(pt(0, 0), 'O', pt(1, 1), 15, { color: PALETTE.aux });
