@@ -952,26 +952,22 @@
       const b = clamp(num(d.bVal, 110), 95, 165);
       const A = rayPt(O, 180, R);
       const D = rayPt(O, 0, R);
-      const angB = Math.max(15, Math.min(165, 180 - b));
-      const angC = Math.max(10, Math.min(angB - 12, 180 - a));
+      const angC = clamp(180 - a, 12, 160);
+      const angB = clamp(b, angC + 10, 168);
       const B = rayPt(O, angB, R);
       const C = rayPt(O, angC, R);
 
       const sc = createScene([O, A, B, C, D], { pad: 34 });
-      const sO = sc.toSvg(O);
-      const aocPos = add(sO, scale(norm(sub(sc.toSvg(rayPt(O, (180 + angB) * 0.5, 1)), sO)), 52));
-      const bodPos = add(sO, scale(norm(sub(sc.toSvg(rayPt(O, angC * 0.5, 1)), sO)), 67));
-      const xDeg = Math.abs(angB - angC);
-      const xRad = xDeg < 22 ? 54 : 36;
+      const rX = 30;
+      const rBod = 54;
+      const rAoc = 78;
       return sc.svg(
         sc.line(A, D, { extendPx: 14, color: PALETTE.line }) +
           sc.segment(O, B) +
           sc.segment(O, C) +
-          sc.angleArc(A, O, C, '', { radiusPx: 38, color: PALETTE.accent }) +
-          svgText(aocPos.x, aocPos.y, d.aocLabel || `${a}°`, { color: PALETTE.accent, size: 11.5 }) +
-          sc.angleArc(B, O, D, '', { radiusPx: 52, color: PALETTE.amber }) +
-          svgText(bodPos.x, bodPos.y, d.bodLabel || `${b}°`, { color: PALETTE.amber, size: 11.5 }) +
-          sc.angleArc(B, O, C, d.xLabel || 'x', { radiusPx: xRad, color: PALETTE.green, labelOffsetPx: 14 }) +
+          sc.angleArc(B, O, C, d.xLabel || 'x', { radiusPx: rX, color: PALETTE.green, labelOffsetPx: 12 }) +
+          sc.angleArc(B, O, D, d.bodLabel || `${b}°`, { radiusPx: rBod, color: PALETTE.amber, labelOffsetPx: 13 }) +
+          sc.angleArc(A, O, C, d.aocLabel || `${a}°`, { radiusPx: rAoc, color: PALETTE.accent, labelOffsetPx: 13 }) +
           sc.point(O) +
           sc.vertexLabel(O, 'O', pt(0, 4), 14) +
           sc.vertexLabel(A, 'A', pt(A.x, A.y + 3), 13) +
@@ -2197,18 +2193,63 @@
   register('pdf2_circ_poncelet_pitot', (d = {}) => {
     if (d.mode === 'pitot') {
       const O = pt(0, 0);
-      const R = 1;
-      const degs = [12, 100, 196, 274];
-      const tangs = degs.map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const T = pt(Math.cos(rad), Math.sin(rad));
+      const parseSide = (lbl, fallback) => {
+        const m = String(lbl || '').trim().match(/^(\d+(?:\.\d+)?)$/);
+        const v = m ? Number(m[1]) : NaN;
+        return Number.isFinite(v) && v > 0 ? v : fallback;
+      };
+      let bcLen = parseSide(d.bcLabel, 13);
+      let cdLen = parseSide(d.cdLabel, 17);
+      let daLen = parseSide(d.daLabel, 8);
+      let abLen = bcLen + daLen - cdLen;
+      if (!Number.isFinite(abLen) || abLen <= 0.5) {
+        abLen = 4;
+        daLen = 8;
+        bcLen = 13;
+        cdLen = 17;
+      }
+
+      // Calcular segmentos tangentes exactos tA, tB, tC, tD > 0 y radio inscrito R
+      const tALo = Math.max(0.25, abLen - bcLen + 0.25);
+      const tAHi = Math.min(abLen, daLen) - 0.25;
+      const tA = tALo < tAHi ? tALo + 0.42 * (tAHi - tALo) : Math.max(0.5, Math.min(abLen, daLen) * 0.45);
+      const tB = Math.max(0.3, abLen - tA);
+      const tD = Math.max(0.3, daLen - tA);
+      const tC = Math.max(0.3, bcLen - tB);
+
+      let loR = 1e-4;
+      let hiR = (abLen + bcLen + cdLen + daLen) * 2;
+      for (let iter = 0; iter < 40; iter++) {
+        const midR = (loR + hiR) / 2;
+        const sumAng =
+          Math.atan(tA / midR) + Math.atan(tB / midR) + Math.atan(tC / midR) + Math.atan(tD / midR);
+        if (sumAng > Math.PI) loR = midR;
+        else hiR = midR;
+      }
+      const R = (loR + hiR) / 2;
+      const aA = 2 * Math.atan(tA / R);
+      const aB = 2 * Math.atan(tB / R);
+      const aD = 2 * Math.atan(tD / R);
+
+      // Lado CD horizontal en la base (-PI/2); recorrido horario A -> B -> C -> D
+      const thCD = -Math.PI / 2;
+      const thDA = thCD - aD;
+      const thAB = thDA - aA;
+      const thBC = thAB - aB;
+      const tangLine = (rad) => {
+        const T = pt(R * Math.cos(rad), R * Math.sin(rad));
         const dir = pt(-Math.sin(rad), Math.cos(rad));
         return [T, add(T, dir)];
-      });
-      const A = intersectLines(tangs[1][0], tangs[1][1], tangs[2][0], tangs[2][1]);
-      const B = intersectLines(tangs[0][0], tangs[0][1], tangs[1][0], tangs[1][1]);
-      const C = intersectLines(tangs[3][0], tangs[3][1], tangs[0][0], tangs[0][1]);
-      const D = intersectLines(tangs[2][0], tangs[2][1], tangs[3][0], tangs[3][1]);
+      };
+      const lAB = tangLine(thAB);
+      const lBC = tangLine(thBC);
+      const lCD = tangLine(thCD);
+      const lDA = tangLine(thDA);
+
+      const A = intersectLines(lDA[0], lDA[1], lAB[0], lAB[1]);
+      const B = intersectLines(lAB[0], lAB[1], lBC[0], lBC[1]);
+      const C = intersectLines(lBC[0], lBC[1], lCD[0], lCD[1]);
+      const D = intersectLines(lCD[0], lCD[1], lDA[0], lDA[1]);
 
       const sc = createScene([A, B, C, D], { circles: [{ c: O, r: R }], pad: 38 });
       const outSide = (P, Q) => {
@@ -2665,15 +2706,43 @@
       const A = pt(0, b);
       const M = mid(A, C);
       const G = pt(a / 3, b / 3);
+      const nWorld = norm(pt(b, a));
 
-      const sc = createScene([A, B, C], { pad: 36 });
+      const sc = createScene(
+        [A, B, C, add(M, scale(nWorld, 2.8)), add(A, scale(nWorld, 2.0)), add(C, scale(nWorld, 2.0))],
+        { pad: 34 }
+      );
+      const sA = sc.toSvg(A);
+      const sB = sc.toSvg(B);
+      const sC = sc.toSvg(C);
+      const uAC = norm(sub(sC, sA));
+      let nOut = perp(uAC);
+      if (dot(nOut, sub(mid(sA, sC), sB)) < 0) nOut = scale(nOut, -1);
+
+      const gapPx = 8;
+      const dimOff = 28;
+      const extPx = 4;
+      const aExt1 = add(sA, scale(nOut, gapPx));
+      const aExt2 = add(sA, scale(nOut, dimOff + extPx));
+      const cExt1 = add(sC, scale(nOut, gapPx));
+      const cExt2 = add(sC, scale(nOut, dimOff + extPx));
+      const dA = add(sA, scale(nOut, dimOff));
+      const dC = add(sC, scale(nOut, dimOff));
+      const acLblPos = add(mid(dA, dC), scale(nOut, 12));
+
+      const acDim =
+        `<line x1="${f(aExt1.x)}" y1="${f(aExt1.y)}" x2="${f(aExt2.x)}" y2="${f(aExt2.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+        `<line x1="${f(cExt1.x)}" y1="${f(cExt1.y)}" x2="${f(cExt2.x)}" y2="${f(cExt2.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
+        `<line x1="${f(dA.x)}" y1="${f(dA.y)}" x2="${f(dC.x)}" y2="${f(dC.y)}" stroke="${PALETTE.amber}" stroke-width="1.5" stroke-dasharray="4 3"/>` +
+        svgText(acLblPos.x, acLblPos.y, d.acLabel || 'AC', { color: PALETTE.amber, size: 11.5, weight: '700' });
+
       const body =
         sc.polygon([A, B, C], { fill: 'none', stroke: PALETTE.line }) +
         sc.rightAngle(A, B, C, 9) +
         sc.segment(B, M, { color: PALETTE.accent }) +
         sc.tickMark(A, M, 1) +
         sc.tickMark(M, C, 1) +
-        sc.segmentLabel(lerp(A, M, 0.55), A, d.acLabel || 'AC', -1, 16, { color: PALETTE.amber }) +
+        acDim +
         sc.segmentLabel(B, G, d.bgLabel || 'BG', 1, 14, { color: PALETTE.green }) +
         sc.point(A) +
         sc.point(B) +
@@ -2683,7 +2752,7 @@
         sc.vertexLabel(A, 'A', C, 14) +
         sc.vertexLabel(B, 'B', M, 14) +
         sc.vertexLabel(C, 'C', A, 14) +
-        sc.vertexLabel(M, 'M', B, 14) +
+        sc.vertexLabel(M, 'M', B, 12) +
         sc.vertexLabel(G, 'G', C, 13);
 
       return sc.svg(body, 'Triángulo rectángulo ABC con mediana BM y baricentro G');
@@ -3568,31 +3637,32 @@
     const n = Math.max(1, num(d.n, 9));
     const r = Math.sqrt(m * n);
     const L = m + n;
-    const dx = Math.abs(n - m);
+    // dx = m - n: si m < n (ej. AT=2, TB=18), A es obtuso y B es agudo, con AT = m y TB = n exactos
+    const dx = m - n;
     const A = pt(0, 0);
     const D = pt(L, 0);
     const B = pt(dx, 2 * r);
     const C = pt(dx + L, 2 * r);
     const O = mid(A, C);
     const T = footOfPerp(O, A, B);
-    const M = pt(O.x, 0);
-    const N = pt(O.x, 2 * r);
+    const maxRightX = Math.max(D.x, C.x);
 
-    const sc = createScene([A, B, C, D, pt(dx + L + r * 0.9, 0)], { pad: 36 });
-    const sC = sc.toSvg(C), sD = sc.toSvg(D), sO = sc.toSvg(O), sT = sc.toSvg(T);
+    const sc = createScene([A, B, C, D, pt(maxRightX + r * 0.9, 0)], { pad: 36 });
+    const sA = sc.toSvg(A), sB = sc.toSvg(B), sC = sc.toSvg(C), sD = sc.toSvg(D), sO = sc.toSvg(O);
     const hX = Math.max(sC.x, sD.x) + 14;
-    const tAway = add(T, sub(T, add(O, scale(sub(A, B), 0.35))));
+    const abNormal = perp(norm(sub(sB, sA)));
+    const abOutSide = dot(abNormal, sub(mid(sA, sB), sO)) >= 0 ? 1 : -1;
     const body =
       sc.polygon([A, B, C, D], { fill: 'none', stroke: PALETTE.line }) +
       sc.circle(O, r, { stroke: PALETTE.accent }) +
       sc.segment(O, T, { color: PALETTE.amber }) +
-      sc.rightAngle(A, T, O, 8) +
+      sc.rightAngle(B, T, O, 8) +
       `<line x1="${f(sC.x + 2)}" y1="${f(sC.y)}" x2="${f(hX + 4)}" y2="${f(sC.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
       `<line x1="${f(sD.x + 2)}" y1="${f(sD.y)}" x2="${f(hX + 4)}" y2="${f(sD.y)}" stroke="${PALETTE.aux}" stroke-width="1" stroke-dasharray="3 3"/>` +
       `<line x1="${f(hX)}" y1="${f(sC.y)}" x2="${f(hX)}" y2="${f(sD.y)}" stroke="${PALETTE.green}" stroke-width="1.6" stroke-dasharray="4 3"/>` +
       svgText(hX + 12, (sC.y + sD.y) / 2, d.xLabel || 'x', { color: PALETTE.green, size: 11.5, weight: '700' }) +
-      sc.segmentLabel(lerp(A, T, 0.35), T, d.mLabel || `${m}`, -1, 28, { color: PALETTE.line }) +
-      sc.segmentLabel(T, lerp(T, B, 0.7), d.nLabel || `${n}`, -1, 28, { color: PALETTE.amber }) +
+      sc.segmentLabel(A, T, d.mLabel || `${m}`, abOutSide, 14, { color: PALETTE.line }) +
+      sc.segmentLabel(T, B, d.nLabel || `${n}`, abOutSide, 14, { color: PALETTE.amber }) +
       sc.point(A) +
       sc.point(B) +
       sc.point(C) +
@@ -3600,11 +3670,11 @@
       sc.point(O) +
       sc.point(T) +
       sc.vertexLabel(A, 'A', C, 14) +
-      sc.vertexLabel(B, 'B', pt(B.x - 1, B.y - 0.5), 15) +
-      sc.vertexLabel(C, 'C', pt(C.x + 0.5, C.y - 1), 15) +
+      sc.vertexLabel(B, 'B', D, 14) +
+      sc.vertexLabel(C, 'C', A, 14) +
       sc.vertexLabel(D, 'D', B, 14) +
-      sc.vertexLabel(O, 'O', pt(O.x - 1, O.y), 14) +
-      sc.vertexLabel(T, 'T', O, 12);
+      sc.vertexLabel(O, 'O', T, 13) +
+      sc.vertexLabel(T, 'T', lerp(A, O, 0.5), 13);
 
     return sc.svg(body, 'Rombo ABCD con circunferencia inscrita y punto de tangencia T');
   });
@@ -5026,7 +5096,21 @@
   register('pdf4_esp_ortoedro_piramide', (d = {}) => {
     const cam = { yawDeg: 25, pitchDeg: 21 };
     const subMode = d.subMode || 'cuad';
-    const ax = 1.4, by = 0.95, cz = 0.9;
+    const parseDim = (val, lbl, fallback) => {
+      const nVal = Number(val);
+      if (Number.isFinite(nVal) && nVal > 0) return nVal;
+      const m = String(lbl || '').match(/[\d.]+/);
+      const p = m ? Number(m[0]) : NaN;
+      return Number.isFinite(p) && p > 0 ? p : fallback;
+    };
+    const aNum = parseDim(d.a, d.aLabel, 16);
+    const bNum = parseDim(d.b, d.bLabel, 10);
+    const cNum = parseDim(d.c, d.cLabel, 18);
+    const maxDim = Math.max(aNum, bNum, cNum, 1);
+    const ax = clamp((aNum / maxDim) * 1.45, 0.75, 1.55);
+    const by = clamp((bNum / maxDim) * 1.45, 0.65, 1.35);
+    const cz = clamp((cNum / maxDim) * 1.45, 0.75, 1.55);
+
     const A3 = p3(0, 0, cz), B3 = p3(ax, 0, cz), C3 = p3(ax, by, cz), D3 = p3(0, by, cz);
     const E3 = p3(0, 0, 0), F3 = p3(ax, 0, 0), G3 = p3(ax, by, 0), H3 = p3(0, by, 0);
     const V3 = p3(0.45 * ax, 0.55 * by, cz);
@@ -5035,6 +5119,12 @@
     const A = project3D(A3, cam), B = project3D(B3, cam), C = project3D(C3, cam), D = project3D(D3, cam);
     const E = project3D(E3, cam), F = project3D(F3, cam), G = project3D(G3, cam), H = project3D(H3, cam);
     const V = project3D(V3, cam);
+
+    // Símbolo de ángulo recto en perspectiva en el vértice F sobre la base EFG
+    const raSize = Math.min(ax, by) * 0.18;
+    const raF1 = project3D(p3(ax - raSize, 0, 0), cam);
+    const raF2 = project3D(p3(ax - raSize, raSize, 0), cam);
+    const raF3 = project3D(p3(ax, raSize, 0), cam);
 
     const sc = createScene([A, B, C, D, E, F, G, H], { pad: 34 });
     let body = '';
@@ -5058,6 +5148,8 @@
     }
 
     body +=
+      sc.segment(raF1, raF2, { color: PALETTE.green, width: 1.5 }) +
+      sc.segment(raF2, raF3, { color: PALETTE.green, width: 1.5 }) +
       sc.point(V, { color: PALETTE.amber }) +
       sc.vertexLabel(V, 'V', pt(V.x, V.y - 1), 10, { color: PALETTE.amber }) +
       sc.vertexLabel(E, 'E', CTR, 13) +
