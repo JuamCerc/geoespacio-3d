@@ -1,4 +1,4 @@
-const CACHE_NAME = 'geoespacio-3d-v6';
+const CACHE_NAME = 'geoespacio-3d-v7';
 
 const APP_SHELL = [
   './',
@@ -20,6 +20,7 @@ const APP_SHELL = [
   './teoria_metricas_areas.js',
   './teoria_espacio.js',
   './teoria_aritmetica_1.js',
+  './teoria_aritmetica_2.js',
   './icon-192.png',
   './icon-512.png',
 ];

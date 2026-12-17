@@ -1,0 +1,747 @@
+/**
+ * teoria_aritmetica_2.js — Aritmética: Bloques 6 al 9
+ * 6. Divisibilidad
+ * 7. Números Primos y Estudio de Divisores
+ * 8. MCD y MCM
+ * 9. Potenciación
+ *
+ * Se registra en window.TEORIA_ARITMETICA_2 y window.ARITMETICA_FORMULAS.
+ */
+(function () {
+  'use strict';
+
+  const ARITMETICA_BLOQUE_2 = [
+    // ==================== 6. DIVISIBILIDAD ====================
+    {
+      id: 'arit-61',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Definición de divisibilidad y multiplicidad',
+      tex: 'A \\mid B \\iff B = A \\cdot k = \\overset{\\circ}{A} \\qquad (A \\in \\mathbb{Z}^+,\\; B, k \\in \\mathbb{Z})',
+      explanation: 'Un entero B es divisible por un entero positivo A (o múltiplo de A, denotado con el circulito sobre A) cuando la división B ÷ A es exacta, es decir, existe un entero k tal que B = A·k. Aquí A es divisor (o módulo) de B, y B es múltiplo de A.',
+      proof: 'Paso 1: Por el algoritmo de la división entera, B = A·k + r con 0 ≤ r < A. Paso 2: Que la división sea exacta significa r = 0, lo que equivale exactamente a B = A·k. Paso 3: En particular, 0 = A·0 es múltiplo de todo entero positivo A, y todo número es múltiplo de 1 y de sí mismo. Ejemplo: 42 = 7·6 ⇒ 7 | 42 y 42 = 7°.',
+      tips: 'Recuerda siempre que el cero es múltiplo de cualquier módulo positivo (0 = n°), pero el cero NUNCA es divisor de ningún número. Además, los múltiplos pueden ser negativos (−14 también es 7°).'
+    },
+    {
+      id: 'arit-62',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Principios fundamentales de múltiplos',
+      tex: '\\begin{aligned} \\overset{\\circ}{n} + \\overset{\\circ}{n} &= \\overset{\\circ}{n}, \\qquad \\overset{\\circ}{n} - \\overset{\\circ}{n} = \\overset{\\circ}{n} \\\\ k \\cdot \\overset{\\circ}{n} &= \\overset{\\circ}{n} \\;(k \\in \\mathbb{Z}), \\qquad (\\overset{\\circ}{n})^m = \\overset{\\circ}{n} \\;(m \\in \\mathbb{Z}^+) \\end{aligned}',
+      explanation: 'La suma, resta, multiplicación por cualquier entero k y potenciación entera positiva m de múltiplos de un mismo módulo n siempre producen nuevamente un múltiplo de n.',
+      proof: 'Paso 1: Sean A = n·p y B = n·q múltiplos de n. Paso 2: Entonces A ± B = n(p ± q) = n°, k·A = n(k·p) = n° y A^m = n·(n^(m−1)·p^m) = n°. Paso 3: Nota que el cociente de dos múltiplos de n NO necesariamente es múltiplo de n (ej. 14 ÷ 7 = 2 no es 7°). Ejemplo: 21 + 35 = 56 (7° + 7° = 7°) y 5·14 = 70 = 7°.',
+      tips: '¡Trampa clásica! La división NO cumple clausura modular: n° ÷ n° no siempre es n°. Tampoco simplifiques un factor común sin verificar antes si es coprimo con el módulo (Principio de Arquímedes).'
+    },
+    {
+      id: 'arit-63',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Residuo por defecto y por exceso en notación modular',
+      tex: 'N = \\overset{\\circ}{n} + r = \\overset{\\circ}{n} - r_e \\implies r + r_e = n \\qquad (0 < r, r_e < n)',
+      explanation: 'Cuando un entero N no es múltiplo de n, puede expresarse tanto por defecto (sobrando r) como por exceso (faltando r_e), cumpliéndose siempre que ambos residuos suman exactamente el módulo n.',
+      proof: 'Paso 1: Si N = n·q + r, sumando y restando n se obtiene N = n(q + 1) − (n − r). Paso 2: Llamando r_e = n − r se tiene N = n° − r_e con r + r_e = n. Ejemplo: 38 = 7° + 3 = 7° − 4 (verifica: 3 + 4 = 7).',
+      tips: 'Cambiar un residuo grande por su residuo por exceso negativo (por ejemplo, 7° + 6 = 7° − 1) simplifica enormemente potencias y productos modulares porque (−1)^k es trivial de calcular.'
+    },
+    {
+      id: 'arit-64',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de divisibilidad por 2^k y 5^k',
+      tex: '\\begin{aligned} \\overline{abcd} &= \\overset{\\circ}{2} \\iff d = \\overset{\\circ}{2}, & \\overline{abcd} &= \\overset{\\circ}{4} \\iff \\overline{cd} = \\overset{\\circ}{4}, & \\overline{abcd} &= \\overset{\\circ}{8} \\iff \\overline{bcd} = \\overset{\\circ}{8} \\\\ \\overline{abcd} &= \\overset{\\circ}{5} \\iff d \\in \\{0, 5\\}, & \\overline{abcd} &= \\overset{\\circ}{25} \\iff \\overline{cd} = \\overset{\\circ}{25}, & \\overline{abcd} &= \\overset{\\circ}{125} \\iff \\overline{bcd} = \\overset{\\circ}{125} \\end{aligned}',
+      explanation: 'Para determinar si un numeral es divisible por 2^k o 5^k (y hallar su residuo exacto), basta analizar el bloque formado por sus últimas k cifras de la derecha.',
+      proof: 'Paso 1: Como 10^k = 2^k · 5^k, toda potencia 10^k es múltiplo tanto de 2^k como de 5^k. Paso 2: Al separar un numeral como N = M·10^k + (últimas k cifras), el primer sumando se anula módulo 2^k y 5^k, dejando solo el bloque final. Ejemplo: en 73 416, para ver si es 8° basta revisar 416 = 8·52 = 8° (o con pesos 4·4 + 2·1 + 1·6 = 24 = 8°).',
+      tips: 'Atajo para 4 y 8: en lugar de dividir las últimas 2 o 3 cifras, usa los pesos (2, 1) para módulo 4 (2c + d = 4°) y los pesos (4, 2, 1) para módulo 8 (4b + 2c + d = 8°).'
+    },
+    {
+      id: 'arit-65',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de divisibilidad por 3 y por 9',
+      tex: '\\overline{abcd} = \\overset{\\circ}{3} + (a + b + c + d) \\\\ \\overline{abcd} = \\overset{\\circ}{9} + (a + b + c + d)',
+      explanation: 'Todo numeral en base 10 deja el mismo residuo al dividirse entre 3 (o entre 9) que la suma de sus cifras. En particular, es divisible por 3 o por 9 si y solo si la suma de sus cifras lo es.',
+      proof: 'Paso 1: Toda potencia de 10 cumple 10^k = (9 + 1)^k = 9° + 1 (y por ende también 3° + 1). Paso 2: Al descomponer abcd = a·10³ + b·10² + c·10 + d, cada 10^k se reemplaza por 9° + 1, resultando abcd = 9° + (a + b + c + d). Ejemplo: 5 847 tiene suma 5+8+4+7 = 24 = 3° (sí es múltiplo de 3) y 24 = 9° + 6 (deja residuo 6 al dividirse entre 9).',
+      tips: 'Cuando sumes cifras módulo 9, puedes ir "tachando" cualquier cifra 9 o pares que sumen 9 (como 7 y 2, o 6 y 3) para hallar el residuo en segundos.'
+    },
+    {
+      id: 'arit-66',
+      cat: '6. Divisibilidad',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterio de divisibilidad por 11',
+      tex: '\\overline{abcde} = \\overset{\\circ}{11} + (e - d + c - b + a)',
+      explanation: 'Un numeral deja el mismo residuo módulo 11 que la suma alternada de sus cifras con signos +, −, +, −, … asignados SIEMPRE de derecha a izquierda (empezando con + en las unidades).',
+      proof: 'Paso 1: Como 10 = 11° − 1, las potencias pares cumplen 10^(2k) = 11° + 1 y las impares 10^(2k+1) = 11° − 1. Paso 2: Sustituyendo en la descomposición polinómica de abcde resulta 11° + (a − b + c − d + e). Ejemplo: para 91 828, (+8 − 2 + 8 − 1 + 9) = 22 = 11°, luego es divisible por 11.',
+      tips: 'Si te piden el RESIDUO al dividir entre 11, el signo + DEBE empezar en las unidades (derecha). Si inviertes los signos solo sirve para saber si es exacto (0), pero te dará el residuo por exceso en lugar del residuo por defecto.'
+    },
+    {
+      id: 'arit-67',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Multiplicación de módulos y Binomio de Newton modular',
+      tex: '(\\overset{\\circ}{n} + a)(\\overset{\\circ}{n} + b) = \\overset{\\circ}{n} + a \\cdot b \\\\ (\\overset{\\circ}{n} + r)^k = \\overset{\\circ}{n} + r^k, \\qquad (\\overset{\\circ}{n} - r)^k = \\begin{cases} \\overset{\\circ}{n} + r^k & (k \\text{ par}) \\\\ \\overset{\\circ}{n} - r^k & (k \\text{ impar}) \\end{cases}',
+      explanation: 'Al multiplicar factores expresados respecto a un mismo módulo n, el residuo del producto equivale al producto de los residuos. Al elevar a una potencia entera positiva k, solo se eleva el residuo r (conservando el signo según la paridad de k).',
+      proof: 'Paso 1: Expandiendo (n·p + a)(n·q + b) = n(npq + pb + qa) + ab = n° + ab. Paso 2: Por el binomio de Newton, en (n·p ± r)^k todos los términos contienen al menos un factor n excepto el último (±r)^k. Paso 3: Si el signo es negativo, (−r)^k es +r^k cuando k es par y −r^k cuando k es impar. Ejemplo: residuo de 29^50 entre 7 ⇒ 29 = 7° + 1 ⇒ (7° + 1)^50 = 7° + 1^50 = 7° + 1.',
+      tips: 'Truco de examen: antes de aplicar potencias, busca una potencia pequeña de la base que quede a distancia ±1 del módulo (por ejemplo, 2³ = 8 = 7° + 1 o 3² = 9 = 8° + 1) y descompón el exponente.'
+    },
+    {
+      id: 'arit-68',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Principio de Arquímedes (cancelación en módulos)',
+      tex: 'A \\cdot B = \\overset{\\circ}{n} \\;\\land\\; \\operatorname{MCD}(A, n) = 1 \\implies B = \\overset{\\circ}{n}',
+      explanation: 'Si el producto de dos enteros A y B es múltiplo de n, y uno de los factores (A) no comparte ningún divisor primo con n (son PESI), entonces obligatoriamente el otro factor B es múltiplo de n.',
+      proof: 'Paso 1: En la descomposición en primos, todos los factores primos de n deben aparecer en A·B. Paso 2: Como MCD(A, n) = 1, ninguno de los factores primos de n está en A, por lo que necesariamente todos deben estar en B; es decir, n | B. Ejemplo: si 7x = 12°, como MCD(7, 12) = 1, concluimos directamente que x = 12°.',
+      tips: 'Si MCD(A, n) = d > 1 (NO son PESI), divide primero ambos lados (el coeficiente A y el módulo n) entre d: por ejemplo, 6x = 15° ⇒ divide entre 3 ⇒ 2x = 5° ⇒ x = 5°.'
+    },
+    {
+      id: 'arit-69',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Múltiplo común simultáneo (igual residuo)',
+      tex: '\\left. \\begin{aligned} N &= \\overset{\\circ}{a} \\pm r \\\\ N &= \\overset{\\circ}{b} \\pm r \\end{aligned} \\right\\} \\implies N = \\overset{\\circ}{\\operatorname{MCM}(a, b)} \\pm r',
+      explanation: 'Si un número N deja el mismo residuo r (ambos por defecto o ambos por exceso) al dividirse entre a y entre b, entonces deja ese mismo residuo r al dividirse entre el mínimo común múltiplo de a y b.',
+      proof: 'Paso 1: De N = a° ± r y N = b° ± r se despeja N ∓ r = a° y N ∓ r = b°. Paso 2: Como (N ∓ r) es múltiplo común de a y b, necesariamente es múltiplo de MCM(a, b), de donde N = MCM(a, b)° ± r. Ejemplo: si N = 6° + 2 y N = 8° + 2, entonces N = MCM(6, 8)° + 2 = 24° + 2 (valores: 2, 26, 50, …).',
+      tips: 'Si los residuos por defecto NO coinciden (por ejemplo, N = 5° + 3 y N = 7° + 5), pásalos a exceso: 5° − 2 y 7° − 2 ⇒ ahora sí coinciden y resulta N = 35° − 2 = 35° + 33.'
+    },
+    {
+      id: 'arit-70',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterio de divisibilidad por 7',
+      tex: '\\overline{abcdef} = \\overset{\\circ}{7} + (f + 3e + 2d - c - 3b - 2a)',
+      explanation: 'Para hallar el residuo o verificar divisibilidad por 7, se multiplican las cifras de derecha a izquierda por el ciclo periódico de pesos (1, 3, 2, −1, −3, −2) y se suman algebraicamente.',
+      proof: 'Paso 1: Calculando los restos de las potencias de 10 módulo 7: 10⁰ ≡ 1, 10¹ ≡ 3, 10² ≡ 2, 10³ ≡ 6 ≡ −1, 10⁴ ≡ −3, 10⁵ ≡ −2, y desde 10⁶ ≡ 1 el ciclo de longitud 6 se repite. Paso 2: Reemplazando cada 10^k por su peso en la descomposición polinómica se obtiene la suma ponderada. Ejemplo: en 34 153, (+3·1 + 5·3 + 1·2 − 4·1 − 3·3) = 3 + 15 + 2 − 4 − 9 = 7 = 7° ⇒ divisible por 7.',
+      tips: 'Memoriza el bloque "1, 3, 2" con signo (+) para las primeras tres cifras de la derecha y el mismo bloque "1, 3, 2" con signo (−) para las tres siguientes, alternando cada trío.'
+    },
+    {
+      id: 'arit-71',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterio de divisibilidad por 13',
+      tex: '\\overline{abcdef} = \\overset{\\circ}{13} + (f - 3e - 4d - c + 3b + 4a)',
+      explanation: 'Un numeral es divisible por 13 (y conserva su residuo exacto) al multiplicar sus cifras de derecha a izquierda por el ciclo periódico de pesos (1, −3, −4, −1, 3, 4) y sumar los resultados.',
+      proof: 'Paso 1: Hallando los restos de 10^k módulo 13: 10⁰ ≡ 1, 10¹ ≡ 10 ≡ −3, 10² ≡ −30 ≡ −4, 10³ ≡ −40 ≡ −1, 10⁴ ≡ 3, 10⁵ ≡ 4, y en 10⁶ ≡ 1 reinicia el ciclo. Paso 2: Al sustituir en abcdef se obtiene f − 3e − 4d − c + 3b + 4a (módulo 13). Ejemplo: para 2 912, (+2·1 − 1·3 − 9·4 − 2·1) = 2 − 3 − 36 − 2 = −39 = 13° ⇒ divisible por 13.',
+      tips: 'Fíjate en la simetría fácil de recordar: la primera cifra lleva +1, luego sigue el trío negativo (−3, −4, −1) y después el trío positivo (+3, +4, +1) alternándose.'
+    },
+    {
+      id: 'arit-72',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de divisibilidad por 33 y por 99 (bloques de 2 cifras)',
+      tex: '\\overline{abcdef} = \\overset{\\circ}{99} + (\\overline{ab} + \\overline{cd} + \\overline{ef}) \\\\ \\overline{abcdef} = \\overset{\\circ}{33} + (\\overline{ab} + \\overline{cd} + \\overline{ef})',
+      explanation: 'Se separa el numeral en bloques de dos cifras de derecha a izquierda y se suman dichos bloques: el resultado conserva exactamente el mismo residuo módulo 99 y módulo 33.',
+      proof: 'Paso 1: Como 100 = 99 + 1 = 99° + 1, toda potencia 100^k cumple 100^k = 99° + 1 (y también 33° + 1 porque 33 divide a 99). Paso 2: Descomponiendo por bloques de dos cifras: abcdef = ab·100² + cd·100 + ef = 99° + (ab + cd + ef). Ejemplo: en 41 580 → bloques 4 + 15 + 80 = 99 = 99° ⇒ es múltiplo de 99 y de 33.',
+      tips: '¡No olvides empezar a cortar los bloques de dos cifras desde la DERECHA! Si la cantidad de cifras es impar, el primer bloque izquierdo queda de una sola cifra (como el 4 en 4|15|80).'
+    },
+    {
+      id: 'arit-73',
+      cat: '6. Divisibilidad',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de divisibilidad compuestos (6, 12, 15, 18, 36, 45, 72)',
+      tex: '\\begin{aligned} \\overset{\\circ}{6} &\\iff \\overset{\\circ}{2} \\land \\overset{\\circ}{3}, & \\overset{\\circ}{12} &\\iff \\overset{\\circ}{4} \\land \\overset{\\circ}{3}, & \\overset{\\circ}{15} &\\iff \\overset{\\circ}{3} \\land \\overset{\\circ}{5} \\\\ \\overset{\\circ}{18} &\\iff \\overset{\\circ}{2} \\land \\overset{\\circ}{9}, & \\overset{\\circ}{36} &\\iff \\overset{\\circ}{4} \\land \\overset{\\circ}{9}, & \\overset{\\circ}{45} &\\iff \\overset{\\circ}{5} \\land \\overset{\\circ}{9}, \\quad \\overset{\\circ}{72} \\iff \\overset{\\circ}{8} \\land \\overset{\\circ}{9} \\end{aligned}',
+      explanation: 'Para verificar divisibilidad por un módulo compuesto M, se descompone M en dos factores primos entre sí (PESI) cuyos criterios simples conocemos y se exige que se cumplan ambos a la vez.',
+      proof: 'Paso 1: Si M = a·b con MCD(a, b) = 1, entonces MCM(a, b) = a·b = M. Paso 2: Por el teorema del múltiplo común, un número es múltiplo de a y de b simultáneamente si y solo si es múltiplo de MCM(a, b) = M. Ejemplo: para que 4a2b sea 45°, primero debe ser 5° (b ∈ {0, 5}) y luego 9° (4+a+2+b = 9°): si b=0 ⇒ a=3; si b=5 ⇒ a=7.',
+      tips: 'Orden ganador en problemas de hallar cifras desconocidas: aplica PRIMERO el criterio que fija las últimas cifras (2, 4, 5, 8 o 25) y al FINAL el criterio de suma de cifras (3, 9 u 11). Y NUNCA descompongas en factores no PESI (ej. 12 ≠ "2° y 6°").'
+    },
+    {
+      id: 'arit-74',
+      cat: '6. Divisibilidad',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Restos potenciales y gaussiano (periodicidad modular)',
+      tex: 'b^k = \\overset{\\circ}{m} + r_k \\;(k = 0, 1, 2, \\dots) \\\\ \\operatorname{MCD}(b, m) = 1 \\implies g = \\min\\{k \\ge 1 : b^k = \\overset{\\circ}{m} + 1\\} \\implies b^{q \\cdot g + t} = \\overset{\\circ}{m} + r_t',
+      explanation: 'Los restos potenciales son los residuos r_k que dejan las potencias sucesivas b⁰, b¹, b², … al dividirse entre un módulo m. Cuando b y m son PESI, los restos se repiten periódicamente cada g pasos, donde g se llama gaussiano (orden multiplicativo de b módulo m).',
+      proof: 'Paso 1: Al haber solo m residuos posibles, la secuencia de restos debe repetirse eventualmente; si MCD(b, m) = 1, la repetición vuelve exactamente a r₀ = 1 en el primer exponente g ≥ 1 tal que b^g = m° + 1. Paso 2: Escribiendo cualquier exponente k = q·g + t, se tiene b^k = (b^g)^q · b^t = (m° + 1)^q · b^t = m° + r_t. Ejemplo: potencias de 2 módulo 7 dan restos 1, 2, 4, 1, 2, 4… (gaussiano g = 3); como 100 = 3° + 1, 2^100 ≡ 2¹ = 2 (mód 7).',
+      tips: 'El gaussiano g siempre es divisor de φ(m) (y si m es primo p, g divide a p − 1). Si b y m NO son PESI, puede haber un anteperíodo inicial antes de entrar al ciclo (o hacerse 0 desde cierto exponente).'
+    },
+    {
+      id: 'arit-75',
+      cat: '6. Divisibilidad',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de divisibilidad en base n',
+      tex: '\\begin{aligned} \\overline{abcd}_{(n)} &= \\overset{\\circ}{(n - 1)} + (a + b + c + d) \\\\ \\overline{abcd}_{(n)} &= \\overset{\\circ}{(n + 1)} + (d - c + b - a) \\\\ \\overline{abcd}_{(n)} &= \\overset{\\circ}{n} + d, \\qquad \\overline{abcd}_{(n)} = \\overset{\\circ}{n^2} + \\overline{cd}_{(n)} \\end{aligned}',
+      explanation: 'Generaliza los criterios del 9, del 11 y de las potencias de 10 a cualquier sistema de numeración de base n ≥ 2: el módulo (n − 1) equivale a la suma de cifras y el módulo (n + 1) a la suma alternada de derecha a izquierda.',
+      proof: 'Paso 1: Como n = (n − 1)° + 1, toda potencia n^k deja resto 1 módulo (n − 1), reproduciendo el criterio de suma de cifras. Paso 2: Como n = (n + 1)° − 1, las potencias pares dejan +1 y las impares −1, reproduciendo el criterio alternado del 11. Paso 3: Para n^k, todas las potencias superiores son múltiplos de n^k y solo quedan las últimas k cifras. Ejemplo: 354_(7) módulo 6 (que es 7 − 1) deja resto 3 + 5 + 4 = 12 = 6° ⇒ es divisible por 6.',
+      tips: 'Apenas veas un numeral en base n junto a un divisor igual a (n − 1) o (n + 1) —o un divisor de estos—, aplica directamente el criterio en base n sin convertir a base 10.'
+    },
+    {
+      id: 'arit-76',
+      cat: '6. Divisibilidad',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Ecuación diofántica lineal: condición de existencia y reducción',
+      tex: 'a x + b y = c \\;\\text{tiene solución en } \\mathbb{Z} \\iff d = \\operatorname{MCD}(a, b) \\mid c',
+      explanation: 'Determina si una ecuación lineal con dos incógnitas enteras (x, y) y coeficientes enteros (a, b, c) admite soluciones enteras. Si d divide a c, se divide toda la ecuación entre d para trabajar con coeficientes PESI.',
+      proof: 'Paso 1: Como d = MCD(a, b) divide a a y a b, divide a cualquier combinación lineal ax + by; por tanto, si existe solución entera, necesariamente d | c. Paso 2: Recíprocamente, por la identidad de Bézout existen enteros u, v tales que au + bv = d; multiplicando por (c/d) se obtiene la solución particular x₀ = u(c/d), y₀ = v(c/d). Ejemplo: 6x + 9y = 20 NO tiene solución entera porque MCD(6, 9) = 3 no divide a 20; en cambio 6x + 9y = 21 sí tiene (se reduce a 2x + 3y = 7).',
+      tips: 'Para hallar rápido una solución particular (x₀, y₀) tras reducir por d, toma módulos respecto al coeficiente más pequeño: en 5x + 7y = 53, módulo 5 da 2y = 5° + 3 ⇒ y₀ = 4, x₀ = 5.'
+    },
+    {
+      id: 'arit-77',
+      cat: '6. Divisibilidad',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Solución general de la ecuación diofántica lineal',
+      tex: 'a x + b y = c \\;(d = \\operatorname{MCD}(a,b) \\mid c) \\implies \\begin{cases} x = x_0 + \\dfrac{b}{d} \\cdot t \\\\[6pt] y = y_0 - \\dfrac{a}{d} \\cdot t \\end{cases} \\qquad (t \\in \\mathbb{Z})',
+      explanation: 'A partir de una sola solución particular entera (x₀, y₀), genera TODAS las soluciones enteras (x, y) variando el parámetro entero t: mientras x avanza en pasos de b/d, y retrocede en pasos de a/d.',
+      proof: 'Paso 1: Restando ax + by = c y ax₀ + by₀ = c resulta a(x − x₀) = −b(y − y₀). Paso 2: Dividiendo entre d = MCD(a, b) queda a′(x − x₀) = −b′(y − y₀) con MCD(a′, b′) = 1. Paso 3: Por el Principio de Arquímedes, x − x₀ = b′·t y y − y₀ = −a′·t para algún t ∈ ℤ. Ejemplo: en 3x + 5y = 43, una solución es (x₀, y₀) = (11, 2); las demás son x = 11 + 5t, y = 2 − 3t (para positivos: t = 0 ⇒ (11, 2), t = −1 ⇒ (6, 5), t = −2 ⇒ (1, 8)).',
+      tips: 'En problemas de compras ("cuántas formas de comprar con precios a y b"), las soluciones positivas se hallan imponiendo x > 0 y y > 0 para acotar los valores enteros del parámetro t.'
+    },
+    {
+      id: 'arit-78',
+      cat: '6. Divisibilidad',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Pequeño Teorema de Fermat y Teorema de Euler',
+      tex: '\\text{Fermat (} p \\text{ primo, } p \\nmid a\\text{): } a^{p-1} = \\overset{\\circ}{p} + 1 \\\\ \\text{Euler (}\\operatorname{MCD}(a, m) = 1\\text{): } a^{\\varphi(m)} = \\overset{\\circ}{m} + 1',
+      explanation: 'Permiten reducir exponentes gigantescos en problemas de divisibilidad cuando la base a y el módulo son primos entre sí. El teorema de Euler generaliza el de Fermat usando la función indicador φ(m).',
+      proof: 'Paso 1: Al multiplicar todos los φ(m) residuos coprimos con m por a (también coprimo con m), los residuos solo se permutan entre sí módulo m. Paso 2: El producto de todos ellos coincide antes y después: a^φ(m) · P ≡ P (mód m); cancelando P (que es PESI con m) por Arquímedes queda a^φ(m) = m° + 1. Paso 3: Cuando m = p primo, φ(p) = p − 1, recuperando Fermat. Ejemplo: residuo de 3^100 entre 11 ⇒ por Fermat 3^10 = 11° + 1 ⇒ 3^100 = (3^10)^10 = 11° + 1.',
+      tips: 'Recuerda que p − 1 (o φ(m)) SIEMPRE funciona como exponente que da resto 1, aunque el gaussiano real puede ser un divisor más pequeño. Úsalo para reducir el exponente módulo (p − 1) al instante.'
+    },
+
+    // ==================== 7. NÚMEROS PRIMOS Y ESTUDIO DE DIVISORES ====================
+    {
+      id: 'arit-79',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Clasificación de los enteros positivos (ℤ⁺)',
+      tex: '\\mathbb{Z}^+ = \\underbrace{\\{1\\}}_{\\text{Unidad}} \\;\\cup\\; \\underbrace{\\{2, 3, 5, 7, 11, \\dots\\}}_{\\text{Primos (2 divisores)}} \\;\\cup\\; \\underbrace{\\{4, 6, 8, 9, 10, \\dots\\}}_{\\text{Compuestos (> 2 divisores)}} \\\\ \\text{Números simples} = \\{1\\} \\cup \\{\\text{Primos}\\}',
+      explanation: 'Divide a todos los enteros positivos en tres conjuntos disjuntos según su cantidad de divisores positivos: la unidad (1 divisor), los números primos (exactamente 2 divisores: 1 y sí mismos) y los números compuestos (más de 2 divisores).',
+      proof: 'Paso 1: Todo entero N > 1 tiene al menos dos divisores distintos (1 y N). Paso 2: Si no posee ningún otro divisor es primo; si posee al menos un divisor intermedio es compuesto; el número 1 queda aparte porque solo tiene un divisor. Ejemplo: 2 es el único primo par, y 2 y 3 son los únicos primos consecutivos.',
+      tips: 'Trampa clásica de preguntas de verdadero/falso: el 1 NO es primo NI compuesto, pero SÍ es un número simple. Además, todo primo mayor que 3 tiene la forma 6k ± 1 (aunque lo inverso no siempre cumple, ej. 25).'
+    },
+    {
+      id: 'arit-80',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Método',
+      supports3D: false,
+      name: 'Algoritmo para verificar si un número N es primo',
+      tex: 'N \\text{ es primo} \\iff \\text{ningún primo } p \\le \\lfloor \\sqrt{N} \\rfloor \\text{ divide a } N \\qquad (N > 1)',
+      explanation: 'Para saber si un entero N > 1 es primo no hace falta probar todos los números menores que N: basta comprobar si es divisible por alguno de los números primos menores o iguales a su raíz cuadrada entera.',
+      proof: 'Paso 1: Si N fuera compuesto, existiría una factorización N = a·b con 1 < a ≤ b < N. Paso 2: Multiplicando a ≤ b por a resulta a² ≤ a·b = N, por lo que a ≤ √N. Paso 3: Como todo factor a > 1 tiene un divisor primo p ≤ a ≤ √N, si ningún primo ≤ √N divide a N, entonces N es primo. Ejemplo: para N = 167, √167 ≈ 12,9 ⇒ probamos solo 2, 3, 5, 7 y 11; ninguno divide a 167, luego 167 es primo.',
+      tips: 'Aprende de memoria los primos menores que 50 (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47): con ellos puedes testear la primalidad de cualquier número hasta 2500.'
+    },
+    {
+      id: 'arit-81',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Números PESI y PESI 2 a 2',
+      tex: '\\begin{aligned} A \\text{ y } B \\text{ son PESI} &\\iff \\operatorname{MCD}(A, B) = 1 \\\\ \\operatorname{MCD}(n, n+1) &= 1, \\qquad \\operatorname{MCD}(2n - 1, 2n + 1) = 1 \\end{aligned}',
+      explanation: 'Dos o más números son primos entre sí (PESI o coprimos) cuando su único divisor común positivo es 1. Son PESI 2 a 2 cuando cualquier pareja elegida del grupo es PESI. Dos enteros consecutivos o dos impares consecutivos son siempre PESI.',
+      proof: 'Paso 1: Si d divide a n y a n + 1, entonces d divide a su diferencia (n + 1) − n = 1, luego d = 1. Paso 2: Si d divide a dos impares consecutivos (2n − 1) y (2n + 1), d divide a su diferencia 2; pero como ambos son impares, d no puede ser 2, así que d = 1. Ejemplo: {4, 9, 25} son PESI 2 a 2; en cambio {6, 10, 15} son PESI en conjunto (MCD = 1), pero NO son PESI 2 a 2.',
+      tips: 'No confundas "PESI" con "ser primos": 8 y 9 son ambos compuestos, pero son PESI porque MCD(8, 9) = 1. Y recuerda que PESI 2 a 2 implica PESI, pero lo recíproco no siempre se cumple.'
+    },
+    {
+      id: 'arit-82',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Teorema Fundamental de la Aritmética (Descomposición Canónica)',
+      tex: 'N = p_1^{\\alpha_1} \\cdot p_2^{\\alpha_2} \\cdots p_k^{\\alpha_k} \\qquad (p_1 < p_2 < \\dots < p_k \\text{ primos},\\; \\alpha_i \\in \\mathbb{Z}^+)',
+      explanation: 'Todo entero mayor que 1 puede expresarse de manera única (salvo el orden de los factores) como producto de potencias de números primos distintos. Esta escritura se denomina descomposición canónica (DC) y es la base de todas las fórmulas de divisores.',
+      proof: 'Paso 1 (Existencia): Si N es primo, ya es su propia DC; si es compuesto, se factoriza en dos menores y se repite el proceso hasta que todos los factores sean primos. Paso 2 (Unicidad): Por el lema de Euclides (si un primo divide a un producto, divide a algún factor), cualquier otra factorización debe contener exactamente los mismos primos con los mismos exponentes. Ejemplo: 360 = 2³ · 3² · 5¹.',
+      tips: '¡Verifica SIEMPRE que las bases sean PRIMAS y DISTINTAS antes de aplicar fórmulas! En 6² · 10³ NO puedes usar los exponentes 2 y 3: primero descompones a (2·3)²·(2·5)³ = 2⁵ · 3² · 5³.'
+    },
+    {
+      id: 'arit-83',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Cantidad de divisores de un número CD(N)',
+      tex: 'N = p_1^{\\alpha_1} \\cdot p_2^{\\alpha_2} \\cdots p_k^{\\alpha_k} \\implies \\operatorname{CD}(N) = (\\alpha_1 + 1)(\\alpha_2 + 1)\\cdots(\\alpha_k + 1)',
+      explanation: 'Calcula el número total de divisores positivos de N a partir de los exponentes α₁, α₂, …, α_k de su descomposición canónica, sumando 1 a cada exponente y multiplicando los resultados.',
+      proof: 'Paso 1: Todo divisor positivo d de N tiene la forma d = p₁^(β₁)·p₂^(β₂)·…·p_k^(β_k) con 0 ≤ β_i ≤ α_i. Paso 2: Para cada primo p_i hay exactamente (α_i + 1) elecciones posibles para su exponente β_i (desde 0 hasta α_i). Paso 3: Por el principio multiplicativo de conteo, el total de divisores es el producto (α₁ + 1)(α₂ + 1)…(α_k + 1). Ejemplo: 360 = 2³·3²·5¹ ⇒ CD(360) = (3+1)(2+1)(1+1) = 4·3·2 = 24 divisores.',
+      tips: 'Si un problema dice que N tiene una cantidad PRIMA de divisores (por ejemplo 7 divisores), N necesariamente es una potencia de un solo primo: N = p⁶.'
+    },
+    {
+      id: 'arit-84',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 1,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Divisores primos, compuestos, simples y propios',
+      tex: '\\operatorname{CD}(N) = \\operatorname{CD}_{\\text{primos}} + \\operatorname{CD}_{\\text{compuestos}} + 1 \\\\ \\operatorname{CD}_{\\text{simples}} = \\operatorname{CD}_{\\text{primos}} + 1, \\qquad \\operatorname{CD}_{\\text{propios}} = \\operatorname{CD}(N) - 1',
+      explanation: 'Clasifica los divisores positivos de N: la unidad (1), los divisores primos (que son exactamente k, la cantidad de bases primas en la DC) y los divisores compuestos. Los divisores simples incluyen al 1 y a los primos; los propios son todos excepto el mismo N.',
+      proof: 'Paso 1: Todo divisor positivo de N pertenece a una sola categoría de ℤ⁺: o es 1, o es primo, o es compuesto, de donde CD(N) = 1 + CD_primos + CD_compuestos. Paso 2: Como los simples agrupan a {1} y los primos, CD_simples = CD_primos + 1. Paso 3: Los divisores propios excluyen únicamente al propio N, luego son CD(N) − 1. Ejemplo: para 360 = 2³·3²·5¹ (CD = 24): CD_primos = 3, CD_simples = 4, CD_compuestos = 24 − 4 = 20, CD_propios = 23.',
+      tips: 'Lee con extremo cuidado si el enunciado pide "divisores compuestos" (resta k + 1), "divisores simples" (k + 1) o "divisores propios" (resta 1). Confundir "compuestos" con "propios" es un clásico error de examen.'
+    },
+    {
+      id: 'arit-85',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Conteo de divisores múltiplos de m y no múltiplos de m',
+      tex: 'm \\mid N \\implies \\operatorname{CD}_{\\overset{\\circ}{m}}(N) = \\operatorname{CD}\\!\\left(\\frac{N}{m}\\right) \\\\ \\operatorname{CD}_{\\text{no } \\overset{\\circ}{m}}(N) = \\operatorname{CD}(N) - \\operatorname{CD}\\!\\left(\\frac{N}{m}\\right)',
+      explanation: 'Cuenta cuántos divisores positivos de N son múltiplos de un divisor m (factorizando m fuera de N y contando los divisores del cociente N/m) y cuántos NO son múltiplos de m (por complemento).',
+      proof: 'Paso 1: Todo divisor d de N que sea múltiplo de m se escribe de forma única como d = m·q. Paso 2: Que m·q divida a N equivale exactamente a que q divida a N/m, por lo que hay tantos divisores múltiplos de m como divisores tiene N/m. Paso 3: Por complemento, los que no son múltiplos de m son CD(N) − CD(N/m). Ejemplo: en 360 = 2³·3²·5, los divisores múltiplos de 6 (= 2·3) se cuentan en 360/6 = 2²·3¹·5¹ ⇒ (2+1)(1+1)(1+1) = 12 divisores.',
+      tips: 'Si te piden divisores múltiplos de a pero NO de b (por ejemplo, múltiplos de 2 pero no de 3), factoriza 2 y elimina por completo el factor 3 de la descomposición canónica antes de aplicar CD.'
+    },
+    {
+      id: 'arit-86',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Suma de divisores de un número SD(N)',
+      tex: '\\operatorname{SD}(N) = \\left(\\frac{p_1^{\\alpha_1 + 1} - 1}{p_1 - 1}\\right) \\left(\\frac{p_2^{\\alpha_2 + 1} - 1}{p_2 - 1}\\right) \\cdots \\left(\\frac{p_k^{\\alpha_k + 1} - 1}{p_k - 1}\\right)',
+      explanation: 'Calcula la suma de todos los divisores positivos de N directamente desde su descomposición canónica, sin necesidad de listarlos uno por uno.',
+      proof: 'Paso 1: Al expandir el producto (1 + p₁ + … + p₁^α₁)(1 + p₂ + … + p₂^α₂)…(1 + p_k + … + p_k^α_k), cada término generado es exactamente un divisor único de N. Paso 2: Cada paréntesis es una progresión geométrica finita de razón p_i y (α_i + 1) términos, cuya suma vale (p_i^(α_i+1) − 1)/(p_i − 1). Ejemplo: para 72 = 2³·3², SD(72) = [(2⁴−1)/(2−1)]·[(3³−1)/(3−1)] = 15·13 = 195.',
+      tips: 'Si el exponente es 1 (p¹), la fracción se simplifica directamente a (p + 1), y si es 2 (p²), a (1 + p + p²). Y recuerda: para la suma de divisores múltiplos de m, calcula m · SD(N/m).'
+    },
+    {
+      id: 'arit-87',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Suma de inversas de los divisores SID(N)',
+      tex: '\\operatorname{SID}(N) = \\sum_{d \\mid N} \\frac{1}{d} = \\frac{\\operatorname{SD}(N)}{N}',
+      explanation: 'La suma de los recíprocos (inversas) de todos los divisores positivos de N es igual a la suma de sus divisores dividida entre el mismo número N.',
+      proof: 'Paso 1: Al sumar las fracciones 1/d sobre todos los divisores d de N, el denominador común es N. Paso 2: Cada término 1/d se amplifica como (N/d)/N; cuando d recorre todos los divisores de N, el cociente complementario N/d también recorre exactamente todos los divisores de N. Paso 3: Por tanto Σ(1/d) = [Σ(N/d)] / N = SD(N)/N. Ejemplo: para N = 12 (divisores 1, 2, 3, 4, 6, 12; SD = 28), SID(12) = 28/12 = 7/3.',
+      tips: 'Observa que en SID(N) = SD(N)/N, el resultado no cambia si multiplicas por un factor común; además, si N es un número perfecto (SD(N) = 2N), entonces SID(N) siempre vale exactamente 2.'
+    },
+    {
+      id: 'arit-88',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Producto de los divisores de un número PD(N)',
+      tex: '\\operatorname{PD}(N) = \\sqrt{N^{\\operatorname{CD}(N)}} = N^{\\operatorname{CD}(N)/2}',
+      explanation: 'Determina el producto de todos los divisores positivos de N en función del propio número N y su cantidad total de divisores CD(N).',
+      proof: 'Paso 1: Ordenando los divisores de menor a mayor (d₁, d₂, …, d_m) y multiplicando PD(N) por sí mismo en orden inverso, cada pareja equidistante cumple d_i · d_{m+1−i} = N. Paso 2: Como hay m = CD(N) parejas, se obtiene [PD(N)]² = N^CD(N). Paso 3: Extrayendo raíz cuadrada positiva resulta PD(N) = √(N^CD(N)). Ejemplo: para N = 12 (CD = 6), PD(12) = √(12⁶) = 12³ = 1728.',
+      tips: 'Si N es un cuadrado perfecto (N = K²), CD(N) es impar, pero la raíz sigue siendo entera porque √((K²)^CD) = K^CD.'
+    },
+    {
+      id: 'arit-89',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Números perfectos, abundantes y defectivos',
+      tex: '\\begin{aligned} \\text{Perfecto: } & \\operatorname{SD}(N) = 2N \\quad (\\text{ej. } 6, 28, 496) \\\\ \\text{Abundante: } & \\operatorname{SD}(N) > 2N, \\qquad \\text{Defectivo: } \\operatorname{SD}(N) < 2N \\end{aligned}',
+      explanation: 'Compara a N con la suma de sus divisores propios SD(N) − N: es perfecto si coincide con N (es decir, SD(N) = 2N), abundante si la suma de propios supera a N y defectivo si es menor.',
+      proof: 'Paso 1: La suma de los divisores propios es SD_propios(N) = SD(N) − N. Paso 2: Igualando SD(N) − N = N se obtiene la condición equivalente SD(N) = 2N. Paso 3: Euclides demostró que si (2^p − 1) es primo de Mersenne, entonces 2^(p−1)(2^p − 1) es perfecto. Ejemplo: para 28 = 2²·7, SD(28) = 7·8 = 56 = 2·28 (perfecto).',
+      tips: 'Todo número primo es defectivo (SD(p) = p + 1 < 2p), y el menor número abundante es 12 (SD(12) = 28 > 24).'
+    },
+    {
+      id: 'arit-90',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Indicador o función φ(N) de Euler',
+      tex: '\\varphi(N) = p_1^{\\alpha_1 - 1}(p_1 - 1) \\cdot p_2^{\\alpha_2 - 1}(p_2 - 1) \\cdots p_k^{\\alpha_k - 1}(p_k - 1) = N \\prod_{i=1}^{k} \\left(1 - \\frac{1}{p_i}\\right)',
+      explanation: 'La función φ(N) (indicador de Euler) cuenta cuántos enteros positivos menores o iguales que N son primos entre sí (PESI) con N. Es multiplicativa: si MCD(A, B) = 1, entonces φ(A·B) = φ(A)·φ(B).',
+      proof: 'Paso 1: Para una potencia de primo p^α, los únicos no-PESI con p^α entre 1 y p^α son los múltiplos de p, que son exactamente p^(α−1); restando quedan p^α − p^(α−1) = p^(α−1)(p − 1). Paso 2: Por el principio de inclusión-exclusión (o multiplicatividad), para N = Π p_i^α_i se multiplican los factores individuales, equivalente a N·Π(1 − 1/p_i). Ejemplo: φ(12) = φ(2²·3¹) = 2¹(2−1)·3⁰(3−1) = 2·2 = 4 (son 1, 5, 7 y 11).',
+      tips: 'Dos casos ultrarrápidos: si p es primo, φ(p) = p − 1; y para todo N ≥ 3, el valor de φ(N) siempre es un número PAR. También sirve para contar fracciones propias irreductibles de denominador N.'
+    },
+    {
+      id: 'arit-91',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Suma de enteros menores que N y PESI con N',
+      tex: 'S_{\\text{PESI}}(N) = \\sum_{\\substack{1 \\le x < N \\\\ \\operatorname{MCD}(x, N) = 1}} x = \\frac{N \\cdot \\varphi(N)}{2} \\qquad (N > 1)',
+      explanation: 'Calcula directamente la suma de todos los enteros positivos menores que N que son primos entre sí con N, usando únicamente N y su indicador de Euler φ(N).',
+      proof: 'Paso 1: Para cualquier x con 1 ≤ x < N, se cumple MCD(x, N) = MCD(N − x, N), de modo que x es PESI con N si y solo si (N − x) también lo es. Paso 2: Emparejando cada x con su complemento (N − x), cada pareja suma exactamente N y existen φ(N)/2 parejas. Paso 3: Por tanto la suma total es N · φ(N) / 2. Ejemplo: para N = 12, φ(12) = 4 ⇒ S_PESI(12) = 12·4/2 = 24 (verifica: 1 + 5 + 7 + 11 = 24).',
+      tips: 'Si te piden la suma de todas las fracciones propias irreductibles con denominador N (> 1), divide esta fórmula entre N: el resultado es simplemente φ(N)/2.'
+    },
+    {
+      id: 'arit-92',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Fórmula de Legendre (exponente de un primo en n!)',
+      tex: 'v_p(n!) = \\left\\lfloor \\frac{n}{p} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^2} \\right\\rfloor + \\left\\lfloor \\frac{n}{p^3} \\right\\rfloor + \\dots',
+      explanation: 'Halla el mayor exponente v_p(n!) con el que aparece un número primo p en la descomposición canónica de n! (factorial de n), mediante divisiones sucesivas entre p tomando solo los cocientes enteros.',
+      proof: 'Paso 1: Entre 1 y n hay ⌊n/p⌋ múltiplos de p, cada uno aporta al menos un factor p. Paso 2: Los ⌊n/p²⌋ múltiplos de p² aportan un segundo factor p adicional, los ⌊n/p³⌋ múltiplos de p³ aportan un tercero, y así hasta que p^k > n. Paso 3: En la práctica, dividir sucesivamente el cociente anterior entre p genera exactamente esos mismos términos. Ejemplo: exponente de 3 en 30! ⇒ ⌊30/3⌋ = 10, ⌊10/3⌋ = 3, ⌊3/3⌋ = 1 ⇒ 10 + 3 + 1 = 14.',
+      tips: '¡La fórmula de Legendre SOLO funciona para un número PRIMO p! Si te piden el exponente de un compuesto como 12 = 2²·3 en n!, aplica Legendre por separado a 2 y a 3 y toma el mínimo entre ⌊v₂(n!)/2⌋ y v₃(n!).'
+    },
+    {
+      id: 'arit-93',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Cantidad de ceros finales de n!',
+      tex: '\\#\\text{ceros}(n!) = v_5(n!) = \\left\\lfloor \\frac{n}{5} \\right\\rfloor + \\left\\lfloor \\frac{n}{25} \\right\\rfloor + \\left\\lfloor \\frac{n}{125} \\right\\rfloor + \\dots',
+      explanation: 'Cuenta cuántos ceros consecutivos tiene al final el factorial n! en base 10. Como cada cero equivale a un factor 10 = 2·5 y siempre hay muchos más factores 2 que factores 5, basta contar los factores 5 con Legendre.',
+      proof: 'Paso 1: La cantidad de ceros finales es el mayor exponente de 10 que divide a n!, es decir, min(v₂(n!), v₅(n!)). Paso 2: Como ⌊n/2^k⌋ ≥ ⌊n/5^k⌋ para todo k ≥ 1, siempre se cumple v₅(n!) ≤ v₂(n!). Paso 3: Luego #ceros(n!) = v₅(n!). Ejemplo: ceros finales de 100! ⇒ ⌊100/5⌋ = 20, ⌊20/5⌋ = 4 ⇒ 20 + 4 = 24 ceros.',
+      tips: 'Si te piden los ceros finales de n! en una BASE b distinta de 10, descompón b en factores primos y halla el factor limitante (por ejemplo, en base 6 = 2·3 limita el 3; en base 12 = 2²·3 compara ⌊v₂/2⌋ y v₃).'
+    },
+    {
+      id: 'arit-94',
+      cat: '7. Números Primos y Estudio de Divisores',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Formas de expresar N como producto de dos factores',
+      tex: 'N = a \\cdot b \\;(a \\le b): \\quad F(N) = \\begin{cases} \\dfrac{\\operatorname{CD}(N)}{2} & (N \\neq K^2) \\\\[6pt] \\dfrac{\\operatorname{CD}(N) + 1}{2} & (N = K^2) \\end{cases} \\\\ \\text{Con } \\operatorname{MCD}(a, b) = 1: \\quad F_{\\text{PESI}}(N) = 2^{k - 1}',
+      explanation: 'Cuenta de cuántas maneras distintas (sin importar el orden) se puede escribir un entero N como producto de dos enteros positivos a·b, y cuántas de esas parejas son primos entre sí (donde k es la cantidad de factores primos distintos de N).',
+      proof: 'Paso 1: Cada divisor a determina de forma única su pareja b = N/a; si N no es cuadrado perfecto todos los pares son distintos y se dividen entre 2. Paso 2: Si N = K², el par (K, K) se empareja consigo mismo, por lo que hay (CD(N) + 1)/2 formas. Paso 3: Para que MCD(a, b) = 1, cada potencia prima p_i^α_i debe ir completa a a o completa a b (2^k asignaciones ordenadas, 2^(k−1) sin orden). Ejemplo: 36 = 2²·3² (CD = 9, k = 2) tiene (9+1)/2 = 5 factorizaciones y 2^(2−1) = 2 factorizaciones PESI (1×36 y 4×9).',
+      tips: 'La fórmula 2^(k−1) es clave en problemas de "cuántas parejas (A, B) tienen un MCM dado" o "cuántas fracciones irreductibles cumplen a·b = N".'
+    },
+
+    // ==================== 8. MCD Y MCM ====================
+    {
+      id: 'arit-95',
+      cat: '8. MCD y MCM',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Definición de MCD y MCM (descomposición simultánea)',
+      tex: '\\begin{aligned} d &= \\operatorname{MCD}(A, B) \\iff d \\text{ es el mayor divisor común de } A \\text{ y } B \\\\ M &= \\operatorname{MCM}(A, B) \\iff M \\text{ es el menor múltiplo común positivo de } A \\text{ y } B \\\\ \\text{Divisores comunes}(A, B) &= \\text{Divisores}(\\operatorname{MCD}(A, B)) \\end{aligned}',
+      explanation: 'El MCD es el mayor entero positivo que divide exactamente a todos los números dados, y el MCM es el menor entero positivo que es múltiplo de todos ellos. En la descomposición simultánea, el MCD multiplica solo los factores comunes hasta quedar PESI, y el MCM continúa hasta llegar a todos 1.',
+      proof: 'Paso 1: Si un entero c divide a A y a B, sus factores primos aparecen en ambos con exponentes no mayores que los mínimos, luego c divide al MCD; recíprocamente todo divisor del MCD divide a A y B. Paso 2: Análogamente, todo múltiplo común de A y B es múltiplo del MCM. Ejemplo: para 24 y 36, MCD = 12 (sus 6 divisores son exactamente los 6 divisores comunes de 24 y 36) y MCM = 72.',
+      tips: 'Si te preguntan "¿cuántos divisores comunes tienen A, B y C?", nunca listes divisores por separado: calcula d = MCD(A, B, C) y halla simplemente CD(d).'
+    },
+    {
+      id: 'arit-96',
+      cat: '8. MCD y MCM',
+      level: 1,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Cálculo de MCD y MCM por descomposición canónica',
+      tex: '\\begin{aligned} A &= \\prod p_i^{\\alpha_i}, \\quad B = \\prod p_i^{\\beta_i} \\\\ \\operatorname{MCD}(A, B) &= \\prod p_i^{\\min(\\alpha_i, \\beta_i)}, \\qquad \\operatorname{MCM}(A, B) = \\prod p_i^{\\max(\\alpha_i, \\beta_i)} \\end{aligned}',
+      explanation: 'A partir de las descomposiciones canónicas (completando con exponente 0 los primos ausentes), el MCD toma los factores primos comunes con el menor exponente, y el MCM toma todos los factores primos (comunes y no comunes) con el mayor exponente.',
+      proof: 'Paso 1: Para que un primo p^e divida tanto a A como a B se requiere e ≤ α_i y e ≤ β_i, cuyo máximo valor posible es min(α_i, β_i). Paso 2: Para que p^e sea múltiplo de p^α_i y de p^β_i se requiere e ≥ α_i y e ≥ β_i, cuyo mínimo valor es max(α_i, β_i). Ejemplo: A = 2³·3²·5 y B = 2²·3⁴·7 ⇒ MCD = 2²·3² = 36 y MCM = 2³·3⁴·5·7.',
+      tips: 'En problemas donde A y B vienen ya factorizados con incógnitas en los exponentes (ej. 2^n · 3²), usa esta regla directamente y nunca expandas las potencias.'
+    },
+    {
+      id: 'arit-97',
+      cat: '8. MCD y MCM',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Casos especiales de MCD y MCM (PESI y múltiplo)',
+      tex: '\\begin{aligned} \\text{Si } A \\text{ y } B \\text{ son PESI: } & \\operatorname{MCD}(A, B) = 1, \\quad \\operatorname{MCM}(A, B) = A \\cdot B \\\\ \\text{Si } A = \\overset{\\circ}{B}: \\; & \\operatorname{MCD}(A, B) = B, \\quad \\operatorname{MCM}(A, B) = A \\end{aligned}',
+      explanation: 'Atajos inmediatos para los dos extremos posibles entre dos enteros positivos A y B: cuando no comparten factores (PESI) y cuando uno contiene exactamente al otro (A es múltiplo de B).',
+      proof: 'Paso 1: Si MCD(A, B) = 1, sus descomposiciones canónicas no tienen primos en común, por lo que el MCM toma todos los primos de ambos dando A·B. Paso 2: Si A = B·k, todo divisor de B divide a A (luego MCD = B) y A ya es múltiplo de B (luego MCM = A). Ejemplo: para 8 y 15 (PESI), MCD = 1 y MCM = 120; para 48 y 12 (48 = 12°), MCD = 12 y MCM = 48.',
+      tips: 'Esta propiedad aparece oculta cuando el problema da dos números consecutivos n y (n + 1): al ser siempre PESI, su MCD es 1 y su MCM es n(n + 1).'
+    },
+    {
+      id: 'arit-98',
+      cat: '8. MCD y MCM',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Propiedad fundamental para dos números',
+      tex: 'A \\cdot B = \\operatorname{MCD}(A, B) \\cdot \\operatorname{MCM}(A, B) \\qquad (\\text{SOLO para } 2 \\text{ números})',
+      explanation: 'Para cualesquiera dos enteros positivos A y B, el producto de ambos números siempre es igual al producto de su MCD por su MCM. Advertencia crítica: esta igualdad NO se cumple en general para 3 o más números.',
+      proof: 'Paso 1: Para cada primo p_i presente en A o B con exponentes α_i y β_i, se cumple la identidad elemental min(α_i, β_i) + max(α_i, β_i) = α_i + β_i. Paso 2: Por tanto, al multiplicar MCD(A, B)·MCM(A, B), el exponente de cada primo p_i es α_i + β_i, coincidiendo exactamente con A·B. Ejemplo: para 12 y 18, 12·18 = 216 y MCD·MCM = 6·36 = 216. Contraejemplo para 3 números: (2, 2, 2) tiene producto 8, pero MCD·MCM = 2·2 = 4 ≠ 8.',
+      tips: '¡Cuidado máximo! Nunca escribas A·B·C = MCD(A,B,C)·MCM(A,B,C). Esa trampa de examen es falsa casi siempre; para 3 o más números trabaja siempre con la descomposición canónica o paramétrica.'
+    },
+    {
+      id: 'arit-99',
+      cat: '8. MCD y MCM',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Representación paramétrica con números PESI',
+      tex: '\\operatorname{MCD}(A, B) = d \\iff \\begin{cases} A = d \\cdot p, \\quad B = d \\cdot q \\\\ \\operatorname{MCD}(p, q) = 1 \\\\ \\operatorname{MCM}(A, B) = d \\cdot p \\cdot q \\end{cases}',
+      explanation: 'Es la herramienta más poderosa para resolver ecuaciones que combinan A, B, MCD y MCM: se expresa cada número como el MCD d multiplicado por un factor propio (p y q), garantizando que p y q sean primos entre sí.',
+      proof: 'Paso 1: Como d divide a A y a B, existen enteros positivos p = A/d y q = B/d. Paso 2: Si p y q tuvieran un divisor común c > 1, entonces d·c dividiría a A y B, contradiciendo que d es el máximo; luego MCD(p, q) = 1. Paso 3: Al ser p y q PESI, MCM(dp, dq) = d·MCM(p, q) = d·p·q. Ejemplo: si MCD(A, B) = 6 y A + B = 42 ⇒ 6(p + q) = 42 ⇒ p + q = 7 con PESI ⇒ (1, 6), (2, 5), (3, 4).',
+      tips: 'Siempre que te den condiciones sobre suma, diferencia, producto o MCM junto con el MCD de dos números, sustituye de inmediato A = dp, B = dq y MCM = dpq, y al final descarta toda pareja (p, q) que NO sea PESI.'
+    },
+    {
+      id: 'arit-100',
+      cat: '8. MCD y MCM',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Homogeneidad del MCD y MCM al multiplicar o dividir por k',
+      tex: '\\begin{aligned} \\operatorname{MCD}(kA, kB) &= k \\cdot \\operatorname{MCD}(A, B), & \\operatorname{MCM}(kA, kB) &= k \\cdot \\operatorname{MCM}(A, B) \\\\ \\operatorname{MCD}\\!\\left(\\frac{A}{k}, \\frac{B}{k}\\right) &= \\frac{\\operatorname{MCD}(A, B)}{k}, & \\operatorname{MCM}\\!\\left(\\frac{A}{k}, \\frac{B}{k}\\right) &= \\frac{\\operatorname{MCM}(A, B)}{k} \\end{aligned}',
+      explanation: 'Si todos los números de un conjunto se multiplican (o se dividen exactamente) por un mismo entero positivo k, tanto su MCD como su MCM quedan multiplicados (o divididos) por ese mismo factor k.',
+      proof: 'Paso 1: Al multiplicar A y B por k, la descomposición canónica de k se suma a los exponentes de ambos números, desplazando tanto el mínimo como el máximo exponente exactamente en el exponente de k. Paso 2: Lo mismo ocurre al dividir entre un divisor común k. Ejemplo: si MCD(A, B) = 15, entonces MCD(4A, 4B) = 60 y MCD(A/3, B/3) = 5.',
+      tips: 'Muy útil cuando el enunciado dice "MCD(6A, 6B) = 42": divide entre 6 de inmediato para obtener MCD(A, B) = 7 antes de plantear el resto del problema.'
+    },
+    {
+      id: 'arit-101',
+      cat: '8. MCD y MCM',
+      level: 2,
+      kind: 'Método',
+      supports3D: false,
+      name: 'Algoritmo de Euclides (divisiones sucesivas)',
+      tex: 'A = B \\cdot q + r \\implies \\operatorname{MCD}(A, B) = \\operatorname{MCD}(B, r)',
+      explanation: 'Calcula el MCD de dos números grandes sin factorizarlos: se divide el mayor entre el menor y se reemplaza el par (A, B) por (B, r) repetidamente hasta obtener residuo 0; el último divisor utilizado es el MCD.',
+      proof: 'Paso 1: De A = B·q + r, cualquier divisor común de A y B también divide a r = A − B·q. Paso 2: Recíprocamente, cualquier divisor común de B y r divide a A = B·q + r; por tanto (A, B) y (B, r) tienen exactamente los mismos divisores comunes y el mismo MCD. Paso 3: Como los residuos disminuyen estrictamente (B > r₁ > r₂ > … ≥ 0), el proceso termina en un residuo 0. Ejemplo: MCD(84, 30) → 84 = 30·2 + 24 → 30 = 24·1 + 6 → 24 = 6·4 + 0 ⇒ MCD = 6.',
+      tips: 'También funciona con residuos por exceso (negativos en valor absoluto) para acortar pasos, aunque en problemas clásicos de admisión se asumen siempre cocientes por defecto salvo que el enunciado indique "por exceso".'
+    },
+    {
+      id: 'arit-102',
+      cat: '8. MCD y MCM',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Asociatividad de MCD y MCM para 3 o más números',
+      tex: '\\operatorname{MCD}(A, B, C) = \\operatorname{MCD}\\bigl(\\operatorname{MCD}(A, B),\\; C\\bigr) \\\\ \\operatorname{MCM}(A, B, C) = \\operatorname{MCM}\\bigl(\\operatorname{MCM}(A, B),\\; C\\bigr)',
+      explanation: 'Tanto el MCD como el MCM de tres o más números pueden calcularse agrupando de dos en dos en cualquier orden, lo que permite combinar datos parciales dados por parejas.',
+      proof: 'Paso 1: Para cada primo p_i, min(α_i, β_i, γ_i) = min(min(α_i, β_i), γ_i). Paso 2: Análogamente, max(α_i, β_i, γ_i) = max(max(α_i, β_i), γ_i). Ejemplo: si MCD(A, B) = 18 y MCD(C, D) = 24, entonces MCD(A, B, C, D) = MCD(18, 24) = 6.',
+      tips: 'Úsalo apenas veas enunciados con 4 variables agrupadas en pares como "MCD(A, B) = 24 y MCD(C, D) = 36, halle MCD(A, B, C, D)": la respuesta sale en una línea.'
+    },
+    {
+      id: 'arit-103',
+      cat: '8. MCD y MCM',
+      level: 2,
+      kind: 'Método',
+      supports3D: false,
+      name: 'Aplicaciones clásicas: cortes/bloques máximos (MCD) y ciclos/encuentros (MCM)',
+      tex: '\\begin{aligned} \\text{Medida máxima sin sobrante (cortes/baldosas): } & L = \\operatorname{MCD}(a, b, c) \\\\ \\text{Menor tiempo o tamaño de coincidencia (ciclos): } & T = \\operatorname{MCM}(t_1, t_2, t_3) \\end{aligned}',
+      explanation: 'Identifica en segundos si un problema verbal requiere MCD o MCM: repartir/cortar/embaldosar en piezas iguales lo más grandes posible sin que sobre nada usa MCD; hallar cuándo vuelven a coincidir eventos periódicos o armar un cubo mínimo con ladrillos usa MCM.',
+      proof: 'Paso 1 (MCD): Si cada pieza mide L y divide exactamente las dimensiones a, b, c sin residuo, L es divisor común; para que sea lo mayor posible (o el número de piezas sea mínimo), L = MCD(a, b, c). Paso 2 (MCM): Si el evento ocurre cada t₁, t₂, t₃ unidades, coinciden en un múltiplo común; la primera coincidencia es T = MCM(t₁, t₂, t₃). Ejemplo: 3 luces parpadean cada 4, 6 y 10 s ⇒ coinciden cada MCM(4, 6, 10) = 60 s.',
+      tips: 'Si te piden el número mínimo de bloques o losetas cuadradas para cubrir un rectángulo a × b, recuerda que la cantidad es (a/L)·(b/L) con L = MCD(a, b); y si piden postes alrededor de un terreno cerrado, es Perímetro / L.'
+    },
+    {
+      id: 'arit-104',
+      cat: '8. MCD y MCM',
+      level: 3,
+      kind: 'Método',
+      supports3D: false,
+      name: 'Reconstrucción de A y B desde los cocientes de Euclides',
+      tex: '\\begin{aligned} r_k &= 0, \\quad r_{k-1} = d = \\operatorname{MCD}(A, B) \\\\ D_i &= d_i \\cdot q_i + r_i \\quad (\\text{de derecha a izquierda}) \\end{aligned}',
+      explanation: 'Cuando el problema entrega el MCD d y la secuencia de cocientes sucesivos (q₁, q₂, …, q_k) del algoritmo de Euclides, se reconstruyen los números originales A y B operando en la tabla de derecha a izquierda.',
+      proof: 'Paso 1: El último residuo es 0 y el último divisor es d, luego el penúltimo dividendo vale d·q_k + 0 = d·q_k. Paso 2: Cada paso hacia la izquierda recupera el dividendo anterior multiplicando el divisor actual por su cociente y sumando el residuo de la derecha (D_i = d_i·q_i + r_i). Ejemplo: cocientes (2, 1, 4) y MCD = 6 → último: 6·4 + 0 = 24; anterior: 24·1 + 6 = 30; inicial: 30·2 + 24 = 84 ⇒ los números son 84 y 30.',
+      tips: 'Si no te dan d pero te dan A + B o A − B, reconstruye la tabla poniendo d = 1 (o dejando d como variable): al final obtendrás A = p·d y B = q·d y despejas d con el dato de suma o diferencia.'
+    },
+    {
+      id: 'arit-105',
+      cat: '8. MCD y MCM',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Propiedad exponencial del MCD',
+      tex: '\\operatorname{MCD}(a^m - 1,\\; a^n - 1) = a^{\\operatorname{MCD}(m, n)} - 1 \\qquad (a \\ge 2,\\; m, n \\in \\mathbb{Z}^+)',
+      explanation: 'El máximo común divisor de dos números de la forma (a^m − 1) y (a^n − 1) —por ejemplo, numerales formados solo por cifras máximas como 999…9 en base 10 o (n−1)…(n−1) en base n— es igual a a elevado al MCD de los exponentes, menos 1.',
+      proof: 'Paso 1: Si m = n·q + r, se verifica la identidad algebraica (a^m − 1) = (a^n − 1)(a^(m−n) + … + a^r) + (a^r − 1), donde 0 ≤ a^r − 1 < a^n − 1. Paso 2: Así, el algoritmo de Euclides sobre (a^m − 1, a^n − 1) replica exactamente los mismos restos que Euclides sobre los exponentes (m, n), terminando en a^MCD(m,n) − 1. Ejemplo: MCD(2^18 − 1, 2^12 − 1) = 2^MCD(18,12) − 1 = 2⁶ − 1 = 63.',
+      tips: 'Recuerda que un numeral de m cifras iguales a 9 es exactamente 10^m − 1 (y en base b, m cifras iguales a (b − 1) es b^m − 1). Si tiene m cifras iguales a c, factoriza c/(b−1) · (b^m − 1).'
+    },
+    {
+      id: 'arit-106',
+      cat: '8. MCD y MCM',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'MCD y MCM de fracciones irreductibles',
+      tex: '\\operatorname{MCD}\\!\\left(\\frac{a}{b}, \\frac{c}{d}\\right) = \\frac{\\operatorname{MCD}(a, c)}{\\operatorname{MCM}(b, d)}, \\qquad \\operatorname{MCM}\\!\\left(\\frac{a}{b}, \\frac{c}{d}\\right) = \\frac{\\operatorname{MCM}(a, c)}{\\operatorname{MCD}(b, d)}',
+      explanation: 'Permite hallar el MCD y el MCM de dos o más fracciones (previamente simplificadas a irreductibles): en el MCD se toma MCD de numeradores sobre MCM de denominadores, y en el MCM se invierte (MCM arriba, MCD abajo).',
+      proof: 'Paso 1: Llevando a/b y c/d al denominador común M = MCM(b, d) resultan (a·M/b)/M y (c·M/d)/M. Paso 2: Por homogeneidad, su MCD es MCD(a·M/b, c·M/d)/M; al ser a/b y c/d irreductibles, los factores extra M/b y M/d son coprimos y el numerador simplifica a MCD(a, c), dando MCD(a, c)/MCM(b, d). Paso 3: Con razonamiento análogo para múltiplos se obtiene MCM(a, c)/MCD(b, d). Ejemplo: para 4/9 y 6/15 → primero simplificar 6/15 = 2/5 → MCD = MCD(4,2)/MCM(9,5) = 2/45 y MCM = MCM(4,2)/MCD(9,5) = 4/1 = 4.',
+      tips: '¡REQUISITO OBLIGATORIO! Antes de aplicar estas fórmulas, simplifica TODAS las fracciones hasta hacerlas irreductibles; si aplicas la fórmula sobre 6/15 sin simplificar, obtendrás un resultado incorrecto.'
+    },
+    {
+      id: 'arit-107',
+      cat: '8. MCD y MCM',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'MCD y MCM de potencias de enteros',
+      tex: '\\operatorname{MCD}(A^n, B^n) = \\bigl[\\operatorname{MCD}(A, B)\\bigr]^n, \\qquad \\operatorname{MCM}(A^n, B^n) = \\bigl[\\operatorname{MCM}(A, B)\\bigr]^n',
+      explanation: 'Al elevar todos los números a una misma potencia entera positiva n, tanto su MCD como su MCM quedan elevados a esa misma potencia n.',
+      proof: 'Paso 1: Al elevar A y B a la potencia n, cada exponente α_i y β_i de su descomposición canónica se multiplica por n. Paso 2: Como min(n·α_i, n·β_i) = n·min(α_i, β_i) y max(n·α_i, n·β_i) = n·max(α_i, β_i), el MCD y el MCM resultantes quedan elevados exactamente a n. Ejemplo: si MCD(A, B) = 3, entonces MCD(A⁴, B⁴) = 3⁴ = 81.',
+      tips: 'También funciona al revés: si el enunciado te da MCD(A², B²) = 36, extraes raíz cuadrada de inmediato y sabes que MCD(A, B) = 6.'
+    },
+    {
+      id: 'arit-108',
+      cat: '8. MCD y MCM',
+      level: 3,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Invariancia lineal del MCD e identidad de Bézout',
+      tex: '\\operatorname{MCD}(A, B) = \\operatorname{MCD}(A,\\; B \\pm k \\cdot A) \\qquad (k \\in \\mathbb{Z}) \\\\ \\exists\\, x, y \\in \\mathbb{Z} : A x + B y = \\operatorname{MCD}(A, B)',
+      explanation: 'Sumar o restar cualquier múltiplo de uno de los números al otro no altera el MCD. Además, el teorema de Bézout garantiza que el MCD es el menor entero positivo expresable como combinación lineal entera Ax + By.',
+      proof: 'Paso 1: Todo divisor común de A y B divide a B ± kA; y todo divisor común de A y B ± kA divide a (B ± kA) ∓ kA = B, por lo que ambos pares tienen idéntico conjunto de divisores comunes. Paso 2: Despejando hacia atrás cada residuo en el algoritmo de Euclides se expresa el último residuo no nulo d como combinación entera Ax + By. Ejemplo: MCD(2n + 3, n + 1) = MCD((2n + 3) − 2(n + 1), n + 1) = MCD(1, n + 1) = 1.',
+      tips: 'La invariancia MCD(A, B) = MCD(A, B − kA) es el arma definitiva para simplificar MCD de expresiones algebraicas con n (como MCD(3n + 5, 2n + 3)) eliminando la variable n en dos restas.'
+    },
+
+    // ==================== 9. POTENCIACIÓN ====================
+    {
+      id: 'arit-109',
+      cat: '9. Potenciación',
+      level: 1,
+      kind: 'Teorema',
+      supports3D: false,
+      name: 'Teorema fundamental de la potencia perfecta (K^n)',
+      tex: 'N = p_1^{\\alpha_1} \\cdot p_2^{\\alpha_2} \\cdots p_k^{\\alpha_k} = K^n \\iff \\alpha_1, \\alpha_2, \\dots, \\alpha_k \\text{ son todos } \\overset{\\circ}{n}',
+      explanation: 'Un entero positivo N es una potencia perfecta de grado n (cuadrado perfecto si n = 2, cubo perfecto si n = 3, etc.) si y solo si cada exponente en su descomposición canónica es múltiplo de n.',
+      proof: 'Paso 1 (⇒): Si N = K^n y la DC de K es Π p_i^β_i, al elevar a la n cada exponente se multiplica por n, quedando α_i = n·β_i = n°. Paso 2 (⇐): Si cada α_i = n·β_i, agrupando N = (Π p_i^β_i)^n se obtiene explícitamente la base entera K. Ejemplo: 2⁶·3³ = (2²·3)³ = 12³ es cubo perfecto porque 6 y 3 son múltiplos de 3.',
+      tips: 'Recuerda que un número es simultáneamente cuadrado perfecto y cubo perfecto si y solo si todos sus exponentes son múltiplos de MCM(2, 3) = 6, es decir, es una sexta potencia K⁶.'
+    },
+    {
+      id: 'arit-110',
+      cat: '9. Potenciación',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Cuadrado perfecto (K²) y cubo perfecto (K³) en la DC',
+      tex: '\\begin{aligned} N &= K^2 \\iff \\forall i,\\; \\alpha_i = \\overset{\\circ}{2} \\iff \\operatorname{CD}(N) \\text{ es impar} \\\\ N &= K^3 \\iff \\forall i,\\; \\alpha_i = \\overset{\\circ}{3} \\end{aligned}',
+      explanation: 'Caracteriza los cuadrados y cubos perfectos desde su descomposición canónica. Una consecuencia notable es que los cuadrados perfectos son los ÚNICOS enteros positivos que tienen una cantidad impar de divisores.',
+      proof: 'Paso 1: Si N = K², cada exponente α_i es par, luego cada factor (α_i + 1) en CD(N) es impar, y el producto de impares es siempre impar. Paso 2: Si N no es K², al menos un α_i es impar, por lo que (α_i + 1) es par y hace par a todo CD(N). Paso 3: Para K³, cada exponente α_i es múltiplo de 3. Ejemplo: 36 = 2²·3² es K² y tiene CD(36) = 3·3 = 9 (impar); 216 = 2³·3³ es K³.',
+      tips: 'Apenas un problema diga "el número N tiene una cantidad impar de divisores" (ej. 15 divisores o 9 divisores), traduce de inmediato: ¡N es un cuadrado perfecto!'
+    },
+    {
+      id: 'arit-111',
+      cat: '9. Potenciación',
+      level: 1,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de última cifra y ceros finales para cuadrados perfectos (K²)',
+      tex: '\\begin{aligned} \\text{Última cifra de } K^2 &\\in \\{0, 1, 4, 5, 6, 9\\} \\quad (\\text{NUNCA } 2, 3, 7 \\text{ ni } 8) \\\\ \\overline{\\text{prefijo}\\underbrace{00\\dots 0}_{m \\text{ ceros}}} = K^2 &\\iff m = \\overset{\\circ}{2} \\;\\land\\; \\text{prefijo} = P^2 \\end{aligned}',
+      explanation: 'Criterios rápidos de exclusión para cuadrados perfectos: ningún cuadrado perfecto en base 10 puede terminar en 2, 3, 7 u 8; y si termina en ceros, debe tener una cantidad PAR de ceros precedida por otro cuadrado perfecto.',
+      proof: 'Paso 1: Elevando al cuadrado las 10 posibles cifras de unidades (0²=0, 1²=1, 2²=4, 3²=9, 4²=16, 5²=25, 6²=36, 7²=49, 8²=64, 9²=81), solo aparecen 0, 1, 4, 5, 6 y 9. Paso 2: Si N = P·10^m = P·2^m·5^m (con 10 ∤ P), para que los exponentes de 2 y 5 sean pares es obligatorio que m sea par y que P también sea cuadrado perfecto. Ejemplo: 49 000 no es K² (3 ceros, impar), pero 490 000 = 700² sí lo es (4 ceros y 49 = 7²).',
+      tips: 'En preguntas de opción múltiple "¿cuál puede ser un cuadrado perfecto?", descarta al instante todo número terminado en 2, 3, 7, 8 o en cantidad impar de ceros antes de hacer cualquier cuenta.'
+    },
+    {
+      id: 'arit-112',
+      cat: '9. Potenciación',
+      level: 1,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Radicación cuadrada entera exacta e inexacta',
+      tex: '\\begin{aligned} \\text{Defecto: } & N = k^2 + r \\;(0 \\le r \\le 2k), \\qquad \\text{Exceso: } N = (k + 1)^2 - r_e \\\\ r + r_e &= 2k + 1, \\qquad r_{\\min} = 1, \\qquad r_{\\max} = 2k \\end{aligned}',
+      explanation: 'En la raíz cuadrada entera de un entero positivo N, k es la raíz por defecto, (k + 1) es la raíz por exceso, r el residuo por defecto y r_e el residuo por exceso. La suma de ambos residuos vale siempre 2k + 1.',
+      proof: 'Paso 1: Como k² ≤ N < (k + 1)² = k² + 2k + 1, el residuo r = N − k² cumple 0 ≤ r ≤ 2k (de donde r_max = 2k). Paso 2: Igualando k² + r = (k + 1)² − r_e = k² + 2k + 1 − r_e y cancelando k² se obtiene r + r_e = 2k + 1. Ejemplo: para N = 58, 7² = 49 y 8² = 64 ⇒ k = 7, r = 9, r_e = 6 (verifica: 9 + 6 = 15 = 2·7 + 1; r_max = 14).',
+      tips: 'Si un problema dice "al extraer la raíz cuadrada de N el residuo es máximo", reemplaza r = 2k en N = k² + r ⇒ N = k² + 2k = (k + 1)² − 1, es decir, ¡a N solo le falta 1 para ser el siguiente cuadrado perfecto!'
+    },
+    {
+      id: 'arit-113',
+      cat: '9. Potenciación',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Cuadrados perfectos terminados en 5',
+      tex: '(\\overline{n5})^2 = 100 \\cdot n(n + 1) + 25 = \\overline{\\bigl[n(n + 1)\\bigr]25}',
+      explanation: 'Todo cuadrado perfecto que termina en 5 proviene de una base terminada en 5, por lo que sus dos últimas cifras son SIEMPRE 25 y el número formado por las cifras a la izquierda de 25 es el producto de dos enteros consecutivos n(n + 1).',
+      proof: 'Paso 1: Un número terminado en 5 se escribe 10n + 5. Paso 2: Elevando al cuadrado: (10n + 5)² = 100n² + 100n + 25 = 100·n(n + 1) + 25. Paso 3: Como n(n + 1) solo puede terminar en 0, 2 o 6, la cifra de las centenas de todo K² terminado en 5 solo puede ser 0, 2 o 6. Ejemplo: 85² = (8·9)25 = 7225; inversamente, 4225 = (6·7)25 = 65².',
+      tips: 'Atajo letal en admisión: si ves abcd5 = K², de inmediato fijas d = 2, sabes que c ∈ {0, 2, 6} y que abc = n(n + 1). Esto elimina casi todas las posibilidades en un solo paso.'
+    },
+    {
+      id: 'arit-114',
+      cat: '9. Potenciación',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios modulares para cuadrados perfectos (módulos 3, 4, 8 y 9)',
+      tex: '\\begin{aligned} K^2 &\\in \\{\\overset{\\circ}{4},\\; \\overset{\\circ}{4} + 1\\}, & K^2 &\\in \\{\\overset{\\circ}{3},\\; \\overset{\\circ}{3} + 1\\} \\\\ K \\text{ impar} &\\implies K^2 = \\overset{\\circ}{8} + 1, & K^2 &\\in \\{\\overset{\\circ}{9},\\; \\overset{\\circ}{9} + 1,\\; \\overset{\\circ}{9} + 4,\\; \\overset{\\circ}{9} + 7\\} \\end{aligned}',
+      explanation: 'Los residuos cuadráticos posibles de un cuadrado perfecto K² son muy restringidos: módulo 4 nunca deja 2 ni 3; módulo 3 nunca deja 2; si K es impar siempre es 8° + 1; y módulo 9 solo puede dejar 0, 1, 4 o 7.',
+      proof: 'Paso 1 (Mód 4 y 8): Si K = 2m, K² = 4m² = 4°; si K = 2m + 1, K² = 4m(m + 1) + 1 = 8° + 1 (porque m(m + 1) es par), que también es 4° + 1. Paso 2 (Mód 3): (3° + 0)² = 3° y (3° ± 1)² = 3° + 1. Paso 3 (Mód 9): elevando 0, ±1, ±2, ±3, ±4 al cuadrado módulo 9 se obtienen únicamente 0, 1, 4 y 7. Ejemplo: 111…1 (con más de una cifra 1) termina en 11 = 4° + 3, por lo que NUNCA puede ser cuadrado perfecto.',
+      tips: 'Para descartar un numeral enorme como cuadrado perfecto, revisa sus dos últimas cifras módulo 4 (si es 4° + 2 o 4° + 3, imposible) y la suma de sus cifras módulo 9 (debe dar 0, 1, 4 o 7).'
+    },
+    {
+      id: 'arit-115',
+      cat: '9. Potenciación',
+      level: 2,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios de última cifra y ceros finales para cubos perfectos (K³)',
+      tex: '\\begin{aligned} \\text{Última cifra de } K \\leftrightarrow K^3: \\; & 0\\leftrightarrow 0,\\; 1\\leftrightarrow 1,\\; 2\\leftrightarrow 8,\\; 3\\leftrightarrow 7,\\; 4\\leftrightarrow 4,\\; 5\\leftrightarrow 5,\\; 6\\leftrightarrow 6,\\; 9\\leftrightarrow 9 \\\\ \\overline{\\text{prefijo}\\underbrace{00\\dots 0}_{m \\text{ ceros}}} = K^3 &\\iff m = \\overset{\\circ}{3} \\;\\land\\; \\text{prefijo} = P^3 \\end{aligned}',
+      explanation: 'A diferencia de los cuadrados, un cubo perfecto puede terminar en CUALQUIER cifra del 0 al 9, y cada cifra final corresponde de manera única (biunívoca) a una sola cifra final de la base K. Si termina en ceros, la cantidad de ceros debe ser múltiplo de 3.',
+      proof: 'Paso 1: Calculando los cubos del 0 al 9: 0³=0, 1³=1, 2³=8, 3³=27, 4³=64, 5³=125, 6³=216, 7³=343, 8³=512, 9³=729; solo intercambian 2↔8 y 3↔7, el resto se conserva. Paso 2: Si N = P·10^m (10 ∤ P) es K³, el exponente de 2 y 5 obliga a m = 3° y P = P³. Ejemplo: si abcd3 = K³, la base K obligatoriamente termina en 7.',
+      tips: 'Esta biyección te permite hallar mentalmente la raíz cúbica exacta de números de hasta 6 cifras: la última cifra fija las unidades de K (solo intercambia 2↔8 y 3↔7) y el bloque de millares fija las decenas.'
+    },
+    {
+      id: 'arit-116',
+      cat: '9. Potenciación',
+      level: 2,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Radicación cúbica entera exacta e inexacta',
+      tex: '\\begin{aligned} \\text{Defecto: } & N = k^3 + r \\;\\bigl(0 \\le r \\le 3k(k+1)\\bigr), \\qquad \\text{Exceso: } N = (k + 1)^3 - r_e \\\\ r + r_e &= 3k(k + 1) + 1, \\qquad r_{\\min} = 1, \\qquad r_{\\max} = 3k(k + 1) \\end{aligned}',
+      explanation: 'Relaciona el radicando N, la raíz cúbica entera por defecto k, la raíz por exceso (k + 1) y los residuos por defecto r y por exceso r_e. El residuo máximo siempre vale 3k(k + 1).',
+      proof: 'Paso 1: Como k³ ≤ N < (k + 1)³ = k³ + 3k² + 3k + 1, el residuo r = N − k³ varía entre 0 y 3k² + 3k = 3k(k + 1). Paso 2: Igualando k³ + r = (k + 1)³ − r_e y cancelando k³ se obtiene r + r_e = 3k(k + 1) + 1. Ejemplo: para N = 80, 4³ = 64 y 5³ = 125 ⇒ k = 4, r = 16, r_e = 45 (verifica: 16 + 45 = 61 = 3·4·5 + 1; r_max = 60).',
+      tips: 'Al igual que en la raíz cuadrada, si el residuo por defecto es máximo (r = 3k(k + 1)), entonces N = (k + 1)³ − 1: le falta exactamente 1 unidad para ser cubo perfecto.'
+    },
+    {
+      id: 'arit-117',
+      cat: '9. Potenciación',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterios modulares para cubos perfectos (módulos 9, 4 y 8)',
+      tex: '\\begin{aligned} K^3 &\\in \\{\\overset{\\circ}{9} - 1,\\; \\overset{\\circ}{9},\\; \\overset{\\circ}{9} + 1\\} \\\\ K \\text{ par} &\\implies K^3 = \\overset{\\circ}{8}, \\qquad K \\text{ impar} \\implies K^3 = \\overset{\\circ}{4} \\pm 1 \\end{aligned}',
+      explanation: 'Todo cubo perfecto deja únicamente residuo 0, 1 o 8 (= −1) al dividirse entre 9. Además, si la base es par el cubo es múltiplo de 8, y si es impar es impar (4° + 1 o 4° − 1, pero nunca 4° + 2).',
+      proof: 'Paso 1 (Mód 9): Todo entero es 3°, 3° + 1 o 3° − 1; al elevar al cubo, (3q)³ = 27q³ = 9° y (3q ± 1)³ = 27q³ ± 27q² + 9q ± 1 = 9° ± 1. Paso 2 (Mód 8): Si K = 2m, K³ = 8m³ = 8°; si K es impar, su cubo también es impar (4° ± 1). Ejemplo: 12 345 tiene suma de cifras 15 = 9° + 6 ⇒ no está en {0, 1, 8}, por lo que es imposible que sea cubo perfecto.',
+      tips: 'El criterio del módulo 9 para cubos es potentísimo porque descarta 6 de los 9 residuos posibles de golpe: basta sumar las cifras del numeral y comprobar si da 9°, 9° + 1 o 9° + 8.'
+    },
+    {
+      id: 'arit-118',
+      cat: '9. Potenciación',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Criterio de la paridad de la decena en cuadrados perfectos',
+      tex: '\\overline{\\dots du} = K^2 \\implies \\begin{cases} u = 6 \\implies d \\text{ es impar} \\\\ u \\in \\{1, 4, 9\\} \\implies d \\text{ es par} \\\\ u = 5 \\implies d = 2 \\;\\land\\; \\text{centena} \\in \\{0, 2, 6\\} \\end{cases}',
+      explanation: 'Relaciona la cifra de las unidades u con la paridad de la cifra de las decenas d en todo cuadrado perfecto: solo cuando termina en 6 la decena es impar; en todos los demás casos distintos de 5 y 0, la decena es obligatoriamente par.',
+      proof: 'Paso 1: Escribiendo K = 10a + b, se tiene K² = 100a² + 20ab + b²; el término 20ab siempre aporta una cantidad PAR a las decenas. Paso 2: Por tanto, la paridad de la decena d de K² coincide con la paridad de la decena de b². Paso 3: Revisando b² (01, 04, 09, 16, 25, 36, 49, 64, 81), solo 16 y 36 (ambos terminados en 6) tienen decena impar; los terminados en 1, 4 y 9 tienen decena par. Ejemplo: 3 826 no puede ser K² porque termina en 6 pero su decena (2) es par.',
+      tips: 'Este criterio suele aparecer en problemas de "halla un cuadrado perfecto de la forma aabb": recuerda que el único número de 4 cifras de la forma aabb que es cuadrado perfecto es 7744 = 88².'
+    },
+    {
+      id: 'arit-119',
+      cat: '9. Potenciación',
+      level: 3,
+      kind: 'Fórmula',
+      supports3D: false,
+      name: 'Rango de cantidad de cifras de una potencia a^n',
+      tex: '10^{c - 1} \\le a < 10^c \\implies n(c - 1) + 1 \\le \\#\\text{cifras}(a^n) \\le n \\cdot c',
+      explanation: 'Acota la cantidad mínima y máxima de cifras que puede tener la potencia a^n cuando se sabe que la base positiva a tiene exactamente c cifras en base 10.',
+      proof: 'Paso 1: Si a tiene c cifras, cumple 10^(c−1) ≤ a < 10^c. Paso 2: Elevando toda la desigualdad al exponente entero positivo n resulta 10^(n(c−1)) ≤ a^n < 10^(nc). Paso 3: El límite inferior tiene n(c − 1) + 1 cifras y todo entero menor que 10^(nc) tiene a lo sumo n·c cifras. Ejemplo: si a tiene 3 cifras (c = 3), entonces a² tiene entre 2(2)+1 = 5 y 2(3) = 6 cifras, y a³ tiene entre 7 y 9 cifras.',
+      tips: 'Regla rápida muy usada en radicación: la cantidad de cifras de √N es ⌈cifras(N)/2⌉ (agrupando de 2 en 2 desde la derecha) y la de ∛N es ⌈cifras(N)/3⌉ (agrupando de 3 en 3).'
+    },
+    {
+      id: 'arit-120',
+      cat: '9. Potenciación',
+      level: 3,
+      kind: 'Propiedad',
+      supports3D: false,
+      name: 'Mínimo factor para convertir N en una potencia perfecta K^n',
+      tex: 'N = \\prod_{i=1}^{k} p_i^{\\alpha_i} \\implies M_{\\min} = \\prod_{i=1}^{k} p_i^{\\beta_i} \\quad \\text{con } \\alpha_i + \\beta_i = \\overset{\\circ}{n},\\; 0 \\le \\beta_i < n',
+      explanation: 'Determina el menor entero positivo M por el cual hay que multiplicar a N para que el producto N·M sea una potencia perfecta de grado n (como K² o K³): cada exponente α_i de la DC se completa con el mínimo β_i hasta el siguiente múltiplo de n.',
+      proof: 'Paso 1: Para que N·M = Π p_i^(α_i + β_i) sea K^n, cada suma (α_i + β_i) debe ser múltiplo de n. Paso 2: Para minimizar M, no se introducen primos nuevos y cada β_i se elige como el menor entero no negativo (0 ≤ β_i < n) que completa α_i a un múltiplo de n (es decir, el residuo por exceso de α_i módulo n, o 0 si ya es múltiplo). Ejemplo: para que 360 = 2³·3²·5¹ sea K², faltan 2¹ y 5¹ ⇒ M_min = 2·5 = 10; para que sea K³, faltan 3¹ y 5² ⇒ M_min = 3·25 = 75.',
+      tips: 'Si en lugar de multiplicar te piden el menor entero positivo por el cual DIVIDIR a N para que el cociente sea K^n, tomas el residuo por defecto de cada α_i módulo n (eliminando lo que sobra en vez de completar).'
+    }
+  ];
+
+  window.TEORIA_ARITMETICA_2 = ARITMETICA_BLOQUE_2;
+  window.ARITMETICA_FORMULAS = Array.isArray(window.ARITMETICA_FORMULAS)
+    ? window.ARITMETICA_FORMULAS.concat(ARITMETICA_BLOQUE_2)
+    : ARITMETICA_BLOQUE_2.slice();
+})();
