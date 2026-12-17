@@ -238,11 +238,30 @@
     }
 
     if (id === 'algebra') {
-      if (Array.isArray(window.ALGEBRA_FORMULAS)) return window.ALGEBRA_FORMULAS;
-      if (Array.isArray(window.TEORIA_ALGEBRA)) return window.TEORIA_ALGEBRA;
-      if (Array.isArray(app?.teoriaAlgebra?.FORMULAS)) return app.teoriaAlgebra.FORMULAS;
-      if (Array.isArray(app?.courseFormulas?.algebra)) return app.courseFormulas.algebra;
-      return [];
+      const sources = [
+        window.TEORIA_ALGEBRA_1,
+        window.TEORIA_ALGEBRA_2,
+        window.ALGEBRA_FORMULAS,
+        window.TEORIA_ALGEBRA,
+        app?.teoriaAlgebra?.FORMULAS,
+        app?.courseFormulas?.algebra,
+      ].filter(Array.isArray);
+
+      if (!sources.length) return [];
+
+      const merged = [];
+      const seenIds = new Set();
+      sources.forEach((list) => {
+        list.forEach((item) => {
+          if (!item) return;
+          if (item.id) {
+            if (seenIds.has(item.id)) return;
+            seenIds.add(item.id);
+          }
+          merged.push(item);
+        });
+      });
+      return merged;
     }
 
     if (id === 'aritmetica') {
