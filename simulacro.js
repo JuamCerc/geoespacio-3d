@@ -1,16 +1,21 @@
 /* ============================================================================
  * simulacro.js — GeoEspacio 3D
- * Modo Simulacro con Tiempo estilo Examen de Admisión Talento PUCP.
- * Reutiliza GeoApp.ejercicios (generateProblem, renderInlineMath) y
+ * Modo Examen Oficial (1 h 30 min) y Simulacros Multi-Materia con Tiempo.
+ * Reutiliza window.APP_COURSES, window.getCourseBank, GeoApp.ejercicios y
  * GeoApp.problemBank sin duplicar lógica matemática ni renderizado KaTeX.
  * ============================================================================ */
 
 (function () {
+  'use strict';
+
   const GeoApp = window.GeoApp;
   if (!GeoApp) return;
 
   let simulacroInitialized = false;
   let timerId = null;
+  let endTimeMs = 0;
+  let globalListenersBound = false;
+
   const HISTORY_KEY = 'geo_simulacro_history_v1';
   const MAX_HISTORY = 50;
   let memoryHistory = [];
@@ -176,6 +181,31 @@
     }
   }
 
+  function formatClock(sec) {
+    const safe = Math.max(0, Math.floor(Number(sec) || 0));
+    const hrs = Math.floor(safe / 3600);
+    const mins = Math.floor((safe % 3600) / 60);
+    const secs = safe % 60;
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function formatAvgSeconds(sec) {
+    const safe = Math.max(0, Math.round(Number(sec) || 0));
+    if (safe < 60) return `${safe}s`;
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return `${m}m ${String(s).padStart(2, '0')}s`;
+  }
+
+  function formatScoreNumber(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return '0';
+    return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  }
+
   function buildHistoryChartSvg(history) {
     const items = (Array.isArray(history) ? history : []).slice(0, 12).reverse();
     if (!items.length) return '';
@@ -184,8 +214,8 @@
     const padR = 20;
     const padT = 18;
     const padB = 26;
-    const plotW = 420 - padL - padR; // 364
-    const plotH = 130 - padT - padB; // 86
+    const plotW = 420 - padL - padR;
+    const plotH = 130 - padT - padB;
     const y70 = padT + 0.3 * plotH;
 
     const pts = items.map((rec, idx) => {
@@ -330,7 +360,7 @@
         transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
       }
 
-      #ex-simulacro-panel .sim-card-btn:hover {
+      #ex-simulacro-panel .sim-card-btn:hover:not(:disabled):not(.is-disabled) {
         transform: translateY(-2px);
         border-color: var(--sim-glass-border-strong);
         background: var(--sim-glass-elevated);
@@ -340,6 +370,13 @@
         border-color: var(--sim-accent);
         background: var(--sim-accent-soft);
         box-shadow: var(--sim-specular), 0 0 0 1px var(--sim-accent-border), 0 10px 26px -12px var(--sim-accent-soft);
+      }
+
+      #ex-simulacro-panel .sim-card-btn.is-disabled,
+      #ex-simulacro-panel .sim-card-btn:disabled {
+        opacity: 0.60;
+        cursor: not-allowed;
+        transform: none;
       }
 
       #ex-simulacro-panel .sim-check-badge {
@@ -391,9 +428,14 @@
         transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
       }
 
-      #ex-simulacro-panel .sim-start-btn:hover {
+      #ex-simulacro-panel .sim-start-btn:hover:not(:disabled) {
         transform: translateY(-1.5px);
         filter: brightness(1.07);
+      }
+
+      #ex-simulacro-panel .sim-start-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
       }
 
       #ex-simulacro-panel .sim-kpi-card {
@@ -404,34 +446,150 @@
         padding: 12px;
         text-align: center;
       }
+
+      #ex-simulacro-panel .sim-nav-btn {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        border: 1px solid var(--sim-glass-border);
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+      }
+      #ex-simulacro-panel .sim-nav-btn:hover {
+        transform: translateY(-1px);
+      }
+      #ex-simulacro-panel .sim-flag-dot {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: #f59e0b;
+        border: 1.5px solid #ffffff;
+      }
+      .dark #ex-simulacro-panel .sim-flag-dot {
+        border-color: #0f172a;
+      }
     `;
     document.head?.appendChild(style);
   }
 
   const PRESETS = [
-    { id: 'rapido', tag: 'Sprint', label: 'Rápido', count: 5, minutes: 10, icon: 'zap' },
-    { id: 'pucp', tag: 'Estándar PUCP', label: 'Práctica PUCP', count: 10, minutes: 20, icon: 'target' },
-    { id: 'completo', tag: 'Examen Completo', label: 'Simulacro Geometría', count: 20, minutes: 40, icon: 'trophy' },
+    {
+      id: 'oficial',
+      tag: 'Examen Oficial',
+      label: 'Examen Oficial',
+      count: 45,
+      minutes: 90,
+      icon: 'award',
+      desc: 'Formato completo 1 h 30 min',
+    },
+    {
+      id: 'medio',
+      tag: 'Simulacro Medio',
+      label: 'Simulacro Medio',
+      count: 24,
+      minutes: 45,
+      icon: 'target',
+      desc: 'Entrenamiento intermedio',
+    },
+    {
+      id: 'rapido',
+      tag: 'Práctica Rápida',
+      label: 'Práctica Rápida',
+      count: 12,
+      minutes: 20,
+      icon: 'zap',
+      desc: 'Sesión breve cronometrada',
+    },
   ];
 
   const state = {
     phase: 'config', // 'config' | 'active' | 'results'
-    presetId: 'pucp',
-    topic: 'todos',
-    level: 'todos',
+    presetId: 'oficial',
+    selectedCourses: ['geometria'],
+    penaltyMode: false, // false: +1/0, true: +1/-0.25/0
     questions: [],
-    answers: [], // array of number|null (selected option index)
+    answers: [], // array of number|null
+    flagged: [], // array of boolean
     currentIndex: 0,
-    totalSeconds: 20 * 60,
-    remainingSeconds: 20 * 60,
+    totalSeconds: 90 * 60,
+    remainingSeconds: 90 * 60,
     elapsedSeconds: 0,
     paused: false,
+    draftInNotebook: false,
     autoSubmitted: false,
     attemptId: null,
     attemptSaved: false,
-    reviewFilter: 'all', // 'all' | 'errors'
-    expandedSteps: {}, // { [questionIdx]: boolean }
+    reviewFilter: 'all', // 'all' | 'errors' | 'flagged'
+    expandedSteps: {},
   };
+
+  function getRegisteredCourses() {
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const order = Array.isArray(window.COURSE_ORDER) ? window.COURSE_ORDER : Object.keys(registry);
+    const list = order.map((id) => registry[id]).filter(Boolean);
+    if (list.length) return list;
+    return [
+      {
+        id: 'geometria',
+        name: 'Geometría',
+        subtitle: 'Geometría y Medida',
+        status: 'active',
+        supports3D: true,
+        icon: 'box',
+      },
+    ];
+  }
+
+  function getCourseBankItems(courseId) {
+    if (typeof window.getCourseBank === 'function') {
+      const arr = window.getCourseBank(courseId);
+      return Array.isArray(arr) ? arr : [];
+    }
+    if (courseId === 'geometria') {
+      const bank = GeoApp.problemBank;
+      return Array.isArray(bank?.TEMPLATES) ? bank.TEMPLATES : [];
+    }
+    return [];
+  }
+
+  function getAvailableCourseIds() {
+    return getRegisteredCourses()
+      .filter((c) => c.status === 'active' && getCourseBankItems(c.id).length > 0)
+      .map((c) => c.id);
+  }
+
+  function syncSelectedCourses() {
+    const available = getAvailableCourseIds();
+    const valid = state.selectedCourses.filter((id) => available.includes(id));
+    if (valid.length) {
+      state.selectedCourses = valid;
+    } else if (available.length) {
+      state.selectedCourses = [available[0]];
+    } else {
+      state.selectedCourses = [];
+    }
+    return state.selectedCourses;
+  }
+
+  function computeCourseSplit(courseIds, totalCount) {
+    const ids = Array.isArray(courseIds) ? courseIds : [];
+    const k = ids.length;
+    if (k === 0 || totalCount <= 0) return [];
+    const base = Math.floor(totalCount / k);
+    const rem = totalCount % k;
+    return ids.map((id, idx) => ({
+      courseId: id,
+      count: base + (idx < rem ? 1 : 0),
+    }));
+  }
 
   function stopTimer() {
     if (timerId !== null) {
@@ -440,15 +598,17 @@
     }
   }
 
-  function formatMMSS(sec) {
-    const safe = Math.max(0, Math.floor(Number(sec) || 0));
-    const mm = String(Math.floor(safe / 60)).padStart(2, '0');
-    const ss = String(safe % 60).padStart(2, '0');
-    return `${mm}:${ss}`;
-  }
-
   function getBank() {
     return GeoApp.problemBank || {};
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
   function renderMath(el, text) {
@@ -460,7 +620,7 @@
     }
   }
 
-  function buildQuestionBatch(count, topic, level) {
+  function buildGeoBatch(count, topic = 'todos', level = 'todos') {
     if (GeoApp.ejercicios && typeof GeoApp.ejercicios.generateVariedBatch === 'function') {
       const varied = GeoApp.ejercicios.generateVariedBatch({ count, topic, level });
       if (Array.isArray(varied) && varied.length) return varied;
@@ -471,49 +631,22 @@
     const gen = GeoApp.ejercicios?.generateProblem;
     if (typeof gen !== 'function' || !templates.length) return [];
 
-    const tNorm = String(topic || 'todos').toLowerCase();
-    const lNorm = String(level || 'todos').toLowerCase();
-
-    let matching = templates.filter((t) => {
-      const okTopic = tNorm === 'todos' || t.topic.toLowerCase() === tNorm;
-      const okLevel = lNorm === 'todos' || (Array.isArray(t.levels) && t.levels.includes(lNorm));
-      return okTopic && okLevel;
-    });
-    if (!matching.length && tNorm !== 'todos') {
-      matching = templates.filter((t) => t.topic.toLowerCase() === tNorm);
-    }
-    if (!matching.length) matching = templates;
-
-    const shuffleFn =
-      bank.ENGINE?.shuffle ||
-      ((arr) => {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      });
-
-    let pool = shuffleFn(matching);
+    let pool = shuffleArray(templates);
     let poolIdx = 0;
     let lastTplId = null;
     const batch = [];
 
     for (let i = 0; i < count; i++) {
       if (poolIdx >= pool.length) {
-        pool = shuffleFn(matching);
+        pool = shuffleArray(templates);
         poolIdx = 0;
       }
       let tpl = pool[poolIdx];
-      if (matching.length > 1 && tpl.tplId === lastTplId) {
+      if (templates.length > 1 && tpl.tplId === lastTplId) {
         const altIdx = pool.findIndex((t, idx) => idx >= poolIdx && t.tplId !== lastTplId);
         if (altIdx >= 0) {
           [pool[poolIdx], pool[altIdx]] = [pool[altIdx], pool[poolIdx]];
           tpl = pool[poolIdx];
-        } else {
-          const anyAlt = matching.find((t) => t.tplId !== lastTplId);
-          if (anyAlt) tpl = anyAlt;
         }
       }
       poolIdx += 1;
@@ -521,54 +654,156 @@
       const prob = gen(topic, level, tpl.tplId);
       if (prob) batch.push(prob);
     }
+    return batch;
+  }
+
+  function buildGenericCourseBatch(course, count) {
+    const items = getCourseBankItems(course.id);
+    if (!items.length || count <= 0) return [];
+
+    let pool = shuffleArray(items);
+    let poolIdx = 0;
+    const batch = [];
+
+    for (let i = 0; i < count; i++) {
+      if (poolIdx >= pool.length) {
+        pool = shuffleArray(items);
+        poolIdx = 0;
+      }
+      const entry = pool[poolIdx++];
+      let prob = null;
+      if (entry && typeof entry.build === 'function') {
+        const levels = Array.isArray(entry.levels) && entry.levels.length ? entry.levels : ['intermedio'];
+        const pickedLevel = levels[Math.floor(Math.random() * levels.length)];
+        try {
+          prob = entry.build(pickedLevel);
+        } catch {
+          prob = null;
+        }
+        if (prob && !prob.topic) prob.topic = entry.topic || course.name;
+      } else if (entry && typeof entry === 'object') {
+        prob = { ...entry };
+      }
+
+      if (prob) {
+        batch.push({
+          ...prob,
+          topic: prob.topic || course.name,
+          courseId: course.id,
+          courseName: course.name,
+          supports3D: Boolean(course.supports3D),
+        });
+      }
+    }
 
     return batch;
   }
 
-  function computeResults(questions, answers, elapsedSec) {
+  function buildQuestionBatch(count, courseIdsOrTopic) {
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const ids = Array.isArray(courseIdsOrTopic) ? courseIdsOrTopic : syncSelectedCourses();
+    const split = computeCourseSplit(ids, count);
+    const all = [];
+
+    split.forEach(({ courseId, count: quota }) => {
+      if (quota <= 0) return;
+      const course = registry[courseId] || {
+        id: courseId,
+        name: courseId === 'geometria' ? 'Geometría' : courseId,
+        supports3D: courseId === 'geometria',
+      };
+
+      if (courseId === 'geometria') {
+        const geoItems = buildGeoBatch(quota, 'todos', 'todos').map((q) => ({
+          ...q,
+          courseId: 'geometria',
+          courseName: course.name || 'Geometría',
+          supports3D: true,
+        }));
+        all.push(...geoItems);
+      } else {
+        all.push(...buildGenericCourseBatch(course, quota));
+      }
+    });
+
+    return all;
+  }
+
+  function computeResults(questions, answers, elapsedSec, penaltyMode = false) {
     let correct = 0;
     let incorrect = 0;
     let blank = 0;
     const byTopic = new Map();
+    const byCourse = new Map();
 
     questions.forEach((q, idx) => {
       const topic = q.topic || 'General';
+      const courseId = q.courseId || 'geometria';
+      const courseName = q.courseName || window.APP_COURSES?.[courseId]?.name || 'Geometría';
+
       if (!byTopic.has(topic)) {
-        byTopic.set(topic, { topic, correct: 0, total: 0 });
+        byTopic.set(topic, { topic, courseName, correct: 0, incorrect: 0, blank: 0, total: 0 });
       }
-      const entry = byTopic.get(topic);
-      entry.total += 1;
+      if (!byCourse.has(courseId)) {
+        byCourse.set(courseId, { courseId, courseName, correct: 0, incorrect: 0, blank: 0, total: 0 });
+      }
+
+      const tEntry = byTopic.get(topic);
+      const cEntry = byCourse.get(courseId);
+      tEntry.total += 1;
+      cEntry.total += 1;
 
       const ansIdx = answers[idx];
       if (ansIdx === null || ansIdx === undefined || !q.options || !q.options[ansIdx]) {
         blank += 1;
+        tEntry.blank += 1;
+        cEntry.blank += 1;
       } else if (q.options[ansIdx].isCorrect) {
         correct += 1;
-        entry.correct += 1;
+        tEntry.correct += 1;
+        cEntry.correct += 1;
       } else {
         incorrect += 1;
+        tEntry.incorrect += 1;
+        cEntry.incorrect += 1;
       }
     });
 
     const total = questions.length;
+    const rawScore = penaltyMode ? correct - incorrect * 0.25 : correct;
+    const score = Number.isFinite(rawScore) ? rawScore : 0;
     const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
-    const topicRows = Array.from(byTopic.values()).map((row) => ({
+    const scorePct = total > 0 ? Math.max(0, Math.round((score / total) * 100)) : 0;
+    const safeElapsed = Math.max(0, Math.floor(Number(elapsedSec) || 0));
+    const avgSecPerQuestion = total > 0 ? Math.round(safeElapsed / total) : 0;
+
+    const courseRows = Array.from(byCourse.values()).map((row) => ({
       ...row,
       accuracy: row.total > 0 ? Math.round((row.correct / row.total) * 100) : 0,
     }));
+
+    const topicRows = Array.from(byTopic.values())
+      .map((row) => ({
+        ...row,
+        accuracy: row.total > 0 ? Math.round((row.correct / row.total) * 100) : 0,
+      }))
+      .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total);
 
     return {
       total,
       correct,
       incorrect,
       blank,
+      score,
+      scorePct,
       accuracy,
-      elapsedSeconds: Math.max(0, Math.floor(Number(elapsedSec) || 0)),
+      penaltyMode: Boolean(penaltyMode),
+      elapsedSeconds: safeElapsed,
+      avgSecPerQuestion,
+      courseRows,
       topicRows,
     };
   }
-
-  let endTimeMs = 0;
 
   function syncTimerFromClock() {
     if (state.phase !== 'active' || state.paused || !endTimeMs) return;
@@ -590,30 +825,51 @@
 
   function updateTimerDisplay() {
     const timerEl = document.getElementById('sim-timer-badge');
-    if (!timerEl) return;
-    const textEl = timerEl.querySelector('[data-sim-timer-text]');
-    if (textEl) textEl.textContent = formatMMSS(state.remainingSeconds);
-    const isLow = state.remainingSeconds < 120;
-    timerEl.classList.toggle('bg-rose-500/15', isLow);
-    timerEl.classList.toggle('border-rose-500/60', isLow);
-    timerEl.classList.toggle('text-rose-500', isLow);
-    timerEl.classList.toggle('bg-slate-200/60', !isLow);
-    timerEl.classList.toggle('dark:bg-slate-800/70', !isLow);
+    if (timerEl) {
+      const textEl = timerEl.querySelector('[data-sim-timer-text]');
+      if (textEl) textEl.textContent = formatClock(state.remainingSeconds);
+
+      const isWarn10 = state.remainingSeconds <= 600 && state.remainingSeconds > 120;
+      const isUrgent = state.remainingSeconds <= 120;
+
+      timerEl.classList.toggle('bg-rose-500/15', isUrgent);
+      timerEl.classList.toggle('border-rose-500/60', isUrgent);
+      timerEl.classList.toggle('text-rose-500', isUrgent);
+
+      timerEl.classList.toggle('bg-amber-500/15', isWarn10);
+      timerEl.classList.toggle('border-amber-500/55', isWarn10);
+      timerEl.classList.toggle('text-amber-600', isWarn10);
+      timerEl.classList.toggle('dark:text-amber-400', isWarn10);
+
+      timerEl.classList.toggle('bg-slate-200/60', !isWarn10 && !isUrgent);
+      timerEl.classList.toggle('dark:bg-slate-800/70', !isWarn10 && !isUrgent);
+    }
+
+    const warnBanner = document.getElementById('sim-10min-warning');
+    if (warnBanner) {
+      const showWarn = state.remainingSeconds <= 600 && state.remainingSeconds > 0;
+      warnBanner.classList.toggle('hidden', !showWarn);
+    }
   }
 
   function startExam() {
-    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
-    const batch = buildQuestionBatch(preset.count, state.topic, state.level);
+    const selected = syncSelectedCourses();
+    if (!selected.length) return;
+
+    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[0];
+    const batch = buildQuestionBatch(preset.count, selected);
     if (!batch.length) return;
 
     stopTimer();
     state.questions = batch;
     state.answers = new Array(batch.length).fill(null);
+    state.flagged = new Array(batch.length).fill(false);
     state.currentIndex = 0;
     state.totalSeconds = preset.minutes * 60;
     state.remainingSeconds = preset.minutes * 60;
     state.elapsedSeconds = 0;
     state.paused = false;
+    state.draftInNotebook = false;
     state.autoSubmitted = false;
     state.attemptId = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     state.attemptSaved = false;
@@ -628,25 +884,28 @@
   function finishExam(auto = false) {
     if (state.phase !== 'active') return;
     stopTimer();
+    endTimeMs = 0;
     state.paused = false;
+    state.draftInNotebook = false;
     state.autoSubmitted = Boolean(auto);
     state.elapsedSeconds = Math.max(0, state.totalSeconds - state.remainingSeconds);
 
     if (!state.attemptSaved) {
       state.attemptSaved = true;
-      const res = computeResults(state.questions, state.answers, state.elapsedSeconds);
-      const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+      const res = computeResults(state.questions, state.answers, state.elapsedSeconds, state.penaltyMode);
+      const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[0];
+      const courseNames = res.courseRows.map((c) => c.courseName).join(' + ') || 'Geometría';
       saveAttempt({
         id: state.attemptId || `sim_${Date.now()}`,
         dateISO: new Date().toISOString(),
         presetLabel: preset.label,
-        topic: state.topic,
-        level: state.level,
+        topic: courseNames,
+        level: state.penaltyMode ? '+1 / -0.25' : '+1 / 0',
         total: res.total,
         correct: res.correct,
         incorrect: res.incorrect,
         blank: res.blank,
-        pct: res.accuracy,
+        pct: res.scorePct,
         elapsedSec: res.elapsedSeconds,
         byTopic: res.topicRows.map((r) => ({
           topic: r.topic,
@@ -687,17 +946,28 @@
 
   function reset() {
     stopTimer();
+    endTimeMs = 0;
     state.phase = 'config';
     state.questions = [];
     state.answers = [];
+    state.flagged = [];
     state.currentIndex = 0;
     state.paused = false;
+    state.draftInNotebook = false;
     state.autoSubmitted = false;
     state.attemptId = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     state.attemptSaved = false;
     state.reviewFilter = 'all';
     state.expandedSteps = {};
     render();
+  }
+
+  function openDraftNotebook() {
+    if (state.phase !== 'active') return;
+    state.draftInNotebook = true;
+    // Modo borrador puro en pizarra sin detener ni reiniciar el examen ni mostrar spoilers
+    GeoApp.setNotebookExpanded?.(true);
+    GeoApp.setTab?.('notebook');
   }
 
   function ensurePanel() {
@@ -713,55 +983,98 @@
     return panel;
   }
 
-  const TOPIC_ICONS = {
-    'Segmentos y Ángulos': 'ruler',
-    'Triángulos': 'triangle',
-    'Polígonos y Cuadriláteros': 'pentagon',
-    'Circunferencia': 'circle',
-    'Áreas de Regiones Planas': 'square',
-    'Geometría del Espacio': 'box',
-  };
-
-  const LEVEL_OPTIONS = [
-    { id: 'todos', label: 'Mix PUCP', desc: 'Balance real' },
-    { id: 'esencial', label: 'Básico', desc: 'Fundamentos' },
-    { id: 'intermedio', label: 'Intermedio', desc: 'Nivel admisión' },
-    { id: 'avanzado', label: 'Avanzado', desc: 'Reto alto' },
-    { id: 'deco', label: 'DECO', desc: 'Situaciones reales' },
-  ];
-
-  function getLevelDisplayName(levelId) {
-    const found = LEVEL_OPTIONS.find((l) => l.id === levelId);
-    return found ? `${found.label} · ${found.desc}` : 'Mix PUCP · Balance real';
+  function getSplitSummaryText(selectedIds, totalCount) {
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const split = computeCourseSplit(selectedIds, totalCount);
+    if (!split.length) return 'Selecciona al menos una materia';
+    return split
+      .map((s) => `${registry[s.courseId]?.name || s.courseId}: ${s.count}`)
+      .join(' · ');
   }
 
   function updateLiveSummary(panel) {
     if (!panel) return;
-    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+    const selected = syncSelectedCourses();
+    const preset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[0];
+
     const countEl = panel.querySelector('#sim-sum-count');
     const minEl = panel.querySelector('#sim-sum-minutes');
     const paceEl = panel.querySelector('#sim-sum-pace');
-    const topicEl = panel.querySelector('#sim-sum-topic');
-    const levelEl = panel.querySelector('#sim-sum-level');
+    const coursesEl = panel.querySelector('#sim-sum-courses');
+    const scoringEl = panel.querySelector('#sim-sum-scoring');
+    const startBtn = panel.querySelector('#sim-btn-start');
 
     if (countEl) countEl.textContent = String(preset.count);
     if (minEl) minEl.textContent = String(preset.minutes);
     if (paceEl) paceEl.textContent = `${preset.count} preg · ${preset.minutes} min`;
-    if (topicEl) topicEl.textContent = state.topic === 'todos' ? 'Todos los temas · Mix PUCP' : state.topic;
-    if (levelEl) levelEl.textContent = getLevelDisplayName(state.level);
+    if (coursesEl) coursesEl.textContent = getSplitSummaryText(selected, preset.count);
+    if (scoringEl) {
+      scoringEl.textContent = state.penaltyMode
+        ? 'Con penalización (+1 / -0.25 / 0)'
+        : 'Sin penalización (+1 / 0)';
+    }
+    if (startBtn) {
+      startBtn.disabled = selected.length === 0;
+    }
   }
 
   function renderConfig(panel) {
     injectSimulacroStyles();
-    const bank = getBank();
-    const topics = Array.isArray(bank.TOPICS) ? bank.TOPICS : [];
-    const activePreset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[1];
+    const courses = getRegisteredCourses();
+    const selected = syncSelectedCourses();
+    const activePreset = PRESETS.find((p) => p.id === state.presetId) || PRESETS[0];
+
+    const coursesHtml = courses
+      .map((c) => {
+        const isComingSoon = c.status !== 'active';
+        const bankLen = isComingSoon ? 0 : getCourseBankItems(c.id).length;
+        const hasBank = !isComingSoon && bankLen > 0;
+        const isChecked = hasBank && selected.includes(c.id);
+        const disabled = !hasBank;
+
+        let badgeHtml = '';
+        if (isComingSoon) {
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-500/15 opacity-80">Próximamente</span>';
+        } else if (!hasBank) {
+          badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Banco pendiente</span>';
+        } else {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">${bankLen} plantillas</span>`;
+        }
+
+        return `
+          <label
+            class="sim-card-btn p-3 flex items-center justify-between gap-2.5 ${disabled ? 'is-disabled' : ''}"
+            data-sim-course-label="${escHtml(c.id)}"
+            data-active="${isChecked ? 'true' : 'false'}"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input
+                type="checkbox"
+                class="sr-only"
+                data-sim-course="${escHtml(c.id)}"
+                ${isChecked ? 'checked' : ''}
+                ${disabled ? 'disabled' : ''}
+              />
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:var(--sim-accent-soft);color:var(--sim-accent);border:1px solid var(--sim-accent-border);">
+                <i data-lucide="${escHtml(c.icon || 'book-open')}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold leading-snug">${escHtml(c.name)}</div>
+                <div class="mt-0.5">${badgeHtml}</div>
+              </div>
+            </div>
+            <span class="sim-check-badge" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+          </label>
+        `;
+      })
+      .join('');
 
     const presetsHtml = PRESETS.map((p) => {
       const active = p.id === state.presetId;
+      const minsPerQ = p.count > 0 ? (p.minutes / p.count).toFixed(1).replace(/\.0$/, '') : '0';
       return `
         <button type="button" data-sim-preset="${p.id}" data-active="${active ? 'true' : 'false'}"
-          class="sim-card-btn p-4 flex flex-col gap-3">
+          class="sim-card-btn p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="color:var(--sim-accent);">
               <i data-lucide="${p.icon}" class="w-3.5 h-3.5 shrink-0"></i>
@@ -773,43 +1086,11 @@
             <span class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">${p.count}</span>
             <span class="text-xs font-medium opacity-75">preguntas</span>
           </div>
+          <div class="text-[11px] opacity-70">${p.desc}</div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--sim-glass-border)] text-[11px] opacity-80">
             <span class="font-semibold">${p.minutes} min</span>
-            <span class="font-mono opacity-75">2 min / preg</span>
+            <span class="font-mono opacity-75">~${minsPerQ} min / preg</span>
           </div>
-        </button>
-      `;
-    }).join('');
-
-    const topicsHtml = topics
-      .map((t) => {
-        const active = state.topic === t;
-        const iconName = TOPIC_ICONS[t] || 'shapes';
-        return `
-          <button type="button" data-sim-topic="${escHtml(t)}" data-active="${active ? 'true' : 'false'}"
-            class="sim-card-btn p-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:var(--sim-accent-soft);color:var(--sim-accent);border:1px solid var(--sim-accent-border);">
-                <i data-lucide="${iconName}" class="w-4 h-4"></i>
-              </span>
-              <span class="text-xs font-semibold leading-snug break-words">${escHtml(t)}</span>
-            </div>
-            <span class="sim-check-badge" aria-hidden="true">✓</span>
-          </button>
-        `;
-      })
-      .join('');
-
-    const levelsHtml = LEVEL_OPTIONS.map((lvl) => {
-      const active = state.level === lvl.id;
-      return `
-        <button type="button" data-sim-level="${lvl.id}" data-active="${active ? 'true' : 'false'}"
-          class="sim-card-btn p-3 flex flex-col gap-1">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-xs font-bold leading-snug">${lvl.label}</span>
-            <span class="sim-check-badge" aria-hidden="true">✓</span>
-          </div>
-          <span class="text-[11px] opacity-70 leading-snug">${lvl.desc}</span>
         </button>
       `;
     }).join('');
@@ -818,55 +1099,55 @@
       <div class="sim-surface rounded-3xl p-4 sm:p-6 space-y-6">
         <div class="space-y-3 pb-4 border-b border-[var(--sim-glass-border)]">
           <div class="sim-hero-badge">
-            <i data-lucide="timer" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Evaluación cronometrada · Talento PUCP</span>
+            <i data-lucide="award" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Modo Examen Oficial · 1 h 30 min</span>
           </div>
           <div class="space-y-1.5">
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Simulacro de Admisión</h2>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Configurador de Examen y Simulacro</h2>
             <p class="text-xs sm:text-sm opacity-75 leading-relaxed max-w-2xl">
-              Entrena en condiciones reales de examen sin pistas ni retroalimentación inmediata. Al finalizar obtendrás diagnóstico por área y resolución KaTeX paso a paso.
+              Combina materias, elige la rigurosidad del cronómetro y rinde en condiciones reales sin spoilers ni pistas. Al entregar recibirás desglose por materia, por tema y resolución KaTeX paso a paso.
             </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span class="sim-pill-info"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Sin pistas en vivo</span></span>
-            <span class="sim-pill-info"><i data-lucide="shuffle" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Variedad sin repetición</span></span>
-            <span class="sim-pill-info"><i data-lucide="book-open-check" class="w-3.5 h-3.5 shrink-0" style="color:var(--sim-accent);"></i><span>Revisión KaTeX paso a paso</span></span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-8 space-y-6">
             <div class="space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider opacity-75">1. Modalidad y Duración</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold uppercase tracking-wider opacity-75">1. Materias a evaluar (combinable)</div>
+                <span class="text-[11px] opacity-65">Reparto balanceado automático</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                ${coursesHtml}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider opacity-75">2. Preset de Rigurosidad</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 ${presetsHtml}
               </div>
             </div>
 
             <div class="space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider opacity-75">2. Área Temática</div>
-              <button type="button" data-sim-topic="todos" data-active="${state.topic === 'todos' ? 'true' : 'false'}"
-                class="sim-card-btn p-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:var(--sim-accent-soft);color:var(--sim-accent);border:1px solid var(--sim-accent-border);">
-                    <i data-lucide="layers" class="w-4 h-4"></i>
-                  </span>
+              <div class="text-xs font-bold uppercase tracking-wider opacity-75">3. Sistema de Calificación</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" data-sim-penalty="false" data-active="${!state.penaltyMode ? 'true' : 'false'}"
+                  class="sim-card-btn p-3.5 flex items-center justify-between gap-3">
                   <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-bold leading-snug">Todos los temas · Mix PUCP</div>
-                    <div class="text-[11px] opacity-70 leading-snug">Reparto equilibrado de las 6 áreas</div>
+                    <div class="text-xs font-bold leading-snug">Sin penalización</div>
+                    <div class="text-[11px] opacity-70 font-mono mt-0.5">+1 acierto · 0 error / blanco</div>
                   </div>
-                </div>
-                <span class="sim-check-badge" aria-hidden="true">✓</span>
-              </button>
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-                ${topicsHtml}
-              </div>
-            </div>
-
-            <div class="space-y-2.5">
-              <div class="text-xs font-bold uppercase tracking-wider opacity-75">3. Nivel de Exigencia</div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
-                ${levelsHtml}
+                  <span class="sim-check-badge" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" data-sim-penalty="true" data-active="${state.penaltyMode ? 'true' : 'false'}"
+                  class="sim-card-btn p-3.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold leading-snug">Con penalización por error</div>
+                    <div class="text-[11px] opacity-70 font-mono mt-0.5">+1 acierto · -0.25 error · 0 blanco</div>
+                  </div>
+                  <span class="sim-check-badge" aria-hidden="true">✓</span>
+                </button>
               </div>
             </div>
           </div>
@@ -894,24 +1175,26 @@
 
               <div class="space-y-2 text-xs">
                 <div class="sim-subsurface rounded-xl px-3 py-2 flex flex-col gap-0.5">
-                  <span class="text-[10px] uppercase tracking-wider opacity-65">Área elegida</span>
-                  <span id="sim-sum-topic" class="font-semibold leading-snug break-words">${state.topic === 'todos' ? 'Todos los temas · Mix PUCP' : escHtml(state.topic)}</span>
+                  <span class="text-[10px] uppercase tracking-wider opacity-65">Distribución por materia</span>
+                  <span id="sim-sum-courses" class="font-semibold leading-snug break-words">${escHtml(getSplitSummaryText(selected, activePreset.count))}</span>
                 </div>
                 <div class="sim-subsurface rounded-xl px-3 py-2 flex flex-col gap-0.5">
-                  <span class="text-[10px] uppercase tracking-wider opacity-65">Nivel</span>
-                  <span id="sim-sum-level" class="font-semibold leading-snug break-words">${getLevelDisplayName(state.level)}</span>
+                  <span class="text-[10px] uppercase tracking-wider opacity-65">Calificación</span>
+                  <span id="sim-sum-scoring" class="font-semibold leading-snug break-words">${
+                    state.penaltyMode ? 'Con penalización (+1 / -0.25 / 0)' : 'Sin penalización (+1 / 0)'
+                  }</span>
                 </div>
               </div>
 
               <ul class="space-y-1.5 text-[11.5px] opacity-80 pt-1">
-                <li class="flex items-start gap-2"><i data-lucide="clock" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Cronómetro real con pausa automática</span></li>
-                <li class="flex items-start gap-2"><i data-lucide="shapes" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Gráficos SVG en preguntas no-DECO</span></li>
-                <li class="flex items-start gap-2"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Reporte de precisión por tema</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Cero spoilers: sin pistas ni corrección en vivo</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="flag" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Mapa navegable y marcas para revisar</span></li>
+                <li class="flex items-start gap-2"><i data-lucide="pen-tool" class="w-3.5 h-3.5 mt-0.5 shrink-0" style="color:var(--sim-accent);"></i><span>Cuaderno borrador sin detener el examen</span></li>
               </ul>
 
-              <button type="button" id="sim-btn-start" class="sim-start-btn py-3.5">
+              <button type="button" id="sim-btn-start" class="sim-start-btn py-3.5" ${selected.length === 0 ? 'disabled' : ''}>
                 <i data-lucide="play" class="w-4 h-4 shrink-0"></i>
-                <span>Iniciar Simulacro</span>
+                <span>Iniciar Examen</span>
               </button>
             </div>
           </aside>
@@ -920,6 +1203,32 @@
 
       ${renderHistorySectionHtml()}
     `;
+
+    panel.querySelectorAll('[data-sim-course]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const id = input.dataset.simCourse;
+        if (!id) return;
+        if (input.checked) {
+          if (!state.selectedCourses.includes(id)) {
+            state.selectedCourses = [...state.selectedCourses, id];
+          }
+        } else {
+          // Mantener al menos 1 materia seleccionada
+          if (state.selectedCourses.length <= 1) {
+            input.checked = true;
+            return;
+          }
+          state.selectedCourses = state.selectedCourses.filter((c) => c !== id);
+        }
+        const label = panel.querySelector(`[data-sim-course-label="${id}"]`);
+        if (label) {
+          label.dataset.active = input.checked ? 'true' : 'false';
+          const badge = label.querySelector('.sim-check-badge');
+          if (badge) badge.textContent = input.checked ? '✓' : '';
+        }
+        updateLiveSummary(panel);
+      });
+    });
 
     panel.querySelectorAll('[data-sim-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -931,21 +1240,11 @@
       });
     });
 
-    panel.querySelectorAll('[data-sim-topic]').forEach((btn) => {
+    panel.querySelectorAll('[data-sim-penalty]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.topic = btn.dataset.simTopic;
-        panel.querySelectorAll('[data-sim-topic]').forEach((b) => {
-          b.dataset.active = b.dataset.simTopic === state.topic ? 'true' : 'false';
-        });
-        updateLiveSummary(panel);
-      });
-    });
-
-    panel.querySelectorAll('[data-sim-level]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.level = btn.dataset.simLevel;
-        panel.querySelectorAll('[data-sim-level]').forEach((b) => {
-          b.dataset.active = b.dataset.simLevel === state.level ? 'true' : 'false';
+        state.penaltyMode = btn.dataset.simPenalty === 'true';
+        panel.querySelectorAll('[data-sim-penalty]').forEach((b) => {
+          b.dataset.active = (b.dataset.simPenalty === 'true') === state.penaltyMode ? 'true' : 'false';
         });
         updateLiveSummary(panel);
       });
@@ -993,22 +1292,9 @@
               <div class="text-lg font-bold font-mono">— Promedio</div>
             </div>
             <div class="sim-kpi-card">
-              <div class="text-[11px] opacity-65">Objetivo PUCP</div>
+              <div class="text-[11px] opacity-65">Objetivo</div>
               <div class="text-lg font-bold font-mono" style="color:var(--sim-accent);">Meta: 80%+</div>
             </div>
-          </div>
-
-          <div class="sim-subsurface rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
-            <svg viewBox="0 0 200 72" aria-hidden="true" style="width:180px;max-width:100%;height:auto;flex-shrink:0;opacity:0.88;">
-              <path d="M 10 58 Q 52 54 84 40 T 148 24 T 190 12 L 190 64 L 10 64 Z" fill="var(--geo-accent-soft, rgba(56,189,248,0.16))"/>
-              <path d="M 10 58 Q 52 54 84 40 T 148 24 T 190 12" fill="none" stroke="var(--geo-accent, #38bdf8)" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="84" cy="40" r="3.2" fill="var(--geo-accent, #38bdf8)"/>
-              <circle cx="148" cy="24" r="3.2" fill="var(--geo-accent, #38bdf8)"/>
-              <circle cx="190" cy="12" r="3.8" fill="var(--geo-accent, #38bdf8)"/>
-            </svg>
-            <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
-              Completa tu primer simulacro para desbloquear tu curva real de evolución y el mapa de temas a reforzar.
-            </p>
           </div>
         </div>
       `;
@@ -1056,7 +1342,7 @@
           <td class="py-2 px-2 break-words">${escHtml(rec.topic === 'todos' ? 'Mix PUCP' : rec.topic)}</td>
           <td class="py-2 px-2 font-mono text-center">${rec.correct}/${rec.total}</td>
           <td class="py-2 px-2 font-mono text-right font-semibold">${rec.pct}%</td>
-          <td class="py-2 px-2 font-mono text-right opacity-75">${formatMMSS(rec.elapsedSec)}</td>
+          <td class="py-2 px-2 font-mono text-right opacity-75">${formatClock(rec.elapsedSec)}</td>
           <td class="py-2 pl-2 text-right">
             <button type="button" data-sim-del-attempt="${escHtml(rec.id)}" aria-label="Eliminar intento"
               class="p-1 rounded-lg hover:bg-rose-500/15 text-rose-500 transition">
@@ -1109,7 +1395,7 @@
         ${
           topicBarsHtml
             ? `<div class="space-y-2.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-65">Rendimiento acumulado por tema (prioriza los más bajos)</div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-65">Rendimiento acumulado por tema</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${topicBarsHtml}</div>
               </div>`
             : ''
@@ -1120,8 +1406,8 @@
             <thead>
               <tr class="text-[11px] uppercase tracking-wider opacity-65 text-left">
                 <th class="py-1.5 pr-2">Fecha</th>
-                <th class="py-1.5 px-2">Tema</th>
-                <th class="py-1.5 px-2 text-center">Puntaje</th>
+                <th class="py-1.5 px-2">Materias</th>
+                <th class="py-1.5 px-2 text-center">Aciertos</th>
                 <th class="py-1.5 px-2 text-right">%</th>
                 <th class="py-1.5 px-2 text-right">Tiempo</th>
                 <th class="py-1.5 pl-2 text-right"></th>
@@ -1135,6 +1421,7 @@
   }
 
   function renderActiveExam(panel) {
+    injectSimulacroStyles();
     const total = state.questions.length;
     const idx = Math.max(0, Math.min(total - 1, state.currentIndex));
     state.currentIndex = idx;
@@ -1145,30 +1432,42 @@
     }
 
     const answeredCount = state.answers.filter((a) => a !== null && a !== undefined).length;
-    const isLow = state.remainingSeconds < 120;
+    const flaggedCount = state.flagged.filter(Boolean).length;
+    const isFlagged = Boolean(state.flagged[idx]);
+    const isWarn10 = state.remainingSeconds <= 600 && state.remainingSeconds > 120;
+    const isUrgent = state.remainingSeconds <= 120;
+
+    const timerClasses = isUrgent
+      ? 'bg-rose-500/15 border-rose-500/60 text-rose-500'
+      : isWarn10
+      ? 'bg-amber-500/15 border-amber-500/55 text-amber-600 dark:text-amber-400'
+      : 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/40 dark:border-slate-700/50';
 
     const headerHtml = `
-      <div class="fg-glass rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="fg-glass rounded-2xl p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
-          <div id="sim-timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-mono font-bold transition ${
-            isLow
-              ? 'bg-rose-500/15 border-rose-500/60 text-rose-500'
-              : 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/40 dark:border-slate-700/50'
-          }">
+          <div id="sim-timer-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-mono font-bold transition ${timerClasses}">
             <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
-            <span data-sim-timer-text>${formatMMSS(state.remainingSeconds)}</span>
+            <span data-sim-timer-text>${formatClock(state.remainingSeconds)}</span>
           </div>
-          <span class="text-xs sm:text-sm font-semibold">Pregunta ${idx + 1} de ${total}</span>
-          <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-slate-200/60 dark:bg-slate-800/70 opacity-80">
+          <span class="text-xs sm:text-sm font-bold">Pregunta ${idx + 1} de ${total}</span>
+          <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-slate-200/60 dark:bg-slate-800/70 opacity-85">
             Respondidas: ${answeredCount}/${total}
           </span>
+          ${
+            flaggedCount > 0
+              ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  Marcadas: ${flaggedCount}
+                </span>`
+              : ''
+          }
         </div>
 
         <div class="flex items-center gap-2 ml-auto">
           <button type="button" id="sim-btn-submit"
             class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-            <span>Entregar</span>
+            <span>Entregar examen</span>
           </button>
           <button type="button" id="sim-btn-exit"
             class="fg-pill px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
@@ -1177,64 +1476,118 @@
           </button>
         </div>
       </div>
+
+      <div id="sim-10min-warning" class="${
+        state.remainingSeconds <= 600 && state.remainingSeconds > 0 ? '' : 'hidden'
+      } rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-2 bg-amber-500/15 border border-amber-500/45 text-amber-700 dark:text-amber-300">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+        <span>Últimos 10 minutos del examen. Revisa tus preguntas marcadas antes de la entrega automática.</span>
+      </div>
     `;
 
     const navMapHtml = `
-      <div class="fg-glass rounded-2xl p-3 flex flex-wrap items-center gap-1.5">
-        ${state.questions
-          .map((_, qIdx) => {
-            const isCurr = qIdx === idx;
-            const isAns = state.answers[qIdx] !== null && state.answers[qIdx] !== undefined;
-            let cls = 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/50 dark:border-slate-700/60 opacity-75 hover:opacity-100';
-            if (isCurr) {
-              cls = 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)] border-[var(--geo-accent,#0ea5e9)] font-bold shadow-sm';
-            } else if (isAns) {
-              cls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 font-semibold';
-            }
-            return `
-              <button type="button" data-sim-nav="${qIdx}"
-                class="w-8 h-8 rounded-xl border text-xs font-mono flex items-center justify-center transition ${cls}">
-                ${qIdx + 1}
-              </button>
-            `;
-          })
-          .join('')}
+      <div class="fg-glass rounded-2xl p-2.5 sm:p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] opacity-75 px-0.5">
+          <span class="font-semibold uppercase tracking-wider">Mapa de preguntas</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--geo-accent,#0ea5e9)]"></span>Actual</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/40 border border-emerald-500/70"></span>Respondida</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/35 border border-amber-500/75"></span>Marcada</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300/60 dark:bg-slate-700/70"></span>En blanco</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${state.questions
+            .map((_, qIdx) => {
+              const isCurr = qIdx === idx;
+              const isAns = state.answers[qIdx] !== null && state.answers[qIdx] !== undefined;
+              const isFlg = Boolean(state.flagged[qIdx]);
+              let cls = 'bg-slate-200/60 dark:bg-slate-800/70 border-slate-300/50 dark:border-slate-700/60 opacity-75 hover:opacity-100';
+              if (isCurr) {
+                cls = 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)] border-[var(--geo-accent,#0ea5e9)] font-bold shadow-sm';
+              } else if (isFlg && isAns) {
+                cls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-amber-500/80 font-semibold';
+              } else if (isFlg) {
+                cls = 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/70 font-semibold';
+              } else if (isAns) {
+                cls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50 font-semibold';
+              }
+              return `
+                <button type="button" data-sim-nav="${qIdx}" class="sim-nav-btn ${cls}" title="Pregunta ${qIdx + 1}">
+                  ${qIdx + 1}
+                  ${isFlg ? '<span class="sim-flag-dot" aria-hidden="true"></span>' : ''}
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
       </div>
     `;
+
+    const hasDiagram = Boolean(prob.diagram && prob.level !== 'deco' && GeoApp.problemDiagrams?.has?.(prob.diagram.type));
+    const courseLabel = prob.courseName || window.APP_COURSES?.[prob.courseId || 'geometria']?.name || 'Geometría';
 
     panel.innerHTML = `
       ${headerHtml}
       ${navMapHtml}
-      <div id="sim-question-card" class="fg-glass rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
-          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--geo-accent-soft,rgba(14,165,233,0.15))] text-[var(--geo-accent,#0284c7)]">
-            ${prob.topic}
-          </span>
-          <h3 id="sim-q-title" class="text-sm sm:text-base font-bold leading-snug break-words"></h3>
+      <div id="sim-question-card" class="fg-glass rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/50 dark:border-slate-700/40">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[var(--geo-accent-soft,rgba(14,165,233,0.15))] text-[var(--geo-accent,#0284c7)]">
+              ${escHtml(courseLabel)}
+            </span>
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-200/60 dark:bg-slate-800/70 opacity-85">
+              ${escHtml(prob.topic || 'General')}
+            </span>
+            <h3 id="sim-q-title" class="text-sm sm:text-base font-bold leading-snug break-words"></h3>
+          </div>
+
+          <button type="button" id="sim-btn-flag"
+            class="fg-pill px-2.5 py-1 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0 ${
+              isFlagged
+                ? 'bg-amber-500/20 border-amber-500/60 text-amber-700 dark:text-amber-300'
+                : 'bg-slate-200/60 dark:bg-slate-800/70 opacity-80 hover:opacity-100'
+            }">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            <span>${isFlagged ? 'Marcada' : 'Marcar'}</span>
+          </button>
         </div>
 
-        <div id="sim-q-prompt" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
+        <div id="sim-active-body" class="flex flex-col gap-3">
+          <div id="sim-col-left" class="flex flex-col gap-3 min-w-0">
+            <div id="sim-q-prompt" class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200 break-words"></div>
+            <div id="sim-q-diagram" class="${hasDiagram ? '' : 'hidden'} py-1"></div>
+          </div>
 
-        <div id="sim-q-diagram" class="hidden py-1"></div>
+          <div id="sim-col-right" class="flex flex-col gap-3 min-w-0">
+            <div id="sim-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-        <div id="sim-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40">
+              <button type="button" id="sim-btn-draft-nb"
+                class="fg-pill px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-slate-200/60 dark:bg-slate-800/70 hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))] transition">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Resolver en Cuaderno</span>
+              </button>
 
-        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/50 dark:border-slate-700/40">
-          <button type="button" id="sim-btn-prev" ${idx === 0 ? 'disabled' : ''}
-            class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-              idx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
-            }">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            <span>Anterior</span>
-          </button>
+              <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="sim-btn-prev" ${idx === 0 ? 'disabled' : ''}
+                  class="fg-pill px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition ${
+                    idx === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
+                  }">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  <span>Anterior</span>
+                </button>
 
-          <button type="button" id="sim-btn-next" ${idx === total - 1 ? 'disabled' : ''}
-            class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-              idx === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
-            }">
-            <span>Siguiente</span>
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
+                <button type="button" id="sim-btn-next" ${idx === total - 1 ? 'disabled' : ''}
+                  class="fg-pill px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition ${
+                    idx === total - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))]'
+                  }">
+                  <span>Siguiente</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -1244,7 +1597,7 @@
 
     const diagBox = panel.querySelector('#sim-q-diagram');
     if (diagBox) {
-      if (prob.diagram && prob.level !== 'deco' && GeoApp.problemDiagrams?.has?.(prob.diagram.type)) {
+      if (hasDiagram) {
         GeoApp.problemDiagrams.render(diagBox, prob.diagram);
       } else {
         diagBox.innerHTML = '';
@@ -1276,11 +1629,18 @@
 
       btn.append(badge, labelSpan);
       btn.addEventListener('click', () => {
-        state.answers[idx] = optIdx;
+        state.answers[idx] = state.answers[idx] === optIdx ? null : optIdx;
         renderActiveExam(panel);
       });
       optBox.appendChild(btn);
     });
+
+    panel.querySelector('#sim-btn-flag')?.addEventListener('click', () => {
+      state.flagged[idx] = !state.flagged[idx];
+      renderActiveExam(panel);
+    });
+
+    panel.querySelector('#sim-btn-draft-nb')?.addEventListener('click', openDraftNotebook);
 
     panel.querySelectorAll('[data-sim-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1305,15 +1665,19 @@
 
     panel.querySelector('#sim-btn-submit')?.addEventListener('click', () => {
       const unanswered = state.answers.filter((a) => a === null || a === undefined).length;
-      if (unanswered > 0) {
-        const ok = window.confirm(`Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas entregar el simulacro ahora?`);
+      const marked = state.flagged.filter(Boolean).length;
+      if (unanswered > 0 || marked > 0) {
+        const parts = [];
+        if (unanswered > 0) parts.push(`${unanswered} sin responder`);
+        if (marked > 0) parts.push(`${marked} marcada(s) para revisar`);
+        const ok = window.confirm(`Tienes ${parts.join(' y ')}. ¿Deseas entregar el examen ahora?`);
         if (!ok) return;
       }
       finishExam(false);
     });
 
     panel.querySelector('#sim-btn-exit')?.addEventListener('click', () => {
-      const ok = window.confirm('¿Seguro que deseas salir del simulacro? Se perderá el intento actual.');
+      const ok = window.confirm('¿Seguro que deseas salir del examen? Se perderá el intento actual.');
       if (ok) reset();
     });
 
@@ -1321,30 +1685,65 @@
   }
 
   function renderResults(panel) {
-    const res = computeResults(state.questions, state.answers, state.elapsedSeconds);
+    const res = computeResults(state.questions, state.answers, state.elapsedSeconds, state.penaltyMode);
+    const flaggedTotal = state.flagged.filter(Boolean).length;
+
+    const courseRowsHtml = res.courseRows
+      .map((c) => {
+        const barCls = c.accuracy >= 70 ? 'bg-emerald-500' : c.accuracy >= 45 ? 'bg-amber-500' : 'bg-rose-500';
+        return `
+          <div class="sim-subsurface rounded-xl p-3 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold">${escHtml(c.courseName)}</span>
+              <span class="font-mono text-[11px] opacity-85">${c.correct}/${c.total} · <strong>${c.accuracy}%</strong></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden">
+              <div class="h-full rounded-full ${barCls}" style="width:${c.accuracy}%"></div>
+            </div>
+            <div class="text-[10.5px] opacity-70 font-mono">
+              ${c.correct} ok · ${c.incorrect} err · ${c.blank} blanco
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const lowestAccuracy = res.topicRows.length ? res.topicRows[0].accuracy : 100;
 
     const topicRowsHtml = res.topicRows
-      .map(
-        (r) => `
-        <tr class="border-t border-slate-200/50 dark:border-slate-700/40">
-          <td class="py-2 pr-3 font-medium">${r.topic}</td>
-          <td class="py-2 px-3 font-mono text-center">${r.correct} / ${r.total}</td>
-          <td class="py-2 pl-3 font-mono text-right font-semibold ${
-            r.accuracy >= 70
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : r.accuracy >= 40
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-rose-600 dark:text-rose-400'
-          }">${r.accuracy}%</td>
-        </tr>
-      `
-      )
+      .map((r) => {
+        const needsFocus = r.accuracy < 60 || (res.topicRows.length > 1 && r.accuracy === lowestAccuracy && r.accuracy < 80);
+        return `
+          <tr class="border-t border-slate-200/50 dark:border-slate-700/40">
+            <td class="py-2 pr-3 font-medium">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span>${escHtml(r.topic)}</span>
+                ${
+                  needsFocus
+                    ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">Reforzar</span>'
+                    : ''
+                }
+              </div>
+              <div class="text-[10.5px] opacity-60">${escHtml(r.courseName)}</div>
+            </td>
+            <td class="py-2 px-3 font-mono text-center">${r.correct} / ${r.total}</td>
+            <td class="py-2 pl-3 font-mono text-right font-semibold ${
+              r.accuracy >= 70
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : r.accuracy >= 45
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-rose-600 dark:text-rose-400'
+            }">${r.accuracy}%</td>
+          </tr>
+        `;
+      })
       .join('');
 
     const visibleIndices = state.questions
       .map((q, i) => ({ q, i }))
       .filter(({ q, i }) => {
         if (state.reviewFilter === 'all') return true;
+        if (state.reviewFilter === 'flagged') return Boolean(state.flagged[i]);
         const chosen = state.answers[i];
         return chosen === null || chosen === undefined || !q.options?.[chosen]?.isCorrect;
       });
@@ -1354,63 +1753,80 @@
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/50 dark:border-slate-700/40">
           <div>
             <h2 class="text-base sm:text-lg font-bold tracking-tight">
-              ${state.autoSubmitted ? 'Tiempo agotado · Resultados del Simulacro' : 'Resultados del Simulacro'}
+              ${state.autoSubmitted ? 'Tiempo agotado · Informe Final del Examen' : 'Informe Final del Examen'}
             </h2>
-            <p class="text-xs opacity-70">Tiempo empleado: <span class="font-mono font-semibold">${formatMMSS(res.elapsedSeconds)}</span></p>
+            <p class="text-xs opacity-75">
+              Calificación: <span class="font-mono font-semibold">${res.penaltyMode ? '+1 / -0.25 / 0' : '+1 / 0'}</span>
+              · Tiempo: <span class="font-mono font-semibold">${formatClock(res.elapsedSeconds)}</span>
+              · Promedio: <span class="font-mono font-semibold">${formatAvgSeconds(res.avgSecPerQuestion)} / preg</span>
+            </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="sim-btn-view-history"
               class="fg-pill px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[var(--geo-accent-border,rgba(56,189,248,0.6))] transition">
               <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
-              <span>Ver historial completo</span>
+              <span>Ver historial</span>
             </button>
             <button type="button" id="sim-btn-new"
               class="px-4 py-2 rounded-xl bg-[var(--geo-accent,#0ea5e9)] hover:brightness-110 text-[var(--geo-accent-contrast,#ffffff)] text-xs font-semibold inline-flex items-center gap-1.5 transition">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>Nuevo simulacro</span>
+              <span>Nuevo examen</span>
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">Puntaje</div>
-            <div class="text-lg font-bold font-mono text-[var(--geo-accent,#0284c7)]">${res.correct} / ${res.total}</div>
+            <div class="text-lg font-bold font-mono text-[var(--geo-accent,#0284c7)]">${formatScoreNumber(res.score)} / ${res.total}</div>
+            <div class="text-[10.5px] font-mono opacity-70">${res.scorePct}%</div>
           </div>
           <div class="fg-glass rounded-xl p-3 text-center">
-            <div class="text-[11px] opacity-65">Precisión</div>
-            <div class="text-lg font-bold font-mono">${res.accuracy}%</div>
-          </div>
-          <div class="fg-glass rounded-xl p-3 text-center">
-            <div class="text-[11px] opacity-65">Correctas</div>
+            <div class="text-[11px] opacity-65">Aciertos</div>
             <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400">${res.correct}</div>
           </div>
           <div class="fg-glass rounded-xl p-3 text-center">
-            <div class="text-[11px] opacity-65">Incorrectas</div>
+            <div class="text-[11px] opacity-65">Errores</div>
             <div class="text-lg font-bold font-mono text-rose-600 dark:text-rose-400">${res.incorrect}</div>
           </div>
-          <div class="fg-glass rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+          <div class="fg-glass rounded-xl p-3 text-center">
             <div class="text-[11px] opacity-65">En blanco</div>
             <div class="text-lg font-bold font-mono text-amber-600 dark:text-amber-400">${res.blank}</div>
           </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Tiempo</div>
+            <div class="text-lg font-bold font-mono">${formatClock(res.elapsedSeconds)}</div>
+          </div>
+          <div class="fg-glass rounded-xl p-3 text-center">
+            <div class="text-[11px] opacity-65">Prom. / preg</div>
+            <div class="text-lg font-bold font-mono">${formatAvgSeconds(res.avgSecPerQuestion)}</div>
+          </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs sm:text-sm">
-            <thead>
-              <tr class="text-[11px] uppercase tracking-wider opacity-65 text-left">
-                <th class="py-1.5 pr-3">Tema</th>
-                <th class="py-1.5 px-3 text-center">Aciertos</th>
-                <th class="py-1.5 pl-3 text-right">Precisión</th>
-              </tr>
-            </thead>
-            <tbody>${topicRowsHtml}</tbody>
-          </table>
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65">Desglose por Materia</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${courseRowsHtml}</div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-65">Desglose por Tema (ordenado de menor a mayor acierto)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider opacity-65 text-left">
+                  <th class="py-1.5 pr-3">Tema</th>
+                  <th class="py-1.5 px-3 text-center">Aciertos</th>
+                  <th class="py-1.5 pl-3 text-right">Precisión</th>
+                </tr>
+              </thead>
+              <tbody>${topicRowsHtml}</tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="fg-glass inline-flex items-center gap-1 p-1 rounded-xl">
+        <div class="fg-glass inline-flex flex-wrap items-center gap-1 p-1 rounded-xl">
           <button type="button" data-sim-filter="all"
             class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               state.reviewFilter === 'all' ? 'bg-[var(--geo-accent,#0ea5e9)] text-[var(--geo-accent-contrast,#ffffff)]' : 'opacity-75 hover:opacity-100'
@@ -1421,8 +1837,18 @@
             class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               state.reviewFilter === 'errors' ? 'bg-rose-500 text-white' : 'opacity-75 hover:opacity-100'
             }">
-            Solo errores y en blanco (${res.incorrect + res.blank})
+            Errores y en blanco (${res.incorrect + res.blank})
           </button>
+          ${
+            flaggedTotal > 0
+              ? `<button type="button" data-sim-filter="flagged"
+                  class="fg-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    state.reviewFilter === 'flagged' ? 'bg-amber-500 text-white' : 'opacity-75 hover:opacity-100'
+                  }">
+                  Marcadas (${flaggedTotal})
+                </button>`
+              : ''
+          }
         </div>
       </div>
 
@@ -1433,7 +1859,7 @@
     if (!visibleIndices.length) {
       const empty = document.createElement('div');
       empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs sm:text-sm opacity-75';
-      empty.textContent = '¡Excelente! No tuviste errores ni preguntas en blanco.';
+      empty.textContent = 'No hay preguntas en este filtro de revisión.';
       reviewList.appendChild(empty);
     } else {
       visibleIndices.forEach(({ q, i }) => {
@@ -1442,6 +1868,7 @@
         const correctOpt = q.options?.find((o) => o.isCorrect);
         const isCorrect = Boolean(chosenOpt && chosenOpt.isCorrect);
         const isBlank = !chosenOpt;
+        const wasFlagged = Boolean(state.flagged[i]);
 
         const statusBadge = isCorrect
           ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Correcta</span>'
@@ -1452,7 +1879,10 @@
         const hasSteps = Array.isArray(q.steps) && q.steps.length > 0;
         const hasResolution = hasSteps || Boolean(q.hint);
         const isExpanded = Boolean(state.expandedSteps[i]);
-        const can3D = Boolean(q.graphKey && GeoApp.motor3d && typeof GeoApp.motor3d.syncFromExercise === 'function');
+        const can3D = Boolean(
+          q.supports3D !== false && q.graphKey && GeoApp.motor3d && typeof GeoApp.motor3d.syncFromExercise === 'function'
+        );
+        const courseLabel = q.courseName || window.APP_COURSES?.[q.courseId || 'geometria']?.name || 'Geometría';
 
         const card = document.createElement('div');
         card.className = 'fg-glass rounded-2xl p-4 sm:p-5 space-y-3';
@@ -1461,7 +1891,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-xs font-bold opacity-70">#${i + 1}</span>
               ${statusBadge}
-              <span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-200/60 dark:bg-slate-800/70">${escHtml(q.topic)}</span>
+              ${wasFlagged ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Marcada</span>' : ''}
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--geo-accent-soft,rgba(14,165,233,0.15))] text-[var(--geo-accent,#0284c7)]">${escHtml(courseLabel)}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-200/60 dark:bg-slate-800/70">${escHtml(q.topic || 'General')}</span>
               <span data-sim-rev-title class="text-xs sm:text-sm font-bold break-words"></span>
             </div>
           </div>
@@ -1638,36 +2070,50 @@
     render();
     simulacroInitialized = true;
 
-    GeoApp.on?.('layoutChange', (layout) => {
-      if (!layout || state.phase !== 'active') return;
-      if (layout.activeTab !== 'exercises') {
-        if (!state.paused) pause();
-      } else {
-        const btnSim = document.getElementById('ex-subtab-simulacro');
-        const simPanel = document.getElementById('ex-simulacro-panel');
-        const isSimSubtab =
-          btnSim?.getAttribute('aria-selected') === 'true' ||
-          Boolean(simPanel && !simPanel.classList.contains('hidden'));
-        if (isSimSubtab && state.paused) {
-          resumeIfPaused();
+    if (!globalListenersBound) {
+      globalListenersBound = true;
+
+      GeoApp.on?.('layoutChange', (layout) => {
+        if (!layout || state.phase !== 'active') return;
+        if (layout.activeTab === 'notebook' && state.draftInNotebook) {
+          // Mantener el examen y cronómetro activos mientras usa el cuaderno borrador
+          return;
         }
-      }
-    });
+        if (layout.activeTab !== 'exercises') {
+          if (!state.paused) pause();
+        } else {
+          state.draftInNotebook = false;
+          const btnSim = document.getElementById('ex-subtab-simulacro');
+          const simPanel = document.getElementById('ex-simulacro-panel');
+          const isSimSubtab =
+            btnSim?.getAttribute('aria-selected') === 'true' ||
+            Boolean(simPanel && !simPanel.classList.contains('hidden'));
+          if (isSimSubtab) {
+            if (state.paused) {
+              resumeIfPaused();
+            } else {
+              syncTimerFromClock();
+              updateTimerDisplay();
+            }
+          }
+        }
+      });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && state.phase === 'active' && !state.paused) {
-        syncTimerFromClock();
-      }
-    });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.phase === 'active' && !state.paused) {
+          syncTimerFromClock();
+        }
+      });
 
-    window.addEventListener('beforeunload', (e) => {
-      if (state.phase === 'active') {
-        e.preventDefault();
-        e.returnValue = '';
-        return '';
-      }
-      stopTimer();
-    });
+      window.addEventListener('beforeunload', (e) => {
+        if (state.phase === 'active') {
+          e.preventDefault();
+          e.returnValue = '';
+          return '';
+        }
+        stopTimer();
+      });
+    }
   }
 
   GeoApp.simulacro = {
@@ -1678,6 +2124,7 @@
     isRunning,
     _buildQuestionBatch: buildQuestionBatch,
     _computeResults: computeResults,
+    _computeCourseSplit: computeCourseSplit,
     _history: {
       loadHistory,
       saveAttempt,

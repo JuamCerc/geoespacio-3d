@@ -588,11 +588,20 @@
     renderNotebookExBar();
   }
 
+  function isCurrentCourse3D() {
+    const id = window.activeCourseId || 'geometria';
+    const course = window.APP_COURSES && window.APP_COURSES[id];
+    return !course || course.supports3D !== false;
+  }
+
   function solveInNotebook() {
     if (!st.activeEx) return;
-    syncExerciseTo3D(st.activeEx);
+    const use3D = isCurrentCourse3D();
+    if (use3D) {
+      syncExerciseTo3D(st.activeEx);
+    }
     st.showExInNotebook = true;
-    GeoApp.setNotebookExpanded(false);
+    GeoApp.setNotebookExpanded(!use3D);
     GeoApp.setTab('notebook');
     renderNotebookExBar();
   }
@@ -1451,20 +1460,24 @@
       snippet.className = 'text-[11px] opacity-75 leading-relaxed break-words';
       renderInlineMath(snippet, prob.prompt);
 
-      const footer = document.createElement('div');
-      footer.className = 'flex justify-end pt-1 mt-auto';
+      if (isCurrentCourse3D()) {
+        const footer = document.createElement('div');
+        footer.className = 'flex justify-end pt-1 mt-auto';
 
-      const btnGraph = document.createElement('button');
-      btnGraph.type = 'button';
-      btnGraph.className = 'ex-btn-neutral !min-h-[32px] !py-1 !px-2.5 text-[11px]';
-      btnGraph.innerHTML = '<i data-lucide="compass" class="w-3 h-3 shrink-0"></i><span>Graficar</span>';
-      btnGraph.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        selectExercise(prob, true);
-      });
+        const btnGraph = document.createElement('button');
+        btnGraph.type = 'button';
+        btnGraph.className = 'ex-btn-neutral !min-h-[32px] !py-1 !px-2.5 text-[11px]';
+        btnGraph.innerHTML = '<i data-lucide="compass" class="w-3 h-3 shrink-0"></i><span>Graficar</span>';
+        btnGraph.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          selectExercise(prob, true);
+        });
 
-      footer.appendChild(btnGraph);
-      card.append(head, title, snippet, footer);
+        footer.appendChild(btnGraph);
+        card.append(head, title, snippet, footer);
+      } else {
+        card.append(head, title, snippet);
+      }
 
       card.addEventListener('click', () => selectExercise(prob, false));
       card.addEventListener('keydown', (ev) => {
@@ -1617,7 +1630,229 @@
       }
     }
 
+    if (dom.btnExSolveNb) {
+      const spanEl = dom.btnExSolveNb.querySelector('span');
+      if (spanEl) {
+        spanEl.textContent = isCurrentCourse3D() ? 'Resolver en Cuaderno + 3D' : 'Resolver en Cuaderno';
+      }
+    }
+
     syncActiveGridHighlight();
+  }
+
+  /* ==================== SELECTOR MULTI-MATERIA EN PRÁCTICA LIBRE ==================== */
+
+  const EX_COURSE_STYLE_ID = 'ex-course-switcher-styles';
+  let exCourseListenerBound = false;
+
+  function injectExCourseStyles() {
+    if (document.getElementById(EX_COURSE_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = EX_COURSE_STYLE_ID;
+    style.textContent = `
+      #ex-course-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 16px;
+      }
+      #ex-course-bar .exc-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.2;
+        white-space: nowrap;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        background: rgba(255, 255, 255, 0.50);
+        color: #334155;
+        cursor: pointer;
+        transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      }
+      .dark #ex-course-bar .exc-pill {
+        border-color: rgba(255, 255, 255, 0.11);
+        background: rgba(255, 255, 255, 0.045);
+        color: #cbd5e1;
+      }
+      #ex-course-bar .exc-pill:not(:disabled):hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.82);
+        border-color: rgba(15, 23, 42, 0.16);
+        color: #0f172a;
+      }
+      .dark #ex-course-bar .exc-pill:not(:disabled):hover {
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #f8fafc;
+      }
+      #ex-course-bar .exc-pill.is-active {
+        background: var(--exc-bg, rgba(14, 165, 233, 0.14));
+        border-color: var(--exc-border, rgba(14, 165, 233, 0.36));
+        color: var(--exc-text, #0369a1);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      #ex-course-bar .exc-pill.is-soon {
+        opacity: 0.62;
+        cursor: not-allowed;
+      }
+      #ex-course-bar .exc-soon-tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.14);
+        opacity: 0.85;
+      }
+    `;
+    document.head?.appendChild(style);
+  }
+
+  function getExCourseAccentVars(course) {
+    const isDark = document.documentElement.classList.contains('dark');
+    const a = course?.accent || {};
+    const bg = isDark ? a.softBgDark || 'rgba(148,163,184,0.12)' : a.softBgLight || 'rgba(148,163,184,0.12)';
+    const border = isDark ? a.borderDark || 'rgba(148,163,184,0.26)' : a.borderLight || 'rgba(148,163,184,0.26)';
+    const text = isDark ? a.textDark || '#e2e8f0' : a.textLight || '#1e293b';
+    return `--exc-bg:${bg};--exc-border:${border};--exc-text:${text};`;
+  }
+
+  function renderExCourseBar() {
+    const librePanel = document.getElementById('ex-practica-libre-panel');
+    if (!librePanel) return;
+
+    injectExCourseStyles();
+
+    let bar = document.getElementById('ex-course-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ex-course-bar';
+      bar.className = 'ex-glass-surface';
+      bar.setAttribute('role', 'tablist');
+      bar.setAttribute('aria-label', 'Cursos en Práctica Libre');
+      librePanel.insertBefore(bar, librePanel.firstChild);
+    }
+
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const order = Array.isArray(window.COURSE_ORDER) ? window.COURSE_ORDER : Object.keys(registry);
+    const courses = order.map((id) => registry[id]).filter(Boolean);
+    if (!courses.length) return;
+
+    const activeId = window.activeCourseId || 'geometria';
+    bar.innerHTML = '';
+
+    courses.forEach((course) => {
+      const isSoon = course.status !== 'active';
+      const isActive = !isSoon && course.id === activeId;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `exc-pill${isActive ? ' is-active' : ''}${isSoon ? ' is-soon' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.style.cssText = getExCourseAccentVars(course);
+
+      if (isSoon) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = `${course.name} — Próximamente`;
+      } else {
+        btn.title = course.subtitle ? `${course.name}: ${course.subtitle}` : course.name;
+      }
+
+      btn.innerHTML = `
+        <i data-lucide="${escapeHtml(course.icon || 'book-open')}" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>${escapeHtml(course.name)}</span>
+        ${isSoon ? '<span class="exc-soon-tag">Próximamente</span>' : ''}
+      `;
+
+      if (!isSoon) {
+        btn.addEventListener('click', () => {
+          if (typeof window.setActiveCourse === 'function') {
+            window.setActiveCourse(course.id);
+          } else {
+            window.activeCourseId = course.id;
+            syncPracticeCourseView();
+          }
+        });
+      }
+
+      bar.appendChild(btn);
+    });
+  }
+
+  function syncPracticeCourseView() {
+    renderExCourseBar();
+
+    const librePanel = document.getElementById('ex-practica-libre-panel');
+    if (!librePanel) return;
+
+    const activeId = window.activeCourseId || 'geometria';
+    const course = window.APP_COURSES && window.APP_COURSES[activeId];
+    const bankArr = typeof window.getCourseBank === 'function' ? window.getCourseBank(activeId) : [];
+    const hasBank = Array.isArray(bankArr) && bankArr.length > 0;
+
+    const activeCard = document.getElementById('ex-active-card');
+    const filterBar = document.getElementById('ex-filter-bar');
+    const grid = dom.exercisesGrid;
+
+    let emptyPanel = document.getElementById('ex-course-empty-panel');
+    if (!emptyPanel) {
+      emptyPanel = document.createElement('div');
+      emptyPanel.id = 'ex-course-empty-panel';
+      emptyPanel.className = 'hidden ex-glass-surface rounded-2xl p-6 text-center space-y-3';
+      librePanel.appendChild(emptyPanel);
+    }
+
+    if (activeId !== 'geometria' && !hasBank) {
+      if (activeCard) activeCard.classList.add('hidden');
+      if (filterBar) filterBar.classList.add('hidden');
+      if (grid) grid.classList.add('hidden');
+      emptyPanel.classList.remove('hidden');
+      const courseName = course?.name || activeId;
+      const courseSub = course?.subtitle || '';
+      const plannedCount = Array.isArray(course?.plannedFolders) ? course.plannedFolders.length : 0;
+      emptyPanel.style.cssText = getExCourseAccentVars(course);
+      emptyPanel.innerHTML = `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:var(--exc-bg);border:1px solid var(--exc-border);color:var(--exc-text);">
+          <i data-lucide="${escapeHtml(course?.icon || 'layers')}" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>${escapeHtml(courseName)} · Banco por cargar</span>
+        </div>
+        <h3 class="text-base font-bold leading-snug">${escapeHtml(courseName)}${courseSub ? ` — ${escapeHtml(courseSub)}` : ''}</h3>
+        <p class="text-xs opacity-75 max-w-md mx-auto leading-relaxed">
+          La estructura de Práctica Libre para <strong>${escapeHtml(courseName)}</strong>${plannedCount ? ` (${plannedCount} bloques planificados)` : ''} ya está lista para recibir su banco de ejercicios paramétricos.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <button type="button" id="ex-empty-back-geo" class="ex-btn-neutral">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Volver a Geometría</span>
+          </button>
+        </div>
+      `;
+      emptyPanel.querySelector('#ex-empty-back-geo')?.addEventListener('click', () => {
+        if (typeof window.setActiveCourse === 'function') {
+          window.setActiveCourse('geometria');
+        } else {
+          window.activeCourseId = 'geometria';
+          syncPracticeCourseView();
+        }
+      });
+      GeoApp.refreshIcons?.();
+      return;
+    }
+
+    emptyPanel.classList.add('hidden');
+    if (activeCard) activeCard.classList.remove('hidden');
+    if (filterBar) filterBar.classList.remove('hidden');
+    if (grid) grid.classList.remove('hidden');
+
+    renderExercisesUI();
+    renderExercisesGrid();
+    GeoApp.refreshIcons?.();
   }
 
 
@@ -1790,9 +2025,23 @@
       renderExercisesUI();
     });
 
+    if (!exCourseListenerBound) {
+      exCourseListenerBound = true;
+      window.addEventListener('coursechange', () => {
+        syncPracticeCourseView();
+      });
+      GeoApp.on?.('tabChange', ({ tab }) => {
+        if (tab === 'exercises') syncPracticeCourseView();
+      });
+      GeoApp.on?.('themeChange', () => {
+        renderExCourseBar();
+      });
+    }
+
     renderExercisesGrid();
     renderExercisesUI();
     renderNotebookExBar();
+    syncPracticeCourseView();
     exercisesInitialized = true;
   }
 
