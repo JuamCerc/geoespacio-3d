@@ -1,10 +1,11 @@
-const CACHE_NAME = 'geoespacio-3d-v4';
+const CACHE_NAME = 'geoespacio-3d-v5';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './temas.js',
+  './cursos.js',
   './formulas.js',
   './graficos_problemas.js',
   './banco_problemas.js',

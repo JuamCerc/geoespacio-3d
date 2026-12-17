@@ -159,6 +159,7 @@
 
   let boundThemeListener = false;
   let boundTabListener = false;
+  let boundCourseListener = false;
   let activeGuideTab = 'viewer';
 
   function getApp() {
@@ -192,8 +193,11 @@
 
   function getAppStats() {
     const app = getApp();
-    const formulas = Array.isArray(app.ejercicios?.FORMULAS) ? app.ejercicios.FORMULAS : [];
-    const formulaCount = formulas.length;
+    const formulas =
+      (typeof window.getCourseFormulas === 'function' ? window.getCourseFormulas('geometria') : null) ||
+      (Array.isArray(app.ejercicios?.FORMULAS) ? app.ejercicios.FORMULAS : []) ||
+      [];
+    const formulaCount = Array.isArray(formulas) ? formulas.length : 0;
 
     const categoriesCount = MAIN_FOLDERS.length;
 
@@ -211,6 +215,154 @@
       categories: String(categoriesCount),
       tools: `${toolsCount}+`
     };
+  }
+
+  function getCoursesList() {
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const order = Array.isArray(window.COURSE_ORDER) ? window.COURSE_ORDER : Object.keys(registry);
+    return order.map((id) => registry[id]).filter(Boolean);
+  }
+
+  function getCourseDynamicCounts(course) {
+    const id = course?.id || 'geometria';
+    const formulasArr = typeof window.getCourseFormulas === 'function' ? window.getCourseFormulas(id) : [];
+    const bankArr = typeof window.getCourseBank === 'function' ? window.getCourseBank(id) : [];
+    const formulasCount = Array.isArray(formulasArr) ? formulasArr.length : 0;
+    const exercisesCount = Array.isArray(bankArr) ? bankArr.length : 0;
+    const foldersCount =
+      id === 'geometria'
+        ? MAIN_FOLDERS.length
+        : Array.isArray(course?.plannedFolders) && course.plannedFolders.length > 0
+          ? course.plannedFolders.length
+          : Number(course?.folderCount) || 0;
+
+    return {
+      formulasCount,
+      exercisesCount,
+      foldersCount,
+      hasContent: formulasCount > 0 || exercisesCount > 0,
+    };
+  }
+
+  function formatCourseMetaHtml(course) {
+    const counts = getCourseDynamicCounts(course);
+    if (course.status !== 'active') {
+      return '<span class="gh-course-meta-pill">En preparación</span>';
+    }
+    if (!counts.hasContent) {
+      const blocksText =
+        counts.foldersCount > 0
+          ? `<span class="gh-course-meta-pill">${counts.foldersCount} bloques</span>`
+          : '';
+      return `<span class="gh-course-meta-pill is-ready-pill">Estructura lista</span>${blocksText}`;
+    }
+    const parts = [];
+    parts.push(
+      `<span class="gh-course-meta-pill">${counts.formulasCount} ${counts.formulasCount === 1 ? 'fórmula' : 'fórmulas'}</span>`
+    );
+    parts.push(
+      `<span class="gh-course-meta-pill">${counts.exercisesCount} ${counts.exercisesCount === 1 ? 'ejercicio' : 'ejercicios'}</span>`
+    );
+    if (counts.foldersCount > 0) {
+      parts.push(`<span class="gh-course-meta-pill">${counts.foldersCount} carpetas</span>`);
+    }
+    return parts.join('');
+  }
+
+  function renderCoursesHubCards() {
+    const courses = getCoursesList();
+    const activeId = window.activeCourseId || 'geometria';
+
+    return courses
+      .map((course) => {
+        const isActive = course.status === 'active';
+        const isSelected = isActive && course.id === activeId;
+        const toneKey = escapeHtml(course.accent?.key || 'cyan');
+        const iconName = escapeHtml(course.icon || 'book-open');
+        const badges = [];
+
+        if (isActive && course.supports3D) {
+          badges.push('<span class="gh-course-badge gh-course-badge-3d">3D</span>');
+        }
+        if (!isActive) {
+          badges.push('<span class="gh-course-badge gh-course-badge-soon">Próximamente</span>');
+        }
+
+        const actionsHtml = isActive
+          ? `
+            <div class="gh-course-actions">
+              <button
+                type="button"
+                class="gh-course-btn"
+                data-gh-course-id="${escapeHtml(course.id)}"
+                data-gh-course-action="formulas"
+              >
+                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Fórmulas</span>
+              </button>
+              <button
+                type="button"
+                class="gh-course-btn"
+                data-gh-course-id="${escapeHtml(course.id)}"
+                data-gh-course-action="exercises"
+              >
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Ejercicios</span>
+              </button>
+              ${
+                course.supports3D
+                  ? `<button
+                      type="button"
+                      class="gh-course-btn gh-course-btn-3d"
+                      data-gh-course-id="${escapeHtml(course.id)}"
+                      data-gh-course-action="viewer"
+                      title="Abrir Visor 3D"
+                    >
+                      <i data-lucide="box" class="w-3.5 h-3.5 shrink-0"></i>
+                      <span>3D</span>
+                    </button>`
+                  : ''
+              }
+            </div>
+          `
+          : `
+            <div class="gh-course-soon-note">
+              <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Disponible en próximas actualizaciones</span>
+            </div>
+          `;
+
+        return `
+          <article
+            class="gh-tile gh-course-card gh-course-tone-${toneKey} ${isActive ? 'is-active-course' : 'is-coming-soon'} ${isSelected ? 'is-selected' : ''}"
+            data-gh-course-card="${escapeHtml(course.id)}"
+            ${!isActive ? 'aria-disabled="true"' : ''}
+          >
+            <div class="gh-course-body">
+              <div class="gh-course-top">
+                <div class="gh-course-icon">
+                  <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                </div>
+                <div class="gh-course-badges">
+                  ${badges.join('')}
+                </div>
+              </div>
+
+              <div class="gh-course-text">
+                <h3 class="gh-course-title">${escapeHtml(course.name)}</h3>
+                <p class="gh-course-sub">${escapeHtml(course.subtitle)}</p>
+              </div>
+
+              <div class="gh-course-meta" data-gh-course-meta="${escapeHtml(course.id)}">
+                ${formatCourseMetaHtml(course)}
+              </div>
+            </div>
+
+            ${actionsHtml}
+          </article>
+        `;
+      })
+      .join('');
   }
 
   function resolveFormulaTarget(presetQuery) {
@@ -1218,6 +1370,312 @@
       .geo-home-light .gh-tone-violet { color: #7c3aed; background: rgba(139, 92, 246, 0.14); }
       .geo-home-light .gh-tone-emerald { color: #059669; background: rgba(16, 185, 129, 0.14); }
 
+      /* Hub de Cursos de Matemática (Opción B · Liquid Glass desaturado) */
+      .gh-courses-section {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        min-width: 0;
+      }
+
+      .gh-courses-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 2px;
+      }
+
+      .gh-courses-heading {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15.5px;
+        font-weight: 750;
+        margin: 0;
+        color: var(--gh-text);
+      }
+
+      .gh-courses-count {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gh-text-muted);
+        padding: 4px 10px;
+        border-radius: 9999px;
+        background: var(--gh-chip-bg);
+        border: 1px solid var(--gh-border);
+      }
+
+      .gh-courses-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--gh-gap);
+        width: 100%;
+        min-width: 0;
+      }
+
+      .gh-course-card {
+        --gh-c-bg: rgba(56, 189, 248, 0.11);
+        --gh-c-border: rgba(125, 211, 252, 0.28);
+        --gh-c-text: #bae6fd;
+        --gh-c-btn-hover: rgba(56, 189, 248, 0.18);
+
+        padding: 16px 17px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        min-width: 0;
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+      }
+
+      .gh-course-card.is-active-course:hover {
+        background: var(--gh-glass-hover);
+        border-color: var(--gh-c-border);
+        transform: translateY(-2px);
+      }
+
+      .gh-course-card.is-selected {
+        border-color: var(--gh-c-border);
+        box-shadow: var(--gh-specular), 0 0 0 1px var(--gh-c-border), var(--gh-shadow);
+      }
+
+      .gh-course-card.is-coming-soon {
+        opacity: 0.66;
+        filter: saturate(0.75);
+        cursor: default;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .gh-course-tone-cyan {
+        --gh-c-bg: rgba(56, 189, 248, 0.11);
+        --gh-c-border: rgba(125, 211, 252, 0.30);
+        --gh-c-text: #bae6fd;
+        --gh-c-btn-hover: rgba(56, 189, 248, 0.18);
+      }
+      .gh-course-tone-violet {
+        --gh-c-bg: rgba(167, 139, 250, 0.11);
+        --gh-c-border: rgba(196, 181, 253, 0.28);
+        --gh-c-text: #ddd6fe;
+        --gh-c-btn-hover: rgba(167, 139, 250, 0.18);
+      }
+      .gh-course-tone-emerald {
+        --gh-c-bg: rgba(52, 211, 153, 0.10);
+        --gh-c-border: rgba(110, 231, 183, 0.26);
+        --gh-c-text: #a7f3d0;
+        --gh-c-btn-hover: rgba(52, 211, 153, 0.18);
+      }
+      .gh-course-tone-amber {
+        --gh-c-bg: rgba(251, 191, 36, 0.09);
+        --gh-c-border: rgba(253, 230, 138, 0.24);
+        --gh-c-text: #fde68a;
+        --gh-c-btn-hover: rgba(251, 191, 36, 0.15);
+      }
+      .gh-course-tone-coral {
+        --gh-c-bg: rgba(251, 113, 133, 0.09);
+        --gh-c-border: rgba(253, 164, 175, 0.24);
+        --gh-c-text: #fecdd3;
+        --gh-c-btn-hover: rgba(251, 113, 133, 0.15);
+      }
+
+      .geo-home-light .gh-course-tone-cyan {
+        --gh-c-bg: rgba(14, 165, 233, 0.11);
+        --gh-c-border: rgba(14, 165, 233, 0.28);
+        --gh-c-text: #0369a1;
+        --gh-c-btn-hover: rgba(14, 165, 233, 0.16);
+      }
+      .geo-home-light .gh-course-tone-violet {
+        --gh-c-bg: rgba(139, 92, 246, 0.10);
+        --gh-c-border: rgba(139, 92, 246, 0.26);
+        --gh-c-text: #5b21b6;
+        --gh-c-btn-hover: rgba(139, 92, 246, 0.15);
+      }
+      .geo-home-light .gh-course-tone-emerald {
+        --gh-c-bg: rgba(16, 185, 129, 0.10);
+        --gh-c-border: rgba(16, 185, 129, 0.26);
+        --gh-c-text: #047857;
+        --gh-c-btn-hover: rgba(16, 185, 129, 0.15);
+      }
+      .geo-home-light .gh-course-tone-amber {
+        --gh-c-bg: rgba(217, 119, 6, 0.09);
+        --gh-c-border: rgba(217, 119, 6, 0.22);
+        --gh-c-text: #92400e;
+        --gh-c-btn-hover: rgba(217, 119, 6, 0.14);
+      }
+      .geo-home-light .gh-course-tone-coral {
+        --gh-c-bg: rgba(225, 29, 72, 0.08);
+        --gh-c-border: rgba(225, 29, 72, 0.22);
+        --gh-c-text: #9f1239;
+        --gh-c-btn-hover: rgba(225, 29, 72, 0.14);
+      }
+
+      .gh-course-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .gh-course-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .gh-course-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--gh-c-bg);
+        border: 1px solid var(--gh-c-border);
+        color: var(--gh-c-text);
+        flex-shrink: 0;
+      }
+
+      .gh-course-badges {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .gh-course-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 9999px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .gh-course-badge-3d {
+        background: var(--gh-c-bg);
+        border: 1px solid var(--gh-c-border);
+        color: var(--gh-c-text);
+      }
+
+      .gh-course-badge-soon {
+        background: var(--gh-chip-bg);
+        border: 1px solid var(--gh-border);
+        color: var(--gh-text-muted);
+      }
+
+      .gh-course-text {
+        min-width: 0;
+      }
+
+      .gh-course-title {
+        font-size: 15.5px;
+        font-weight: 750;
+        line-height: 1.25;
+        margin: 0;
+        color: var(--gh-text);
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        word-break: break-word;
+      }
+
+      .gh-course-sub {
+        font-size: 12.2px;
+        line-height: 1.4;
+        color: var(--gh-text-muted);
+        margin: 3px 0 0;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+      }
+
+      .gh-course-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .gh-course-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--gh-text-muted);
+        background: var(--gh-chip-bg);
+        border: 1px solid var(--gh-border);
+      }
+
+      .gh-course-meta-pill.is-ready-pill {
+        color: var(--gh-c-text);
+        background: var(--gh-c-bg);
+        border-color: var(--gh-c-border);
+      }
+
+      .gh-course-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        padding-top: 10px;
+        border-top: 1px solid var(--gh-border);
+      }
+
+      .gh-course-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 11px;
+        border-radius: 11px;
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--gh-text);
+        background: var(--gh-chip-bg);
+        border: 1px solid var(--gh-border);
+        cursor: pointer;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .gh-course-btn:hover {
+        background: var(--gh-c-btn-hover);
+        border-color: var(--gh-c-border);
+        color: var(--gh-c-text);
+        transform: translateY(-1px);
+      }
+
+      .gh-course-btn:active {
+        transform: scale(0.98);
+      }
+
+      .gh-course-btn-3d {
+        background: var(--gh-c-bg);
+        border-color: var(--gh-c-border);
+        color: var(--gh-c-text);
+        margin-left: auto;
+      }
+
+      .gh-course-soon-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding-top: 10px;
+        border-top: 1px solid var(--gh-border);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--gh-text-muted);
+      }
+
       /* Responsivo Tablet Horizontal & Escritorio */
       @media (max-width: 1140px) {
         .gh-modules-grid {
@@ -1237,8 +1695,17 @@
         }
       }
 
+      @media (max-width: 900px) {
+        .gh-courses-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
       /* Responsivo Móvil */
       @media (max-width: 640px) {
+        .gh-courses-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
         .gh-shell {
           padding: 10px 10px 26px;
         }
@@ -1437,6 +1904,21 @@
             </div>
           </section>
 
+          <!-- BLOQUE 1.5: HUB DE CURSOS DE MATEMÁTICA (OPCIÓN B) -->
+          <section class="gh-courses-section gh-stagger gh-stagger-2" aria-label="Cursos de Matemática">
+            <div class="gh-courses-header">
+              <h2 class="gh-courses-heading">
+                <i data-lucide="library" class="w-4 h-4" style="color: var(--gh-accent-cyan);"></i>
+                <span>Cursos de Matemática</span>
+              </h2>
+              <span class="gh-courses-count" data-gh-courses-summary>3 activos · 2 próximamente</span>
+            </div>
+
+            <div class="gh-courses-grid" id="gh-courses-grid">
+              ${renderCoursesHubCards()}
+            </div>
+          </section>
+
           <!-- BLOQUE 2: LANZADOR TILING DE LOS 4 MÓDULOS -->
           <section class="gh-modules-grid gh-stagger gh-stagger-3" aria-label="Lanzador de módulos">
             <!-- Módulo 1: Visor 3D Interactivo -->
@@ -1619,6 +2101,19 @@
     if (fEl) fEl.textContent = stats.formulas;
     if (cEl) cEl.textContent = stats.categories;
     if (tEl) tEl.textContent = stats.tools;
+
+    const courses = getCoursesList();
+    const activeId = window.activeCourseId || 'geometria';
+    courses.forEach((course) => {
+      const metaEl = root.querySelector(`[data-gh-course-meta="${course.id}"]`);
+      if (metaEl) {
+        metaEl.innerHTML = formatCourseMetaHtml(course);
+      }
+      const cardEl = root.querySelector(`[data-gh-course-card="${course.id}"]`);
+      if (cardEl && course.status === 'active') {
+        cardEl.classList.toggle('is-selected', course.id === activeId);
+      }
+    });
   }
 
   async function copyTextSafe(text) {
@@ -1673,6 +2168,21 @@
         }
       });
     }
+
+    // Accesos rápidos del Hub de Cursos de Matemática
+    container.querySelectorAll('[data-gh-course-action]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const courseId = btn.getAttribute('data-gh-course-id');
+        const actionTab = btn.getAttribute('data-gh-course-action');
+        if (!courseId || !actionTab) return;
+        if (typeof window.setActiveCourse === 'function') {
+          window.setActiveCourse(courseId, actionTab);
+        } else {
+          app.setTab?.(actionTab);
+        }
+      });
+    });
 
     // Tarjetas de los 4 módulos
     container.querySelectorAll('[data-gh-open-tab]').forEach((card) => {
@@ -2633,6 +3143,13 @@
           syncDynamicStats();
           applyTheme(isDarkMode());
         }
+      });
+    }
+
+    if (!boundCourseListener) {
+      boundCourseListener = true;
+      window.addEventListener('coursechange', () => {
+        syncDynamicStats();
       });
     }
   }
