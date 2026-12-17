@@ -922,33 +922,36 @@
     nameEl.textContent = f.name;
     titleWrap.appendChild(nameEl);
 
-    const btnGraph = document.createElement('button');
-    btnGraph.type = 'button';
-    btnGraph.className =
-      'fg-graph-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 inline-flex items-center gap-1 text-sky-600 dark:text-sky-300';
-    btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5"></i><span>Graficar</span>';
-    btnGraph.addEventListener('click', () => {
-      if (GeoApp.motor3d && typeof GeoApp.motor3d.jumpToFormula === 'function') {
-        GeoApp.motor3d.jumpToFormula({
-          id: f.id,
-          graphKey: f.graphKey || 'triangulo_oblicuo',
-          sceneMode: f.sceneMode || null,
-          params: f.params || {},
-          title: f.name,
-          tex: f.tex || '',
-          cat: f.cat || '',
-          explanation: f.explanation || '',
-          proof: f.proof || '',
-          tips: f.tips || '',
-          symbolic: true,
-          preferSymbolic: true,
-        });
-      }
-    });
-
+    const currentCourse = window.APP_COURSES && window.APP_COURSES[window.activeCourseId || 'geometria'];
+    const canShow3D = !currentCourse || currentCourse.supports3D !== false;
 
     top.appendChild(titleWrap);
-    top.appendChild(btnGraph);
+    if (canShow3D) {
+      const btnGraph = document.createElement('button');
+      btnGraph.type = 'button';
+      btnGraph.className =
+        'fg-graph-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 inline-flex items-center gap-1 text-sky-600 dark:text-sky-300';
+      btnGraph.innerHTML = '<i data-lucide="compass" class="w-3.5 h-3.5"></i><span>Graficar</span>';
+      btnGraph.addEventListener('click', () => {
+        if (GeoApp.motor3d && typeof GeoApp.motor3d.jumpToFormula === 'function') {
+          GeoApp.motor3d.jumpToFormula({
+            id: f.id,
+            graphKey: f.graphKey || 'triangulo_oblicuo',
+            sceneMode: f.sceneMode || null,
+            params: f.params || {},
+            title: f.name,
+            tex: f.tex || '',
+            cat: f.cat || '',
+            explanation: f.explanation || '',
+            proof: f.proof || '',
+            tips: f.tips || '',
+            symbolic: true,
+            preferSymbolic: true,
+          });
+        }
+      });
+      top.appendChild(btnGraph);
+    }
 
     const texBox = document.createElement('div');
     texBox.className = 'fg-tex-box rounded-xl px-3 py-2.5 overflow-x-auto flex items-center justify-center min-h-[48px]';
@@ -1224,6 +1227,700 @@
   }
 
 
+  /* ==================== SELECTOR MULTI-MATERIA Y MODO SIN 3D ==================== */
+
+  const COURSE_STYLE_ID = 'formulas-course-switcher-styles';
+  const courseState = {
+    courseId: null,
+    folderKey: null,
+    query: '',
+  };
+  let courseListenerBound = false;
+  let courseSearchTimer = null;
+  let courseTexObserver = null;
+
+  function injectCourseSwitcherStyles() {
+    if (document.getElementById(COURSE_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = COURSE_STYLE_ID;
+    style.textContent = `
+      #formulas-course-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      #formulas-course-bar .fc-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: unset;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        background: rgba(255, 255, 255, 0.48);
+        color: #334155;
+        cursor: pointer;
+        transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      }
+      .dark #formulas-course-bar .fc-pill {
+        border-color: rgba(255, 255, 255, 0.11);
+        background: rgba(255, 255, 255, 0.045);
+        color: #cbd5e1;
+      }
+      #formulas-course-bar .fc-pill:not(:disabled):hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.80);
+        border-color: rgba(15, 23, 42, 0.16);
+        color: #0f172a;
+      }
+      .dark #formulas-course-bar .fc-pill:not(:disabled):hover {
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #f8fafc;
+      }
+      #formulas-course-bar .fc-pill.is-active {
+        background: var(--fc-bg, rgba(14, 165, 233, 0.15));
+        border-color: var(--fc-border, rgba(14, 165, 233, 0.36));
+        color: var(--fc-text, #0369a1);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+      .dark #formulas-course-bar .fc-pill.is-active {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 14px rgba(0, 0, 0, 0.26);
+      }
+      #formulas-course-bar .fc-pill.is-soon {
+        opacity: 0.62;
+        cursor: not-allowed;
+      }
+      #formulas-course-bar .fc-soon-tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.14);
+        color: inherit;
+        opacity: 0.85;
+      }
+      #formulas-course-root .fc-folder-title,
+      #formulas-course-root .fc-formula-title,
+      #formulas-course-root .fc-course-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        word-break: break-word;
+      }
+      #formulas-course-root .fc-accent-chip {
+        background: var(--fc-bg, rgba(139, 92, 246, 0.12));
+        border: 1px solid var(--fc-border, rgba(139, 92, 246, 0.26));
+        color: var(--fc-text, #5b21b6);
+      }
+      #formulas-course-root .fc-detail-panel {
+        background: rgba(15, 23, 42, 0.035);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 11.5px;
+        line-height: 1.5;
+      }
+      .dark #formulas-course-root .fc-detail-panel {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.10);
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function getCourseAccentVars(course) {
+    const isDark = document.documentElement.classList.contains('dark');
+    const a = course?.accent || {};
+    const bg = isDark ? a.softBgDark || 'rgba(148, 163, 184, 0.12)' : a.softBgLight || 'rgba(148, 163, 184, 0.12)';
+    const border = isDark ? a.borderDark || 'rgba(148, 163, 184, 0.26)' : a.borderLight || 'rgba(148, 163, 184, 0.26)';
+    const text = isDark ? a.textDark || '#e2e8f0' : a.textLight || '#1e293b';
+    return `--fc-bg:${bg};--fc-border:${border};--fc-text:${text};`;
+  }
+
+  function getRegisteredCourses() {
+    const registry = window.APP_COURSES && typeof window.APP_COURSES === 'object' ? window.APP_COURSES : {};
+    const order = Array.isArray(window.COURSE_ORDER) ? window.COURSE_ORDER : Object.keys(registry);
+    return order.map((id) => registry[id]).filter(Boolean);
+  }
+
+  function resetCourseTexObserver() {
+    if (courseTexObserver) {
+      courseTexObserver.disconnect();
+      courseTexObserver = null;
+    }
+    if (typeof IntersectionObserver !== 'function') return;
+    const rootEl = document.getElementById('view-formulas');
+    courseTexObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const span = entry.target;
+          const rawTex = span.dataset.pendingTex;
+          if (rawTex !== undefined) {
+            delete span.dataset.pendingTex;
+            GeoApp.renderTex?.(span, rawTex, true);
+          }
+          courseTexObserver?.unobserve(span);
+        });
+      },
+      { root: rootEl || null, rootMargin: '260px 0px', threshold: 0.01 }
+    );
+  }
+
+  function observeCourseTex(span, texStr) {
+    if (!span) return;
+    if (courseTexObserver) {
+      span.dataset.pendingTex = texStr || '';
+      span.textContent = '…';
+      courseTexObserver.observe(span);
+    } else {
+      GeoApp.renderTex?.(span, texStr || '', true);
+    }
+  }
+
+  function renderCourseBar() {
+    const bar = document.getElementById('formulas-course-bar');
+    if (!bar) return;
+
+    const courses = getRegisteredCourses();
+    if (!courses.length) return;
+
+    const activeId = window.activeCourseId || 'geometria';
+    bar.innerHTML = '';
+
+    courses.forEach((course) => {
+      const isComingSoon = course.status !== 'active';
+      const isActive = !isComingSoon && course.id === activeId;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `fc-pill${isActive ? ' is-active' : ''}${isComingSoon ? ' is-soon' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.setAttribute('data-fc-course', course.id);
+      btn.style.cssText = getCourseAccentVars(course);
+
+      if (isComingSoon) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = `${course.name} — Próximamente`;
+      } else {
+        btn.title = course.subtitle ? `${course.name}: ${course.subtitle}` : course.name;
+      }
+
+      btn.innerHTML = `
+        <i data-lucide="${escapeHtml(course.icon || 'book-open')}" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>${escapeHtml(course.name)}</span>
+        ${isComingSoon ? '<span class="fc-soon-tag">Próximamente</span>' : ''}
+      `;
+
+      if (!isComingSoon) {
+        btn.addEventListener('click', () => {
+          if (typeof window.setActiveCourse === 'function') {
+            window.setActiveCourse(course.id);
+          } else {
+            window.activeCourseId = course.id;
+            syncCourseView();
+          }
+        });
+      }
+
+      bar.appendChild(btn);
+    });
+
+    GeoApp.refreshIcons?.();
+  }
+
+  function buildCourseFolders(course, formulas) {
+    const planned = Array.isArray(course?.plannedFolders) ? course.plannedFolders : [];
+    const folderList = [];
+    const normMap = new Map();
+
+    const addFolder = (rawTitle) => {
+      const key = String(rawTitle || '').trim();
+      if (!key) return null;
+      const clean = cleanFormulaCat(key);
+      const norm = normalizeFormulaText(clean);
+      if (normMap.has(norm)) return normMap.get(norm);
+      const entry = {
+        key,
+        num: String(folderList.length + 1).padStart(2, '0'),
+        title: clean || key,
+        items: [],
+      };
+      folderList.push(entry);
+      normMap.set(norm, entry);
+      return entry;
+    };
+
+    planned.forEach((pf) => addFolder(pf));
+
+    formulas.forEach((f, idx) => {
+      if (!f) return;
+      const rawCat = String(f.cat || f.folder || f.bloque || 'General').trim();
+      const folder = addFolder(rawCat) || addFolder('General');
+      if (folder) folder.items.push({ f, idx });
+    });
+
+    return folderList;
+  }
+
+  function createNon3DFormulaCard(f, folderTitle = null) {
+    const lvl = Math.min(3, Math.max(1, Number(f.level) || 1));
+    const lvlMeta = FORMULA_LEVEL_META[lvl] || FORMULA_LEVEL_META[1];
+    const kind = f.kind ? String(f.kind) : '';
+    const hasDetails = Boolean(f.explanation || f.proof || f.tips);
+
+    const card = document.createElement('div');
+    card.className = 'fg-glass fv2-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5';
+    card.setAttribute('data-level', String(lvl));
+
+    const top = document.createElement('div');
+    top.className = 'flex items-start justify-between gap-2';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'min-w-0 flex flex-col gap-0.5 flex-1';
+
+    if (folderTitle) {
+      const tag = document.createElement('span');
+      tag.className = 'text-[10px] font-mono opacity-60 fc-folder-title';
+      tag.textContent = folderTitle;
+      titleWrap.appendChild(tag);
+    }
+
+    const nameEl = document.createElement('h4');
+    nameEl.className = 'text-xs font-bold leading-snug fc-formula-title';
+    nameEl.textContent = f.name || 'Fórmula';
+    titleWrap.appendChild(nameEl);
+
+    const badgesWrap = document.createElement('div');
+    badgesWrap.className = 'flex items-center gap-1 shrink-0';
+    badgesWrap.innerHTML = `
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${lvlMeta.cls}">${escapeHtml(lvlMeta.label)}</span>
+      ${kind ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/12 opacity-80">${escapeHtml(kind)}</span>` : ''}
+    `;
+
+    top.appendChild(titleWrap);
+    top.appendChild(badgesWrap);
+
+    const texBox = document.createElement('div');
+    texBox.className = 'fg-tex-box rounded-xl px-3 py-2.5 overflow-x-auto flex items-center justify-center min-h-[48px]';
+    const texSpan = document.createElement('span');
+    texSpan.className = 'text-sm inline-block align-middle';
+    observeCourseTex(texSpan, f.tex || '');
+    texBox.appendChild(texSpan);
+
+    card.appendChild(top);
+    card.appendChild(texBox);
+
+    if (hasDetails) {
+      const detailToggle = document.createElement('button');
+      detailToggle.type = 'button';
+      detailToggle.className =
+        'self-start inline-flex items-center gap-1 text-[11px] font-semibold opacity-75 hover:opacity-100 transition';
+      detailToggle.innerHTML = '<i data-lucide="info" class="w-3.5 h-3.5"></i><span>Ver explicación</span>';
+
+      const detailBox = document.createElement('div');
+      detailBox.className = 'hidden fc-detail-panel space-y-1.5';
+      const sections = [];
+      if (f.explanation) {
+        sections.push(`<div><strong class="opacity-90">Explicación:</strong> ${escapeHtml(f.explanation)}</div>`);
+      }
+      if (f.proof) {
+        sections.push(`<div><strong class="opacity-90">Justificación:</strong> ${escapeHtml(f.proof)}</div>`);
+      }
+      if (f.tips) {
+        sections.push(`<div><strong class="opacity-90">Consejo:</strong> ${escapeHtml(f.tips)}</div>`);
+      }
+      detailBox.innerHTML = sections.join('');
+
+      detailToggle.addEventListener('click', () => {
+        const isHidden = detailBox.classList.toggle('hidden');
+        detailToggle.innerHTML = isHidden
+          ? '<i data-lucide="info" class="w-3.5 h-3.5"></i><span>Ver explicación</span>'
+          : '<i data-lucide="chevron-up" class="w-3.5 h-3.5"></i><span>Ocultar explicación</span>';
+        GeoApp.refreshIcons?.();
+      });
+
+      card.appendChild(detailToggle);
+      card.appendChild(detailBox);
+    }
+
+    return card;
+  }
+
+  function ensureNonGeoShell(course) {
+    const root = document.getElementById('formulas-course-root');
+    if (!root) return null;
+
+    if (root.dataset.renderedCourse !== course.id) {
+      root.dataset.renderedCourse = course.id;
+      root.style.cssText = getCourseAccentVars(course);
+      root.innerHTML = `
+        <div id="fc-toolbar" class="fg-glass rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold fc-accent-chip">
+            <i data-lucide="${escapeHtml(course.icon || 'book-open')}" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="fc-course-title">${escapeHtml(course.name)}</span>
+          </div>
+
+          <div class="relative flex-1 min-w-[200px] max-w-sm">
+            <i data-lucide="search" class="w-3.5 h-3.5 opacity-55 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              type="search"
+              id="fc-search-input"
+              placeholder="Buscar fórmula, teorema o bloque en ${escapeHtml(course.name)}..."
+              autocomplete="off"
+              class="w-full pl-8 pr-3 py-1.5 rounded-full text-xs bg-white/70 dark:bg-slate-950/50 border border-slate-300/60 dark:border-slate-700/70 outline-none focus:border-sky-400 transition"
+            />
+          </div>
+
+          <span id="fc-count" class="font-mono text-[11px] opacity-65 px-1 shrink-0"></span>
+        </div>
+
+        <div id="fc-content" class="space-y-4"></div>
+      `;
+
+      const searchInput = root.querySelector('#fc-search-input');
+      if (searchInput) {
+        searchInput.value = courseState.query || '';
+        searchInput.addEventListener('input', (e) => {
+          courseState.query = e.target.value || '';
+          clearTimeout(courseSearchTimer);
+          courseSearchTimer = setTimeout(() => {
+            renderNonGeoContent(course);
+          }, 70);
+        });
+      }
+    } else {
+      root.style.cssText = getCourseAccentVars(course);
+    }
+
+    return root;
+  }
+
+  function renderNonGeoContent(course) {
+    const root = ensureNonGeoShell(course);
+    if (!root) return;
+
+    const content = root.querySelector('#fc-content');
+    const countEl = root.querySelector('#fc-count');
+    const searchInput = root.querySelector('#fc-search-input');
+    if (!content) return;
+
+    if (searchInput && searchInput.value !== courseState.query) {
+      searchInput.value = courseState.query;
+    }
+
+    resetCourseTexObserver();
+    content.innerHTML = '';
+
+    const rawFormulas = typeof window.getCourseFormulas === 'function' ? window.getCourseFormulas(course.id) : [];
+    const formulas = Array.isArray(rawFormulas) ? rawFormulas : [];
+    const folders = buildCourseFolders(course, formulas);
+    const hasFormulas = formulas.length > 0;
+    const normQuery = normalizeFormulaText(String(courseState.query || '').trim());
+
+    // MODO 1: Buscador en vivo
+    if (normQuery) {
+      if (!hasFormulas) {
+        const matchedFolders = folders.filter((fl) => normalizeFormulaText(`${fl.num} ${fl.title}`).includes(normQuery));
+        if (countEl) {
+          countEl.textContent = `${matchedFolders.length} ${matchedFolders.length === 1 ? 'bloque' : 'bloques'} · Fórmulas por cargar`;
+        }
+        if (!matchedFolders.length) {
+          const empty = document.createElement('div');
+          empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs opacity-75';
+          empty.textContent = `No se encontraron bloques de ${course.name} para esa búsqueda.`;
+          content.appendChild(empty);
+        } else {
+          content.appendChild(buildNonGeoFolderGrid(course, matchedFolders, false));
+        }
+        GeoApp.refreshIcons?.();
+        return;
+      }
+
+      const matched = [];
+      folders.forEach((fl) => {
+        fl.items.forEach(({ f, idx }) => {
+          const hay = normalizeFormulaText(`${f.name || ''} ${fl.title} ${f.tex || ''} ${f.kind || ''} ${f.explanation || ''}`);
+          if (hay.includes(normQuery)) {
+            matched.push({ f, folder: fl, idx });
+          }
+        });
+      });
+
+      matched.sort((a, b) => (Number(a.f.level) || 1) - (Number(b.f.level) || 1) || a.idx - b.idx);
+
+      if (countEl) {
+        countEl.textContent = `${matched.length} ${matched.length === 1 ? 'resultado' : 'resultados'}`;
+      }
+
+      if (!matched.length) {
+        const empty = document.createElement('div');
+        empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs opacity-75';
+        empty.textContent = `No se encontraron fórmulas de ${course.name} para esa búsqueda.`;
+        content.appendChild(empty);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        matched.forEach(({ f, folder }) => {
+          grid.appendChild(createNon3DFormulaCard(f, `${folder.num} · ${folder.title}`));
+        });
+        content.appendChild(grid);
+      }
+
+      GeoApp.refreshIcons?.();
+      return;
+    }
+
+    // MODO 2: Cuadrícula de bloques / carpetas del curso
+    if (!courseState.folderKey) {
+      if (countEl) {
+        if (!hasFormulas) {
+          countEl.textContent = `${folders.length} ${folders.length === 1 ? 'bloque' : 'bloques'} · Fórmulas por cargar`;
+        } else {
+          countEl.textContent = `${folders.length} carpetas · ${formulas.length} ${formulas.length === 1 ? 'fórmula' : 'fórmulas'}`;
+        }
+      }
+
+      if (!folders.length) {
+        const empty = document.createElement('div');
+        empty.className = 'fg-glass rounded-2xl p-6 text-center text-xs opacity-75';
+        empty.textContent = `Aún no hay bloques cargados para ${course.name}.`;
+        content.appendChild(empty);
+      } else {
+        content.appendChild(buildNonGeoFolderGrid(course, folders, hasFormulas));
+      }
+
+      GeoApp.refreshIcons?.();
+      return;
+    }
+
+    // MODO 3: Vista interior de un bloque / carpeta
+    const activeFolder = folders.find((fl) => fl.key === courseState.folderKey) || folders[0];
+    if (!activeFolder) {
+      courseState.folderKey = null;
+      renderNonGeoContent(course);
+      return;
+    }
+
+    const pos = folders.findIndex((fl) => fl.key === activeFolder.key);
+    const prevFolder = pos > 0 ? folders[pos - 1] : folders[folders.length - 1];
+    const nextFolder = pos >= 0 && pos < folders.length - 1 ? folders[pos + 1] : folders[0];
+    const folderItems = activeFolder.items
+      .slice()
+      .sort((a, b) => (Number(a.f.level) || 1) - (Number(b.f.level) || 1) || a.idx - b.idx);
+
+    if (countEl) {
+      countEl.textContent = folderItems.length
+        ? `${folderItems.length} ${folderItems.length === 1 ? 'fórmula' : 'fórmulas'} en bloque`
+        : 'Fórmulas por cargar';
+    }
+
+    const header = document.createElement('div');
+    header.className = 'fg-glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5';
+    header.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <button type="button" id="fc-back" class="fg-pill px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 bg-slate-200/60 dark:bg-slate-800/70 transition shrink-0">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Bloques</span>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold shrink-0 fc-accent-chip">${escapeHtml(activeFolder.num)}</span>
+          <h3 class="text-sm font-extrabold leading-snug fc-folder-title">${escapeHtml(activeFolder.title)}</h3>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="fc-prev" title="Bloque anterior: ${escapeHtml(prevFolder.title)}" class="fg-pill w-8 h-8 rounded-full inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 transition">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="fc-next" title="Bloque siguiente: ${escapeHtml(nextFolder.title)}" class="fg-pill w-8 h-8 rounded-full inline-flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/60 transition">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    `;
+
+    header.querySelector('#fc-back')?.addEventListener('click', () => {
+      courseState.folderKey = null;
+      renderNonGeoContent(course);
+    });
+    header.querySelector('#fc-prev')?.addEventListener('click', () => {
+      courseState.folderKey = prevFolder.key;
+      renderNonGeoContent(course);
+    });
+    header.querySelector('#fc-next')?.addEventListener('click', () => {
+      courseState.folderKey = nextFolder.key;
+      renderNonGeoContent(course);
+    });
+
+    content.appendChild(header);
+
+    if (!folderItems.length) {
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'fg-glass rounded-2xl p-6 text-center space-y-2';
+      emptyCard.innerHTML = `
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold fc-accent-chip">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>Fórmulas por cargar</span>
+        </div>
+        <p class="text-xs opacity-75 max-w-md mx-auto leading-relaxed">
+          La estructura del bloque <strong>${escapeHtml(activeFolder.title)}</strong> ya está lista para recibir sus fórmulas KaTeX y teoremas de ${escapeHtml(course.name)}.
+        </p>
+      `;
+      content.appendChild(emptyCard);
+    } else {
+      for (const sec of FORMULA_LEVEL_SECTIONS) {
+        const groupItems = folderItems.filter(({ f }) => (Number(f.level) || 1) === sec.level);
+        if (!groupItems.length) continue;
+
+        const section = document.createElement('section');
+        section.className = 'flex flex-col gap-2.5';
+
+        const secHeader = document.createElement('div');
+        secHeader.className = 'flex items-center gap-2 px-1 pt-1';
+        secHeader.innerHTML = `
+          <span class="w-2 h-2 rounded-full shrink-0 ${sec.dotCls}"></span>
+          <h4 class="text-xs font-extrabold tracking-wide uppercase ${sec.titleCls}">${sec.title}</h4>
+          <span class="text-[10px] font-mono opacity-55">(${groupItems.length})</span>
+          <span class="h-px flex-1 bg-gradient-to-r ${sec.lineCls}"></span>
+        `;
+        section.appendChild(secHeader);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        groupItems.forEach(({ f }) => {
+          grid.appendChild(createNon3DFormulaCard(f, null));
+        });
+        section.appendChild(grid);
+        content.appendChild(section);
+      }
+    }
+
+    GeoApp.refreshIcons?.();
+  }
+
+  function buildNonGeoFolderGrid(course, folders, hasFormulas) {
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5';
+
+    folders.forEach((folder) => {
+      const count = folder.items.length;
+      const folderWrap = document.createElement('div');
+      folderWrap.className = 'fg-folder-wrap';
+
+      const tab = document.createElement('div');
+      tab.className = 'fg-folder-tab';
+      tab.innerHTML = `
+        <span class="font-mono font-bold" style="color: var(--fc-text);">${escapeHtml(folder.num)}</span>
+        <span class="opacity-40">·</span>
+        <span class="uppercase text-[9px] opacity-75">${escapeHtml(course.name)}</span>
+      `;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'fg-glass fg-interactive fg-folder-card w-full text-left p-3.5 flex flex-col justify-between gap-3';
+
+      let footerHtml = '';
+      if (count === 0) {
+        footerHtml = `
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/40">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold fc-accent-chip">Fórmulas por cargar</span>
+            <span class="text-[10px] font-mono opacity-55">${hasFormulas ? '0 fórmulas' : 'Bloque listo'}</span>
+          </div>
+        `;
+      } else {
+        const c1 = folder.items.filter(({ f }) => (Number(f.level) || 1) === 1).length;
+        const c2 = folder.items.filter(({ f }) => (Number(f.level) || 1) === 2).length;
+        const c3 = folder.items.filter(({ f }) => (Number(f.level) || 1) === 3).length;
+        footerHtml = `
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/40 text-[10px] font-mono">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-600 dark:text-emerald-400" title="Nivel Esencial">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${c1}
+            </span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/12 text-sky-600 dark:text-sky-400" title="Nivel Intermedio">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>${c2}
+            </span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/12 text-amber-600 dark:text-amber-400" title="Nivel Avanzado">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${c3}
+            </span>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 fc-accent-chip">
+              <i data-lucide="${escapeHtml(course.icon || 'folder-open')}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold leading-snug fc-folder-title">${escapeHtml(folder.title)}</div>
+              <div class="text-[11px] opacity-60 font-mono mt-0.5">${
+                count > 0 ? `${count} ${count === 1 ? 'fórmula' : 'fórmulas'}` : 'Estructura lista'
+              }</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-45 shrink-0 mt-1"></i>
+        </div>
+        ${footerHtml}
+      `;
+
+      card.addEventListener('click', () => {
+        courseState.folderKey = folder.key;
+        renderNonGeoContent(course);
+      });
+
+      folderWrap.appendChild(tab);
+      folderWrap.appendChild(card);
+      grid.appendChild(folderWrap);
+    });
+
+    return grid;
+  }
+
+  function syncCourseView(resetSubState = false) {
+    injectCourseSwitcherStyles();
+    renderCourseBar();
+
+    const v2Root = document.getElementById('formulas-v2-root');
+    const courseRoot = document.getElementById('formulas-course-root');
+    if (!v2Root || !courseRoot) return;
+
+    const activeId = window.activeCourseId || 'geometria';
+    const course = window.APP_COURSES && window.APP_COURSES[activeId];
+
+    if (resetSubState || courseState.courseId !== activeId) {
+      courseState.courseId = activeId;
+      courseState.folderKey = null;
+      courseState.query = '';
+    }
+
+    if (!course || activeId === 'geometria') {
+      v2Root.classList.remove('hidden');
+      courseRoot.classList.add('hidden');
+      if (GeoApp.state?.activeTab === 'formulas') {
+        GeoApp.inicio?.renderFormulas?.();
+      }
+      return;
+    }
+
+    v2Root.classList.add('hidden');
+    courseRoot.classList.remove('hidden');
+    renderNonGeoContent(course);
+  }
+
+  function handleCourseChange() {
+    syncCourseView(true);
+  }
+
   function isFormulasGridVisible() {
     const grid = dom.formulasGrid;
     if (!grid) return false;
@@ -1238,16 +1935,39 @@
     dom.formulasGrid = document.getElementById('formulas-grid');
 
     injectFormulaGlassStyles();
+    injectCourseSwitcherStyles();
     mountFormulaCategories();
 
+    if (!courseListenerBound) {
+      courseListenerBound = true;
+      window.addEventListener('coursechange', handleCourseChange);
+    }
+
     window.addEventListener('load', () => {
-      if (GeoApp.state?.activeTab === 'formulas' && isFormulasGridVisible()) renderFormulasUI();
+      if (GeoApp.state?.activeTab === 'formulas') {
+        syncCourseView(false);
+        if (isFormulasGridVisible()) renderFormulasUI();
+      }
     });
 
     GeoApp.on?.('tabChange', ({ tab }) => {
-      if (tab === 'formulas' && isFormulasGridVisible()) renderFormulasUI();
+      if (tab === 'formulas') {
+        syncCourseView(false);
+        if (isFormulasGridVisible()) renderFormulasUI();
+      }
     });
 
+    GeoApp.on?.('themeChange', () => {
+      renderCourseBar();
+      const activeId = window.activeCourseId || 'geometria';
+      const course = window.APP_COURSES && window.APP_COURSES[activeId];
+      if (course && activeId !== 'geometria') {
+        const courseRoot = document.getElementById('formulas-course-root');
+        if (courseRoot) courseRoot.style.cssText = getCourseAccentVars(course);
+      }
+    });
+
+    syncCourseView(false);
     if (isFormulasGridVisible()) renderFormulasUI();
   }
 
@@ -1259,5 +1979,6 @@
     },
     registerExtraFormulas,
     injectFormulaGlassStyles,
+    syncCourseView,
   };
 })();
