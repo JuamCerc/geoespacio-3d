@@ -246,11 +246,30 @@
     }
 
     if (id === 'aritmetica') {
-      if (Array.isArray(window.ARITMETICA_FORMULAS)) return window.ARITMETICA_FORMULAS;
-      if (Array.isArray(window.TEORIA_ARITMETICA)) return window.TEORIA_ARITMETICA;
-      if (Array.isArray(app?.teoriaAritmetica?.FORMULAS)) return app.teoriaAritmetica.FORMULAS;
-      if (Array.isArray(app?.courseFormulas?.aritmetica)) return app.courseFormulas.aritmetica;
-      return [];
+      const sources = [
+        window.TEORIA_ARITMETICA_1,
+        window.TEORIA_ARITMETICA_2,
+        window.ARITMETICA_FORMULAS,
+        window.TEORIA_ARITMETICA,
+        app?.teoriaAritmetica?.FORMULAS,
+        app?.courseFormulas?.aritmetica,
+      ].filter(Array.isArray);
+
+      if (!sources.length) return [];
+
+      const merged = [];
+      const seenIds = new Set();
+      sources.forEach((list) => {
+        list.forEach((item) => {
+          if (!item) return;
+          if (item.id) {
+            if (seenIds.has(item.id)) return;
+            seenIds.add(item.id);
+          }
+          merged.push(item);
+        });
+      });
+      return merged;
     }
 
     if (Array.isArray(app?.courseFormulas?.[id])) {
